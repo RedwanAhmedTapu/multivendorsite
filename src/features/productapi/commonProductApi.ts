@@ -207,6 +207,22 @@ export const commonProductApi = productApiBase.injectEndpoints({
     }),
 
     // ======================
+    // GET /products/recommendations — admin-configured, priority-merged list
+    // ======================
+    getRecommendations: builder.query<
+      { enabled: boolean; heading: string | null; items: Product[] },
+      { page: "product" | "cart" | "checkout"; productId?: string; exclude?: string }
+    >({
+      query: ({ page, productId, exclude }) => ({
+        url: "/products/recommendations",
+        params: { page, ...(productId ? { productId } : {}), ...(exclude ? { exclude } : {}) },
+      }),
+      transformResponse: (response: ApiResponse<{ enabled: boolean; heading: string | null; items: Product[] }>) =>
+        response.data ?? { enabled: false, heading: null, items: [] },
+      providesTags: [{ type: "Products", id: "RECOMMENDATIONS" }],
+    }),
+
+    // ======================
     // GET /products/:slug — SEO product detail page
     // ======================
     getProductBySlug: builder.query<ProductDetailResponse, string>({
@@ -236,6 +252,7 @@ export const {
   useGetRelatedProductsQuery,
   useGetSimilarProductsQuery,
   useGetRecentlyViewedQuery,
+  useGetRecommendationsQuery,
   useGetProductBySlugQuery,
   useLazyGetProductBySlugQuery,
   useLazySearchProductsQuery,

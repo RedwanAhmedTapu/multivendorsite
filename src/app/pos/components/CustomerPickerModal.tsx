@@ -81,7 +81,7 @@ export default function CustomerPickerModal({
           </button>
           <button
             onClick={onAddNew}
-            className="flex-1 py-2 text-xs font-bold text-white bg-gradient-to-r from-blue-600 to-cyan-500 rounded-xl transition-all"
+            className="flex-1 py-2 text-xs font-bold text-white bg-gradient-to-r from-violet-600 to-cyan-500 rounded-xl transition-all"
           >
             + Add New
           </button>

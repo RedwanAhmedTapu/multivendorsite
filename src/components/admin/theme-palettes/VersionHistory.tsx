@@ -88,7 +88,7 @@ export function VersionHistory(props: { paletteId: string; paletteName: string; 
             <li
               key={version.id}
               className={`flex flex-wrap items-center gap-3 rounded-lg border p-3 ${
-                isCurrent ? "border-teal-300 bg-teal-50/50" : "border-gray-200 bg-white"
+                isCurrent ? "border-border-strong bg-primary-tint/50" : "border-gray-200 bg-white"
               }`}
             >
               <div className="flex h-8 w-28 shrink-0 overflow-hidden rounded" aria-hidden="true">
@@ -100,7 +100,7 @@ export function VersionHistory(props: { paletteId: string; paletteName: string; 
                 <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-gray-900">
                   Version {version.version}
                   {isCurrent && (
-                    <span className="rounded-full bg-teal-100 px-2 py-0.5 text-xs font-medium text-teal-800">Current</span>
+                    <span className="rounded-full bg-primary-tint px-2 py-0.5 text-xs font-medium text-primary-hover">Current</span>
                   )}
                 </p>
                 <p className="mt-0.5 text-xs text-gray-500">

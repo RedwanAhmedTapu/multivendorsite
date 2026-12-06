@@ -77,6 +77,50 @@ export function formatDate(value?: string | Date | null): string {
   return `${d.getDate()} ${d.toLocaleString("en-US", { month: "short" })}, ${d.getFullYear()}`;
 }
 
+export function formatDateTime(value?: string | Date | null): string {
+  if (!value) return "—";
+  const d = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(d.getTime())) return "—";
+  return `${formatDate(d)} ${d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`;
+}
+
+const MIN = 60_000;
+const HOUR = 60 * MIN;
+const DAY = 24 * HOUR;
+
+/**
+ * Compact relative time for the directory's activity columns:
+ * "just now", "45m ago", "2h ago", "Yesterday", "3d ago", then a date.
+ */
+export function relativeTime(value?: string | Date | null, now: number = Date.now()): string {
+  if (!value) return "—";
+  const d = value instanceof Date ? value : new Date(value);
+  const t = d.getTime();
+  if (Number.isNaN(t)) return "—";
+  const diff = Math.max(0, now - t);
+  if (diff < MIN) return "just now";
+  if (diff < HOUR) return `${Math.floor(diff / MIN)}m ago`;
+  if (diff < DAY) return `${Math.floor(diff / HOUR)}h ago`;
+  const yesterday = new Date(now - DAY);
+  if (d.toDateString() === yesterday.toDateString()) return "Yesterday";
+  if (diff < 7 * DAY) return `${Math.floor(diff / DAY)}d ago`;
+  if (diff < 30 * DAY) return `${Math.floor(diff / (7 * DAY))}w ago`;
+  return formatDate(d);
+}
+
+/** Most recent timestamp the API records for a vendor: last login or last order. */
+export function lastActivityAt(vendor?: {
+  user?: { loginHistory?: { loginAt?: string | null }[] | null } | null;
+  orders?: { createdAt?: string | null }[] | null;
+} | null): string | null {
+  const stamps = [
+    vendor?.user?.loginHistory?.[0]?.loginAt,
+    vendor?.orders?.[0]?.createdAt,
+  ].filter((s): s is string => typeof s === "string" && s.length > 0);
+  if (!stamps.length) return null;
+  return stamps.reduce((a, b) => (new Date(a).getTime() >= new Date(b).getTime() ? a : b));
+}
+
 export function planLabel(plan?: string | null): string {
   if (!plan) return "—";
   return PLAN_LABELS[plan] ?? plan;

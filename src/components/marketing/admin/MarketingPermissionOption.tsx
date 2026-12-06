@@ -13,7 +13,7 @@ function Option({ checked, disabled, onChange }: { checked: boolean; disabled?: 
     <label className="flex items-start gap-3 rounded-lg border border-gray-200 p-3 hover:bg-gray-50 cursor-pointer">
       <input
         type="checkbox"
-        className="mt-1 h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+        className="mt-1 h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}

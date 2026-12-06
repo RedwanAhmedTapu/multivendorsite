@@ -39,12 +39,19 @@ export default function SettingsView({ staff, storeName, vendorId }: { staff: Po
   return (
     <div className="flex flex-col h-full overflow-y-auto">
       <div className="bg-white px-5 py-4 border-b border-slate-100 shrink-0">
-        <div className="text-sm font-bold text-slate-800">Settings</div>
-        <div className="text-[10px] text-slate-400">Store, invoice & receipt details</div>
+        <div className="flex items-center gap-2">
+          <span className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-violet-600 to-cyan-500 text-white">
+            <Building2 size={14} />
+          </span>
+          <div>
+            <div className="text-sm font-bold text-slate-800">Settings</div>
+            <div className="text-[10px] text-slate-400">Store, invoice & receipt details</div>
+          </div>
+        </div>
       </div>
       <div className="p-5 max-w-2xl space-y-6">
         <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">
-          <div className="text-xs font-bold text-slate-700 mb-4 flex items-center gap-2"><Building2 size={14} className="text-cyan-500" /> Store Information</div>
+          <div className="text-xs font-bold text-slate-700 mb-4 flex items-center gap-2"><Building2 size={14} className="text-violet-500" /> Store Information</div>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className={labelCls}>Store Name</label>
@@ -68,7 +75,7 @@ export default function SettingsView({ staff, storeName, vendorId }: { staff: Po
             </div>
             <div className="flex items-end pb-2.5">
               <button onClick={() => upd("storeOnline", !form.storeOnline)} className="flex items-center gap-2">
-                <div className={`w-9 h-5 rounded-full relative transition-all ${form.storeOnline ? "bg-green-500" : "bg-slate-300"}`}>
+                <div className={`w-9 h-5 rounded-full relative transition-all ${form.storeOnline ? "bg-gradient-to-r from-violet-600 to-cyan-500" : "bg-slate-300"}`}>
                   <div className={`w-3.5 h-3.5 bg-white rounded-full absolute top-0.5 transition-all shadow-sm ${form.storeOnline ? "left-4.5" : "left-0.5"}`} />
                 </div>
                 <span className="text-xs font-bold text-slate-600">Store Online</span>
@@ -79,7 +86,7 @@ export default function SettingsView({ staff, storeName, vendorId }: { staff: Po
             <label className={labelCls}>Receipt Footer Text</label>
             <input className={inputCls} value={form.receiptFooterText} onChange={(e) => upd("receiptFooterText", e.target.value)} placeholder="Thank you for your purchase!" />
           </div>
-          <button onClick={save} disabled={saving} className="mt-4 px-4 py-2 text-xs font-bold bg-gradient-to-r from-blue-600 to-cyan-500 text-white rounded-xl shadow-md shadow-blue-200 transition-all disabled:opacity-60">
+          <button onClick={save} disabled={saving} className="mt-4 px-4 py-2 text-xs font-bold bg-gradient-to-r from-violet-600 to-cyan-500 text-white rounded-xl shadow-md shadow-violet-200 transition-all hover:brightness-105 disabled:opacity-60">
             💾 {saving ? "Saving..." : "Save Settings"}
           </button>
         </div>

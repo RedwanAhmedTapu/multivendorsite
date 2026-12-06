@@ -72,8 +72,8 @@ export default function CategorySection() {
   }
 
   return (
-    <>
-      <Container className="md:bg-primary-tint rounded-sm px-3 py-1 my-0">
+    <Container width="standard" className="my-2">
+      <div className="md:bg-primary-tint rounded-lg px-2 py-2">
         <div className="flex items-center justify-between px-2 py-1.5">
           <h2 className="text-lg md:text-xl font-bold">Categories</h2>
           <Link
@@ -83,9 +83,6 @@ export default function CategorySection() {
             See All
           </Link>
         </div>
-      </Container>
-
-      <Container className="md:bg-primary-tint rounded-sm px-3 py-1 my-0">
         <div className="relative">
           <div
             className="overflow-x-auto overflow-y-hidden scrollbar-hide"
@@ -130,7 +127,7 @@ export default function CategorySection() {
             </div>
           </div>
         </div>
-      </Container>
-    </>
+      </div>
+    </Container>
   );
 }

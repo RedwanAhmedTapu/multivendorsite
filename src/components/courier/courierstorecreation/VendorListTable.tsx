@@ -82,7 +82,7 @@ const STATUS_BADGE: Record<
   SUSPENDED: {
     label: "Suspended",
     bg: "#FEF2F2",
-    color: "#DC2626",
+    color: "#DC5252",
     border: "#FECACA",
     icon: <Ban size={11} />,
   },
@@ -137,7 +137,7 @@ export function VendorListTable({ vendors, isLoading, onCreateStore }: Props) {
               gap: 6,
             }}
           >
-            <Users size={15} color="#1D4ED8" />
+            <Users size={15} color="#1682D4" />
             Vendors
             <span
               style={{
@@ -146,7 +146,7 @@ export function VendorListTable({ vendors, isLoading, onCreateStore }: Props) {
                 padding: "2px 7px",
                 borderRadius: 20,
                 background: "#EEF3FB",
-                color: "#1D4ED8",
+                color: "#1682D4",
               }}
             >
               {vendors.length}
@@ -257,7 +257,7 @@ export function VendorListTable({ vendors, isLoading, onCreateStore }: Props) {
                               flexShrink: 0,
                               fontSize: 11,
                               fontWeight: 800,
-                              color: "#1D4ED8",
+                              color: "#1682D4",
                             }}
                           >
                             {vendor.storeName?.[0]?.toUpperCase() || "V"}
@@ -343,9 +343,9 @@ export function VendorListTable({ vendors, isLoading, onCreateStore }: Props) {
                             })
                           }
                           style={{
-                            border: "1.5px solid #DBEAFE",
-                            background: "#EFF6FF",
-                            color: "#1D4ED8",
+                            border: "1.5px solid #D5EAFC",
+                            background: "#EAF5FF",
+                            color: "#1682D4",
                             borderRadius: 6,
                             fontSize: 11,
                             fontWeight: 700,

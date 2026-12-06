@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 
 const statusStyle: Record<string, { bg: string; fg: string }> = {
   APPROVED: { bg: '#f0fdf4', fg: '#15803d' },
-  REJECTED: { bg: '#fef2f2', fg: '#dc2626' },
-  UNDER_REVIEW: { bg: '#eef2ff', fg: '#4338ca' },
+  REJECTED: { bg: '#fef2f2', fg: '#DC5252' },
+  UNDER_REVIEW: { bg: '#EAF5FF', fg: '#1682D4' },
   PENDING: { bg: '#f1f5f9', fg: '#475569' },
 };
 

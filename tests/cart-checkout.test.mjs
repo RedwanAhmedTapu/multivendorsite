@@ -236,16 +236,18 @@ test("populated cart: vendor groups, server totals, stock states, actions, summa
   assert.match(html, /href="\/products\/desk-lamp"/);
   assert.match(html, /Color: Black/);
   assert.match(html, /৳ 1,500<\/span>/, "compare-at price shown struck");
-  assert.match(html, /Total <b[^>]*>৳ 2,400<\/b>/, "line total = server itemTotal");
+  assert.match(html, /Subtotal <b[^>]*>৳ 2,400<\/b>/, "line subtotal = server itemTotal (special price × qty)");
   assert.match(html, /Only 3 left — reduce the quantity/);
   assert.match(html, /Out of stock/);
   assert.match(html, /aria-label="Updating"/, "quantity spinner while updating");
   assert.match(html, /aria-label="Remove Desk Lamp from cart"/);
   assert.match(html, /aria-label="Save Desk Lamp to wishlist"/);
-  // Summary uses the server subtotal and the selected lines' server savings.
+  // Summary: Subtotal is ORIGINAL price × qty (special 8,400 + discount 600).
   assert.match(html, /Subtotal · 2 items/);
-  assert.match(html, /৳ 8,400/);
-  assert.match(html, /You save<\/dt><dd[^>]*>৳ 600/);
+  assert.match(html, /৳ 9,000/);
+  assert.match(html, /Discount<\/dt><dd[^>]*>-৳ 600/, "discount row shows savings");
+  assert.match(html, /Platform fee<\/dt><dd[^>]*>৳ 5/, "platform fee row matches checkout quote");
+  assert.match(html, /Grand total<\/span><span[^>]*>৳ 8,405/, "grand total = subtotal + platform fee");
   assert.match(html, /Calculated at checkout/);
   assert.match(html, /data-fm-cart-mobilebar=""/);
   assert.doesNotMatch(html, /disabled=""[^>]*>Checkout|Checkout<svg[^>]*><\/svg><\/button>.*disabled/s, "checkout enabled for available selected items");
@@ -255,6 +257,37 @@ test("populated cart: vendor groups, server totals, stock states, actions, summa
   assert.match(blocked, /<button type="button" class="[^"]*" disabled="">Checkout/);
 });
 
+test("cart container: Select All + Remove Selected live in the main container header; no Continue Shopping; one card", () => {
+  const html = render({ items: [line(), line({ id: "c2", products: { id: "p2", name: "Mug", slug: "mug", vendorId: "ven2", vendor: { storeName: "Clay Co" } } })], subtotal: 4800 });
+  // Single main container owns the selection header — the old standalone
+  // toolbar card is gone (one cart container; vendor groups are inner sections).
+  assert.equal((html.match(/aria-label="Items in your cart"/g) ?? []).length, 1, "one cart container");
+  assert.doesNotMatch(html, /rounded-xl border border-border bg-card shadow-sm/, "old separate card chrome removed");
+  const container = html.indexOf('aria-label="Items in your cart"');
+  assert.ok(container > 0, "main cart container rendered");
+  const selectAll = html.indexOf("Select all");
+  const removeSelected = html.indexOf("Remove selected");
+  assert.ok(container < selectAll && selectAll < removeSelected, "header order: container → Select all → Remove selected");
+  assert.match(html, /Select all <span[^>]*>\(2\)<\/span>/, "item count inline with Select All");
+  // Vendor grouping still renders inside the same container.
+  assert.match(html, /aria-label="Items from Bright Home"/);
+  assert.match(html, /aria-label="Items from Clay Co"/);
+  // Continue Shopping is removed entirely.
+  assert.doesNotMatch(html, /Continue shopping/i);
+});
+
+test("storefront footer: cart + checkout live in the (storefront) route group whose layout renders the shared Footer", async () => {
+  const { readFileSync, existsSync } = await import("node:fs");
+  const layout = readFileSync(new URL("../src/app/(storefront)/layout.tsx", import.meta.url), "utf8");
+  assert.match(layout, /import Footer from "@\/components\/footer\/Footer"/);
+  assert.match(layout, /<Footer \/>/, "shared footer rendered once for the group");
+  assert.match(layout, /h-16 md:hidden/, "mobile bottom-nav clearance spacer");
+  assert.ok(existsSync(new URL("../src/app/(storefront)/cart/page.tsx", import.meta.url)), "cart moved into (storefront)");
+  assert.ok(existsSync(new URL("../src/app/(storefront)/checkout/page.tsx", import.meta.url)), "checkout moved into (storefront)");
+  assert.ok(!existsSync(new URL("../src/app/cart/page.tsx", import.meta.url)), "no duplicate cart route outside the group");
+  assert.ok(!existsSync(new URL("../src/app/checkout/page.tsx", import.meta.url)), "no duplicate checkout route outside the group");
+});
+
 test("cart mobile bar: the Total it presents discloses that delivery is excluded", () => {
   const html = render({ items: [line()], subtotal: 2400 });
   // The bar is the last element of the page, so slicing from its marker scopes
@@ -262,7 +295,7 @@ test("cart mobile bar: the Total it presents discloses that delivery is excluded
   const at = html.indexOf("data-fm-cart-mobilebar");
   assert.notStrictEqual(at, -1, "mobile bar rendered for a ready cart");
   const bar = html.slice(at);
-  assert.match(bar, /৳ 2,400/, "bar shows the server subtotal");
+  assert.match(bar, /৳ 2,405/, "bar shows subtotal + platform fee (delivery still excluded)");
   // The amount is the server subtotal (delivery is not part of it, and is only
   // known at checkout), so the bar must disclose that exactly like the desktop
   // summary does — otherwise it presents a delivery-excluding amount as the
@@ -273,15 +306,24 @@ test("cart mobile bar: the Total it presents discloses that delivery is excluded
 
 // ── checkout: section order + review table ─────────────────────────────────
 
-test("checkout sections are ordered: 1 Delivery address → 2 Review items → 3 Payment method", async () => {
+test("checkout layout: Review items is the main-column section; address + payment live in Order Summary", async () => {
   const { readFileSync } = await import("node:fs");
-  const src = readFileSync(new URL("../src/app/checkout/page.tsx", import.meta.url), "utf8");
-  const at = (re) => src.search(re);
-  const address = at(/<Section step=\{1\} title="Delivery address"/);
-  const review = at(/<Section step=\{2\} title="Review items"/);
-  const payment = at(/<Section step=\{3\} title="Payment method"/);
-  assert.ok(address > 0 && review > address && payment > review, `order: ${address} < ${review} < ${payment}`);
+  const src = readFileSync(new URL("../src/app/(storefront)/checkout/page.tsx", import.meta.url), "utf8");
+  // No standalone Delivery-address section remains in the main column.
+  assert.equal(src.search(/<Section step=\{\d\} title="Delivery address"/), -1, "address section removed from main column");
+  const review = src.search(/<Section step=\{1\} title="Review items"/);
+  assert.ok(review > 0, "review items is the main-column section");
+  // Compact address summary sits at the top of the Order Summary panel.
+  const summary = src.search(/aria-label="Order summary"/);
+  const addrSummary = src.search(/Delivery address/);
+  assert.ok(summary > 0 && addrSummary > summary, "address summary inside Order Summary");
+  assert.match(src,/Change|Add address/);
+  // PaymentMethodPicker lives in the Order Summary card (above Place Order), not a main-column step.
+  assert.match(src, /<PaymentMethodPicker[\s\S]*?selected=\{selectedPayment\}[\s\S]*?onSelect=\{setSelectedPayment\}/s);
   assert.match(src, /<ReviewItemsTable groups=\{groups\} quote=\{activeQuote\} calculating=\{calcFees\} \/>/);
+  // Full price breakdown: subtotal, discount, platform fee, delivery, total.
+  assert.match(src, /Platform fee/);
+  assert.match(src, /markdownDiscount/);
   // Submission safety untouched.
   assert.match(src, /submitLock\.current\.tryAcquire\(\)/);
   assert.match(src, /submitCheckout\(placedOrder, \{/);
@@ -323,15 +365,16 @@ test("review items: a semantic table with an aligned header, one tbody per selle
   // Every item row has 5 cells; the seller cell spans its group.
   assert.match(html, /<td rowSpan="2"[^>]*>.*?Bright Home/s);
   assert.match(html, /<td rowSpan="1"[^>]*>.*?Clay Co/s);
-  // Server values: unit price = line price, subtotal = itemTotal.
-  assert.match(html, />৳ 450<\/td><td[^>]*>3<\/td><td[^>]*>৳ 1,350<\/td>/);
-  assert.match(html, />৳ 1,200<\/td><td[^>]*>2<\/td><td[^>]*>৳ 2,400<\/td>/);
+  // Server values: unit price = line price (special), subtotal = itemTotal.
+  assert.match(html, />৳ 450<\/span>[\s\S]*?<\/td><td[^>]*>3<\/td><td[^>]*>৳ 1,350<\/td>/);
+  assert.match(html, />৳ 1,200<\/span>[\s\S]*?<\/td><td[^>]*>2<\/td><td[^>]*>৳ 2,400<\/td>/);
   // Variants under the name, muted.
-  assert.match(html, /Desk Lamp<\/span><span class="mt-0\.5 block text-xs text-stone-500">Color: Black<\/span>/);
+  assert.match(html, /Desk Lamp<\/span><span class="mt-0\.5 block text-xs text-muted-foreground">Color: Black<\/span>/);
   assert.match(html, />Large<\/span>/);
-  // Delivery rows: fee in the Subtotal column (colSpan 4 + 1 = 5 columns); error shown, no fee.
-  assert.match(html, /<td colSpan="4"[^>]*>.*?Pathao delivery.*?from Dhaka.*?5 units.*?<\/td><td[^>]*>৳ 60<\/td>/s);
-  assert.match(html, /Delivery unavailable — No courier available for this delivery route.*?<\/td><td[^>]*text-amber-700[^>]*>—<\/td>/s);
+  // Delivery rows show only the fee (colSpan 4 + 1 = 5 columns) — no courier text.
+  assert.match(html, /<td colSpan="4"[^>]*>.*?>Delivery<.*?<\/td><td[^>]*>৳ 60<\/td>/s);
+  assert.doesNotMatch(html, /Pathao|RedX/, "courier/provider names are internal only");
+  assert.match(html, /Delivery unavailable — No courier available for this delivery route.*?<\/td><td[^>]*text-warning[^>]*>—<\/td>/s);
   // Responsive: own horizontal scroll container, a minimum table width, a pinned product column.
   assert.match(html, /class="overflow-x-auto[^"]*"[^>]*data-fm-review-scroll=""/);
   assert.match(html, /min-w-\[540px\]/);

@@ -25,7 +25,7 @@ import { ScoreConfigPanel } from "./ScoreConfigPanel";
 import { VendorPerformanceDrawer } from "./VendorPerformanceDrawer";
 
 const TAB_TRIGGER =
-  "rounded-lg px-3 py-1.5 text-[13px] data-[state=active]:bg-white data-[state=active]:text-indigo-700 data-[state=active]:shadow-sm dark:data-[state=active]:bg-indigo-500/20 dark:data-[state=active]:text-indigo-200";
+  "rounded-lg px-3 py-1.5 text-[13px] data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm dark:data-[state=active]:bg-primary/20 dark:data-[state=active]:text-[#C9DEF2]";
 
 export default function VendorPerformancePage() {
   const dispatch = useDispatch();
@@ -40,14 +40,14 @@ export default function VendorPerformancePage() {
 
   return (
     <div className="space-y-4">
-      <section className="relative overflow-hidden rounded-2xl border border-indigo-200/70 bg-gradient-to-r from-indigo-50 via-white to-violet-50 p-4 shadow-sm dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-violet-950/40">
+      <section className="relative overflow-hidden rounded-2xl border border-border-strong/70 bg-gradient-to-r from-primary-tint via-white to-violet-50 p-4 shadow-sm dark:border-primary-hover/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-violet-950/40">
         <span
           aria-hidden
-          className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full bg-indigo-300/30 blur-3xl dark:bg-indigo-500/10"
+          className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full bg-border-strong/30 blur-3xl dark:bg-primary/10"
         />
         <div className="relative flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/30">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary to-violet-600 text-white shadow-lg shadow-primary/30">
               <BarChart3 className="h-5 w-5" />
             </span>
             <div>
@@ -77,7 +77,7 @@ export default function VendorPerformancePage() {
       </section>
 
       <Tabs value={tab} onValueChange={setTab} className="gap-3">
-        <TabsList className="w-full justify-start overflow-x-auto rounded-xl bg-indigo-50/80 p-1 sm:w-fit dark:bg-indigo-500/10">
+        <TabsList className="w-full justify-start overflow-x-auto rounded-xl bg-primary-tint/80 p-1 sm:w-fit dark:bg-primary/10">
           <TabsTrigger value="scoreboard" className={TAB_TRIGGER}>
             Scoreboard
           </TabsTrigger>

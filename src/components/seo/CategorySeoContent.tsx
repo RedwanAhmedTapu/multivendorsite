@@ -41,7 +41,7 @@ export const CategorySeoContent: React.FC<CategorySeoContentProps> = ({
               <a
                 key={child.id}
                 href={`/products?category=${child.slug}`}
-                className="text-sm text-teal-600 hover:text-teal-700 hover:underline"
+                className="text-sm text-primary hover:text-primary hover:underline"
               >
                 {child.name}
               </a>

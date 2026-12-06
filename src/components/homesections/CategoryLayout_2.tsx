@@ -26,9 +26,12 @@ import { Container } from "../Container";
 import Link from "next/link";
 
 
+import type { ContainerWidth } from "@/lib/storefront-theme/model";
+
 interface Category {
   id: string;
   name: string;
+  slug?: string;
   image?: string;
   children?: Category[];
 }
@@ -36,6 +39,7 @@ interface Category {
 interface Props {
   categories?: Category[];
   onSelectCategory?: (categoryId: string) => void;
+  containerWidth?: ContainerWidth;
 }
 
 // Map category names to Lucide icons
@@ -313,6 +317,7 @@ const defaultCategories: Category[] = [
 export default function HorizontalCategoryNav({
   categories = defaultCategories,
   onSelectCategory,
+  containerWidth,
 }: Props) {
   const [activeCategory, setActiveCategory] = useState<Category | null>(null);
   const [showDropdown, setShowDropdown] = useState(false);
@@ -356,57 +361,60 @@ export default function HorizontalCategoryNav({
   };
 
   return (
-    <div className="relative w-full bg-card border-b" ref={dropdownRef}>
-      {/* Navigation Bar */}
-      <Container>
-        <ul className="flex items-center justify-between gap-1">
-          {categories.map((category) => (
+    <div className="relative w-full bg-card border-b border-border/80" ref={dropdownRef}>
+      {/* Navigation Bar — Cartup/Govaly horizontal icon strip, scrollable on mobile */}
+      <Container bare width={containerWidth ?? "standard"}>
+        <ul className="flex items-center justify-start lg:justify-between gap-1 overflow-x-auto scrollbar-hide">
+          {categories.slice(0, 10).map((category) => (
             <li
               key={category.id}
-              className="relative group"
+              className="relative group shrink-0"
               onMouseEnter={() => handleMouseEnter(category)}
               onMouseLeave={handleMouseLeave}
             >
-              <button className="relative px-4 py-4 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors duration-200 whitespace-nowrap">
-                {category.name}
-                
+              <Link
+                href={`/category/${category.slug || category.id}`}
+                onClick={() => onSelectCategory?.(category.id)}
+                className="relative flex items-center gap-1.5 px-3 py-3 text-xs sm:text-sm font-medium text-muted-foreground hover:text-primary transition-colors duration-200 whitespace-nowrap"
+              >
+                <span className="text-primary/80 group-hover:text-primary transition-colors">
+                  {getCategoryIcon(category.name)}
+                </span>
+                <span>{category.name}</span>
+
                 {/* Animated bottom border */}
-                <span 
+                <span
                   className={cn(
-                    "absolute bottom-0 left-0 h-0.5 bg-primary transition-all duration-500 ease-out",
+                    "absolute bottom-0 left-0 h-0.5 bg-primary transition-all duration-300 ease-out",
                     "scale-x-0 group-hover:scale-x-100 origin-left"
                   )}
-                  style={{ width: '100%' }}
+                  style={{ width: "100%" }}
                 />
-              </button>
+              </Link>
             </li>
           ))}
-          
-          {/* More button */}
-          <li className="relative group">
-            <button className="relative px-4 py-4 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors duration-200">
-              <MoreHorizontal className="w-5 h-5" />
-              
-              {/* Animated bottom border */}
-              <span 
-                className={cn(
-                  "absolute bottom-0 left-0 h-0.5 bg-primary transition-all duration-500 ease-out",
-                  "scale-x-0 group-hover:scale-x-100 origin-left"
-                )}
-                style={{ width: '100%' }}
-              />
-            </button>
+
+          {/* More link */}
+          <li className="relative group shrink-0">
+            <Link
+              href="/products"
+              aria-label="Browse all categories"
+              className="relative flex items-center gap-1 px-3 py-3 text-xs sm:text-sm font-medium text-muted-foreground hover:text-primary transition-colors duration-200 whitespace-nowrap"
+            >
+              <MoreHorizontal className="w-4 h-4" />
+              <span className="hidden xl:inline">All</span>
+            </Link>
           </li>
         </ul>
-</Container>
+      </Container>
       {/* Mega Dropdown Menu */}
       {showDropdown && activeCategory && (
         <div
-          className="absolute left-0 right-0 top-full bg-card shadow-xl z-50 border-t"
+          className="hidden md:block absolute left-0 right-0 top-full bg-card shadow-xl z-50 border-t border-border"
           onMouseEnter={handleDropdownEnter}
           onMouseLeave={handleMouseLeave}
         >
-          <div className="max-w-7xl mx-auto p-8">
+          <Container bare width={containerWidth ?? "standard"} className="py-6">
             <div className="flex gap-8">
               {/* Background Image Section */}
               {activeCategory.image && (
@@ -453,7 +461,7 @@ export default function HorizontalCategoryNav({
                 </div>
               </div>
             </div>
-          </div>
+          </Container>
         </div>
       )}
     </div>

@@ -49,7 +49,7 @@ export function WishlistView(props: WishlistViewProps) {
       <div className="mx-auto w-full max-w-[1280px] px-4 pb-16 pt-8 sm:px-6 md:pt-10 lg:px-8">
         <header className="flex flex-col gap-5 border-b border-stone-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
-            <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-teal-700">
+            <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
               <Heart className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
               Saved for later
             </p>
@@ -69,7 +69,7 @@ export function WishlistView(props: WishlistViewProps) {
                 type="button"
                 onClick={props.onClearAll}
                 disabled={props.clearing}
-                className="inline-flex h-10 items-center rounded-full px-3 text-sm font-medium text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 disabled:opacity-50"
+                className="inline-flex h-10 items-center rounded-full px-3 text-sm font-medium text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
               >
                 {props.clearing ? "Clearing…" : "Clear all"}
               </button>
@@ -80,7 +80,7 @@ export function WishlistView(props: WishlistViewProps) {
         {hasItems && (summary.priceDrops > 0 || summary.unavailable > 0) && (
           <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-stone-500">
             {summary.priceDrops > 0 && (
-              <span className="inline-flex items-center gap-1.5 text-teal-700">
+              <span className="inline-flex items-center gap-1.5 text-primary">
                 <TrendingDown className="h-4 w-4" aria-hidden="true" />
                 {summary.priceDrops} {summary.priceDrops === 1 ? "price has" : "prices have"} dropped since you saved
               </span>
@@ -130,7 +130,7 @@ function WishlistCell({ item, removing, onRemove }: { item: WishlistItem; removi
           aria-label={`Remove ${name} from wishlist`}
           title="Remove from wishlist"
           data-fm-wishlist-remove=""
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-stone-400 transition-colors hover:bg-stone-100 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-stone-400 transition-colors hover:bg-stone-100 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary"
         >
           <Trash2 className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -143,7 +143,7 @@ function NoteText({ note }: { note: ReturnType<typeof wishlistNote> }) {
   if (note.kind === "priceDrop") {
     return (
       <span
-        className="inline-flex min-w-0 items-center gap-1 truncate text-xs font-medium text-teal-700"
+        className="inline-flex min-w-0 items-center gap-1 truncate text-xs font-medium text-primary"
         title={`${formatTaka(note.amount)} lower than when you saved it`}
       >
         <TrendingDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -176,14 +176,14 @@ function StatePanel({ icon, title, children, actions }: { icon: React.ReactNode;
 }
 
 const primaryAction =
-  "inline-flex h-11 items-center gap-2 rounded-full bg-teal-700 px-6 text-sm font-semibold text-white transition-colors hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700";
+  "inline-flex h-11 items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-white transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-hover";
 const secondaryAction =
-  "inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-medium text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700";
+  "inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-medium text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-hover";
 
 function HeartMark() {
   return (
-    <span className="relative inline-flex h-16 w-16 items-center justify-center rounded-full bg-teal-50 ring-1 ring-teal-100" aria-hidden="true">
-      <Heart className="h-7 w-7 text-teal-700" strokeWidth={1.75} />
+    <span className="relative inline-flex h-16 w-16 items-center justify-center rounded-full bg-primary-tint ring-1 ring-primary-tint" aria-hidden="true">
+      <Heart className="h-7 w-7 text-primary" strokeWidth={1.75} />
       <Sparkles className="absolute -right-1 -top-1 h-4 w-4 text-amber-500" strokeWidth={2} />
     </span>
   );

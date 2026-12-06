@@ -109,7 +109,7 @@ const SectionCard = ({
     >
       <div
         className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
-        style={{ background: 'linear-gradient(135deg,#2563eb,#7c3aed)' }}
+        style={{ background: 'linear-gradient(135deg,#2997E8,#7c3aed)' }}
       >
         {icon}
       </div>

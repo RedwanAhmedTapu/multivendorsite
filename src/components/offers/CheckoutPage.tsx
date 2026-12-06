@@ -153,7 +153,7 @@ const CheckoutPage: React.FC = () => {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-teal-600"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
       </div>
     );
   }
@@ -167,7 +167,7 @@ const CheckoutPage: React.FC = () => {
           <p className="text-gray-600 mb-6">Add items to your cart to checkout</p>
           <a
             href="/"
-            className="inline-flex items-center px-6 py-3 bg-teal-600 text-white font-semibold rounded-lg hover:bg-teal-700"
+            className="inline-flex items-center px-6 py-3 bg-primary text-white font-semibold rounded-lg hover:bg-primary"
           >
             <ChevronLeft className="w-5 h-5 mr-2" />
             Continue Shopping
@@ -192,7 +192,7 @@ const CheckoutPage: React.FC = () => {
             {/* Progress Line */}
             <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-gray-200 -translate-y-1/2 z-0"></div>
             <div 
-              className="absolute top-1/2 left-0 h-0.5 bg-teal-600 -translate-y-1/2 z-0 transition-all duration-300"
+              className="absolute top-1/2 left-0 h-0.5 bg-primary -translate-y-1/2 z-0 transition-all duration-300"
               style={{ width: `${((currentStep - 1) / (steps.length - 1)) * 100}%` }}
             ></div>
 
@@ -201,13 +201,13 @@ const CheckoutPage: React.FC = () => {
               <div key={step.number} className="relative z-10 flex flex-col items-center">
                 <div className={`w-12 h-12 rounded-full flex items-center justify-center border-2 transition-all duration-300 ${
                   currentStep >= step.number
-                    ? 'bg-teal-600 border-teal-600 text-white'
+                    ? 'bg-primary border-primary text-white'
                     : 'bg-white border-gray-300 text-gray-400'
                 }`}>
                   {step.icon}
                 </div>
                 <span className={`mt-3 text-sm font-medium ${
-                  currentStep >= step.number ? 'text-teal-600' : 'text-gray-500'
+                  currentStep >= step.number ? 'text-primary' : 'text-gray-500'
                 }`}>
                   {step.title}
                 </span>
@@ -229,7 +229,7 @@ const CheckoutPage: React.FC = () => {
                         <MapPin className="w-6 h-6" />
                         Delivery Address
                       </h2>
-                      <button className="text-sm text-teal-600 font-semibold hover:text-teal-700">
+                      <button className="text-sm text-primary font-semibold hover:text-primary">
                         + Add New Address
                       </button>
                     </div>
@@ -238,9 +238,9 @@ const CheckoutPage: React.FC = () => {
                       {deliveryAddresses.map((address) => (
                         <div
                           key={address.id}
-                          className={`border rounded-lg p-4 cursor-pointer transition-all hover:border-teal-500 ${
+                          className={`border rounded-lg p-4 cursor-pointer transition-all hover:border-primary ${
                             selectedAddress === address.id
-                              ? 'border-teal-500 bg-teal-50'
+                              ? 'border-primary bg-primary-tint'
                               : 'border-gray-200'
                           }`}
                           onClick={() => setSelectedAddress(address.id)}
@@ -253,7 +253,7 @@ const CheckoutPage: React.FC = () => {
                                   name="address"
                                   checked={selectedAddress === address.id}
                                   onChange={() => setSelectedAddress(address.id)}
-                                  className="w-5 h-5 text-teal-600 focus:ring-teal-500"
+                                  className="w-5 h-5 text-primary focus:ring-primary"
                                 />
                                 <div>
                                   <div className="flex items-center gap-2">
@@ -261,7 +261,7 @@ const CheckoutPage: React.FC = () => {
                                       {address.name}
                                     </span>
                                     {address.isDefault && (
-                                      <span className="px-2 py-1 bg-teal-100 text-teal-800 text-xs font-medium rounded">
+                                      <span className="px-2 py-1 bg-primary-tint text-primary-hover text-xs font-medium rounded">
                                         Default
                                       </span>
                                     )}
@@ -276,7 +276,7 @@ const CheckoutPage: React.FC = () => {
                                 </p>
                               </div>
                             </div>
-                            <button className="text-sm text-gray-500 hover:text-teal-600 ml-4">
+                            <button className="text-sm text-gray-500 hover:text-primary ml-4">
                               Edit
                             </button>
                           </div>
@@ -298,9 +298,9 @@ const CheckoutPage: React.FC = () => {
                       {paymentMethods.map((method) => (
                         <div
                           key={method.id}
-                          className={`border rounded-lg p-4 cursor-pointer transition-all hover:border-teal-500 ${
+                          className={`border rounded-lg p-4 cursor-pointer transition-all hover:border-primary ${
                             selectedPayment === method.id
-                              ? 'border-teal-500 bg-teal-50'
+                              ? 'border-primary bg-primary-tint'
                               : 'border-gray-200'
                           }`}
                           onClick={() => setSelectedPayment(method.id)}
@@ -312,7 +312,7 @@ const CheckoutPage: React.FC = () => {
                                 name="payment"
                                 checked={selectedPayment === method.id}
                                 onChange={() => setSelectedPayment(method.id)}
-                                className="w-5 h-5 text-teal-600 focus:ring-teal-500"
+                                className="w-5 h-5 text-primary focus:ring-primary"
                               />
                               <div className="flex items-center gap-3">
                                 <span className="text-2xl">{method.icon}</span>
@@ -336,7 +336,7 @@ const CheckoutPage: React.FC = () => {
 
                     {/* Payment Details for bKash */}
                     {selectedPayment === 'bkash' && (
-                      <div className="mt-6 p-4 border border-teal-200 bg-teal-50 rounded-lg">
+                      <div className="mt-6 p-4 border border-border-strong bg-primary-tint rounded-lg">
                         <h3 className="font-semibold text-gray-900 mb-3">bKash Payment Instructions</h3>
                         <ol className="list-decimal list-inside space-y-2 text-sm text-gray-700">
                           <li>Dial *247# from your mobile phone</li>
@@ -426,7 +426,7 @@ const CheckoutPage: React.FC = () => {
                         value={orderNote}
                         onChange={(e) => setOrderNote(e.target.value)}
                         placeholder="Add special instructions for delivery..."
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
                         rows={3}
                       />
                     </div>
@@ -461,7 +461,7 @@ const CheckoutPage: React.FC = () => {
                   <button
                     onClick={currentStep === 3 ? handlePlaceOrder : handleNextStep}
                     disabled={isProcessing}
-                    className="flex items-center px-8 py-3 bg-teal-600 text-white font-semibold rounded-lg hover:bg-teal-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex items-center px-8 py-3 bg-primary text-white font-semibold rounded-lg hover:bg-primary disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isProcessing ? (
                       <>
@@ -517,13 +517,13 @@ const CheckoutPage: React.FC = () => {
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
                   <a
                     href="/orders"
-                    className="px-6 py-3 border border-teal-600 text-teal-600 font-semibold rounded-lg hover:bg-teal-50"
+                    className="px-6 py-3 border border-primary text-primary font-semibold rounded-lg hover:bg-primary-tint"
                   >
                     View Order Details
                   </a>
                   <a
                     href="/"
-                    className="px-6 py-3 bg-teal-600 text-white font-semibold rounded-lg hover:bg-teal-700"
+                    className="px-6 py-3 bg-primary text-white font-semibold rounded-lg hover:bg-primary"
                   >
                     Continue Shopping
                   </a>

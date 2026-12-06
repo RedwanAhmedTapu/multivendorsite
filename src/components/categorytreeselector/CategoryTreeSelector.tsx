@@ -42,7 +42,7 @@ const CategoryTreeSelectorItem: React.FC<{
       <div
         className={`flex items-center gap-1 px-2 py-1.5 cursor-pointer rounded text-xs hover:bg-gray-100 transition-colors ${
           selectedCategoryId === category.id
-            ? 'bg-teal-50 border-l-2 border-teal-500 text-teal-800 font-medium'
+            ? 'bg-primary-tint border-l-2 border-primary text-primary-hover font-medium'
             : ''
         }`}
         onClick={() =>
@@ -148,7 +148,7 @@ export default function CategoryTreeSelector({ onSelect }: Props) {
             placeholder='Search categories...'
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className='w-full pl-9 pr-9 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent'
+            className='w-full pl-9 pr-9 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent'
           />
           {searchQuery && (
             <button
@@ -163,10 +163,10 @@ export default function CategoryTreeSelector({ onSelect }: Props) {
       
       {/* Selected Category Info */}
       {selectedId && (
-        <div className='p-2.5 border border-teal-200 rounded-lg bg-teal-50'>
+        <div className='p-2.5 border border-border-strong rounded-lg bg-primary-tint'>
           <div className='flex items-start justify-between gap-2'>
             <div className='flex-1 min-w-0'>
-              <p className='text-xs font-medium text-teal-900 truncate'>{selectedPath}</p>
+              <p className='text-xs font-medium text-primary-hover truncate'>{selectedPath}</p>
               <div className='flex items-center gap-2 mt-1'>
                 {isLeafCategory ? (
                   <span className='text-[10px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded font-medium'>
@@ -194,7 +194,7 @@ export default function CategoryTreeSelector({ onSelect }: Props) {
             </div>
             <button
               onClick={handleClearSelection}
-              className='text-teal-600 hover:text-teal-800 p-1'
+              className='text-primary hover:text-primary-hover p-1'
               title='Clear selection'
             >
               <X className='h-3.5 w-3.5' />
@@ -214,7 +214,7 @@ export default function CategoryTreeSelector({ onSelect }: Props) {
         <div className='max-h-72 overflow-y-auto p-2 space-y-0.5'>
           {isLoading ? (
             <div className='flex items-center justify-center py-8'>
-              <div className='w-5 h-5 border-2 border-teal-600 border-t-transparent rounded-full animate-spin' />
+              <div className='w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin' />
               <span className='ml-2 text-sm text-gray-600'>Loading categories...</span>
             </div>
           ) : categories && categories.length > 0 ? (

@@ -52,7 +52,7 @@ function OrderCard({ order }: any) {
 
         <Link
           href={`/user-dashboard/orders/${order.id}`}
-          className="text-xs font-medium text-[#0052cc] hover:underline"
+          className="text-xs font-medium text-primary hover:underline"
         >
           View details
         </Link>

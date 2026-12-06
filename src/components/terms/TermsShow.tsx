@@ -203,7 +203,7 @@ export default function TermsShow({
   return (
     <Container className={` ${className}`}>
       <Card className="shadow-none overflow-hidden  bg-transparent border-none  ots-font">
-        <CardHeader className="p-6 rounded-t-lg bg-gradient-to-r from-blue-50 to-indigo-50">
+        <CardHeader className="p-6 rounded-t-lg bg-gradient-to-r from-blue-50 to-primary-tint">
           <div className="flex flex-col lg:flex-row lg:justify-between lg:items-start gap-4">
             <div className="flex-1">
               <CardTitle className="text-2xl md:text-3xl font-bold text-gray-900 mb-3">
@@ -330,13 +330,13 @@ export default function TermsShow({
         }
         
         .terms-content a {
-          color: #2563eb;
+          color: #2997E8;
           text-decoration: underline;
           transition: color 0.2s ease;
         }
         
         .terms-content a:hover {
-          color: #1d4ed8;
+          color: #1682D4;
         }
         
         .terms-content blockquote {

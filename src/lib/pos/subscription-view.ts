@@ -62,7 +62,7 @@ export function operatorFromMe(me: PosMe): PosStaff {
     displayName: me.displayName || (me.isOwner ? "Store owner" : "Staff"),
     isAdmin: me.isOwner,
     isActive: true,
-    avatarColor: "#0d9488",
+    avatarColor: "#2997E8",
     permissions: {
       canDiscount: me.grants.posDiscount,
       canGrantLoan: me.grants.posCredit,

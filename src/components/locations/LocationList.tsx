@@ -104,7 +104,7 @@ export default function LocationList({ level, onEdit }: LocationListProps) {
             </thead>
             <tbody>
               {pageRows.map((location) => (
-                <tr key={location.id} className="transition-colors hover:bg-indigo-50/40">
+                <tr key={location.id} className="transition-colors hover:bg-primary-tint/40">
                   <td className={tdCls}>
                     <div className="font-medium text-slate-800">{location.name}</div>
                     <div className="flex flex-wrap items-center gap-x-2 text-[11px] text-slate-500">
@@ -128,12 +128,12 @@ export default function LocationList({ level, onEdit }: LocationListProps) {
                   </td>
                   <td className={`${tdCls} text-center`}>
                     {location.is_cod_supported
-                      ? <Check className="mx-auto h-4 w-4 text-emerald-600" aria-label="COD supported" />
+                      ? <Check className="mx-auto h-4 w-4 text-[#12805A]" aria-label="COD supported" />
                       : <X className="mx-auto h-4 w-4 text-slate-300" aria-label="COD not supported" />}
                   </td>
                   <td className={`${tdCls} text-center`}>
                     {location.is_dg_cod_supported
-                      ? <Check className="mx-auto h-4 w-4 text-emerald-600" aria-label="DG COD supported" />
+                      ? <Check className="mx-auto h-4 w-4 text-[#12805A]" aria-label="DG COD supported" />
                       : <X className="mx-auto h-4 w-4 text-slate-300" aria-label="DG COD not supported" />}
                   </td>
                   <td className={`${tdCls} text-center tabular-nums`}>{location.sort_order ?? 0}</td>

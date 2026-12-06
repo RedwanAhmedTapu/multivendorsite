@@ -46,7 +46,7 @@ const MFS_PROVIDERS = [
 ];
 
 const inputCls =
-  "w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-indigo-500";
+  "w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:ring-primary";
 
 interface BankFormState {
   paymentMethod: string;
@@ -108,7 +108,7 @@ export function BankSection({
 
   return (
     <SectionCard
-      icon={<Wallet size={16} className="text-indigo-600" />}
+      icon={<Wallet size={16} className="text-primary" />}
       title="Bank & MFS"
       subtitle="Salary disbursement accounts"
       badge="optional"
@@ -125,11 +125,11 @@ export function BankSection({
           <div
             key={acc.id}
             className="rounded-lg p-3"
-            style={{ border: `1.5px solid ${acc.isPrimary ? "#C7D2FE" : "#E5EAF2"}`, background: acc.isPrimary ? "#F8FAFF" : "#fff" }}
+            style={{ border: `1.5px solid ${acc.isPrimary ? "#C9DEF2" : "#E5EAF2"}`, background: acc.isPrimary ? "#F8FAFF" : "#fff" }}
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                {acc.isPrimary && <Star size={13} className="fill-indigo-500 text-indigo-500" />}
+                {acc.isPrimary && <Star size={13} className="fill-primary text-primary" />}
                 <span className="text-sm font-semibold text-gray-900">
                   {acc.paymentMethod === "MFS"
                     ? `${acc.mfsProvider ?? "MFS"} · ${acc.mfsNumber ?? "—"}`
@@ -139,7 +139,7 @@ export function BankSection({
               </div>
               {canEdit && (
                 <div className="flex items-center gap-2 text-gray-400">
-                  <button className="hover:text-indigo-600" title="Edit" onClick={() => { setError(null); setDialog({ mode: "edit", row: acc }); }}>
+                  <button className="hover:text-primary" title="Edit" onClick={() => { setError(null); setDialog({ mode: "edit", row: acc }); }}>
                     ✎
                   </button>
                   <button className="hover:text-red-600" title="Remove" onClick={() => onRemove(acc.id)}>
@@ -385,7 +385,7 @@ function BankAccountDialog({
           </div>
           <div className="flex justify-end gap-2 border-t pt-4">
             <button type="button" onClick={onClose} className="rounded-md border border-gray-300 px-4 py-2 text-sm">Cancel</button>
-            <button type="submit" disabled={loading} className="rounded-md bg-indigo-600 px-4 py-2 text-sm text-white disabled:opacity-50">
+            <button type="submit" disabled={loading} className="rounded-md bg-primary px-4 py-2 text-sm text-white disabled:opacity-50">
               {loading ? "Saving…" : "Save"}
             </button>
           </div>

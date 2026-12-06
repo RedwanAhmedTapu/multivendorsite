@@ -223,7 +223,7 @@ export function ProductReviews({
       className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-white transition disabled:opacity-50 ${
         dashboard
           ? "bg-gradient-to-r from-blue-600 to-cyan-500 hover:brightness-105"
-          : "bg-teal-800 hover:bg-teal-900"
+          : "bg-primary-hover hover:bg-primary-hover"
       }`}
     >
       <PenLine size={12} /> Write a review
@@ -234,7 +234,7 @@ export function ProductReviews({
     <section id="product-reviews" className="mt-8 scroll-mt-24">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h3 className={`text-xl font-semibold ${dashboard ? "text-slate-800" : "text-teal-900"}`}>
+          <h3 className={`text-xl font-semibold ${dashboard ? "text-slate-800" : "text-primary-hover"}`}>
             Customer Reviews
           </h3>
           <p className="mt-1 text-xs text-slate-500">
@@ -265,7 +265,7 @@ export function ProductReviews({
               className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold ${
                 dashboard
                   ? "bg-blue-50 text-blue-700 hover:bg-blue-100"
-                  : "bg-teal-50 text-teal-800 hover:bg-teal-100"
+                  : "bg-primary-tint text-primary-hover hover:bg-primary-tint"
               }`}
             >
               <PenLine size={12} /> Edit your review
@@ -419,7 +419,7 @@ export function ProductReviews({
       )}
 
       {notice && (
-        <p role="status" className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-[11px] font-medium text-emerald-700">
+        <p role="status" className="mt-3 rounded-lg bg-[#E9F8F0] px-3 py-2 text-[11px] font-medium text-[#12805A]">
           {notice}
         </p>
       )}

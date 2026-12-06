@@ -185,7 +185,7 @@ export default function AgentBonusRulesPage() {
                       <br />
                       {METRIC_LABEL[r.metric]} ≥ {r.metric === "DELIVERED_SALES" ? bdt(r.threshold) : Number(r.threshold)}
                     </td>
-                    <td className={`${tdCls} font-bold text-emerald-700`}>{bdt(r.amount)}</td>
+                    <td className={`${tdCls} font-bold text-[#12805A]`}>{bdt(r.amount)}</td>
                     <td className={tdCls}>{REC_LABEL[r.recurrence]}</td>
                     <td className={`${tdCls} whitespace-nowrap text-xs`}>
                       {fmtDate(r.validFrom)} – {r.validTo ? fmtDate(r.validTo) : "open"}

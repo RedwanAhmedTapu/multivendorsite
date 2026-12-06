@@ -107,7 +107,7 @@ function FieldLabel({ children, required, hint }: { children: React.ReactNode; r
         }}
       >
         {children}
-        {required && <span style={{ color: "#DC2626", fontWeight: 800 }}>*</span>}
+        {required && <span style={{ color: "#DC5252", fontWeight: 800 }}>*</span>}
       </label>
       {hint && <p style={{ fontSize: 10.5, color: "#9BAABB", marginTop: 2 }}>{hint}</p>}
     </div>
@@ -117,7 +117,7 @@ function FieldLabel({ children, required, hint }: { children: React.ReactNode; r
 function FieldError({ message }: { message?: string }) {
   if (!message) return null;
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 5, marginTop: 5, fontSize: 11.5, color: "#DC2626" }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 5, marginTop: 5, fontSize: 11.5, color: "#DC5252" }}>
       <AlertCircle size={12} />
       {message}
     </div>
@@ -347,14 +347,14 @@ export function WarehouseFormDialog({
                 width: 30,
                 height: 30,
                 borderRadius: 9,
-                background: "#EFF6FF",
+                background: "#EAF5FF",
                 border: "0.5px solid #BFDBFE",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <WarehouseIcon size={15} color="#1D4ED8" />
+              <WarehouseIcon size={15} color="#1682D4" />
             </div>
             <div>
               <p style={{ fontSize: 14, fontWeight: 800, color: "#1E293B", margin: 0 }}>
@@ -429,8 +429,8 @@ export function WarehouseFormDialog({
                     width: 36,
                     borderRadius: 8,
                     border: "1px solid #BFDBFE",
-                    background: "#EFF6FF",
-                    color: "#1D4ED8",
+                    background: "#EAF5FF",
+                    color: "#1682D4",
                     cursor: "pointer",
                     flexShrink: 0,
                   }}
@@ -498,9 +498,9 @@ export function WarehouseFormDialog({
                         flex: 1,
                         padding: "8px 10px",
                         borderRadius: 8,
-                        border: `1.5px solid ${active ? "#1D4ED8" : "#CBD5E1"}`,
-                        background: active ? "#EFF6FF" : typeLocked ? "#F1F5F9" : "#fff",
-                        color: active ? "#1D4ED8" : "#64748B",
+                        border: `1.5px solid ${active ? "#1682D4" : "#CBD5E1"}`,
+                        background: active ? "#EAF5FF" : typeLocked ? "#F1F5F9" : "#fff",
+                        color: active ? "#1682D4" : "#64748B",
                         fontWeight: 700,
                         fontSize: 12.5,
                         cursor: typeLocked ? "not-allowed" : "pointer",
@@ -592,7 +592,7 @@ export function WarehouseFormDialog({
                 border: "0.5px solid #FCA5A5",
                 borderRadius: 8,
                 fontSize: 11.5,
-                color: "#DC2626",
+                color: "#DC5252",
               }}
             >
               <AlertCircle size={12} />
@@ -644,7 +644,7 @@ export function WarehouseFormDialog({
               padding: "8px 18px",
               borderRadius: 8,
               border: "none",
-              background: isLoading || (isEdit && usageLoading) ? "#94A3B8" : "linear-gradient(135deg,#1D4ED8,#2563EB)",
+              background: isLoading || (isEdit && usageLoading) ? "#94A3B8" : "linear-gradient(135deg,#1682D4,#2997E8)",
               color: "#fff",
               fontSize: 12.5,
               fontWeight: 700,
@@ -664,8 +664,8 @@ export function WarehouseFormDialog({
         selectedId={form.locationId}
         title="Choose warehouse location"
         description="Only leaf-level areas are shown"
-        accent="#1D4ED8"
-        accentBg="#EFF6FF"
+        accent="#1682D4"
+        accentBg="#EAF5FF"
         accentBorder="#BFDBFE"
         onSelect={(loc: PickedLocation) => {
           setField("locationId", loc.id);

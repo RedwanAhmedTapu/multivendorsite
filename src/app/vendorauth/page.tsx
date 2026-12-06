@@ -44,7 +44,7 @@ function StatCard({ icon: Icon, label, value, delay }: {
       </div>
       <div>
         <p className="text-white font-bold text-sm leading-none">{value}</p>
-        <p className="text-teal-100 text-xs mt-0.5">{label}</p>
+        <p className="text-[#EAF5FF] text-xs mt-0.5">{label}</p>
       </div>
     </div>
   );
@@ -69,8 +69,8 @@ function InputField({
       )}
       {success && !error && (
         <div className="flex items-center gap-1.5">
-          <CheckCircle className="w-3 h-3 text-teal-500 shrink-0" />
-          <span className="text-xs text-teal-500">{success}</span>
+          <CheckCircle className="w-3 h-3 text-primary shrink-0" />
+          <span className="text-xs text-primary">{success}</span>
         </div>
       )}
     </div>
@@ -78,7 +78,7 @@ function InputField({
 }
 
 const inputClass =
-  "w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-4 py-3 text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:border-teal-500 focus:bg-white transition-all duration-200";
+  "w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-4 py-3 text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:border-primary focus:bg-white transition-all duration-200";
 
 // ── OTP boxes ──────────────────────────────────────────────────────────────────
 
@@ -107,7 +107,7 @@ function OtpInput({ otp, setOtp }: { otp: string[]; setOtp: (v: string[]) => voi
               document.getElementById(`vendor-otp-${idx - 1}`)?.focus();
             }
           }}
-          className="w-12 h-14 text-center text-lg font-bold border-2 border-slate-200 rounded-xl bg-slate-50 focus:border-teal-500 focus:bg-white focus:outline-none transition-all duration-200 text-slate-800"
+          className="w-12 h-14 text-center text-lg font-bold border-2 border-slate-200 rounded-xl bg-slate-50 focus:border-primary focus:bg-white focus:outline-none transition-all duration-200 text-slate-800"
         />
       ))}
     </div>
@@ -238,13 +238,13 @@ export default function VendorAuthPage() {
     <div className="min-h-screen flex font-[system-ui] bg-white">
 
       {/* ── Left panel ─────────────────────────────────────────────────────── */}
-      <div className="hidden lg:flex lg:w-[52%] bg-gradient-to-br from-teal-600 via-teal-700 to-teal-900 flex-col justify-between p-12 relative overflow-hidden">
+      <div className="hidden lg:flex lg:w-[52%] bg-gradient-to-br from-primary via-primary-hover to-primary-hover flex-col justify-between p-12 relative overflow-hidden">
 
         {/* Background decoration */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-teal-500/20 blur-3xl" />
-          <div className="absolute top-1/2 -left-20 w-72 h-72 rounded-full bg-teal-400/15 blur-2xl" />
-          <div className="absolute -bottom-20 right-20 w-80 h-80 rounded-full bg-teal-800/40 blur-3xl" />
+          <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-primary/20 blur-3xl" />
+          <div className="absolute top-1/2 -left-20 w-72 h-72 rounded-full bg-[#4FA9EC]/15 blur-2xl" />
+          <div className="absolute -bottom-20 right-20 w-80 h-80 rounded-full bg-primary-hover/40 blur-3xl" />
           {/* Grid dots */}
           <svg className="absolute inset-0 w-full h-full opacity-10" xmlns="http://www.w3.org/2000/svg">
             <defs>
@@ -260,11 +260,11 @@ export default function VendorAuthPage() {
         <div className="relative z-10">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 bg-white rounded-2xl flex items-center justify-center shadow-lg">
-              <Store className="w-6 h-6 text-teal-600" />
+              <Store className="w-6 h-6 text-primary" />
             </div>
             <div>
               <span className="text-white font-black text-xl tracking-tight">FinixMart</span>
-              <span className="block text-teal-200 text-xs font-medium tracking-widest uppercase">Seller Center</span>
+              <span className="block text-[#C9DEF2] text-xs font-medium tracking-widest uppercase">Seller Center</span>
             </div>
           </div>
         </div>
@@ -274,10 +274,10 @@ export default function VendorAuthPage() {
           <div className="space-y-4">
             <h1 className="text-4xl xl:text-5xl font-black text-white leading-[1.1] tracking-tight">
               Become A<br />
-              <span className="text-teal-200">FinixMart</span><br />
+              <span className="text-[#C9DEF2]">FinixMart</span><br />
               Seller Today!
             </h1>
-            <p className="text-teal-100 text-base leading-relaxed max-w-xs">
+            <p className="text-[#EAF5FF] text-base leading-relaxed max-w-xs">
               Join thousands of vendors selling on Bangladesh's fastest growing marketplace.
             </p>
           </div>
@@ -293,7 +293,7 @@ export default function VendorAuthPage() {
 
         {/* Bottom tagline */}
         <div className="relative z-10">
-          <p className="text-teal-300 text-xs">
+          <p className="text-[#C9DEF2] text-xs">
             © 2025 FinixMart · All rights reserved
           </p>
         </div>
@@ -304,19 +304,19 @@ export default function VendorAuthPage() {
 
         {/* Subtle bg pattern */}
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-teal-50 rounded-full -translate-y-1/2 translate-x-1/2 opacity-60" />
-          <div className="absolute bottom-0 left-0 w-64 h-64 bg-teal-50 rounded-full translate-y-1/2 -translate-x-1/2 opacity-40" />
+          <div className="absolute top-0 right-0 w-96 h-96 bg-primary-tint rounded-full -translate-y-1/2 translate-x-1/2 opacity-60" />
+          <div className="absolute bottom-0 left-0 w-64 h-64 bg-primary-tint rounded-full translate-y-1/2 -translate-x-1/2 opacity-40" />
         </div>
 
         <div className="w-full max-w-[400px] relative z-10">
 
           {/* Mobile logo */}
           <div className="lg:hidden flex items-center gap-2.5 mb-8">
-            <div className="w-9 h-9 bg-teal-600 rounded-xl flex items-center justify-center">
+            <div className="w-9 h-9 bg-primary rounded-xl flex items-center justify-center">
               <Store className="w-5 h-5 text-white" />
             </div>
             <div>
-              <span className="text-teal-700 font-black text-base tracking-tight">FinixMart</span>
+              <span className="text-primary font-black text-base tracking-tight">FinixMart</span>
               <span className="block text-slate-400 text-[10px] font-medium tracking-widest uppercase">Seller Center</span>
             </div>
           </div>
@@ -335,7 +335,7 @@ export default function VendorAuthPage() {
                   className="flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 capitalize"
                   style={{
                     background:  mode === m ? "white" : "transparent",
-                    color:       mode === m ? "#0f766e" : "#94a3b8",
+                    color:       mode === m ? "#1682D4" : "#94a3b8",
                     boxShadow:   mode === m ? "0 2px 8px rgba(0,0,0,0.08)" : "none",
                   }}
                 >
@@ -363,7 +363,7 @@ export default function VendorAuthPage() {
                 </div>
 
                 <InputField label="Mobile Number" error={phoneError}>
-                  <div className={`flex items-center border-2 rounded-xl overflow-hidden transition-all duration-200 ${phoneError ? "border-red-400 bg-red-50" : "border-slate-200 bg-slate-50 focus-within:border-teal-500 focus-within:bg-white"}`}>
+                  <div className={`flex items-center border-2 rounded-xl overflow-hidden transition-all duration-200 ${phoneError ? "border-red-400 bg-red-50" : "border-slate-200 bg-slate-50 focus-within:border-primary focus-within:bg-white"}`}>
                     <div className="flex items-center gap-2 px-3 py-3 border-r border-slate-200 bg-white/50 shrink-0">
                       <span className="text-base">🇧🇩</span>
                       <span className="text-sm font-semibold text-slate-600">+880</span>
@@ -377,13 +377,13 @@ export default function VendorAuthPage() {
                       className="flex-1 px-3 py-3 bg-transparent text-sm font-medium text-slate-800 placeholder-slate-400 outline-none"
                     />
                     {fields.phone.length === 11 && !phoneError && (
-                      <CheckCircle className="w-4 h-4 text-teal-500 mr-3 shrink-0" />
+                      <CheckCircle className="w-4 h-4 text-primary mr-3 shrink-0" />
                     )}
                   </div>
                 </InputField>
 
                 <InputField label="Password" error={passError}>
-                  <div className={`flex items-center border-2 rounded-xl overflow-hidden transition-all duration-200 ${passError ? "border-red-400 bg-red-50" : "border-slate-200 bg-slate-50 focus-within:border-teal-500 focus-within:bg-white"}`}>
+                  <div className={`flex items-center border-2 rounded-xl overflow-hidden transition-all duration-200 ${passError ? "border-red-400 bg-red-50" : "border-slate-200 bg-slate-50 focus-within:border-primary focus-within:bg-white"}`}>
                     <input
                       type={showPassword ? "text" : "password"}
                       placeholder="Enter your password"
@@ -403,7 +403,7 @@ export default function VendorAuthPage() {
                 </InputField>
 
                 <div className="flex justify-end">
-                  <button className="text-xs text-teal-600 font-semibold hover:text-teal-700 transition-colors">
+                  <button className="text-xs text-primary font-semibold hover:text-primary transition-colors">
                     Forgot password?
                   </button>
                 </div>
@@ -411,7 +411,7 @@ export default function VendorAuthPage() {
                 <button
                   onClick={handleLogin}
                   disabled={isLoading}
-                  className="w-full bg-teal-600 hover:bg-teal-700 active:scale-[0.98] text-white font-bold py-3.5 rounded-xl flex items-center justify-center gap-2.5 transition-all duration-200 shadow-lg shadow-teal-200 disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="w-full bg-primary hover:bg-primary active:scale-[0.98] text-white font-bold py-3.5 rounded-xl flex items-center justify-center gap-2.5 transition-all duration-200 shadow-lg shadow-border-strong disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {isLoading ? (
                     <>
@@ -428,16 +428,16 @@ export default function VendorAuthPage() {
 
                 <p className="text-center text-xs text-slate-400">
                   By signing in, you agree to FinixMart's{" "}
-                  <a href="#" className="text-teal-600 hover:underline font-medium">Terms & Conditions</a>{" "}
+                  <a href="#" className="text-primary hover:underline font-medium">Terms & Conditions</a>{" "}
                   and{" "}
-                  <a href="#" className="text-teal-600 hover:underline font-medium">Privacy Policy</a>
+                  <a href="#" className="text-primary hover:underline font-medium">Privacy Policy</a>
                 </p>
 
                 <div className="flex items-center justify-center gap-3 pt-1">
                   <span className="text-xs text-slate-400">Don't have an account?</span>
                   <button
                     onClick={() => { setMode("register"); setPhoneError(""); setPassError(""); }}
-                    className="text-xs font-bold text-teal-600 hover:text-teal-700 flex items-center gap-1 transition-colors"
+                    className="text-xs font-bold text-primary hover:text-primary flex items-center gap-1 transition-colors"
                   >
                     Register now <ChevronRight className="w-3 h-3" />
                   </button>
@@ -476,7 +476,7 @@ export default function VendorAuthPage() {
                 </div>
 
                 <InputField label="Mobile Number" error={phoneError}>
-                  <div className={`flex items-center border-2 rounded-xl overflow-hidden transition-all duration-200 ${phoneError ? "border-red-400 bg-red-50" : "border-slate-200 bg-slate-50 focus-within:border-teal-500 focus-within:bg-white"}`}>
+                  <div className={`flex items-center border-2 rounded-xl overflow-hidden transition-all duration-200 ${phoneError ? "border-red-400 bg-red-50" : "border-slate-200 bg-slate-50 focus-within:border-primary focus-within:bg-white"}`}>
                     <div className="flex items-center gap-2 px-3 py-3 border-r border-slate-200 bg-white/50 shrink-0">
                       <span className="text-base">🇧🇩</span>
                       <span className="text-sm font-semibold text-slate-600">+880</span>
@@ -490,13 +490,13 @@ export default function VendorAuthPage() {
                       className="flex-1 px-3 py-3 bg-transparent text-sm font-medium text-slate-800 placeholder-slate-400 outline-none"
                     />
                     {fields.phone.length === 11 && !phoneError && (
-                      <CheckCircle className="w-4 h-4 text-teal-500 mr-3 shrink-0" />
+                      <CheckCircle className="w-4 h-4 text-primary mr-3 shrink-0" />
                     )}
                   </div>
                 </InputField>
 
                 <InputField label="Password" error={passError}>
-                  <div className="flex items-center border-2 border-slate-200 bg-slate-50 focus-within:border-teal-500 focus-within:bg-white rounded-xl overflow-hidden transition-all duration-200">
+                  <div className="flex items-center border-2 border-slate-200 bg-slate-50 focus-within:border-primary focus-within:bg-white rounded-xl overflow-hidden transition-all duration-200">
                     <input
                       type={showPassword ? "text" : "password"}
                       placeholder="Min. 6 characters"
@@ -518,7 +518,7 @@ export default function VendorAuthPage() {
                   label="Confirm Password"
                   success={fields.confirmPassword && fields.password === fields.confirmPassword ? "Passwords match" : undefined}
                 >
-                  <div className={`flex items-center border-2 rounded-xl overflow-hidden transition-all duration-200 ${fields.confirmPassword && fields.password !== fields.confirmPassword ? "border-red-400 bg-red-50" : "border-slate-200 bg-slate-50 focus-within:border-teal-500 focus-within:bg-white"}`}>
+                  <div className={`flex items-center border-2 rounded-xl overflow-hidden transition-all duration-200 ${fields.confirmPassword && fields.password !== fields.confirmPassword ? "border-red-400 bg-red-50" : "border-slate-200 bg-slate-50 focus-within:border-primary focus-within:bg-white"}`}>
                     <input
                       type={showConfirm ? "text" : "password"}
                       placeholder="Re-enter password"
@@ -539,7 +539,7 @@ export default function VendorAuthPage() {
                 <button
                   onClick={handleSendOtp}
                   disabled={isLoading}
-                  className="w-full bg-teal-600 hover:bg-teal-700 active:scale-[0.98] text-white font-bold py-3.5 rounded-xl flex items-center justify-center gap-2.5 transition-all duration-200 shadow-lg shadow-teal-200 disabled:opacity-60 disabled:cursor-not-allowed mt-1"
+                  className="w-full bg-primary hover:bg-primary active:scale-[0.98] text-white font-bold py-3.5 rounded-xl flex items-center justify-center gap-2.5 transition-all duration-200 shadow-lg shadow-border-strong disabled:opacity-60 disabled:cursor-not-allowed mt-1"
                 >
                   {isLoading ? (
                     <>
@@ -556,7 +556,7 @@ export default function VendorAuthPage() {
 
                 <p className="text-center text-xs text-slate-400">
                   By registering, you agree to FinixMart's{" "}
-                  <a href="#" className="text-teal-600 hover:underline font-medium">Terms & Conditions</a>
+                  <a href="#" className="text-primary hover:underline font-medium">Terms & Conditions</a>
                 </p>
               </div>
             )}
@@ -566,20 +566,20 @@ export default function VendorAuthPage() {
               <div className="space-y-6">
                 <button
                   onClick={() => { setMode("register"); setOtp(Array(6).fill("")); setPassError(""); }}
-                  className="flex items-center gap-2 text-sm text-slate-500 hover:text-teal-600 font-medium transition-colors"
+                  className="flex items-center gap-2 text-sm text-slate-500 hover:text-primary font-medium transition-colors"
                 >
                   ← Back to registration
                 </button>
 
                 <div className="text-center space-y-2">
-                  <div className="w-16 h-16 bg-teal-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                    <Phone className="w-8 h-8 text-teal-600" />
+                  <div className="w-16 h-16 bg-primary-tint rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <Phone className="w-8 h-8 text-primary" />
                   </div>
                   <h2 className="text-2xl font-black text-slate-900 tracking-tight">Verify Phone</h2>
                   <p className="text-slate-400 text-sm">
                     Enter the 6-digit code sent to
                   </p>
-                  <p className="text-teal-600 font-bold text-sm">+880 {fields.phone}</p>
+                  <p className="text-primary font-bold text-sm">+880 {fields.phone}</p>
                 </div>
 
                 <OtpInput otp={otp} setOtp={setOtp} />
@@ -596,13 +596,13 @@ export default function VendorAuthPage() {
                   {otpTimer > 0 ? (
                     <p className="text-sm text-slate-500">
                       Code expires in{" "}
-                      <span className="font-bold text-teal-600">{formatTimer(otpTimer)}</span>
+                      <span className="font-bold text-primary">{formatTimer(otpTimer)}</span>
                     </p>
                   ) : (
                     <button
                       onClick={handleSendOtp}
                       disabled={isLoading}
-                      className="text-sm text-teal-600 font-semibold hover:underline disabled:opacity-50 transition-colors"
+                      className="text-sm text-primary font-semibold hover:underline disabled:opacity-50 transition-colors"
                     >
                       Resend OTP
                     </button>
@@ -612,7 +612,7 @@ export default function VendorAuthPage() {
                 <button
                   onClick={handleVerifyOtp}
                   disabled={isLoading || otp.join("").length !== 6}
-                  className="w-full bg-teal-600 hover:bg-teal-700 active:scale-[0.98] text-white font-bold py-3.5 rounded-xl flex items-center justify-center gap-2.5 transition-all duration-200 shadow-lg shadow-teal-200 disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="w-full bg-primary hover:bg-primary active:scale-[0.98] text-white font-bold py-3.5 rounded-xl flex items-center justify-center gap-2.5 transition-all duration-200 shadow-lg shadow-border-strong disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {isLoading ? (
                     <>

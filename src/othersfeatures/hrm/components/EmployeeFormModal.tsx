@@ -45,7 +45,7 @@ const EMPTY_PERMISSIONS: EmployeePermissions = {
 };
 
 const inputCls =
-  "w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-indigo-500";
+  "w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:ring-primary";
 
 export function EmployeeFormModal({
   scope,
@@ -182,7 +182,7 @@ export function EmployeeFormModal({
           {error && <div className="rounded-md bg-red-50 p-3 text-sm text-red-600">{error}</div>}
 
           {/* ── 1. Basic information ── */}
-          <SectionCard icon={<User size={16} className="text-indigo-600" />} title="Basic information" badge="required">
+          <SectionCard icon={<User size={16} className="text-primary" />} title="Basic information" badge="required">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <FieldLabel required>Full name</FieldLabel>
@@ -219,7 +219,7 @@ export function EmployeeFormModal({
           </SectionCard>
 
           {/* ── 2. Employment ── */}
-          <SectionCard icon={<Briefcase size={16} className="text-indigo-600" />} title="Employment" badge="required">
+          <SectionCard icon={<Briefcase size={16} className="text-primary" />} title="Employment" badge="required">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <FieldLabel>Branch</FieldLabel>
@@ -271,7 +271,7 @@ export function EmployeeFormModal({
           </SectionCard>
 
           {/* ── 3. Contact & emergency ── */}
-          <SectionCard icon={<Phone size={16} className="text-indigo-600" />} title="Contact & emergency" badge="optional">
+          <SectionCard icon={<Phone size={16} className="text-primary" />} title="Contact & emergency" badge="optional">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <FieldLabel>Alternate mobile</FieldLabel>
@@ -293,13 +293,13 @@ export function EmployeeFormModal({
           </SectionCard>
 
           {/* ── 4. Permissions ── */}
-          <SectionCard icon={<ShieldCheck size={16} className="text-indigo-600" />} title="Permissions" subtitle="What this employee can manage">
+          <SectionCard icon={<ShieldCheck size={16} className="text-primary" />} title="Permissions" subtitle="What this employee can manage">
             <PermissionCheckboxGroup value={permissions} onChange={setPermissions} />
           </SectionCard>
 
           <div className="sticky bottom-0 flex justify-end gap-2 border-t bg-white pt-4">
             <button type="button" onClick={onClose} className="rounded-md border border-gray-300 px-4 py-2 text-sm">Cancel</button>
-            <button type="submit" disabled={isLoading} className="rounded-md bg-indigo-600 px-4 py-2 text-sm text-white disabled:opacity-50">
+            <button type="submit" disabled={isLoading} className="rounded-md bg-primary px-4 py-2 text-sm text-white disabled:opacity-50">
               {isLoading ? "Saving…" : "Create Employee"}
             </button>
           </div>

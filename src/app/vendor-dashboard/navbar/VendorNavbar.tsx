@@ -128,7 +128,7 @@ export function VendorNavbar({
       .split(regex)
       .map((part, i) =>
         regex.test(part) ? (
-          <span key={i} className="rounded bg-indigo-100 font-bold text-indigo-700">
+          <span key={i} className="rounded bg-primary-tint font-bold text-primary">
             {part}
           </span>
         ) : (
@@ -152,7 +152,7 @@ export function VendorNavbar({
           {/* Mobile hamburger — the only way to reach the sidebar on small screens */}
           <button
             onClick={onMobileMenuClick}
-            className="shrink-0 rounded-full p-2 text-slate-500 transition-colors hover:bg-indigo-50 hover:text-[#4f46e5] lg:hidden"
+            className="shrink-0 rounded-full p-2 text-slate-500 transition-colors hover:bg-primary-tint hover:text-primary lg:hidden"
             aria-label="Open menu"
           >
             <Menu className="h-5 w-5" />
@@ -164,7 +164,7 @@ export function VendorNavbar({
             <input
               type="search"
               placeholder="Search orders, products..."
-              className="w-full rounded-full border border-transparent bg-slate-50 py-2.5 pl-10 pr-9 text-sm text-slate-700 placeholder-slate-400 transition-all focus:border-indigo-200 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/10"
+              className="w-full rounded-full border border-transparent bg-slate-50 py-2.5 pl-10 pr-9 text-sm text-slate-700 placeholder-slate-400 transition-all focus:border-border-strong focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary/10"
               value={searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
               onFocus={() => setShowSearchResults(searchQuery.length > 0)}
@@ -203,21 +203,21 @@ export function VendorNavbar({
                         className={`
                           flex w-full items-center justify-between border-b border-slate-50 px-4 py-3
                           transition-colors duration-150 last:border-b-0
-                          ${selectedIndex === index ? "bg-indigo-50" : "hover:bg-slate-50"}
+                          ${selectedIndex === index ? "bg-primary-tint" : "hover:bg-slate-50"}
                         `}
                       >
                         <div className="flex min-w-0 flex-1 items-center gap-3">
-                          <div className={`rounded-lg p-1.5 ${selectedIndex === index ? "bg-indigo-100" : "bg-slate-100"}`}>
-                            <item.icon className={`h-4 w-4 ${selectedIndex === index ? "text-[#4f46e5]" : "text-slate-500"}`} />
+                          <div className={`rounded-lg p-1.5 ${selectedIndex === index ? "bg-primary-tint" : "bg-slate-100"}`}>
+                            <item.icon className={`h-4 w-4 ${selectedIndex === index ? "text-primary" : "text-slate-500"}`} />
                           </div>
                           <div className="min-w-0 flex-1 text-left">
-                            <p className={`truncate text-sm font-semibold ${selectedIndex === index ? "text-[#4f46e5]" : "text-slate-900"}`}>
+                            <p className={`truncate text-sm font-semibold ${selectedIndex === index ? "text-primary" : "text-slate-900"}`}>
                               {highlightText(item.title, searchQuery)}
                             </p>
                             <p className="truncate text-[11px] text-slate-400">{item.href}</p>
                           </div>
                         </div>
-                        <ChevronRight className={`h-4 w-4 shrink-0 ${selectedIndex === index ? "text-indigo-400" : "text-slate-300"}`} />
+                        <ChevronRight className={`h-4 w-4 shrink-0 ${selectedIndex === index ? "text-[#4FA9EC]" : "text-slate-300"}`} />
                       </button>
                     ))}
                     <div className="rounded-b-2xl border-t border-slate-100 bg-slate-50 px-4 py-2">
@@ -238,12 +238,12 @@ export function VendorNavbar({
         {/* Right — vendor dropdown */}
         <div className="relative shrink-0 group">
           <button className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-2 transition-colors hover:bg-slate-50 sm:pr-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#4f46e5] to-[#7c3aed] text-sm font-bold text-white shadow-[0_4px_12px_-3px_rgba(79,70,229,0.5)]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-primary to-[#7c3aed] text-sm font-bold text-white shadow-[0_4px_12px_-3px_rgba(79,70,229,0.5)]">
               {getUserInitials(user?.name)}
             </div>
             <div className="hidden text-left sm:block">
               <p className="text-sm font-bold leading-tight text-slate-900">{user?.name || "Vendor"}</p>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-400">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#4FA9EC]">
                 {user?.vendor?.storeName || user?.role || "Premium Partner"}
               </p>
             </div>
@@ -253,13 +253,13 @@ export function VendorNavbar({
           <div className="invisible absolute right-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-2xl border border-slate-100 bg-white opacity-0 shadow-[0_16px_40px_-12px_rgba(30,27,75,0.2)] transition-all duration-200 group-hover:visible group-hover:opacity-100">
             <div className="border-b border-slate-100 bg-slate-50 p-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#4f46e5] to-[#7c3aed]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-[#7c3aed]">
                   <span className="text-sm font-bold text-white">{getUserInitials(user?.name)}</span>
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold text-slate-900">{user?.name || "Vendor"}</p>
                   <p className="truncate text-[11px] text-slate-500">{user?.email || user?.phone}</p>
-                  <span className="mt-1 inline-block rounded-full bg-indigo-50 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-[#4f46e5]">
+                  <span className="mt-1 inline-block rounded-full bg-primary-tint px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-primary">
                     {user?.role || "Vendor"}
                   </span>
                 </div>
@@ -269,7 +269,7 @@ export function VendorNavbar({
             <div className="p-1">
               <button
                 onClick={() => router.push("/vendor-dashboard/settings/profile")}
-                className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-700 transition-colors hover:bg-slate-50 hover:text-[#4f46e5]"
+                className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-700 transition-colors hover:bg-slate-50 hover:text-primary"
               >
                 <Settings className="h-4 w-4" />
                 Settings

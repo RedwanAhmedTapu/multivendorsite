@@ -191,15 +191,15 @@ export default function RegisterPage() {
   }, [otpSent, timer]);
 
   return (
-    <div className="min-h-screen w-full flex bg-gradient-to-br from-gray-50 to-teal-50">
+    <div className="min-h-screen w-full flex bg-gradient-to-br from-gray-50 to-primary-tint">
       {/* Left Side - Matching Login Design */}
-      <div className="hidden lg:flex lg:w-2/5 xl:w-1/2 bg-gradient-to-br from-teal-600 via-teal-700 to-teal-800 items-center justify-center p-6 relative overflow-hidden">
+      <div className="hidden lg:flex lg:w-2/5 xl:w-1/2 bg-gradient-to-br from-primary via-primary-hover to-primary-hover items-center justify-center p-6 relative overflow-hidden">
         <div className="max-w-md w-full relative z-10 text-center">
           <div className="inline-flex items-center justify-center w-16 h-16 bg-white rounded-2xl mb-4 shadow-2xl">
-            <ShoppingCart className="w-8 h-8 text-teal-600" />
+            <ShoppingCart className="w-8 h-8 text-primary" />
           </div>
           <h1 className="text-2xl font-bold text-white mb-2">FinixMart</h1>
-          <p className="text-teal-100">Join our marketplace community</p>
+          <p className="text-[#EAF5FF]">Join our marketplace community</p>
         </div>
       </div>
 
@@ -208,10 +208,10 @@ export default function RegisterPage() {
         <div className="w-full max-w-md">
           {/* Mobile Brand */}
           <div className="lg:hidden text-center mb-6">
-            <div className="inline-flex items-center justify-center w-12 h-12 bg-teal-600 rounded-xl mb-2">
+            <div className="inline-flex items-center justify-center w-12 h-12 bg-primary rounded-xl mb-2">
               <ShoppingCart className="w-6 h-6 text-white" />
             </div>
-            <h1 className="text-xl font-bold text-teal-600">FinixMart</h1>
+            <h1 className="text-xl font-bold text-primary">FinixMart</h1>
           </div>
 
           {/* Show OTP Verification Screen */}
@@ -220,7 +220,7 @@ export default function RegisterPage() {
               {/* Back Button */}
               <button
                 onClick={handleBackToForm}
-                className="flex items-center gap-2 text-sm text-gray-600 hover:text-teal-600 transition-colors"
+                className="flex items-center gap-2 text-sm text-gray-600 hover:text-primary transition-colors"
               >
                 <ArrowLeft size={16} />
                 Back to registration
@@ -234,13 +234,13 @@ export default function RegisterPage() {
                 <p className="text-sm text-gray-600">
                   Enter the 6-digit code sent to
                 </p>
-                <p className="text-sm font-semibold text-teal-600 mt-1">
+                <p className="text-sm font-semibold text-primary mt-1">
                   +880{formData.phone}
                 </p>
               </div>
 
               {/* OTP Input */}
-              <div className="space-y-4 p-6 bg-white rounded-xl border-2 border-teal-100 shadow-sm">
+              <div className="space-y-4 p-6 bg-white rounded-xl border-2 border-primary-tint shadow-sm">
                 <div className="flex justify-center gap-2">
                   {otp.map((digit, idx) => (
                     <input
@@ -252,7 +252,7 @@ export default function RegisterPage() {
                       maxLength={1}
                       onChange={(e) => handleOtpChange(e.target.value, idx)}
                       onKeyDown={(e) => handleOtpKeyDown(e, idx)}
-                      className="w-12 h-14 text-center border-2 border-gray-300 rounded-lg text-lg font-bold focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none transition-all"
+                      className="w-12 h-14 text-center border-2 border-gray-300 rounded-lg text-lg font-bold focus:border-primary focus:ring-2 focus:ring-border-strong outline-none transition-all"
                     />
                   ))}
                 </div>
@@ -261,7 +261,7 @@ export default function RegisterPage() {
                 {timer > 0 ? (
                   <p className="text-sm text-gray-600 text-center">
                     Code expires in:{" "}
-                    <span className="font-semibold text-teal-600">
+                    <span className="font-semibold text-primary">
                       {formatTime(timer)}
                     </span>
                   </p>
@@ -273,7 +273,7 @@ export default function RegisterPage() {
                     <button
                       onClick={handleSendOtp}
                       disabled={isRegistering}
-                      className="text-sm text-teal-600 hover:text-teal-700 font-semibold hover:underline disabled:opacity-50"
+                      className="text-sm text-primary hover:text-primary font-semibold hover:underline disabled:opacity-50"
                     >
                       Resend OTP
                     </button>
@@ -285,7 +285,7 @@ export default function RegisterPage() {
               <button
                 onClick={handleVerifyOtp}
                 disabled={isVerifyingOtp || otp.join("").length !== 6}
-                className="w-full bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white text-sm font-semibold py-3 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-[1.02] active:scale-[0.98] shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
+                className="w-full bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary-hover text-white text-sm font-semibold py-3 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-[1.02] active:scale-[0.98] shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
               >
                 {isVerifyingOtp ? (
                   <>
@@ -308,13 +308,13 @@ export default function RegisterPage() {
               {/* Header */}
               <div className="mb-4">
                 <div className="flex items-center justify-between mb-3">
-                  <h1 className="text-lg font-bold text-teal-600 hidden lg:block">
+                  <h1 className="text-lg font-bold text-primary hidden lg:block">
                     FinixMart
                   </h1>
                   <div className="text-xs text-gray-600 mx-auto md:ml-auto">
                     Already have an account?{" "}
                     <Link href="/login" passHref>
-                      <button className="text-teal-600 font-semibold hover:underline cursor-pointer">
+                      <button className="text-primary font-semibold hover:underline cursor-pointer">
                         Sign in
                       </button>
                     </Link>
@@ -355,7 +355,7 @@ export default function RegisterPage() {
                   onClick={() => setUseEmail(true)}
                   className={`flex-1 py-2 px-3 rounded-md text-xs font-medium transition-all ${
                     useEmail
-                      ? "bg-white shadow-sm text-teal-600"
+                      ? "bg-white shadow-sm text-primary"
                       : "text-gray-600 hover:text-gray-900"
                   }`}
                 >
@@ -369,7 +369,7 @@ export default function RegisterPage() {
                   onClick={() => setUseEmail(false)}
                   className={`flex-1 py-2 px-3 rounded-md text-xs font-medium transition-all ${
                     !useEmail
-                      ? "bg-white shadow-sm text-teal-600"
+                      ? "bg-white shadow-sm text-primary"
                       : "text-gray-600 hover:text-gray-900"
                   }`}
                 >
@@ -395,7 +395,7 @@ export default function RegisterPage() {
                         placeholder="John"
                         value={formData.firstName}
                         onChange={handleInputChange}
-                        className="w-full px-0 py-2 text-sm border-0 border-b-2 border-gray-300 focus:border-teal-600 focus:ring-0 outline-none transition-colors bg-transparent"
+                        className="w-full px-0 py-2 text-sm border-0 border-b-2 border-gray-300 focus:border-primary focus:ring-0 outline-none transition-colors bg-transparent"
                         required
                       />
                     </div>
@@ -409,7 +409,7 @@ export default function RegisterPage() {
                         placeholder="Doe"
                         value={formData.lastName}
                         onChange={handleInputChange}
-                        className="w-full px-0 py-2 text-sm border-0 border-b-2 border-gray-300 focus:border-teal-600 focus:ring-0 outline-none transition-colors bg-transparent"
+                        className="w-full px-0 py-2 text-sm border-0 border-b-2 border-gray-300 focus:border-primary focus:ring-0 outline-none transition-colors bg-transparent"
                         required
                       />
                     </div>
@@ -427,7 +427,7 @@ export default function RegisterPage() {
                         placeholder="john.doe@example.com"
                         value={formData.email}
                         onChange={handleInputChange}
-                        className="w-full px-0 py-2 text-sm border-0 border-b-2 border-gray-300 focus:border-teal-600 focus:ring-0 outline-none transition-colors bg-transparent"
+                        className="w-full px-0 py-2 text-sm border-0 border-b-2 border-gray-300 focus:border-primary focus:ring-0 outline-none transition-colors bg-transparent"
                         required
                       />
                       <span className="absolute right-0 bottom-2 text-gray-400 text-xs">
@@ -455,7 +455,7 @@ export default function RegisterPage() {
                       placeholder="Confirm password"
                       value={formData.confirmPassword}
                       onChange={handleInputChange}
-                      className="w-full px-0 py-2 text-sm border-0 border-b-2 border-gray-300 focus:border-teal-600 focus:ring-0 outline-none transition-colors bg-transparent"
+                      className="w-full px-0 py-2 text-sm border-0 border-b-2 border-gray-300 focus:border-primary focus:ring-0 outline-none transition-colors bg-transparent"
                       required
                     />
                   </div>
@@ -465,16 +465,16 @@ export default function RegisterPage() {
                     <input
                       type="checkbox"
                       id="terms"
-                      className="w-3 h-3 text-teal-600 border-gray-300 rounded focus:ring-teal-500"
+                      className="w-3 h-3 text-primary border-gray-300 rounded focus:ring-primary"
                       required
                     />
                     <label htmlFor="terms" className="ml-1 text-xs text-gray-700">
                       I agree to the{" "}
-                      <a href="#" className="text-teal-600 hover:underline">
+                      <a href="#" className="text-primary hover:underline">
                         Terms of Service
                       </a>{" "}
                       and{" "}
-                      <a href="#" className="text-teal-600 hover:underline">
+                      <a href="#" className="text-primary hover:underline">
                         Privacy Policy
                       </a>
                     </label>
@@ -484,7 +484,7 @@ export default function RegisterPage() {
                   <button
                     type="submit"
                     disabled={isRegistering}
-                    className="w-full bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white text-sm font-semibold py-2.5 rounded-lg transition-all duration-200 disabled:opacity-50 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg hover:shadow-xl mt-3 flex items-center justify-center gap-2"
+                    className="w-full bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary-hover text-white text-sm font-semibold py-2.5 rounded-lg transition-all duration-200 disabled:opacity-50 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg hover:shadow-xl mt-3 flex items-center justify-center gap-2"
                   >
                     {isRegistering ? (
                       <>
@@ -513,7 +513,7 @@ export default function RegisterPage() {
                         placeholder="John"
                         value={formData.firstName}
                         onChange={handleInputChange}
-                        className="w-full px-0 py-2 text-sm border-0 border-b-2 border-gray-300 focus:border-teal-600 focus:ring-0 outline-none transition-colors bg-transparent"
+                        className="w-full px-0 py-2 text-sm border-0 border-b-2 border-gray-300 focus:border-primary focus:ring-0 outline-none transition-colors bg-transparent"
                         required
                       />
                     </div>
@@ -527,7 +527,7 @@ export default function RegisterPage() {
                         placeholder="Doe"
                         value={formData.lastName}
                         onChange={handleInputChange}
-                        className="w-full px-0 py-2 text-sm border-0 border-b-2 border-gray-300 focus:border-teal-600 focus:ring-0 outline-none transition-colors bg-transparent"
+                        className="w-full px-0 py-2 text-sm border-0 border-b-2 border-gray-300 focus:border-primary focus:ring-0 outline-none transition-colors bg-transparent"
                         required
                       />
                     </div>
@@ -538,7 +538,7 @@ export default function RegisterPage() {
                     <label className="block text-xs font-medium text-gray-700 mb-1">
                       Phone Number
                     </label>
-                    <div className="flex items-end border-b-2 border-gray-300 focus-within:border-teal-600 transition-colors">
+                    <div className="flex items-end border-b-2 border-gray-300 focus-within:border-primary transition-colors">
                       <span className="text-xs text-gray-600 pb-2 pr-2">
                         🇧🇩 +880
                       </span>
@@ -573,7 +573,7 @@ export default function RegisterPage() {
                       placeholder="Confirm password"
                       value={formData.confirmPassword}
                       onChange={handleInputChange}
-                      className="w-full px-0 py-2 text-sm border-0 border-b-2 border-gray-300 focus:border-teal-600 focus:ring-0 outline-none transition-colors bg-transparent"
+                      className="w-full px-0 py-2 text-sm border-0 border-b-2 border-gray-300 focus:border-primary focus:ring-0 outline-none transition-colors bg-transparent"
                       required
                     />
                   </div>
@@ -583,16 +583,16 @@ export default function RegisterPage() {
                     <input
                       type="checkbox"
                       id="terms-phone"
-                      className="w-3 h-3 text-teal-600 border-gray-300 rounded focus:ring-teal-500"
+                      className="w-3 h-3 text-primary border-gray-300 rounded focus:ring-primary"
                       required
                     />
                     <label htmlFor="terms-phone" className="ml-1 text-xs text-gray-700">
                       I agree to the{" "}
-                      <a href="#" className="text-teal-600 hover:underline">
+                      <a href="#" className="text-primary hover:underline">
                         Terms of Service
                       </a>{" "}
                       and{" "}
-                      <a href="#" className="text-teal-600 hover:underline">
+                      <a href="#" className="text-primary hover:underline">
                         Privacy Policy
                       </a>
                     </label>
@@ -602,7 +602,7 @@ export default function RegisterPage() {
                   <button
                     onClick={handleSendOtp}
                     disabled={isRegistering}
-                    className="w-full bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white text-sm font-semibold py-2.5 rounded-lg transition-all duration-200 disabled:opacity-50 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg hover:shadow-xl mt-3 flex items-center justify-center gap-2"
+                    className="w-full bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary-hover text-white text-sm font-semibold py-2.5 rounded-lg transition-all duration-200 disabled:opacity-50 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg hover:shadow-xl mt-3 flex items-center justify-center gap-2"
                   >
                     {isRegistering ? (
                       <>
@@ -651,7 +651,7 @@ function PasswordField({
           placeholder={placeholder}
           value={value}
           onChange={onChange}
-          className="w-full px-0 py-2 pr-6 text-sm border-0 border-b-2 border-gray-300 focus:border-teal-600 focus:ring-0 outline-none transition-colors bg-transparent"
+          className="w-full px-0 py-2 pr-6 text-sm border-0 border-b-2 border-gray-300 focus:border-primary focus:ring-0 outline-none transition-colors bg-transparent"
         />
         <button
           type="button"

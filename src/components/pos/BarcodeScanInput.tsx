@@ -101,7 +101,7 @@ export default function BarcodeScanInput({
         }}
         placeholder={placeholder}
         autoComplete="off"
-        className="w-full rounded-xl border-2 border-slate-200 bg-white py-3 pl-9 pr-3 text-sm font-medium text-slate-900 placeholder-slate-400 focus:border-teal-500 focus:outline-none"
+        className="w-full rounded-xl border-2 border-slate-200 bg-white py-3 pl-9 pr-3 text-sm font-medium text-slate-900 placeholder-slate-400 focus:border-primary focus:outline-none"
       />
     </div>
   );

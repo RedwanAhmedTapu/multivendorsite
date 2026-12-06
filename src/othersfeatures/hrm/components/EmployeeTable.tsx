@@ -32,7 +32,7 @@ import { PermissionEditorModal } from "./PermissionEditorModal";
 import { toast } from "sonner";
 
 const inputCls =
-  "w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-indigo-500";
+  "w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:ring-primary";
 
 export function EmployeeTable({ scope }: { scope: "admin" | "vendor" }) {
   const router = useRouter();
@@ -71,7 +71,7 @@ export function EmployeeTable({ scope }: { scope: "admin" | "vendor" }) {
 
   return (
     <SectionCard
-      icon={<Users size={16} className="text-indigo-600" />}
+      icon={<Users size={16} className="text-primary" />}
       title="Employee directory"
       subtitle={scope === "admin" ? "Platform staff" : "Your store's staff"}
       noBodyPadding
@@ -136,7 +136,7 @@ export function EmployeeTable({ scope }: { scope: "admin" | "vendor" }) {
                 <td className="px-3 py-3">
                   <div className="flex items-center gap-2.5">
                     <div
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-indigo-600"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-primary"
                       style={{ background: "#EEF3FB" }}
                     >
                       {emp.fullName.slice(0, 1).toUpperCase()}
@@ -153,7 +153,7 @@ export function EmployeeTable({ scope }: { scope: "admin" | "vendor" }) {
                 <td className="px-3 py-3 text-gray-600">{emp.employmentType}</td>
                 <td className="px-3 py-3"><EmployeeStatusBadge status={emp.status} /></td>
                 <td className="px-3 py-3 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-                  <button className="mr-3 text-xs text-indigo-600 hover:underline" onClick={() => view360(emp.id)}>
+                  <button className="mr-3 text-xs text-primary hover:underline" onClick={() => view360(emp.id)}>
                     View
                   </button>
                   <button className="mr-3 text-xs text-gray-500 hover:underline" onClick={() => setProfileDrawerId(emp.id)}>

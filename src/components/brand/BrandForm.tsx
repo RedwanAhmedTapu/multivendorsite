@@ -77,8 +77,8 @@ const LINK_PLATFORMS: {
     label: "Website",
     placeholder: "https://yourbrand.com",
     icon: <Globe size={15} />,
-    iconBg: "#EFF6FF",
-    iconColor: "#1D4ED8",
+    iconBg: "#EAF5FF",
+    iconColor: "#1682D4",
   },
   {
     key: "facebook",
@@ -342,7 +342,7 @@ function BrandNameSelector({
                       width: "100%",
                       padding: "9px 12px",
                       textAlign: "left",
-                      background: active ? "#EFF6FF" : "none",
+                      background: active ? "#EAF5FF" : "none",
                       border: "none",
                       borderBottom: i < entries.length - 1 ? "1px solid #F0F4FA" : "none",
                       cursor: "pointer",
@@ -362,7 +362,7 @@ function BrandNameSelector({
                     <span style={{ fontSize: 12.5, fontWeight: 600, color: "#0D1B2E" }}>
                       {entry.name}
                     </span>
-                    {active && <Check size={13} color="#1D4ED8" />}
+                    {active && <Check size={13} color="#1682D4" />}
                   </button>
                 );
               })}
@@ -387,7 +387,7 @@ function BrandNameSelector({
                 gap: 8,
               }}
             >
-              <Sparkles size={13} color="#D97706" />
+              <Sparkles size={13} color="#E9A23B" />
               <span style={{ fontSize: 12, color: "#92400E" }}>
                 Use "<strong>{value.trim()}</strong>" as a new brand name
               </span>
@@ -528,7 +528,7 @@ export default function BrandForm({
         icon={
           <Building2
             size={15}
-            color={errors.name ? "#DC2626" : "#1D4ED8"}
+            color={errors.name ? "#DC5252" : "#1682D4"}
           />
         }
         title="Brand Identity"
@@ -563,7 +563,7 @@ export default function BrandForm({
         icon={
           <ShieldCheck
             size={15}
-            color={errors.relationship ? "#DC2626" : "#7C3AED"}
+            color={errors.relationship ? "#DC5252" : "#7C3AED"}
           />
         }
         title="Relationship with the Brand"
@@ -595,7 +595,7 @@ export default function BrandForm({
           <CalendarDays
             size={15}
             color={
-              errors.startDate || errors.endDate ? "#DC2626" : "#0891B2"
+              errors.startDate || errors.endDate ? "#DC5252" : "#0891B2"
             }
           />
         }
@@ -667,7 +667,7 @@ export default function BrandForm({
         icon={
           <ShieldCheck
             size={15}
-            color={errors.document ? "#DC2626" : "#16A34A"}
+            color={errors.document ? "#DC5252" : "#16A34A"}
           />
         }
         title="Brand Authentication"
@@ -696,7 +696,7 @@ export default function BrandForm({
 
       {/* ── Links ── */}
       <SectionCard
-        icon={<Link2 size={15} color="#D97706" />}
+        icon={<Link2 size={15} color="#E9A23B" />}
         title="Brand Links"
         subtitle="Add your website and social profiles so buyers can verify your brand"
         badge="optional"
@@ -787,7 +787,7 @@ export default function BrandForm({
             border: "none",
             background: isSubmitting
               ? "#CBD5E1"
-              : "linear-gradient(135deg,#1D4ED8,#0891B2)",
+              : "linear-gradient(135deg,#1682D4,#0891B2)",
             color: "#fff",
             fontSize: 13,
             fontWeight: 700,

@@ -1,6 +1,11 @@
 // components/cart/AddressForm.tsx
-import React, { useState, useEffect } from 'react';
-import { ChevronDown, Loader2 } from 'lucide-react';
+//
+// Add-address form for the checkout AddressModal. Theme-token styled so it
+// follows the active palette. Location selection is a three-level cascade —
+// Division → District → Thana/Upazila — backed by the existing hierarchical
+// locationApi queries; picking a higher level resets the levels below it.
+import React, { useState } from 'react';
+import { Check, Loader2, MapPin } from 'lucide-react';
 import {
   useCreateAddressMutation,
   AddressType,
@@ -17,6 +22,11 @@ interface AddressFormProps {
   onCancel: () => void;
 }
 
+const inputCls = (hasError?: string) =>
+  `w-full rounded-lg border bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus:outline-none focus:ring-2 focus:ring-primary ${
+    hasError ? 'border-destructive' : 'border-border focus:border-primary'
+  }`;
+
 const AddressForm: React.FC<AddressFormProps> = ({ onSuccess, onCancel }) => {
   const [formData, setFormData] = useState({
     fullName: '',
@@ -24,26 +34,25 @@ const AddressForm: React.FC<AddressFormProps> = ({ onSuccess, onCancel }) => {
     addressLine1: '',
     addressLine2: '',
     landmark: '',
-    addressType: 'HOME' as 'HOME' | 'WORK' | 'OTHER',
+    addressType: AddressType.HOME,
     isDefault: false,
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
-  
-  // Location selection state
+
+  // Location selection state — thana is the leaf stored as locationId.
   const [selectedDivisionId, setSelectedDivisionId] = useState('');
   const [selectedDistrictId, setSelectedDistrictId] = useState('');
   const [selectedThanaId, setSelectedThanaId] = useState('');
-  const [isLocationDropdownOpen, setIsLocationDropdownOpen] = useState(false);
 
-  // RTK Query hooks
+  // RTK Query hooks — same hierarchical endpoints the old dropdown used.
   const [createAddress, { isLoading: isSaving }] = useCreateAddressMutation();
-  
+
   const { data: divisionsData, isLoading: divisionsLoading } = useGetDivisionsQuery();
-  const { data: districtsData } = useGetDistrictsQuery(selectedDivisionId, {
+  const { data: districtsData, isLoading: districtsLoading } = useGetDistrictsQuery(selectedDivisionId, {
     skip: !selectedDivisionId,
   });
-  const { data: thanasData } = useGetThanasQuery(selectedDistrictId, {
+  const { data: thanasData, isLoading: thanasLoading } = useGetThanasQuery(selectedDistrictId, {
     skip: !selectedDistrictId,
   });
 
@@ -51,58 +60,56 @@ const AddressForm: React.FC<AddressFormProps> = ({ onSuccess, onCancel }) => {
   const districts: Location[] = districtsData?.data || [];
   const thanas: Location[] = thanasData?.data || [];
 
-  const getLocationDisplay = () => {
-    const parts: string[] = [];
-    
-    if (selectedThanaId) {
-      const thana = thanas.find(t => t.id === selectedThanaId);
-      if (thana) parts.push(thana.name);
-    }
-    
-    if (selectedDistrictId) {
-      const district = districts.find(d => d.id === selectedDistrictId);
-      if (district) parts.push(district.name);
-    }
-    
-    if (selectedDivisionId) {
-      const division = divisions.find(d => d.id === selectedDivisionId);
-      if (division) parts.push(division.name);
-    }
-    
-    return parts.length > 0 ? parts.join(' / ') : 'Select District, Zone, Area';
+  const clearLocationError = () => {
+    setErrors((prev) => {
+      if (!prev.locationId) return prev;
+      const next = { ...prev };
+      delete next.locationId;
+      return next;
+    });
   };
 
-  const handleLocationSelect = (divisionId: string, districtId: string, thanaId: string) => {
-    setSelectedDivisionId(divisionId);
-    setSelectedDistrictId(districtId);
-    setSelectedThanaId(thanaId);
-    setIsLocationDropdownOpen(false);
-    
-    // Clear location error if exists
-    if (errors.locationId) {
-      setErrors(prev => {
-        const newErrors = { ...prev };
-        delete newErrors.locationId;
-        return newErrors;
-      });
-    }
+  const selectDivision = (id: string) => {
+    setSelectedDivisionId((prev) => (prev === id ? '' : id));
+    setSelectedDistrictId('');
+    setSelectedThanaId('');
+    clearLocationError();
   };
+
+  const selectDistrict = (id: string) => {
+    setSelectedDistrictId((prev) => (prev === id ? '' : id));
+    setSelectedThanaId('');
+    clearLocationError();
+  };
+
+  const selectThana = (id: string) => {
+    setSelectedThanaId(id);
+    clearLocationError();
+  };
+
+  const selectedPath = [
+    thanas.find((t) => t.id === selectedThanaId)?.name,
+    districts.find((d) => d.id === selectedDistrictId)?.name,
+    divisions.find((d) => d.id === selectedDivisionId)?.name,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
 
     if (!formData.fullName) newErrors.fullName = 'Name is required';
     if (formData.fullName.length < 2) newErrors.fullName = 'Name must be at least 2 characters';
-    
+
     if (!formData.phone) newErrors.phone = 'Phone number is required';
     if (!/^[\+]?[(]?[0-9]{1,4}[)]?[-\s\.]?[(]?[0-9]{1,4}[)]?[-\s\.]?[0-9]{1,9}$/.test(formData.phone)) {
       newErrors.phone = 'Invalid phone number format';
     }
-    
+
     if (!formData.addressLine1) newErrors.addressLine1 = 'Address is required';
     if (formData.addressLine1.length < 5) newErrors.addressLine1 = 'Address must be at least 5 characters';
-    
-    if (!selectedThanaId) newErrors.locationId = 'Please select complete location (District/Zone/Area)';
+
+    if (!selectedThanaId) newErrors.locationId = 'Please select Division, District and Thana/Upazila';
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -119,7 +126,6 @@ const AddressForm: React.FC<AddressFormProps> = ({ onSuccess, onCancel }) => {
       [name]: type === 'checkbox' ? checked : value,
     }));
 
-    // Clear error for this field
     if (errors[name]) {
       setErrors(prev => {
         const newErrors = { ...prev };
@@ -154,242 +160,259 @@ const AddressForm: React.FC<AddressFormProps> = ({ onSuccess, onCancel }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      {/* Contact Name */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Contact Name <span className="text-red-500">*</span>
-        </label>
-        <input
-          type="text"
-          name="fullName"
-          value={formData.fullName}
-          onChange={handleChange}
-          className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 ${
-            errors.fullName ? 'border-red-500' : 'border-gray-300'
-          }`}
-          placeholder="Enter full name"
-        />
-        {errors.fullName && (
-          <p className="text-red-500 text-sm mt-1">{errors.fullName}</p>
-        )}
-      </div>
-
-      {/* Mobile Number */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Mobile Number <span className="text-red-500">*</span>
-        </label>
-        <div className="flex gap-2">
-          <div className="flex items-center border border-gray-300 rounded-lg px-3 py-2 bg-gray-50">
-            <span className="text-gray-700">+880</span>
-          </div>
+    <form onSubmit={handleSubmit} className="mx-auto max-w-3xl space-y-4">
+      <div className="grid gap-4 sm:grid-cols-2">
+        {/* Contact Name */}
+        <div>
+          <label htmlFor="af-fullName" className="mb-1 block text-sm font-medium text-foreground">
+            Contact name <span className="text-destructive">*</span>
+          </label>
           <input
-            type="tel"
-            name="phone"
-            value={formData.phone}
+            id="af-fullName"
+            type="text"
+            name="fullName"
+            value={formData.fullName}
             onChange={handleChange}
-            className={`flex-1 px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 ${
-              errors.phone ? 'border-red-500' : 'border-gray-300'
-            }`}
-            placeholder="1234567890"
+            className={inputCls(errors.fullName)}
+            placeholder="Enter full name"
           />
-        </div>
-        {errors.phone && (
-          <p className="text-red-500 text-sm mt-1">{errors.phone}</p>
-        )}
-      </div>
-
-      {/* Location Selection */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Choose My Location <span className="text-red-500">*</span>
-        </label>
-        <div className="relative">
-          <button
-            type="button"
-            onClick={() => setIsLocationDropdownOpen(!isLocationDropdownOpen)}
-            className={`w-full px-3 py-2 border rounded-lg text-left focus:outline-none focus:ring-2 focus:ring-teal-500 flex items-center justify-between cursor-pointer ${
-              errors.locationId ? 'border-red-500' : 'border-gray-300'
-            }`}
-          >
-            <span className={selectedThanaId ? 'text-gray-900' : 'text-gray-500'}>
-              {getLocationDisplay()}
-            </span>
-            <ChevronDown className={`w-5 h-5 text-gray-400 transition-transform ${
-              isLocationDropdownOpen ? 'rotate-180' : ''
-            }`} />
-          </button>
-
-          {isLocationDropdownOpen && (
-            <div className="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-96 overflow-y-auto">
-              {divisionsLoading ? (
-                <div className="p-8 text-center">
-                  <Loader2 className="w-6 h-6 animate-spin text-teal-600 mx-auto" />
-                </div>
-              ) : (
-                <div>
-                  {divisions.map((division) => (
-                    <div key={division.id}>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (selectedDivisionId === division.id) {
-                            setSelectedDivisionId('');
-                            setSelectedDistrictId('');
-                          } else {
-                            setSelectedDivisionId(division.id);
-                            setSelectedDistrictId('');
-                          }
-                        }}
-                        className="w-full px-4 py-3 text-left hover:bg-gray-100 font-medium text-gray-700 border-b border-gray-200 cursor-pointer"
-                      >
-                        {division.name}
-                      </button>
-                      
-                      {selectedDivisionId === division.id && districts.map((district) => (
-                        <div key={district.id} className="bg-gray-50">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (selectedDistrictId === district.id) {
-                                setSelectedDistrictId('');
-                              } else {
-                                setSelectedDistrictId(district.id);
-                              }
-                            }}
-                            className="w-full px-8 py-2 text-left hover:bg-gray-200 text-gray-700 text-sm border-b border-gray-200 cursor-pointer"
-                          >
-                            {district.name}
-                          </button>
-                          
-                          {selectedDistrictId === district.id && thanas.map((thana) => (
-                            <button
-                              key={thana.id}
-                              type="button"
-                              onClick={() => handleLocationSelect(division.id, district.id, thana.id)}
-                              className="w-full px-12 py-2 text-left hover:bg-teal-50 text-gray-600 text-sm cursor-pointer"
-                            >
-                              {thana.name}
-                            </button>
-                          ))}
-                        </div>
-                      ))}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+          {errors.fullName && (
+            <p className="mt-1 text-sm text-destructive">{errors.fullName}</p>
           )}
         </div>
-        {errors.locationId && (
-          <p className="text-red-500 text-sm mt-1">{errors.locationId}</p>
+
+        {/* Mobile Number */}
+        <div>
+          <label htmlFor="af-phone" className="mb-1 block text-sm font-medium text-foreground">
+            Mobile number <span className="text-destructive">*</span>
+          </label>
+          <div className="flex gap-2">
+            <div className="flex items-center rounded-lg border border-border bg-muted px-3 py-2 text-sm text-muted-foreground">
+              +880
+            </div>
+            <input
+              id="af-phone"
+              type="tel"
+              name="phone"
+              value={formData.phone}
+              onChange={handleChange}
+              className={`flex-1 ${inputCls(errors.phone)}`}
+              placeholder="1234567890"
+            />
+          </div>
+          {errors.phone && (
+            <p className="mt-1 text-sm text-destructive">{errors.phone}</p>
+          )}
+        </div>
+      </div>
+
+      {/* Location Selection — Division → District → Thana/Upazila */}
+      <div>
+        <span className="mb-1 block text-sm font-medium text-foreground">
+          Choose my location <span className="text-destructive">*</span>
+        </span>
+        <div className="grid gap-2 sm:grid-cols-3" role="group" aria-label="Location selection">
+          <LocationColumn
+            title="Division"
+            items={divisions}
+            selectedId={selectedDivisionId}
+            onSelect={selectDivision}
+            loading={divisionsLoading}
+            disabled={false}
+            disabledHint={null}
+          />
+          <LocationColumn
+            title="District"
+            items={districts}
+            selectedId={selectedDistrictId}
+            onSelect={selectDistrict}
+            loading={districtsLoading}
+            disabled={!selectedDivisionId}
+            disabledHint="Select a division first"
+          />
+          <LocationColumn
+            title="Thana / Upazila"
+            items={thanas}
+            selectedId={selectedThanaId}
+            onSelect={selectThana}
+            loading={thanasLoading}
+            disabled={!selectedDistrictId}
+            disabledHint="Select a district first"
+          />
+        </div>
+        {selectedPath && (
+          <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-primary">
+            <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+            {selectedPath}
+          </p>
         )}
-        <p className="text-gray-500 text-xs mt-1">
-          If above address is incomplete please enter house no, road name and area name
+        {errors.locationId && (
+          <p className="mt-1 text-sm text-destructive">{errors.locationId}</p>
+        )}
+        <p className="mt-1 text-xs text-muted-foreground">
+          If the location above is incomplete, please enter house no, road name and area name below.
         </p>
       </div>
 
       {/* Street/House/Apartment */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Street, House/Apartment/Unit <span className="text-red-500">*</span>
+        <label htmlFor="af-addressLine1" className="mb-1 block text-sm font-medium text-foreground">
+          Street, house/apartment/unit <span className="text-destructive">*</span>
         </label>
         <textarea
+          id="af-addressLine1"
           name="addressLine1"
           value={formData.addressLine1}
           onChange={handleChange}
           rows={2}
-          className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 ${
-            errors.addressLine1 ? 'border-red-500' : 'border-gray-300'
-          }`}
-          placeholder="House no, Building name, Street name"
+          className={inputCls(errors.addressLine1)}
+          placeholder="House no, building name, street name"
         />
         {errors.addressLine1 && (
-          <p className="text-red-500 text-sm mt-1">{errors.addressLine1}</p>
+          <p className="mt-1 text-sm text-destructive">{errors.addressLine1}</p>
         )}
       </div>
 
-      {/* Landmark */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Landmark
-        </label>
-        <input
-          type="text"
-          name="landmark"
-          value={formData.landmark}
-          onChange={handleChange}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
-          placeholder="e.g. nearby landmarks or direction"
-        />
-      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {/* Landmark */}
+        <div>
+          <label htmlFor="af-landmark" className="mb-1 block text-sm font-medium text-foreground">
+            Landmark
+          </label>
+          <input
+            id="af-landmark"
+            type="text"
+            name="landmark"
+            value={formData.landmark}
+            onChange={handleChange}
+            className={inputCls()}
+            placeholder="e.g. nearby landmarks or direction"
+          />
+        </div>
 
-      {/* Address Category */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
-          Address Category
-        </label>
-        <div className="flex gap-3">
-          {['HOME', 'WORK', 'OTHER'].map((type) => (
-            <button
-              key={type}
-              type="button"
-              onClick={() => setFormData(prev => ({ ...prev, addressType: type as any }))}
-              className={`flex-1 px-4 py-2 border rounded-lg font-medium transition-all cursor-pointer ${
-                formData.addressType === type
-                  ? 'border-pink-500 bg-pink-50 text-pink-700'
-                  : 'border-gray-300 text-gray-700 hover:border-gray-400'
-              }`}
-            >
-              {type}
-            </button>
-          ))}
+        {/* Address Category */}
+        <div>
+          <span className="mb-1 block text-sm font-medium text-foreground">Address category</span>
+          <div className="flex gap-2">
+            {[AddressType.HOME, AddressType.WORK, AddressType.OTHER].map((type) => (
+              <button
+                key={type}
+                type="button"
+                onClick={() => setFormData(prev => ({ ...prev, addressType: type }))}
+                className={`flex-1 cursor-pointer rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
+                  formData.addressType === type
+                    ? 'border-primary bg-primary-tint text-primary'
+                    : 'border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground'
+                }`}
+              >
+                {type}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
       {/* Default Delivery Address */}
-      <div className="flex items-center">
+      <label className="flex cursor-pointer items-center gap-2.5">
         <input
           type="checkbox"
           name="isDefault"
           checked={formData.isDefault}
           onChange={handleChange}
-          className="w-4 h-4 text-teal-600 border-gray-300 rounded focus:ring-teal-500 cursor-pointer"
-          id="isDefault"
+          className="h-4 w-4 cursor-pointer rounded border-border accent-primary"
+          id="af-isDefault"
         />
-        <label htmlFor="isDefault" className="ml-2 text-sm text-gray-700 cursor-pointer">
-          Set as default delivery address
-        </label>
-      </div>
+        <span className="text-sm text-foreground">Set as default delivery address</span>
+      </label>
 
       {/* Submit Error */}
       {errors.submit && (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-          <p className="text-red-700 text-sm">{errors.submit}</p>
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-3">
+          <p className="text-sm text-destructive">{errors.submit}</p>
         </div>
       )}
 
       {/* Action Buttons */}
-      <div className="flex gap-3 pt-4">
+      <div className="flex gap-3 pt-2">
         <button
           type="button"
           onClick={onCancel}
-          className="flex-1 px-4 py-3 border border-gray-300 rounded-lg font-medium text-gray-700 hover:bg-gray-50 transition-all cursor-pointer"
+          className="flex-1 cursor-pointer rounded-full border border-border bg-card px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={isSaving}
-          className="flex-1 px-4 py-3 bg-gradient-to-r from-pink-500 to-purple-600 text-white rounded-lg font-semibold hover:from-pink-600 hover:to-purple-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-2"
+          className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
         >
-          {isSaving && <Loader2 className="w-4 h-4 animate-spin" />}
-          {isSaving ? 'Saving...' : 'Save'}
+          {isSaving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+          {isSaving ? 'Saving…' : 'Save address'}
         </button>
       </div>
     </form>
   );
 };
+
+/* One column of the cascading location selector. */
+function LocationColumn({
+  title,
+  items,
+  selectedId,
+  onSelect,
+  loading,
+  disabled,
+  disabledHint,
+}: {
+  title: string;
+  items: Location[];
+  selectedId: string;
+  onSelect: (id: string) => void;
+  loading: boolean;
+  disabled: boolean;
+  disabledHint: string | null;
+}) {
+  return (
+    <div className={`flex min-w-0 flex-col rounded-xl border border-border bg-card ${disabled ? 'opacity-60' : ''}`}>
+      <p className="border-b border-border bg-muted/50 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+        {title}
+      </p>
+      <div className="max-h-44 min-h-32 flex-1 overflow-y-auto overscroll-contain">
+        {disabled ? (
+          <p className="px-3 py-6 text-center text-xs text-muted-foreground">{disabledHint}</p>
+        ) : loading ? (
+          <div className="flex justify-center py-8">
+            <Loader2 className="h-5 w-5 animate-spin text-primary" aria-label={`Loading ${title}`} />
+          </div>
+        ) : items.length === 0 ? (
+          <p className="px-3 py-6 text-center text-xs text-muted-foreground">No options</p>
+        ) : (
+          <ul>
+            {items.map((item) => {
+              const selected = item.id === selectedId;
+              return (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    onClick={() => onSelect(item.id)}
+                    aria-pressed={selected}
+                    className={`flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-2 text-left text-sm transition-colors ${
+                      selected
+                        ? 'bg-primary-tint font-semibold text-primary'
+                        : 'text-foreground hover:bg-muted'
+                    }`}
+                  >
+                    <span className="truncate">{item.name}</span>
+                    {selected && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export default AddressForm;

@@ -65,7 +65,7 @@ export default function BlogAdminPanel() {
                   fontWeight: 700,
                   whiteSpace: "nowrap",
                   fontFamily: "inherit",
-                  background: active ? "linear-gradient(135deg,#1D4ED8,#7C3AED)" : "transparent",
+                  background: active ? "linear-gradient(135deg,#1682D4,#7C3AED)" : "transparent",
                   color: active ? "#fff" : "#64748B",
                   transition: "all 0.15s ease",
                 }}

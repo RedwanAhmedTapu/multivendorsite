@@ -22,9 +22,9 @@ const PILL = (active: boolean): React.CSSProperties => ({
   fontWeight: 700,
   padding: "6px 13px",
   borderRadius: 20,
-  border: `1.5px solid ${active ? "#1D4ED8" : "#E5EAF2"}`,
+  border: `1.5px solid ${active ? "#1682D4" : "#E5EAF2"}`,
   background: active ? "#EEF3FB" : "#fff",
-  color: active ? "#1D4ED8" : "#3D5068",
+  color: active ? "#1682D4" : "#3D5068",
   cursor: "pointer",
   fontFamily: "inherit",
 });
@@ -73,7 +73,7 @@ const CHIP: Record<ProgrammeStatus, { bg: string; fg: string }> = {
   DRAFT: { bg: "#FAFBFD", fg: "#7A90AB" },
   PUBLISHED: { bg: "#F0F9F0", fg: "#16A34A" },
   ENDED: { bg: "#F1F5F9", fg: "#64748B" },
-  CANCELLED: { bg: "#FEF2F2", fg: "#DC2626" },
+  CANCELLED: { bg: "#FEF2F2", fg: "#DC5252" },
 };
 
 function Chip({ status, pending }: { status: ProgrammeStatus; pending: number }) {

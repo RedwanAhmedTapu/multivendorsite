@@ -14,6 +14,7 @@ import {
 } from "@/lib/api-utils";
 import type { ProductCollectionSettings, ProductSource } from "@/lib/homepage-config/core";
 import type { Product as ProductType } from "@/types/product";
+import type { ContainerWidth, SectionSpacing } from "@/lib/storefront-theme/model";
 import ProductSection from "./ProductSection";
 
 const FETCHERS: Record<ProductSource, (limit?: number) => Promise<{ data?: ProductType[] } | undefined>> = {
@@ -25,7 +26,15 @@ const FETCHERS: Record<ProductSource, (limit?: number) => Promise<{ data?: Produ
   discounted: getDiscountedProductsServer,
 };
 
-export default async function ProductCollectionSection({ settings }: { settings: ProductCollectionSettings }) {
+export default async function ProductCollectionSection({
+  settings,
+  containerWidth,
+  spacing,
+}: {
+  settings: ProductCollectionSettings;
+  containerWidth?: ContainerWidth;
+  spacing?: SectionSpacing;
+}) {
   const response = await FETCHERS[settings.source](settings.limit);
   const products = Array.isArray(response?.data) ? response.data : [];
 
@@ -36,6 +45,8 @@ export default async function ProductCollectionSection({ settings }: { settings:
       showSeeAll={settings.showSeeAll}
       columns={settings.columns}
       products={products}
+      containerWidth={containerWidth}
+      spacing={spacing}
     />
   );
 }

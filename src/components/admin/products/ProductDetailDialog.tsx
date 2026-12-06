@@ -644,7 +644,7 @@ export function ProductDetailDialog({ product, open, onOpenChange }: ProductDeta
             </Tabs>
 
             {/* Timestamps & Admin Info */}
-            <div className="bg-gradient-to-r from-indigo-50 to-purple-50 border border-gray-200 rounded-xl p-5 shadow-sm">
+            <div className="bg-gradient-to-r from-primary-tint to-purple-50 border border-gray-200 rounded-xl p-5 shadow-sm">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                 <div className="flex items-start gap-3">
                   <div className="p-2 bg-blue-100 rounded-lg">

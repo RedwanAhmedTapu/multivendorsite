@@ -109,14 +109,14 @@ const T = {
   rowBorder: '#F0F4FA',
   rowHover: '#F7F9FC',
 
-  gradient: 'linear-gradient(135deg,#1D4ED8,#7C3AED)',
-  gradientHover: 'linear-gradient(135deg,#2563EB,#8B5CF6)',
+  gradient: 'linear-gradient(135deg,#1682D4,#7C3AED)',
+  gradientHover: 'linear-gradient(135deg,#2997E8,#8B5CF6)',
 
-  blue: '#1D4ED8',
-  blueBg: '#EFF6FF',
+  blue: '#1682D4',
+  blueBg: '#EAF5FF',
   blueBorder: '#BFDBFE',
 
-  green: '#059669',
+  green: '#12805A',
   greenText: '#15803D',
   greenBg: '#F0FDF4',
   greenBorder: '#BBF7D0',
@@ -127,7 +127,7 @@ const T = {
   amberBg: '#FEF3C7',
   amberBorder: '#FCD34D',
 
-  red: '#DC2626',
+  red: '#DC5252',
   redBg: '#FEF2F2',
   redBorder: '#FCA5A5',
 

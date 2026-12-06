@@ -265,7 +265,7 @@ export function LoginModal({
               }}
               className={`flex-1 py-2 px-3 rounded-md text-sm font-medium transition-all ${
                 useEmail
-                  ? "bg-white shadow-sm text-teal-600"
+                  ? "bg-white shadow-sm text-primary"
                   : "text-gray-600 hover:text-gray-900"
               }`}
             >
@@ -283,7 +283,7 @@ export function LoginModal({
               }}
               className={`flex-1 py-2 px-3 rounded-md text-sm font-medium transition-all ${
                 !useEmail
-                  ? "bg-white shadow-sm text-teal-600"
+                  ? "bg-white shadow-sm text-primary"
                   : "text-gray-600 hover:text-gray-900"
               }`}
             >
@@ -324,7 +324,7 @@ export function LoginModal({
                     placeholder="john.doe@example.com"
                     value={credentials.email}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-colors"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-colors"
                     disabled={isLoading}
                     autoFocus
                   />
@@ -342,7 +342,7 @@ export function LoginModal({
                     placeholder="••••••••"
                     value={credentials.password}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-colors pr-12"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-colors pr-12"
                     disabled={isLoading}
                   />
                   <button
@@ -359,7 +359,7 @@ export function LoginModal({
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-2"
+                className="w-full bg-primary hover:bg-primary text-white font-semibold py-3 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-2"
               >
                 {isLoading ? (
                   <div className="flex items-center justify-center gap-2">
@@ -379,7 +379,7 @@ export function LoginModal({
                   Phone Number
                 </label>
                 <div className={`flex items-center border rounded-lg transition-colors ${
-                  phoneError ? 'border-red-500' : 'border-gray-300 focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500'
+                  phoneError ? 'border-red-500' : 'border-gray-300 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary'
                 }`}>
                   <span className="px-3 py-3 text-gray-600 border-r border-gray-300">
                     +880
@@ -416,7 +416,7 @@ export function LoginModal({
                     placeholder="••••••••"
                     value={credentials.password}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-colors pr-12"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-colors pr-12"
                     disabled={isLoading}
                   />
                   <button
@@ -433,7 +433,7 @@ export function LoginModal({
               <button
                 type="submit"
                 disabled={isLoading || !!phoneError}
-                className="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-2"
+                className="w-full bg-primary hover:bg-primary text-white font-semibold py-3 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-2"
               >
                 {isLoading ? (
                   <div className="flex items-center justify-center gap-2">
@@ -456,7 +456,7 @@ export function LoginModal({
                   onClose();
                   router.push("/register");
                 }}
-                className="text-teal-600 font-semibold hover:underline"
+                className="text-primary font-semibold hover:underline"
               >
                 Sign up
               </button>

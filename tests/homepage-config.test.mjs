@@ -165,7 +165,17 @@ test("revalidation scopes map only to the homepage cache tags", () => {
   assert.deepEqual(tagsForScope("config"), [HOMEPAGE_CACHE_TAGS.config]);
   assert.deepEqual(tagsForScope("layout"), [HOMEPAGE_CACHE_TAGS.layout]);
   assert.deepEqual(tagsForScope("card"), [HOMEPAGE_CACHE_TAGS.card]);
-  assert.deepEqual(tagsForScope("all"), ["homepage-config", "homepage-layout", "product-card-config"]);
+  assert.deepEqual(tagsForScope("theme"), ["storefront-theme"]);
+  // Part 4 added the global palette tag so a palette publish/apply refreshes
+  // the app immediately instead of waiting out the 5-minute revalidate window.
+  assert.deepEqual(tagsForScope("palette"), ["theme-palette"]);
+  assert.deepEqual(tagsForScope("all"), [
+    "homepage-config",
+    "homepage-layout",
+    "product-card-config",
+    "storefront-theme",
+    "theme-palette",
+  ]);
   for (const bad of [undefined, "products", "*", ["config"], { scope: "all" }]) assert.equal(tagsForScope(bad), null);
 });
 

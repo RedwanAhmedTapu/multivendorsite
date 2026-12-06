@@ -182,7 +182,7 @@ useEffect(() => {
         {/* Loading overlay */}
         {resolving && (
           <div className="absolute inset-0 z-20 bg-white/90 backdrop-blur-sm flex flex-col items-center justify-center gap-3">
-            <Loader2 className="w-6 h-6 text-indigo-500 animate-spin" />
+            <Loader2 className="w-6 h-6 text-primary animate-spin" />
             <p className="text-xs text-gray-400">Starting conversation…</p>
           </div>
         )}
@@ -330,7 +330,7 @@ function EmptyState() {
         height="48"
         viewBox="0 0 24 24"
         fill="none"
-        stroke="#c7d2fe"
+        stroke="#C9DEF2"
         strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"

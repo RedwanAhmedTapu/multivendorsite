@@ -87,6 +87,34 @@ export interface LayoutOptionsResponse {
   message?: string;
 }
 
+// Live-data header link suggestions (read-only; never writes navigation).
+export type NavSuggestionKind = "category" | "brand" | "page";
+
+export interface NavSuggestion {
+  id: string;
+  kind: NavSuggestionKind;
+  label: string;
+  href: string;
+  /** ACTIVE product count; null for static pages without their own listing. */
+  productCount: number | null;
+  meta: string | null;
+}
+
+export interface NavSuggestionsResult {
+  categories: NavSuggestion[];
+  brands: NavSuggestion[];
+  pages: NavSuggestion[];
+  totals: { activeProducts: number; categories: number; brands: number };
+  generatedAt: string;
+  notes: string[];
+}
+
+export interface NavSuggestionsResponse {
+  success: boolean;
+  data: NavSuggestionsResult;
+  message?: string;
+}
+
 // --------- Theme API ---------
 export const themeApi = createApi({
   reducerPath: "themeApi",
@@ -187,6 +215,15 @@ export const themeApi = createApi({
       invalidatesTags: ["Theme"],
       onQueryStarted: refreshLayoutCacheAfterSuccess,
     }),
+
+    // Suggested header links from live data (ADMIN, read-only, suggest-only)
+    // GET /api/themes/storefront/nav-suggestions
+    getStorefrontNavSuggestions: builder.query<NavSuggestionsResponse, void>({
+      query: () => ({
+        url: "/themes/storefront/nav-suggestions",
+        method: "GET",
+      }),
+    }),
   }),
 });
 
@@ -201,4 +238,5 @@ export const {
   useDeactivateThemeMutation,
   useToggleThemeStatusMutation,
   useInitializeThemesMutation,
+  useGetStorefrontNavSuggestionsQuery,
 } = themeApi;

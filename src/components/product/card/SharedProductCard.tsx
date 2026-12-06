@@ -104,7 +104,7 @@ export function SharedProductCard({
   const imageBadge =
     discount !== null && badgePos !== "besidePrice" ? (
       <div className={`absolute top-2 z-10 ${badgePos === "imageTopLeft" ? "left-2" : "right-2"}`}>
-        <Badge className={`bg-pink-50 text-teal-600 px-2 py-0.5 text-xs font-bold border border-teal-200 ${styles.badge}`} style={colors.badge}>
+        <Badge className={`bg-primary-tint text-primary-hover px-2 py-0.5 text-xs font-bold border border-border-strong ${styles.badge}`} style={colors.badge}>
           -{discount}%
         </Badge>
       </div>
@@ -112,7 +112,7 @@ export function SharedProductCard({
 
   const sideBadge =
     discount !== null && badgePos === "besidePrice" ? (
-      <Badge className={`bg-pink-50 text-teal-600 px-2 py-0.5 text-xs font-bold border border-teal-200 ${styles.badge}`} style={colors.badge}>
+      <Badge className={`bg-primary-tint text-primary-hover px-2 py-0.5 text-xs font-bold border border-border-strong ${styles.badge}`} style={colors.badge}>
         -{discount}%
       </Badge>
     ) : null;
@@ -156,7 +156,7 @@ export function SharedProductCard({
       <div className={`flex flex-col flex-grow ${styles.content} ${center ? styles.center : ""}`}>
         {show.title && (
           <h3
-            className={`text-gray-800 mb-2 hover:text-teal-700 transition-colors ${styles.title}`}
+            className={`text-gray-800 mb-2 hover:text-primary-hover transition-colors ${styles.title}`}
             style={colors.title}
             title={m.name}
           >
@@ -172,8 +172,8 @@ export function SharedProductCard({
                     below the price instead of being clipped; where it fits, nothing wraps. */}
                 <div className={`flex flex-wrap items-center justify-between gap-y-1 mb-1 ${styles.row}`}>
                   <div className={`flex items-center gap-1 ${styles.price}`}>
-                    <TakaIcon className={`text-teal-600 ${styles.priceIcon}`} style={colors.price} />
-                    <span className={`text-teal-600 ${styles.priceValue}`} style={colors.price}>
+                    <TakaIcon className={`text-primary-hover ${styles.priceIcon}`} style={colors.price} />
+                    <span className={`text-primary-hover ${styles.priceValue}`} style={colors.price}>
                       {m.priceText}
                     </span>
                   </div>
@@ -214,7 +214,7 @@ export function SharedProductCard({
         )}
 
         {stockLabel && (
-          <p className={`text-xs font-medium mb-2 ${m.available! > 0 ? "text-teal-700" : "text-red-600"}`}>{stockLabel}</p>
+          <p className={`text-xs font-medium mb-2 ${m.available! > 0 ? "text-primary-hover" : "text-red-600"}`}>{stockLabel}</p>
         )}
 
         {/* Store Name with Verification Badge */}
@@ -238,7 +238,7 @@ export function SharedProductCard({
         href={m.href}
         prefetch={false}
         data-fm-card=""
-        className={`group bg-white border-gray-200 transition-all duration-300 ${styles.card}`}
+        className={`group bg-white border-border transition-all duration-300 ${styles.card}`}
         style={{ ...(vars as CSSProperties), ...colors.card }}
       >
         {body}
@@ -249,7 +249,7 @@ export function SharedProductCard({
   return (
     <div
       data-fm-card-root=""
-      className={`group bg-white border-gray-200 transition-all duration-300 ${styles.card} ${styles.cardWithAction}`}
+      className={`group bg-white border-border transition-all duration-300 ${styles.card} ${styles.cardWithAction}`}
       style={{ ...(vars as CSSProperties), ...colors.card }}
     >
       <Link href={m.href} prefetch={false} data-fm-card="" className={styles.cardBody}>

@@ -137,33 +137,33 @@ export function UserSidebar({
   }, [hoveredItem]);
 
   const SidebarContent = (
-    <div className="h-full flex flex-col bg-[#f5f7f8] border-r border-slate-200 overflow-visible relative">
+    <div className="h-full flex flex-col bg-primary-tint border-r border-border-strong overflow-visible relative">
 
       {/* ── Greeting Header ── */}
-      <div className="px-4 py-4 border-b border-slate-200 bg-[#f5f7f8]">
+      <div className="px-4 py-4 border-b border-[#D5E7F6] bg-primary-tint">
         {!isCollapsed ? (
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-[11px] text-slate-400 font-medium uppercase tracking-widest">
+              <p className="text-[11px] text-[#5F82A0] font-medium uppercase tracking-widest">
                 Welcome back
               </p>
-              <h2 className="text-sm font-semibold text-slate-800 mt-0.5">
+              <h2 className="text-sm font-semibold text-[#15324B] mt-0.5">
                 Hi, {getUserFirstName()} 👋
               </h2>
             </div>
             {/* Mobile close button */}
             <button
               onClick={onClose}
-              className="md:hidden p-1.5 hover:bg-slate-200 rounded-lg transition-colors"
+              className="md:hidden p-1.5 hover:bg-white/70 rounded-lg transition-colors"
               aria-label="Close sidebar"
             >
-              <X className="w-4 h-4 text-slate-500" />
+              <X className="w-4 h-4 text-[#5F82A0]" />
             </button>
           </div>
         ) : (
           /* Collapsed: show initials avatar */
           <div className="flex justify-center">
-            <div className="w-8 h-8 rounded-full bg-[#0052cc]/10 flex items-center justify-center text-[#0052cc] text-xs font-semibold">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary text-xs font-semibold text-white">
               {getUserInitials()}
             </div>
           </div>
@@ -183,7 +183,12 @@ export function UserSidebar({
             <div key={sectionIdx}>
               {/* Horizontal divider between groups (skip before first) */}
               {!isFirstSection && (
-                <div className="mx-3 my-2 border-t border-slate-200" />
+                <div className="mx-3 my-2 border-t border-[#D5E7F6]" />
+              )}
+              {section.title && !isCollapsed && (
+                <div className="px-3 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-primary/85">
+                  {section.title}
+                </div>
               )}
 
               <div className={`px-2 ${isCollapsed ? "space-y-0.5" : "space-y-0.5"}`}>
@@ -222,21 +227,21 @@ export function UserSidebar({
                             ${isCollapsed ? "justify-center" : "justify-between"}
                             ${
                               itemIsActive
-                                ? "bg-[#0052cc]/10 text-[#0052cc]"
+                                ? "bg-primary text-white shadow-[0_4px_12px_-8px_rgba(41,151,232,0.65)]"
                                 : isLogout
-                                ? "text-red-500 hover:bg-red-50"
-                                : "text-slate-600 hover:bg-white hover:shadow-sm"
+                                ? "text-[#C03B3B] hover:bg-[#FDECEC]"
+                                : "text-[#3E5A72] hover:bg-white/70 hover:text-[#15324B]"
                             }
                           `}
                         >
                           <div className={`flex items-center gap-2.5 min-w-0 ${isCollapsed ? "w-full justify-center" : ""}`}>
                             <item.icon
                               className={`w-4 h-4 flex-shrink-0 transition-colors
-                                ${itemIsActive ? "text-[#0052cc]" : isLogout ? "text-red-500" : "text-slate-400 group-hover:text-slate-600"}
+                                ${itemIsActive ? "text-white" : isLogout ? "text-[#C03B3B]" : "text-[#5F82A0] group-hover:text-primary"}
                               `}
                             />
                             {!isCollapsed && (
-                              <span className={`text-sm font-medium truncate ${itemIsActive ? "text-[#0052cc]" : ""}`}>
+                              <span className={`text-sm font-medium truncate ${itemIsActive ? "text-white" : ""}`}>
                                 {item.title}
                               </span>
                             )}
@@ -245,18 +250,13 @@ export function UserSidebar({
                           {!isCollapsed && (
                             <div className="flex items-center gap-1.5 flex-shrink-0">
                               {item.badge !== undefined && (
-                                <span className={`px-1.5 py-0.5 text-[10px] rounded-full font-medium
-                                  ${itemIsActive
-                                    ? "bg-[#0052cc]/10 text-[#0052cc]"
-                                    : "bg-[#0052cc]/10 text-[#0052cc]"
-                                  }`}
-                                >
+                                <span className="rounded-full bg-white/90 px-1.5 py-0.5 text-[10px] font-medium text-primary">
                                   {item.badge}
                                 </span>
                               )}
                               {hasSubItems && (
                                 <ChevronDown
-                                  className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+                                  className={`w-3.5 h-3.5 text-[#5F82A0] transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
                                 />
                               )}
                             </div>
@@ -269,29 +269,29 @@ export function UserSidebar({
                         <>
                           {/* Expanded */}
                           {isOpen && !isCollapsed && (
-                            <div className="ml-3 mt-0.5 mb-0.5 pl-3 border-l-2 border-[#0052cc]/20 space-y-0.5">
+                            <div className="ml-4 mt-0.5 mb-0.5 space-y-0.5">
                               {item.subItems!.map((subItem, subIdx) => (
                                 <Link
                                   key={subIdx}
                                   href={subItem.href}
                                   className={`flex items-center justify-between px-2.5 py-1.5 rounded-lg transition-all duration-150 group
                                     ${isActive(subItem.href)
-                                      ? "bg-[#0052cc]/10 text-[#0052cc]"
-                                      : "text-slate-500 hover:bg-white hover:shadow-sm"
+                                      ? "bg-primary text-white shadow-[0_4px_12px_-8px_rgba(41,151,232,0.65)]"
+                                      : "text-[#4A6478] hover:bg-white/70 hover:text-[#15324B]"
                                     }`}
                                 >
                                   <div className="flex items-center gap-2">
                                     <subItem.icon
                                       className={`w-3.5 h-3.5 flex-shrink-0 transition-colors
-                                        ${isActive(subItem.href) ? "text-[#0052cc]" : "text-slate-400 group-hover:text-slate-500"}
+                                        ${isActive(subItem.href) ? "text-white" : "text-[#5F82A0] group-hover:text-primary"}
                                       `}
                                     />
-                                    <span className={`text-xs font-medium ${isActive(subItem.href) ? "text-[#0052cc]" : ""}`}>
+                                    <span className={`text-xs font-medium ${isActive(subItem.href) ? "text-white" : ""}`}>
                                       {subItem.title}
                                     </span>
                                   </div>
                                   {subItem.badge !== undefined && (
-                                    <span className="px-1.5 py-0.5 bg-[#0052cc]/10 text-[#0052cc] text-[10px] rounded-full font-medium">
+                                    <span className="rounded-full bg-white px-1.5 py-0.5 text-[10px] font-medium text-primary">
                                       {subItem.badge}
                                     </span>
                                   )}
@@ -320,8 +320,8 @@ export function UserSidebar({
                                       href={subItem.href}
                                       className={`flex items-center justify-center p-2 rounded-lg transition-colors
                                         ${isActive(subItem.href)
-                                          ? "bg-[#0052cc]/10 text-[#0052cc]"
-                                          : "text-slate-400 hover:bg-white"
+                                          ? "bg-primary text-white shadow-[0_4px_12px_-8px_rgba(41,151,232,0.65)]"
+                                          : "text-[#5F82A0] hover:bg-white/70 hover:text-primary"
                                         }`}
                                     >
                                       <subItem.icon className="w-4 h-4 flex-shrink-0" />
@@ -377,7 +377,7 @@ export function UserSidebar({
 
     return (
       <div
-        className="fixed z-[9999] px-3 py-1.5 bg-slate-800 text-white text-xs rounded-lg shadow-lg whitespace-nowrap pointer-events-none"
+        className="fixed z-[9999] px-3 py-1.5 bg-[#15324B] text-white text-xs rounded-lg shadow-lg whitespace-nowrap pointer-events-none"
         style={{
           top: tooltipPosition.top,
           left: tooltipPosition.left,
@@ -387,12 +387,12 @@ export function UserSidebar({
         <div className="flex items-center gap-2">
           <span>{tooltipContent as string}</span>
           {badge !== undefined && (
-            <span className="px-1.5 py-0.5 bg-[#0052cc] text-white text-[10px] rounded-full font-medium">
+            <span className="rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-medium text-white">
               {badge}
             </span>
           )}
         </div>
-        <div className="absolute right-full top-1/2 -translate-y-1/2 border-[5px] border-transparent border-r-slate-800" />
+        <div className="absolute right-full top-1/2 -translate-y-1/2 border-[5px] border-transparent border-r-[#15324B]" />
       </div>
     );
   };
@@ -402,7 +402,7 @@ export function UserSidebar({
       {/* Mobile Overlay */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 bg-black/50 z-40 md:hidden"
+          className="fixed inset-0 bg-[#0B1F2E]/50 z-40 md:hidden"
           onClick={onClose}
         />
       )}

@@ -114,7 +114,7 @@ export function CollectionSection<T extends { id: string }>({
                   {canEdit && (
                     <td className="px-3 py-2.5 text-right whitespace-nowrap">
                       <button
-                        className="mr-3 text-gray-400 hover:text-indigo-600"
+                        className="mr-3 text-gray-400 hover:text-primary"
                         title="Edit"
                         onClick={() => { setError(null); setDialog({ mode: "edit", row }); }}
                       >

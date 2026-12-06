@@ -246,7 +246,7 @@ const DeliveryLocation: React.FC<DeliveryLocationProps> = ({
     <div className="p-4 rounded-lg border bg-white space-y-4 max-w-md">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold flex items-center gap-2">
-          <MapPin className="h-5 w-5 text-teal-600" />
+          <MapPin className="h-5 w-5 text-primary" />
           Delivery Location
         </h2>
         {(selectedCity || selectedZone || selectedArea) && (
@@ -260,8 +260,8 @@ const DeliveryLocation: React.FC<DeliveryLocationProps> = ({
       {(selectedCity || selectedZone) && (
         <div className="flex items-center gap-1 text-sm text-gray-600 flex-wrap">
           <span
-            className={`cursor-pointer hover:text-teal-600 ${
-              selectedCity ? "text-teal-600" : ""
+            className={`cursor-pointer hover:text-primary ${
+              selectedCity ? "text-primary" : ""
             }`}
             onClick={() => {
               setStep("city");
@@ -277,8 +277,8 @@ const DeliveryLocation: React.FC<DeliveryLocationProps> = ({
             <>
               <span>›</span>
               <span
-                className={`cursor-pointer hover:text-teal-600 ${
-                  selectedZone ? "text-teal-600" : ""
+                className={`cursor-pointer hover:text-primary ${
+                  selectedZone ? "text-primary" : ""
                 }`}
                 onClick={() => {
                   setStep("zone");
@@ -294,7 +294,7 @@ const DeliveryLocation: React.FC<DeliveryLocationProps> = ({
           {selectedZone && (
             <>
               <span>›</span>
-              <span className="text-teal-600">
+              <span className="text-primary">
                 {selectedArea?.area_name || "Area"}
               </span>
             </>
@@ -341,7 +341,7 @@ const DeliveryLocation: React.FC<DeliveryLocationProps> = ({
               variant="ghost"
               size="sm"
               onClick={goBack}
-              className="w-full justify-start rounded-none border-b hover:text-teal-600 hover:bg-teal-50"
+              className="w-full justify-start rounded-none border-b hover:text-primary hover:bg-primary-tint"
             >
               ← Back to {step === "zone" ? "Cities" : "Zones"}
             </Button>
@@ -358,7 +358,7 @@ const DeliveryLocation: React.FC<DeliveryLocationProps> = ({
                 <SelectItem
                   key={item.value}
                   value={item.value}
-                  className="hover:bg-teal-50 focus:bg-teal-50"
+                  className="hover:bg-primary-tint focus:bg-primary-tint"
                 >
                   <div className="flex items-center gap-2">
                     {stepConfig.icon}
@@ -378,13 +378,13 @@ const DeliveryLocation: React.FC<DeliveryLocationProps> = ({
             variant="outline"
             size="sm"
             onClick={resetSelection}
-            className="w-full hover:bg-teal-100 hover:text-teal-800 border-teal-200"
+            className="w-full hover:bg-primary-tint hover:text-primary-hover border-border-strong"
           >
             Change Location
           </Button>
 
           {deliveryCost !== null && (
-            <div className="text-center text-sm text-teal-700 font-semibold">
+            <div className="text-center text-sm text-primary font-semibold">
               {isCalculating ? "Calculating cost..." : `Delivery Cost: ৳${deliveryCost}`}
             </div>
           )}
@@ -395,12 +395,12 @@ const DeliveryLocation: React.FC<DeliveryLocationProps> = ({
       <div className="flex items-center justify-center gap-2 text-xs text-gray-500">
         <div
           className={`flex items-center gap-1 ${
-            step === "city" ? "text-teal-600 font-medium" : ""
+            step === "city" ? "text-primary font-medium" : ""
           }`}
         >
           <div
             className={`w-2 h-2 rounded-full ${
-              step === "city" ? "bg-teal-600" : "bg-gray-300"
+              step === "city" ? "bg-primary" : "bg-gray-300"
             }`}
           />
           <span>City</span>
@@ -408,12 +408,12 @@ const DeliveryLocation: React.FC<DeliveryLocationProps> = ({
         <div className="w-4 h-px bg-gray-300" />
         <div
           className={`flex items-center gap-1 ${
-            step === "zone" ? "text-teal-600 font-medium" : ""
+            step === "zone" ? "text-primary font-medium" : ""
           }`}
         >
           <div
             className={`w-2 h-2 rounded-full ${
-              step === "zone" ? "bg-teal-600" : "bg-gray-300"
+              step === "zone" ? "bg-primary" : "bg-gray-300"
             }`}
           />
           <span>Zone</span>
@@ -421,12 +421,12 @@ const DeliveryLocation: React.FC<DeliveryLocationProps> = ({
         <div className="w-4 h-px bg-gray-300" />
         <div
           className={`flex items-center gap-1 ${
-            step === "area" ? "text-teal-600 font-medium" : ""
+            step === "area" ? "text-primary font-medium" : ""
           }`}
         >
           <div
             className={`w-2 h-2 rounded-full ${
-              step === "area" ? "bg-teal-600" : "bg-gray-300"
+              step === "area" ? "bg-primary" : "bg-gray-300"
             }`}
           />
           <span>Area</span>

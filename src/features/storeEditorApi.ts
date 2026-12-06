@@ -371,6 +371,45 @@ export interface UploadFileResponse {
 }
 
 // ─────────────────────────────────────────────
+// IMAGE LIFECYCLE
+// ─────────────────────────────────────────────
+
+export type ImageDeleteOutcome =
+  /** R2 object confirmed gone. */
+  | "deleted"
+  /** Nothing referenced it any more; R2 was already clean. */
+  | "already_deleted"
+  /** Still used by another component / store / product — object kept. */
+  | "retained"
+  /** Reference removed, but R2 deletion failed and is queued for retry. */
+  | "deferred";
+
+export interface ImageDeleteResponse {
+  success: boolean;
+  outcome: ImageDeleteOutcome;
+  /** True only when the object is known to be gone from R2. */
+  objectDeleted: boolean;
+  safeToRemoveReference?: boolean;
+  message?: string;
+  references?: {
+    source: string;
+    recordId: string;
+    column: string;
+    value: string;
+    vendorId?: string | null;
+  }[];
+  cleanupJobId?: string;
+  code?: string;
+}
+
+export interface ImageReferenceRequest {
+  /** The value stored in the config (CDN URL or bare R2 key). */
+  url: string;
+  decorationId?: string;
+  componentId?: string;
+}
+
+// ─────────────────────────────────────────────
 // API
 // ─────────────────────────────────────────────
 
@@ -598,6 +637,33 @@ export const storeDecorationApi = createApi({
         body: formData,
       }),
     }),
+
+    // ── Image lifecycle ────────────────────────────────────────────────
+    // claim  : called after a new URL is persisted into the config; binds the
+    //          object to this vendor's editor so it becomes deletable.
+    // delete : called after the URL is REMOVED from the config and saved.
+    //          The server re-checks every reference and only then deletes
+    //          the R2 object; `outcome` says what actually happened.
+    // Both go through the authenticated vendor-storage routes — ownership is
+    // verified server-side from the vendor id in the token, never from here.
+    claimStoreImage: builder.mutation<
+      { success: boolean; key: string; fileId: string; alreadyClaimed: boolean },
+      ImageReferenceRequest
+    >({
+      query: ({ url, decorationId, componentId }) => ({
+        url: "vendor-storage/images/claim",
+        method: "POST",
+        body: { url, decorationId, componentId },
+      }),
+    }),
+
+    deleteStoreImage: builder.mutation<ImageDeleteResponse, ImageReferenceRequest>({
+      query: ({ url, decorationId, componentId }) => ({
+        url: "vendor-storage/images/delete",
+        method: "POST",
+        body: { url, decorationId, componentId },
+      }),
+    }),
   }),
 });
 
@@ -637,4 +703,6 @@ export const {
 
   // NEW
   useUploadStoreImageMutation,
+  useClaimStoreImageMutation,
+  useDeleteStoreImageMutation,
 } = storeDecorationApi;

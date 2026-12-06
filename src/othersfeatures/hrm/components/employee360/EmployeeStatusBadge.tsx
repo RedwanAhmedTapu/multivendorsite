@@ -7,10 +7,10 @@
 const STATUS_STYLES: Record<string, { bg: string; text: string; border: string }> = {
   ACTIVE: { bg: "#F0F9F0", text: "#16A34A", border: "#BBF7D0" },
   PROBATION: { bg: "#FFFBEB", text: "#B45309", border: "#FDE68A" },
-  ON_LEAVE: { bg: "#EFF6FF", text: "#1D4ED8", border: "#BFDBFE" },
+  ON_LEAVE: { bg: "#EAF5FF", text: "#1682D4", border: "#BFDBFE" },
   SUSPENDED: { bg: "#FFF7ED", text: "#C2410C", border: "#FED7AA" },
   RESIGNED: { bg: "#F8FAFC", text: "#64748B", border: "#E2E8F0" },
-  TERMINATED: { bg: "#FEF2F2", text: "#DC2626", border: "#FECACA" },
+  TERMINATED: { bg: "#FEF2F2", text: "#DC5252", border: "#FECACA" },
   RETIRED: { bg: "#F5F3FF", text: "#6D28D9", border: "#DDD6FE" },
   INACTIVE: { bg: "#F8FAFC", text: "#94A3B8", border: "#E2E8F0" },
 };

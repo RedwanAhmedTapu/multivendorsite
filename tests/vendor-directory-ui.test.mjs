@@ -283,7 +283,7 @@ test("directory: search is debounced into the query and pagination asks for the 
     assert.match(ui.text(), /Showing 11 to 12 of 12 vendors/);
     assert.match(ui.text(), /Omega Traders/);
 
-    await ui.type(ui.byLabel("Search vendors"), "Omega");
+    await ui.type(ui.byLabel("Search vendors by store name, vendor code, email or trade license"), "Omega");
     await ui.wait(450);
     await ui.settle();
     const searched = ui.listCalls().pop();
@@ -298,7 +298,9 @@ test("directory: drawer loads the complete profile and a status action updates t
     const { default: VendorDirectory } = await import("../src/components/vendor-management/VendorDirectory.tsx");
     await ui.render(React.createElement(VendorDirectory));
 
-    await ui.click(ui.byLabel("View Alpha Store"));
+    // Rows are clickable now — the dedicated View button was removed.
+    const alphaRow = [...ui.doc.querySelectorAll("tbody tr")].find((r) => r.textContent.includes("Alpha Store"));
+    await ui.click(alphaRow);
     assert.ok(ui.calls.some((c) => c.path === `/api/vendormanagement/${ALPHA.id}/complete-profile`));
     const text = ui.text();
     assert.match(text, /Audit Dossier/);

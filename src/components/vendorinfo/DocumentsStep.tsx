@@ -148,7 +148,7 @@ function SectionCard({
           className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
           style={{
             background: done
-              ? "linear-gradient(135deg,#16A34A,#059669)"
+              ? "linear-gradient(135deg,#16A34A,#12805A)"
               : iconBg,
           }}
         >
@@ -200,9 +200,9 @@ function MiniStepper({
               className="docs-pop flex items-center justify-center w-5 h-5 rounded-full flex-shrink-0"
               style={{
                 background: it.done
-                  ? "linear-gradient(135deg,#16A34A,#059669)"
+                  ? "linear-gradient(135deg,#16A34A,#12805A)"
                   : it.active
-                    ? "linear-gradient(135deg,#2563EB,#7C3AED)"
+                    ? "linear-gradient(135deg,#2997E8,#7C3AED)"
                     : "#E2E8F0",
               }}
             >
@@ -220,7 +220,7 @@ function MiniStepper({
             <span
               className="text-[11px] font-bold"
               style={{
-                color: it.done ? "#16A34A" : it.active ? "#1D4ED8" : "#94A3B8",
+                color: it.done ? "#16A34A" : it.active ? "#1682D4" : "#94A3B8",
               }}
             >
               {it.label}
@@ -264,8 +264,8 @@ function ContinueButton({
         background: inactive
           ? "linear-gradient(135deg,#94A3B8,#CBD5E1)"
           : hover
-            ? "linear-gradient(135deg,#2563EB,#8B5CF6)"
-            : "linear-gradient(135deg,#1D4ED8,#7C3AED)",
+            ? "linear-gradient(135deg,#2997E8,#8B5CF6)"
+            : "linear-gradient(135deg,#1682D4,#7C3AED)",
         color: "#fff",
         fontSize: 13.5,
         fontWeight: 700,
@@ -782,7 +782,7 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
         <div
           className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
           style={{
-            background: "linear-gradient(135deg,#2563EB,#7C3AED)",
+            background: "linear-gradient(135deg,#2997E8,#7C3AED)",
             boxShadow: "0 4px 12px rgba(124,58,237,0.25)",
           }}
         >
@@ -819,7 +819,7 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
                 <Building2 size={15} color="#fff" />
               )
             }
-            iconBg="linear-gradient(135deg,#2563EB,#4F46E5)"
+            iconBg="linear-gradient(135deg,#2997E8,#2997E8)"
             title={
               accountType === "INDIVIDUAL"
                 ? "Personal Information"
@@ -847,7 +847,7 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
                     style={{ backgroundColor: "#F8FAFF" }}
                   />
                   {existingPersonalInfo?.idNumber && (
-                    <p className="text-[10.5px] text-emerald-600 font-semibold mt-1">
+                    <p className="text-[10.5px] text-[#12805A] font-semibold mt-1">
                       ✓ Current: {existingPersonalInfo.idNumber}
                     </p>
                   )}
@@ -865,7 +865,7 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
                     style={{ backgroundColor: "#F8FAFF" }}
                   />
                   {existingPersonalInfo?.idName && (
-                    <p className="text-[10.5px] text-emerald-600 font-semibold mt-1">
+                    <p className="text-[10.5px] text-[#12805A] font-semibold mt-1">
                       ✓ Current: {existingPersonalInfo.idName}
                     </p>
                   )}
@@ -886,7 +886,7 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
                     style={{ backgroundColor: "#F8FAFF" }}
                   />
                   {existingPersonalInfo?.companyName && (
-                    <p className="text-[10.5px] text-emerald-600 font-semibold mt-1">
+                    <p className="text-[10.5px] text-[#12805A] font-semibold mt-1">
                       ✓ Current: {existingPersonalInfo.companyName}
                     </p>
                   )}
@@ -904,7 +904,7 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
                     style={{ backgroundColor: "#F8FAFF" }}
                   />
                   {existingPersonalInfo?.businessRegNo && (
-                    <p className="text-[10.5px] text-emerald-600 font-semibold mt-1">
+                    <p className="text-[10.5px] text-[#12805A] font-semibold mt-1">
                       ✓ Current: {existingPersonalInfo.businessRegNo}
                     </p>
                   )}
@@ -927,7 +927,7 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
                     style={{ backgroundColor: "#F8FAFF" }}
                   />
                   {existingPersonalInfo?.taxIdNumber && (
-                    <p className="text-[10.5px] text-emerald-600 font-semibold mt-1">
+                    <p className="text-[10.5px] text-[#12805A] font-semibold mt-1">
                       ✓ Current: {existingPersonalInfo.taxIdNumber}
                     </p>
                   )}
@@ -941,7 +941,7 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
             <div key="business-type-reveal" className="docs-reveal">
               <SectionCard
                 icon={<ListChecks size={15} color="#fff" />}
-                iconBg="linear-gradient(135deg,#D97706,#F59E0B)"
+                iconBg="linear-gradient(135deg,#E9A23B,#E9A23B)"
                 title="Business Type"
                 subtitle={
                   isSavingBusinessType
@@ -979,7 +979,7 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
                         disabled={isSavingBusinessType}
                         className="flex flex-col items-center gap-1.5 py-3.5 px-2 rounded-xl border-2 transition-all disabled:opacity-50"
                         style={{
-                          borderColor: selected ? "#F59E0B" : "#E2E8F0",
+                          borderColor: selected ? "#E9A23B" : "#E2E8F0",
                           background: selected ? "#FFFBEB" : "#fff",
                           transform: selected ? "scale(1.02)" : "scale(1)",
                         }}
@@ -988,7 +988,7 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
                           className="w-8 h-8 rounded-lg flex items-center justify-center"
                           style={{
                             background: selected
-                              ? "linear-gradient(135deg,#D97706,#F59E0B)"
+                              ? "linear-gradient(135deg,#E9A23B,#E9A23B)"
                               : "#F1F5F9",
                             color: selected ? "#fff" : "#64748B",
                           }}
@@ -1171,7 +1171,7 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
                   <>
                     <SectionCard
                       icon={<User size={15} color="#fff" />}
-                      iconBg="linear-gradient(135deg,#2563EB,#4F46E5)"
+                      iconBg="linear-gradient(135deg,#2997E8,#2997E8)"
                       title="Owner Identification"
                     >
                       <div className="space-y-3">
@@ -1223,7 +1223,7 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
 
                     <SectionCard
                       icon={<FileStack size={15} color="#fff" />}
-                      iconBg="linear-gradient(135deg,#16A34A,#059669)"
+                      iconBg="linear-gradient(135deg,#16A34A,#12805A)"
                       title="Business Documents"
                     >
                       <div className="space-y-3">
@@ -1374,7 +1374,7 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
           <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
             <div
               className="flex items-center justify-between gap-2 px-4 py-3"
-              style={{ background: "linear-gradient(135deg,#EFF6FF,#F5F3FF)" }}
+              style={{ background: "linear-gradient(135deg,#EAF5FF,#F5F3FF)" }}
             >
               <div className="flex items-center gap-2">
                 <ListChecks size={14} className="text-blue-500" />
@@ -1455,7 +1455,7 @@ const ChecklistRow = ({ done, label }: { done: boolean; label: string }) => (
     {done ? (
       <div
         className="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0"
-        style={{ background: "linear-gradient(135deg,#16A34A,#059669)" }}
+        style={{ background: "linear-gradient(135deg,#16A34A,#12805A)" }}
       >
         <Check size={9} color="#fff" strokeWidth={3.5} />
       </div>

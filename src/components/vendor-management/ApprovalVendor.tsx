@@ -73,7 +73,7 @@ const HEADER_BG = "#FAFBFD";
 const TITLE = "#0D1B2E";
 const SUBTLE = "#7A90AB";
 const MUTED = "#9BAABB";
-const BLUE = "#1D4ED8";
+const BLUE = "#1682D4";
 const PURPLE = "#7C3AED";
 
 const STATUS_STYLE: Record<
@@ -97,7 +97,7 @@ const STATUS_STYLE: Record<
   SUSPENDED: {
     bg: "#FEF2F2",
     border: "#FECACA",
-    fg: "#DC2626",
+    fg: "#DC5252",
     icon: <PauseCircle size={12} />,
     label: "Suspended",
   },
@@ -172,7 +172,7 @@ function ColumnHeader({
         padding: "10px 16px",
         borderBottom: `1.5px solid ${CARD_BORDER}`,
         borderRight: `1px solid #F0F4FA`,
-        background: active ? "#EEF2FF" : HEADER_BG,
+        background: active ? "#EAF5FF" : HEADER_BG,
         width,
         userSelect: "none",
         cursor: sortable ? "pointer" : "default",
@@ -395,7 +395,7 @@ const ApprovalVendor: React.FC = () => {
                 padding: "9px 18px",
                 borderRadius: 10,
                 border: "none",
-                background: "linear-gradient(135deg,#1D4ED8,#7C3AED)",
+                background: "linear-gradient(135deg,#1682D4,#7C3AED)",
                 color: "#fff",
                 fontSize: 12.5,
                 fontWeight: 700,
@@ -687,8 +687,8 @@ const ApprovalVendor: React.FC = () => {
                             gap: 6,
                             padding: "6px 12px",
                             borderRadius: 8,
-                            border: `1.5px solid #C7D2FE`,
-                            background: "#EEF2FF",
+                            border: `1.5px solid #C9DEF2`,
+                            background: "#EAF5FF",
                             color: BLUE,
                             fontSize: 12,
                             fontWeight: 700,

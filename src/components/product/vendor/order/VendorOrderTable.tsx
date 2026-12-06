@@ -65,7 +65,7 @@ const VendorOrderTable: React.FC<VendorOrderTableProps> = ({
       [OrderStatus.PENDING]: "bg-yellow-100 text-yellow-800",
       [OrderStatus.CONFIRMED]: "bg-blue-100 text-blue-800",
       [OrderStatus.PROCESSING]: "bg-purple-100 text-purple-800",
-      [OrderStatus.SHIPPED]: "bg-indigo-100 text-indigo-800",
+      [OrderStatus.SHIPPED]: "bg-primary-tint text-primary-hover",
       [OrderStatus.DELIVERED]: "bg-green-100 text-green-800",
       [OrderStatus.CANCELLED]: "bg-red-100 text-red-800",
     };

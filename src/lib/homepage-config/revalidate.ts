@@ -7,24 +7,41 @@
 // bearer token to an ADMIN-only backend endpoint and only refresh the cache
 // when the backend accepts it. No extra shared secret is needed.
 
+import { STOREFRONT_THEME_CACHE_TAG } from "../storefront-theme/cache-tag.ts";
+
 /** Cache tags used by the server-side config fetches (lib/theme-utils.ts). */
 export const HOMEPAGE_CACHE_TAGS = {
   config: "homepage-config",
   layout: "homepage-layout",
   card: "product-card-config",
-  // Active-palette SSR fetch (lib/palette/active.ts). Instant revalidation
-  // on palette publish is Part 5 scope — deliberately NOT in tagsForScope.
+  // Published header (layout.tsx) and home sections (page.tsx) both SSR-fetch
+  // this tag with a 5-minute safety net; publish/restore expire it immediately.
+  theme: STOREFRONT_THEME_CACHE_TAG,
+  // Active GLOBAL palette SSR fetch (lib/palette/active.ts, root layout).
+  // Expired immediately by the admin selector after Confirm & Apply / Reset.
   palette: "theme-palette",
 } as const;
 
-export type RevalidateScope = "config" | "layout" | "card" | "all";
+export type RevalidateScope = "config" | "layout" | "card" | "theme" | "palette" | "all";
 
 /** Tags to expire for a requested scope, or null when the scope is invalid. */
 export function tagsForScope(scope: unknown): string[] | null {
   if (scope === "config") return [HOMEPAGE_CACHE_TAGS.config];
   if (scope === "layout") return [HOMEPAGE_CACHE_TAGS.layout];
   if (scope === "card") return [HOMEPAGE_CACHE_TAGS.card];
-  if (scope === "all") return [HOMEPAGE_CACHE_TAGS.config, HOMEPAGE_CACHE_TAGS.layout, HOMEPAGE_CACHE_TAGS.card];
+  if (scope === "theme") return [HOMEPAGE_CACHE_TAGS.theme];
+  // Global palette: the root layout injects it, so expiring this tag re-renders
+  // every route with the newly applied palette (no 5-minute wait).
+  if (scope === "palette") return [HOMEPAGE_CACHE_TAGS.palette];
+  if (scope === "all") {
+    return [
+      HOMEPAGE_CACHE_TAGS.config,
+      HOMEPAGE_CACHE_TAGS.layout,
+      HOMEPAGE_CACHE_TAGS.card,
+      HOMEPAGE_CACHE_TAGS.theme,
+      HOMEPAGE_CACHE_TAGS.palette,
+    ];
+  }
   return null;
 }
 

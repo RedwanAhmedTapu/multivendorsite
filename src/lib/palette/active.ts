@@ -1,25 +1,30 @@
 // src/lib/palette/active.ts
 //
-// Homepage integration — server-side loader for the currently published
-// PLATFORM_WEBSITE palette (backend: GET /api/themes/palette/active,
-// service: getActivePalette in theme-palette.service.ts).
+// Server-side loader for the currently published GLOBAL palette.
+//
+// Originally homepage-only (the injected <style> lived in app/page.tsx). The
+// global-palette consolidation moved the injection to the root layout, so the
+// SAME loader now feeds every route: the storefront, the admin / vendor /
+// customer dashboards and every shared component. `PLATFORM_WEBSITE` is the
+// scope that defines the global palette; the selector keeps all global scopes
+// on the same palette (lib/palette/global.ts).
 //
 // Mirrors the lib/theme-utils.ts contract exactly:
-//   * force-cache + revalidate 300 + a dedicated cache tag, so publishing a
-//     palette propagates within ≤5 minutes (instant tag revalidation on
-//     publish is Part 5 scope — see THEME_MANAGEMENT_HOMEPAGE_AUDIT.md §3.5);
+//   * force-cache + revalidate 300 + a dedicated cache tag, expired
+//     immediately by the selector after "Confirm & Apply" (scope "palette");
 //   * NEVER throws — any network/HTTP/shape problem resolves to the built-in
-//     Neutral preset, which is byte-identical to today's globals.css :root;
+//     Neutral (FinixMart default) preset, byte-identical to globals.css :root;
 //   * drafts are never served: only `source === 'published'` payloads are
-//     used, everything else yields Neutral with `isNeutral: true` so the
+//     used, everything else yields the default with `isNeutral: true` so the
 //     caller skips CSS injection entirely.
 //
-// Defense in depth: published tokens are re-validated client-side through
+// Defense in depth: published tokens are re-validated through
 // resolvePaletteTokens() (unknown keys / invalid colors / missing core
-// tokens / CSS-injection patterns all fail closed to Neutral).
+// tokens / CSS-injection patterns all fail closed to the default).
 
 import { HOMEPAGE_CACHE_TAGS } from "../homepage-config/revalidate.ts";
 import { paletteToCssVars, type CssVarEntries } from "./css.ts";
+import { buildGlobalPaletteCss as globalPaletteCss } from "./global.ts";
 import { NEUTRAL_PRESET } from "./presets.ts";
 import {
   resolvePaletteTokens,
@@ -162,6 +167,16 @@ export function buildHomepagePaletteCss(palette: ResolvedHomepagePalette): strin
   const light = rule(":root", [...paletteToCssVars(palette.light), ...FM_CHROME_VARS]);
   if (!palette.dark) return light;
   return `${light}\n${rule(".dark", paletteToCssVars(palette.dark))}`;
+}
+
+/**
+ * Application-root stylesheet: the palette tokens plus the FinixMart brand
+ * utility bridge (lib/palette/global.ts). Mounted once by app/layout.tsx, so
+ * every route inherits the same palette. Returns "" for the default palette.
+ */
+export function buildGlobalPaletteCss(palette: ResolvedHomepagePalette): string {
+  if (palette.isNeutral) return "";
+  return globalPaletteCss(palette.light, false);
 }
 
 // ── server fetcher (never throws) ────────────────────────────────────────────

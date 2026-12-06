@@ -31,10 +31,10 @@ const DEFAULT_CATEGORIES: SmartCategoryItem[] = [
   { name: "Fashion",     bgColor: "bg-pink-100" },
   { name: "Beauty",      bgColor: "bg-purple-100" },
   { name: "Men Style",   bgColor: "bg-green-100" },
-  { name: "Gadgets",     bgColor: "bg-teal-100" },
+  { name: "Gadgets",     bgColor: "bg-primary-tint" },
   { name: "Cameras",     bgColor: "bg-orange-100" },
   { name: "Lifestyle",   bgColor: "bg-yellow-100" },
-  { name: "Office",      bgColor: "bg-indigo-100" },
+  { name: "Office",      bgColor: "bg-primary-tint" },
 ];
 
 export const SmartCategory = ({

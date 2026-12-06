@@ -19,14 +19,14 @@ export function ServerBreadcrumb({ categories, currentCategory }: { categories: 
     <nav aria-label="Breadcrumb" className="text-sm text-gray-600 mb-4">
       <ol className="flex items-center gap-2" itemScope itemType="https://schema.org/BreadcrumbList">
         <li itemProp="itemListElement" itemScope itemType="https://schema.org/ListItem">
-          <Link href="/" itemProp="item" className="hover:text-teal-600">
+          <Link href="/" itemProp="item" className="hover:text-primary">
             <span itemProp="name">Home</span>
           </Link>
           <meta itemProp="position" content="1" />
         </li>
         <span>/</span>
         <li itemProp="itemListElement" itemScope itemType="https://schema.org/ListItem">
-          <Link href="/products" itemProp="item" className={`hover:text-teal-600 ${!currentCategory ? 'text-gray-900 font-medium' : ''}`}>
+          <Link href="/products" itemProp="item" className={`hover:text-primary ${!currentCategory ? 'text-gray-900 font-medium' : ''}`}>
             <span itemProp="name">Products</span>
           </Link>
           <meta itemProp="position" content="2" />
@@ -39,7 +39,7 @@ export function ServerBreadcrumb({ categories, currentCategory }: { categories: 
               <Link 
                 href={`/products?category=${cat.slug}`} 
                 itemProp="item" 
-                className={idx === path.length - 1 ? 'text-gray-900 font-medium' : 'hover:text-teal-600'}
+                className={idx === path.length - 1 ? 'text-gray-900 font-medium' : 'hover:text-primary'}
               >
                 <span itemProp="name">{cat.name}</span>
               </Link>

@@ -1,0 +1,64 @@
+/* Commission — prototype palette + typography (vendormanagement-prototype.html).
+   Scoped to .payout-scope.cm-proto, which only the Commission page renders, so
+   payout pages and every other admin screen keep their own values. */
+
+.payout-scope.cm-proto {
+  --p-canvas: #f8fafc;
+  --p-surface: #ffffff;
+  --p-surface-low: #f8fafc;
+  --p-surface-container: #f1f5f9;
+  --p-surface-high: #e2e8f0;
+  --p-on-surface: #0f172a;
+  --p-on-surface-variant: #334155;
+  --p-outline: #94a3b8;
+  --p-outline-variant: #cbd5e1;
+  --p-primary: #2997E8;
+  --p-primary-container: #2997E8;
+  --p-primary-fixed: #EAF5FF;
+  --p-secondary: #64748b;
+  --p-secondary-container: #EAF5FF;
+  --p-border: #e2e8f0;
+  --p-border-soft: #f1f5f9;
+
+  font-family: var(--font-plus-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+  color: var(--p-on-surface);
+}
+
+.payout-scope.cm-proto h1,
+.payout-scope.cm-proto h2,
+.payout-scope.cm-proto h3,
+.payout-scope.cm-proto h4 {
+  font-family: var(--font-plus-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* Ledger figures: the prototype keeps one sans face and relies on tabular
+   numerals, so drop the mono face inside the Commission page only. */
+.payout-scope.cm-proto .payout-code {
+  font-family: var(--font-plus-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Prototype surfaces are rounded-2xl; cards in this page are rounded-lg. */
+.payout-scope.cm-proto section {
+  border-radius: 16px;
+}
+
+/* Literal palette values coming from the shared payout kit and the commission
+   tabs, remapped to the prototype's slate + indigo scale. Exact-token
+   attribute selectors (class~=) keep hover variants untouched. */
+.payout-scope.cm-proto [class~="text-[#0b1c30]"] {
+  color: #0f172a;
+}
+.payout-scope.cm-proto [class~="text-[#565e74]"] {
+  color: #475569;
+}
+.payout-scope.cm-proto [class~="text-[#2a14b4]"] {
+  color: #2997E8;
+}
+.payout-scope.cm-proto [class~="bg-[#E3DFFF]"] {
+  background-color: #EAF5FF;
+}
+.payout-scope.cm-proto [class~="hover:bg-[#EFF4FF]"]:hover {
+  background-color: #f8fafc;
+}

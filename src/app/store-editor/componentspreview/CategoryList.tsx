@@ -32,9 +32,9 @@ const DEFAULT_CATEGORIES: CategoryListItem[] = [
   { bgColor: "bg-purple-100" },
   { bgColor: "bg-orange-100" },
   { bgColor: "bg-pink-100" },
-  { bgColor: "bg-teal-100" },
+  { bgColor: "bg-primary-tint" },
   { bgColor: "bg-yellow-100" },
-  { bgColor: "bg-indigo-100" },
+  { bgColor: "bg-primary-tint" },
 ];
 
 export const CategoryList = ({

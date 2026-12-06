@@ -46,8 +46,8 @@ export function cartButtonLook(c: ProductCardConfig["addToCart"]): { className: 
   const size = c.size === "sm" ? "h-8 text-xs" : "h-9 text-sm";
   const variant =
     c.variant === "filled"
-      ? "bg-teal-600 text-white border border-transparent hover:bg-teal-700"
-      : "bg-white text-teal-700 border border-teal-600 hover:bg-teal-50";
+      ? "bg-primary text-primary-foreground border border-transparent hover:bg-primary-hover"
+      : "bg-white text-primary-hover border border-primary-hover hover:bg-primary-tint";
   const style: CSSProperties = { borderRadius: `${c.radius}px` };
   if (c.background) {
     style.backgroundColor = c.background;

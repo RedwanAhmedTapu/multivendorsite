@@ -47,13 +47,13 @@ const T = {
   label: "#3D5068",
   rowBorder: "#F0F4FA",
 
-  gradient: "linear-gradient(135deg,#1D4ED8,#7C3AED)",
+  gradient: "linear-gradient(135deg,#1682D4,#7C3AED)",
 
-  blue: "#1D4ED8",
-  blueBg: "#EFF6FF",
+  blue: "#1682D4",
+  blueBg: "#EAF5FF",
   blueBorder: "#BFDBFE",
 
-  green: "#059669",
+  green: "#12805A",
   greenBg: "#F0FDF4",
   greenBorder: "#BBF7D0",
   greenSoftBg: "#D1FAE5",
@@ -63,7 +63,7 @@ const T = {
   amberBg: "#FEF3C7",
   amberBorder: "#FCD34D",
 
-  red: "#DC2626",
+  red: "#DC5252",
   redBg: "#FEF2F2",
   redBorder: "#FCA5A5",
 
@@ -72,8 +72,8 @@ const T = {
   purpleBorder: "#C4B5FD",
 
   cyan: "#0891B2",
-  cyanBg: "#F0FDFA",
-  cyanBorder: "#5EEAD4",
+  cyanBg: "#EAF5FF",
+  cyanBorder: "#A9D4F5",
 
   sky: "#0369A1",
   skyBg: "#F0F9FF",
@@ -688,11 +688,11 @@ export default function ProductDetailPage() {
                 accentBorder={T.purpleBorder}
               />
               <StatChip
-                icon={<Layers size={15} color="#D97706" />}
+                icon={<Layers size={15} color="#E9A23B" />}
                 label="Specs"
                 value={specifications.length}
                 sub={`+${variantAttrs.length} variant`}
-                accent="#D97706"
+                accent="#E9A23B"
                 accentBg="#FFFBEB"
                 accentBorder="#FDE68A"
               />
@@ -870,7 +870,7 @@ export default function ProductDetailPage() {
                     </div>
                   </SubSection>
 
-                  <SubSection icon={<Box size={12} color="#D97706" />} title="Dimensions" accent="#D97706" accentBg="#FFFBEB" accentBorder="#FDE68A">
+                  <SubSection icon={<Box size={12} color="#E9A23B" />} title="Dimensions" accent="#E9A23B" accentBg="#FFFBEB" accentBorder="#FDE68A">
                     <div style={{ fontSize: 12, fontWeight: 600, color: T.title }}>
                       {product.warranty.packageLength ?? "—"} × {product.warranty.packageWidth ?? "—"} × {product.warranty.packageHeight ?? "—"} cm
                     </div>
@@ -895,7 +895,7 @@ export default function ProductDetailPage() {
                 {[
                   { id: "variants", label: "Variants", count: variants.length, accent: "#15803D" },
                   { id: "images", label: "Images", count: images.length, accent: T.purple },
-                  { id: "specs", label: "Specifications", count: specifications.length, accent: "#D97706" },
+                  { id: "specs", label: "Specifications", count: specifications.length, accent: "#E9A23B" },
                   { id: "attributes", label: "Variant Settings", count: variantAttrs.length, accent: T.sky },
                 ].map((tab) => (
                   <TabButton key={tab.id} active={activeTab === tab.id} label={tab.label} count={tab.count} accent={tab.accent} onClick={() => setActiveTab(tab.id)} />

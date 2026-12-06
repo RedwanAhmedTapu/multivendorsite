@@ -24,7 +24,7 @@ export function VendorOffersAnalytics({ offers, windowSize, isLoading, permissio
   const redemptions = totalRedemptions(offers);
 
   return (
-    <section aria-label="Offer summary" className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-5">
+    <section aria-label="Offer summary" className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3 2xl:grid-cols-5">
       <OfferStatCard
         label="Offers"
         icon={Gift}

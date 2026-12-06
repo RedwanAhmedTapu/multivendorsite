@@ -31,8 +31,8 @@ function SectionCard({
   icon,
   title,
   subtitle,
-  accent = "#1D4ED8",
-  accentBg = "#EFF6FF",
+  accent = "#1682D4",
+  accentBg = "#EAF5FF",
   accentBorder = "#BFDBFE",
   children,
   headerRight,
@@ -114,7 +114,7 @@ function InfoRow({
   label,
   value,
   mono = false,
-  accent = "#1D4ED8",
+  accent = "#1682D4",
   emptyText = "—",
 }: {
   icon: React.ReactNode;
@@ -182,8 +182,8 @@ function InfoRow({
 
 function Pill({
   text,
-  color = "#1D4ED8",
-  bg = "#EFF6FF",
+  color = "#1682D4",
+  bg = "#EAF5FF",
   border = "#BFDBFE",
 }: {
   text: string;
@@ -246,7 +246,7 @@ function DeviceIcon({ platform, size = 14 }: { platform?: string | null; size?: 
   const p = (platform || "").toLowerCase();
   if (p.includes("android")) return <Smartphone size={size} color="#15803D" />;
   if (p.includes("ios") || p.includes("iphone") || p.includes("ipad"))
-    return <Smartphone size={size} color="#1D4ED8" />;
+    return <Smartphone size={size} color="#1682D4" />;
   return <Monitor size={size} color="#64748B" />;
 }
 
@@ -316,7 +316,7 @@ export default function VendorInfoPage() {
               width: 40,
               height: 40,
               borderRadius: 12,
-              background: "linear-gradient(135deg, #1D4ED8, #7C3AED)",
+              background: "linear-gradient(135deg, #1682D4, #7C3AED)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -360,11 +360,11 @@ export default function VendorInfoPage() {
         >
           {/* ── Profile Details ── */}
           <SectionCard
-            icon={<User size={15} color="#1D4ED8" />}
+            icon={<User size={15} color="#1682D4" />}
             title="Profile Details"
             subtitle="Basic account information"
-            accent="#1D4ED8"
-            accentBg="#EFF6FF"
+            accent="#1682D4"
+            accentBg="#EAF5FF"
             accentBorder="#BFDBFE"
             headerRight={
               <Pill
@@ -377,7 +377,7 @@ export default function VendorInfoPage() {
           >
             <div>
               <InfoRow
-                icon={<User size={13} color="#1D4ED8" />}
+                icon={<User size={13} color="#1682D4" />}
                 label="Full Name"
                 value={user?.name}
               />
@@ -465,7 +465,7 @@ export default function VendorInfoPage() {
                   accent="#7C3AED"
                 />
                 <InfoRow
-                  icon={<MapPin size={13} color="#DC2626" />}
+                  icon={<MapPin size={13} color="#DC5252" />}
                   label="IP Address"
                   value={lastLogin.ipAddress}
                   mono
@@ -520,26 +520,26 @@ export default function VendorInfoPage() {
             {
               label: "Total Logins",
               value: totalLogins,
-              icon: <Fingerprint size={16} color="#1D4ED8" />,
-              bg: "#EFF6FF",
+              icon: <Fingerprint size={16} color="#1682D4" />,
+              bg: "#EAF5FF",
               border: "#BFDBFE",
-              color: "#1D4ED8",
+              color: "#1682D4",
             },
             {
               label: "Successful",
               value: successCount,
-              icon: <CheckCircle2 size={16} color="#059669" />,
+              icon: <CheckCircle2 size={16} color="#12805A" />,
               bg: "#F0FDF4",
               border: "#BBF7D0",
-              color: "#059669",
+              color: "#12805A",
             },
             {
               label: "Failed",
               value: failCount,
-              icon: <AlertTriangle size={16} color="#DC2626" />,
+              icon: <AlertTriangle size={16} color="#DC5252" />,
               bg: "#FEF2F2",
               border: "#FECACA",
-              color: "#DC2626",
+              color: "#DC5252",
             },
             {
               label: "Auth Method",
@@ -731,7 +731,7 @@ export default function VendorInfoPage() {
                                 gap: 4,
                                 fontSize: 11,
                                 fontWeight: 700,
-                                color: "#059669",
+                                color: "#12805A",
                                 background: "#D1FAE5",
                                 border: "0.5px solid #6EE7B7",
                                 padding: "2px 8px",
@@ -751,7 +751,7 @@ export default function VendorInfoPage() {
                                 gap: 4,
                                 fontSize: 11,
                                 fontWeight: 700,
-                                color: "#DC2626",
+                                color: "#DC5252",
                                 background: "#FEF2F2",
                                 border: "0.5px solid #FCA5A5",
                                 padding: "2px 8px",
@@ -838,20 +838,20 @@ export default function VendorInfoPage() {
                                 ? "#7C3AED"
                                 : entry.method === "SOCIAL"
                                   ? "#0891B2"
-                                  : "#1D4ED8"
+                                  : "#1682D4"
                             }
                             bg={
                               entry.method === "WEBAUTHN"
                                 ? "#F5F3FF"
                                 : entry.method === "SOCIAL"
-                                  ? "#F0FDFA"
-                                  : "#EFF6FF"
+                                  ? "#EAF5FF"
+                                  : "#EAF5FF"
                             }
                             border={
                               entry.method === "WEBAUTHN"
                                 ? "#C4B5FD"
                                 : entry.method === "SOCIAL"
-                                  ? "#5EEAD4"
+                                  ? "#A9D4F5"
                                   : "#BFDBFE"
                             }
                           />

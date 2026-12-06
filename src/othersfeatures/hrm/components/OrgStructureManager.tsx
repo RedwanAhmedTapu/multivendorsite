@@ -24,7 +24,7 @@ function QuickAddRow({ placeholder, onAdd, extra }: { placeholder: string; onAdd
       {extra}
       <button
         onClick={() => { if (code && name) { onAdd(code, name); setCode(""); setName(""); } }}
-        className="shrink-0 rounded-md bg-indigo-600 px-3 py-2 text-sm text-white"
+        className="shrink-0 rounded-md bg-primary px-3 py-2 text-sm text-white"
       >
         Add
       </button>

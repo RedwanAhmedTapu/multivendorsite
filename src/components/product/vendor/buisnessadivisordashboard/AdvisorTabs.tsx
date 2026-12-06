@@ -65,7 +65,7 @@ export function AdvisorTabBar({ active, onSelect }: { active: AdvisorTabId; onSe
                 e.preventDefault();
                 move(i, step);
               }}
-              className={`group relative flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[10px] px-3 py-2 text-[12.5px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+              className={`group relative flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[10px] px-3 py-2 text-[12.5px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                 selected ? "text-slate-900" : "text-[#64748B] hover:bg-[#F7F9FD] hover:text-slate-800"
               }`}
               style={selected ? { background: a.tint, color: a.ink } : undefined}

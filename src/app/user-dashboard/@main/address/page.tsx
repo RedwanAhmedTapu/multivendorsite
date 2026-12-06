@@ -75,7 +75,7 @@ function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean
       aria-checked={checked}
       onClick={() => onChange(!checked)}
       className={`relative w-9 h-5 rounded-full transition-colors duration-200 focus:outline-none flex-shrink-0
-        ${checked ? "bg-[#0052cc]" : "bg-slate-200"}`}
+        ${checked ? "bg-primary" : "bg-slate-200"}`}
     >
       <span
         className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow-sm transition-transform duration-200
@@ -157,7 +157,7 @@ function LocationPicker({ value, onChange, error }: LocationPickerProps) {
           text-sm transition focus:outline-none focus:ring-2
           ${error
             ? "border-red-400 focus:border-red-400 focus:ring-red-400/10"
-            : "border-slate-200 focus:border-[#0052cc] focus:ring-[#0052cc]/10"
+            : "border-slate-200 focus:border-primary focus:ring-primary/10"
           }
           bg-white`}
       >
@@ -175,7 +175,7 @@ function LocationPicker({ value, onChange, error }: LocationPickerProps) {
           rounded-xl shadow-xl max-h-72 overflow-y-auto">
           {loadingDivisions ? (
             <div className="flex items-center justify-center py-8">
-              <Loader2 className="w-5 h-5 animate-spin text-[#0052cc]" />
+              <Loader2 className="w-5 h-5 animate-spin text-primary" />
             </div>
           ) : (
             divisions.map((division) => (
@@ -186,7 +186,7 @@ function LocationPicker({ value, onChange, error }: LocationPickerProps) {
                   onClick={() => selectDivision(division.id)}
                   className={`w-full text-left px-4 py-2.5 text-sm font-medium border-b border-slate-100
                     transition hover:bg-slate-50
-                    ${value.divisionId === division.id ? "text-[#0052cc] bg-[#0052cc]/5" : "text-slate-700"}`}
+                    ${value.divisionId === division.id ? "text-primary bg-primary/5" : "text-slate-700"}`}
                 >
                   {division.name}
                 </button>
@@ -199,7 +199,7 @@ function LocationPicker({ value, onChange, error }: LocationPickerProps) {
                       onClick={() => selectDistrict(district.id)}
                       className={`w-full text-left pl-8 pr-4 py-2 text-sm border-b border-slate-100
                         transition hover:bg-slate-50
-                        ${value.districtId === district.id ? "text-[#0052cc] bg-[#0052cc]/5 font-medium" : "text-slate-600"}`}
+                        ${value.districtId === district.id ? "text-primary bg-primary/5 font-medium" : "text-slate-600"}`}
                     >
                       {district.name}
                     </button>
@@ -211,8 +211,8 @@ function LocationPicker({ value, onChange, error }: LocationPickerProps) {
                         type="button"
                         onClick={() => selectThana(division.id, district.id, thana.id)}
                         className={`w-full text-left pl-12 pr-4 py-2 text-sm border-b border-slate-100
-                          transition hover:bg-[#0052cc]/5
-                          ${value.thanaId === thana.id ? "text-[#0052cc] font-medium bg-[#0052cc]/5" : "text-slate-500"}`}
+                          transition hover:bg-primary/5
+                          ${value.thanaId === thana.id ? "text-primary font-medium bg-primary/5" : "text-slate-500"}`}
                       >
                         {thana.name}
                       </button>
@@ -249,13 +249,13 @@ function AddressCard({
       className={`relative rounded-2xl p-5 border transition-all duration-200
         ${isBusy ? "opacity-60 pointer-events-none" : ""}
         ${address.isDefault
-          ? "border-[#0052cc]/40 bg-[#0052cc]/5"
-          : "border-slate-200 bg-white hover:border-[#0052cc]/30"
+          ? "border-primary/40 bg-primary/5"
+          : "border-slate-200 bg-white hover:border-primary/30"
         }`}
     >
       {isBusy && (
         <div className="absolute inset-0 flex items-center justify-center rounded-2xl z-10">
-          <Loader2 className="w-5 h-5 text-[#0052cc] animate-spin" />
+          <Loader2 className="w-5 h-5 text-primary animate-spin" />
         </div>
       )}
 
@@ -263,7 +263,7 @@ function AddressCard({
       <div className="flex items-start justify-between gap-2 mb-3">
         <div className="flex flex-wrap items-center gap-2">
           {address.isDefault && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#0052cc]/10 text-[#0052cc]">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-primary/10 text-primary">
               <CheckCircle2 className="w-3 h-3" /> Default
             </span>
           )}
@@ -446,7 +446,7 @@ function AddressFormModal({
      bg-white text-slate-800 placeholder:text-slate-300 focus:ring-2
      ${errors[key]
        ? "border-red-400 focus:border-red-400 focus:ring-red-400/10"
-       : "border-slate-200 focus:border-[#0052cc] focus:ring-[#0052cc]/10"}`;
+       : "border-slate-200 focus:border-primary focus:ring-primary/10"}`;
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/40 backdrop-blur-sm">
@@ -556,7 +556,7 @@ function AddressFormModal({
                   className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl
                     text-xs font-medium border transition-all
                     ${form.addressType === t
-                      ? "border-[#0052cc] bg-[#0052cc]/10 text-[#0052cc]"
+                      ? "border-primary bg-primary/10 text-primary"
                       : "border-slate-200 text-slate-500 hover:border-slate-300"
                     }`}
                 >
@@ -598,7 +598,7 @@ function AddressFormModal({
             <button
               type="submit"
               disabled={saving}
-              className="flex-[2] py-2.5 rounded-xl bg-[#0052cc] text-white text-sm font-semibold
+              className="flex-[2] py-2.5 rounded-xl bg-primary text-white text-sm font-semibold
                 hover:bg-[#0041a8] transition-colors disabled:opacity-70
                 flex items-center justify-center gap-2"
             >
@@ -691,7 +691,7 @@ export default function AddressesPage() {
         {/* Header */}
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-1">
-            <MapPin className="w-5 h-5 text-[#0052cc]" />
+            <MapPin className="w-5 h-5 text-primary" />
             <h1 className="text-xl font-semibold text-slate-800">My Addresses</h1>
           </div>
           <p className="text-sm text-slate-400 ml-7">Manage your saved delivery addresses</p>
@@ -699,13 +699,13 @@ export default function AddressesPage() {
 
         {/* Top bar */}
         <div className="flex items-center justify-between mb-5">
-          <span className="text-sm font-medium px-3 py-1.5 rounded-full bg-[#0052cc]/10 text-[#0052cc]">
+          <span className="text-sm font-medium px-3 py-1.5 rounded-full bg-primary/10 text-primary">
             {addresses.length} of {MAX} addresses
           </span>
           {canAddMore && (
             <button
               onClick={openAdd}
-              className="inline-flex items-center gap-2 bg-[#0052cc] text-white text-sm
+              className="inline-flex items-center gap-2 bg-primary text-white text-sm
                 font-semibold px-4 py-2.5 rounded-xl hover:bg-[#0041a8] transition-colors"
             >
               <Plus className="w-4 h-4" /> Add address
@@ -724,14 +724,14 @@ export default function AddressesPage() {
         {!isLoading && addresses.length === 0 && (
           <div className="flex flex-col items-center justify-center bg-white border-2
             border-dashed border-slate-200 rounded-2xl py-16 px-6 text-center">
-            <div className="w-14 h-14 rounded-full bg-[#0052cc]/10 flex items-center justify-center mb-4">
-              <MapPin className="w-6 h-6 text-[#0052cc]" />
+            <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center mb-4">
+              <MapPin className="w-6 h-6 text-primary" />
             </div>
             <p className="font-semibold text-slate-700 mb-1">No addresses yet</p>
             <p className="text-sm text-slate-400 mb-5">Add a delivery address to get started</p>
             <button
               onClick={openAdd}
-              className="inline-flex items-center gap-2 bg-[#0052cc] text-white
+              className="inline-flex items-center gap-2 bg-primary text-white
                 text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-[#0041a8] transition-colors"
             >
               <Plus className="w-4 h-4" /> Add your first address
@@ -758,14 +758,14 @@ export default function AddressesPage() {
                 onClick={openAdd}
                 className="flex flex-col items-center justify-center gap-2 border-2
                   border-dashed border-slate-200 rounded-2xl p-6
-                  hover:border-[#0052cc]/40 hover:bg-[#0052cc]/5
+                  hover:border-primary/40 hover:bg-primary/5
                   transition-all group min-h-[180px]"
               >
-                <div className="w-10 h-10 rounded-full bg-slate-100 group-hover:bg-[#0052cc]/10
+                <div className="w-10 h-10 rounded-full bg-slate-100 group-hover:bg-primary/10
                   flex items-center justify-center transition-colors">
-                  <Plus className="w-5 h-5 text-slate-400 group-hover:text-[#0052cc] transition-colors" />
+                  <Plus className="w-5 h-5 text-slate-400 group-hover:text-primary transition-colors" />
                 </div>
-                <span className="text-sm font-medium text-slate-400 group-hover:text-[#0052cc] transition-colors">
+                <span className="text-sm font-medium text-slate-400 group-hover:text-primary transition-colors">
                   Add new address
                 </span>
               </button>

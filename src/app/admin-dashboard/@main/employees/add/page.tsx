@@ -28,7 +28,7 @@ export default function AddEmployeePage() {
           </div>
           <div className="mt-6 flex justify-end gap-2">
             <Sk className="h-9 w-24 rounded-lg" />
-            <Sk className="h-9 w-32 rounded-lg bg-indigo-200/70" />
+            <Sk className="h-9 w-32 rounded-lg bg-border-strong/70" />
           </div>
         </div>
       </PageSkeleton>

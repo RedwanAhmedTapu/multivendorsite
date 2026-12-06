@@ -273,7 +273,7 @@ export function LocationManager({
           <div className="flex items-center justify-between">
             <div>
               <CardTitle className="flex items-center gap-2">
-                <MapPin className="w-5 h-5 text-teal-600" />
+                <MapPin className="w-5 h-5 text-primary" />
                 Location Manager
               </CardTitle>
               <CardDescription>
@@ -318,26 +318,26 @@ export function LocationManager({
 
           {/* Selected Location Summary */}
           {(selectedCity || selectedZone || selectedArea) && (
-            <div className="p-3 bg-teal-50 rounded-lg border border-teal-200">
-              <h4 className="text-sm font-medium text-teal-900 mb-2">Selected Location:</h4>
-              <div className="flex items-center gap-2 text-sm text-teal-700">
+            <div className="p-3 bg-primary-tint rounded-lg border border-border-strong">
+              <h4 className="text-sm font-medium text-primary-hover mb-2">Selected Location:</h4>
+              <div className="flex items-center gap-2 text-sm text-primary">
                 {selectedCity && (
-                  <Badge variant="secondary" className="bg-teal-100 text-teal-800">
+                  <Badge variant="secondary" className="bg-primary-tint text-primary-hover">
                     {selectedCity.city_name}
                   </Badge>
                 )}
                 {selectedZone && (
                   <>
-                    <ChevronRight className="w-4 h-4 text-teal-500" />
-                    <Badge variant="secondary" className="bg-teal-100 text-teal-800">
+                    <ChevronRight className="w-4 h-4 text-primary" />
+                    <Badge variant="secondary" className="bg-primary-tint text-primary-hover">
                       {selectedZone.zone_name}
                     </Badge>
                   </>
                 )}
                 {selectedArea && (
                   <>
-                    <ChevronRight className="w-4 h-4 text-teal-500" />
-                    <Badge variant="secondary" className="bg-teal-100 text-teal-800">
+                    <ChevronRight className="w-4 h-4 text-primary" />
+                    <Badge variant="secondary" className="bg-primary-tint text-primary-hover">
                       {selectedArea.area_name}
                     </Badge>
                   </>
@@ -350,7 +350,7 @@ export function LocationManager({
             {/* Cities Section */}
             <Card className={cn(
               "border-2 transition-all",
-              selectedCityId ? "border-teal-200 bg-teal-25" : "border-gray-200"
+              selectedCityId ? "border-border-strong bg-teal-25" : "border-gray-200"
             )}>
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
@@ -358,7 +358,7 @@ export function LocationManager({
                     onClick={() => toggleSection("cities")}
                     className="flex items-center gap-2 text-left flex-1"
                   >
-                    <Building className="w-4 h-4 text-teal-600" />
+                    <Building className="w-4 h-4 text-primary" />
                     <CardTitle className="text-sm">Cities</CardTitle>
                     <Badge variant="outline" className="ml-1">
                       {citiesLoading ? "..." : cities.length}
@@ -413,7 +413,7 @@ export function LocationManager({
                             className={cn(
                               "w-full text-left p-2 rounded-md text-sm transition-colors flex items-center justify-between group",
                               selectedCityId === city.city_id
-                                ? "bg-teal-100 text-teal-900 border border-teal-200"
+                                ? "bg-primary-tint text-primary-hover border border-border-strong"
                                 : "hover:bg-gray-100"
                             )}
                           >
@@ -424,7 +424,7 @@ export function LocationManager({
                               </Badge>
                             </div>
                             {selectedCityId === city.city_id && (
-                              <CheckCircle className="w-4 h-4 text-teal-600 flex-shrink-0" />
+                              <CheckCircle className="w-4 h-4 text-primary flex-shrink-0" />
                             )}
                           </button>
                         ))}
@@ -438,7 +438,7 @@ export function LocationManager({
             {/* Zones Section */}
             <Card className={cn(
               "border-2 transition-all",
-              selectedZoneId ? "border-teal-200 bg-teal-25" : "border-gray-200",
+              selectedZoneId ? "border-border-strong bg-teal-25" : "border-gray-200",
               !selectedCityId && "opacity-50"
             )}>
               <CardHeader className="pb-3">
@@ -448,7 +448,7 @@ export function LocationManager({
                     className="flex items-center gap-2 text-left flex-1"
                     disabled={!selectedCityId}
                   >
-                    <Navigation className="w-4 h-4 text-teal-600" />
+                    <Navigation className="w-4 h-4 text-primary" />
                     <CardTitle className="text-sm">Zones</CardTitle>
                     <Badge variant="outline" className="ml-1">
                       {zonesLoading ? "..." : zones.length}
@@ -507,7 +507,7 @@ export function LocationManager({
                             className={cn(
                               "w-full text-left p-2 rounded-md text-sm transition-colors flex items-center justify-between group",
                               selectedZoneId === zone.zone_id
-                                ? "bg-teal-100 text-teal-900 border border-teal-200"
+                                ? "bg-primary-tint text-primary-hover border border-border-strong"
                                 : "hover:bg-gray-100"
                             )}
                           >
@@ -518,7 +518,7 @@ export function LocationManager({
                               </Badge>
                             </div>
                             {selectedZoneId === zone.zone_id && (
-                              <CheckCircle className="w-4 h-4 text-teal-600 flex-shrink-0" />
+                              <CheckCircle className="w-4 h-4 text-primary flex-shrink-0" />
                             )}
                           </button>
                         ))}
@@ -532,7 +532,7 @@ export function LocationManager({
             {/* Areas Section */}
             <Card className={cn(
               "border-2 transition-all",
-              selectedAreaId ? "border-teal-200 bg-teal-25" : "border-gray-200",
+              selectedAreaId ? "border-border-strong bg-teal-25" : "border-gray-200",
               !selectedZoneId && "opacity-50"
             )}>
               <CardHeader className="pb-3">
@@ -542,7 +542,7 @@ export function LocationManager({
                     className="flex items-center gap-2 text-left flex-1"
                     disabled={!selectedZoneId}
                   >
-                    <MapPin className="w-4 h-4 text-teal-600" />
+                    <MapPin className="w-4 h-4 text-primary" />
                     <CardTitle className="text-sm">Areas</CardTitle>
                     <Badge variant="outline" className="ml-1">
                       {areasLoading ? "..." : areas.length}
@@ -601,7 +601,7 @@ export function LocationManager({
                             className={cn(
                               "w-full text-left p-2 rounded-md text-sm transition-colors flex items-center justify-between group",
                               selectedAreaId === area.area_id
-                                ? "bg-teal-100 text-teal-900 border border-teal-200"
+                                ? "bg-primary-tint text-primary-hover border border-border-strong"
                                 : "hover:bg-gray-100"
                             )}
                           >
@@ -624,7 +624,7 @@ export function LocationManager({
                               </div>
                             </div>
                             {selectedAreaId === area.area_id && (
-                              <CheckCircle className="w-4 h-4 text-teal-600 flex-shrink-0 ml-2" />
+                              <CheckCircle className="w-4 h-4 text-primary flex-shrink-0 ml-2" />
                             )}
                           </button>
                         ))}

@@ -1,6 +1,9 @@
 // app/store/[vendorId]/page.tsx
 import { Metadata } from "next";
 import StorefrontClient from "./StorefrontClient";
+import { getPublishedStorefrontTheme } from "@/lib/storefront-theme/active";
+import { getActiveLayoutType } from "@/lib/theme-utils";
+import { resolveStorefrontLayout } from "@/lib/storefront-home/layout";
 
 type Props = {
   params: Promise<{ vendorId: string }>;
@@ -54,7 +57,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function StorefrontPage({ params }: Props) {
   const { vendorId } = await params;
-  const vendor = await fetchVendorPublicInfo(vendorId);
+  // Same container resolution the navbar uses (ConfiguredHeader /
+  // DefaultNavbar / ModernNavbar all render <Container width={...}>):
+  // published theme's layout container when one exists, else "standard".
+  const [vendor, storefrontTheme, layoutType] = await Promise.all([
+    fetchVendorPublicInfo(vendorId),
+    getPublishedStorefrontTheme(),
+    getActiveLayoutType(),
+  ]);
+  const containerWidth =
+    resolveStorefrontLayout(storefrontTheme, layoutType)?.container ?? "standard";
 
   const jsonLd = vendor
     ? {
@@ -75,7 +87,7 @@ export default async function StorefrontPage({ params }: Props) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       )}
-      <StorefrontClient vendorId={vendorId} initialVendor={vendor} />
+      <StorefrontClient vendorId={vendorId} initialVendor={vendor} containerWidth={containerWidth} />
     </>
   );
 }

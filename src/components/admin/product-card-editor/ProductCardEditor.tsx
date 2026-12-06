@@ -303,7 +303,7 @@ export function ProductCardEditor() {
           {baseline.meta.hasUnpublishedChanges ? (
             <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-800">Draft not published</span>
           ) : (
-            <span className="rounded-full bg-teal-100 px-2 py-0.5 text-xs font-medium text-teal-800">Draft matches live design</span>
+            <span className="rounded-full bg-primary-tint px-2 py-0.5 text-xs font-medium text-primary-hover">Draft matches live design</span>
           )}
         </div>
         <dl className="mt-2 grid gap-x-6 gap-y-1 text-xs text-gray-500 sm:grid-cols-2">
@@ -457,7 +457,7 @@ function ActionButton(props: {
       disabled={disabled}
       title={props.reason ?? undefined}
       onClick={props.onClick}
-      className={props.primary ? "bg-teal-600 hover:bg-teal-700" : undefined}
+      className={props.primary ? "bg-primary hover:bg-primary" : undefined}
     >
       {props.busy ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : null}
       {props.label}
@@ -466,7 +466,7 @@ function ActionButton(props: {
 }
 
 const NOTICE_STYLE = {
-  success: { box: "border-teal-200 bg-teal-50 text-teal-800", Icon: CheckCircle2 },
+  success: { box: "border-border-strong bg-primary-tint text-primary-hover", Icon: CheckCircle2 },
   warning: { box: "border-amber-200 bg-amber-50 text-amber-800", Icon: AlertTriangle },
   info: { box: "border-blue-200 bg-blue-50 text-blue-800", Icon: Info },
   error: { box: "border-red-200 bg-red-50 text-red-700", Icon: XCircle },

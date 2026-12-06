@@ -38,13 +38,13 @@ export function CardInteractiveButtons({ product, variantId }: { product: any, v
     <div className="absolute top-3 right-3 z-20 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
       <button
         onClick={handleWishlist}
-        className={`bg-white rounded-full p-2 shadow-lg transition-all ${isWishlist ? 'text-pink-600' : 'hover:text-pink-600'}`}
+        className={`bg-white rounded-full p-2 shadow-lg transition-all ${isWishlist ? 'text-[#E05252]' : 'hover:text-[#E05252]'}`}
       >
-        <Heart size={18} className={isWishlist ? "fill-pink-600" : ""} />
+        <Heart size={18} className={isWishlist ? "fill-[#E05252]" : ""} />
       </button>
       <button
         onClick={handleQuickView}
-        className="bg-white rounded-full p-2 shadow-lg hover:text-teal-600 transition-all"
+        className="bg-white rounded-full p-2 shadow-lg hover:text-primary-hover transition-all"
       >
         <Eye size={18} />
       </button>

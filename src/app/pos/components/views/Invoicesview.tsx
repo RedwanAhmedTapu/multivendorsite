@@ -42,22 +42,27 @@ export default function InvoicesView({ storeName, vendorId }: { storeName: strin
   return (
     <div className="flex flex-col h-full">
       <div className="bg-white px-5 py-4 border-b border-slate-100 shrink-0 flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <div className="text-sm font-bold text-slate-800">Invoices</div>
-          <div className="text-[10px] text-slate-400">
-            {pagination?.total ?? sales.length} invoices · {fmt(totalNet)} billed{totalDue > 0 ? ` · ${fmt(totalDue)} due` : ""}
+        <div className="flex items-center gap-2">
+          <span className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-violet-600 to-cyan-500 text-white">
+            <ReceiptIcon size={14} />
+          </span>
+          <div>
+            <div className="text-sm font-bold text-slate-800">Invoices</div>
+            <div className="text-[10px] text-slate-400">
+              {pagination?.total ?? sales.length} invoices · {fmt(totalNet)} billed{totalDue > 0 ? ` · ${fmt(totalDue)} due` : ""}
+            </div>
           </div>
         </div>
       </div>
 
       <div className="p-4 shrink-0 flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1 max-w-sm">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-cyan-400" />
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-violet-400" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search invoice #, customer..."
-            className="w-full pl-9 py-2.5 text-sm bg-white border border-cyan-100 rounded-xl focus:outline-none focus:border-cyan-300 transition-all"
+            className="w-full pl-9 py-2.5 text-sm bg-white border border-violet-100 rounded-xl focus:outline-none focus:border-violet-300 transition-all"
           />
         </div>
         <div className="flex gap-1.5 bg-slate-100 rounded-xl p-1 w-fit overflow-x-auto">
@@ -66,7 +71,7 @@ export default function InvoicesView({ storeName, vendorId }: { storeName: strin
               key={t.id}
               onClick={() => setStatus(t.id)}
               className={`px-3 py-1.5 text-[11px] font-bold rounded-lg transition-all whitespace-nowrap ${
-                status === t.id ? "bg-white text-cyan-600 shadow-sm" : "text-slate-500 hover:text-slate-700"
+                status === t.id ? "bg-gradient-to-r from-violet-600 to-cyan-500 text-white shadow-sm" : "text-slate-500 hover:text-slate-700"
               }`}
             >
               {t.label}
@@ -89,7 +94,7 @@ export default function InvoicesView({ storeName, vendorId }: { storeName: strin
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-xs border border-slate-100 rounded-xl overflow-hidden bg-white shadow-sm">
               <thead>
-                <tr className="bg-slate-800 text-white">
+                <tr className="bg-gradient-to-r from-violet-700 to-cyan-600 text-white">
                   <th className="px-4 py-3 text-left">Invoice #</th>
                   <th className="px-4 py-3 text-left">Customer</th>
                   <th className="px-4 py-3 text-left">Date</th>
@@ -104,9 +109,9 @@ export default function InvoicesView({ storeName, vendorId }: { storeName: strin
                   <tr
                     key={s.id}
                     onClick={() => setViewing(s)}
-                    className="border-b border-slate-50 last:border-0 hover:bg-cyan-50/50 cursor-pointer transition-all"
+                    className="border-b border-slate-50 last:border-0 hover:bg-violet-50/50 cursor-pointer transition-all"
                   >
-                    <td className="px-4 py-3 font-bold text-slate-700">{s.invoiceNo}</td>
+                    <td className="px-4 py-3 font-bold text-violet-700">{s.invoiceNo}</td>
                     <td className="px-4 py-3 text-slate-600">{s.customer?.name ?? "Walk-in"}</td>
                     <td className="px-4 py-3 text-slate-400">{new Date(s.saleDate).toLocaleDateString()}</td>
                     <td className="px-4 py-3 text-slate-600">{s.paymentMethod}</td>
@@ -132,12 +137,12 @@ export default function InvoicesView({ storeName, vendorId }: { storeName: strin
                 onClick={() => setViewing(s)}
                 className="w-full text-left bg-white rounded-2xl border border-slate-100 p-4 shadow-sm flex items-center gap-3"
               >
-                <div className="w-9 h-9 rounded-xl bg-cyan-50 flex items-center justify-center text-cyan-500 shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-50 to-cyan-50 flex items-center justify-center text-violet-500 shrink-0">
                   <ReceiptIcon size={15} />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-extrabold text-slate-800">{s.invoiceNo}</span>
+                    <span className="text-xs font-extrabold text-violet-700">{s.invoiceNo}</span>
                     <Badge color={STATUS_BADGE[s.status]}>{s.status}</Badge>
                   </div>
                   <div className="text-[10px] text-slate-400 truncate">

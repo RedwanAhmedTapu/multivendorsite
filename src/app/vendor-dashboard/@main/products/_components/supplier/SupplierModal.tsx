@@ -125,7 +125,7 @@ function SectionCard({
               padding: "2px 9px",
               borderRadius: 20,
               background: badge === "required" ? "#FEF2F2" : "#F0F9F0",
-              color: badge === "required" ? "#DC2626" : "#16A34A",
+              color: badge === "required" ? "#DC5252" : "#16A34A",
               border: `1px solid ${
                 badge === "required" ? "#FECACA" : "#BBF7D0"
               }`,
@@ -167,7 +167,7 @@ function FieldLabel({
       >
         {children}
         {required && (
-          <span style={{ color: "#DC2626", fontWeight: 800 }}>*</span>
+          <span style={{ color: "#DC5252", fontWeight: 800 }}>*</span>
         )}
       </label>
       {hint && (
@@ -202,7 +202,7 @@ function Input({
       onChange={onChange}
       placeholder={placeholder}
       readOnly={readOnly}
-      className="w-full text-[13px] bg-white border rounded-[9px] px-3 py-2.5 text-[#0D1B2E] outline-none placeholder:text-[#9BAABB] transition-all duration-150 focus:ring-2 focus:ring-[#1D4ED8]/10"
+      className="w-full text-[13px] bg-white border rounded-[9px] px-3 py-2.5 text-[#0D1B2E] outline-none placeholder:text-[#9BAABB] transition-all duration-150 focus:ring-2 focus:ring-primary/10"
       style={{
         borderColor: hasError ? "#FCA5A5" : "#E5EAF2",
         background: readOnly ? "#F8FAFC" : "#fff",
@@ -211,7 +211,7 @@ function Input({
         fontFamily: "inherit",
       }}
       onFocus={(e) => {
-        if (!hasError) e.target.style.borderColor = "#1D4ED8";
+        if (!hasError) e.target.style.borderColor = "#1682D4";
       }}
       onBlur={(e) => {
         if (!hasError) e.target.style.borderColor = "#E5EAF2";
@@ -240,7 +240,7 @@ function Textarea({
       onChange={onChange}
       placeholder={placeholder}
       rows={rows}
-      className="w-full text-[13px] bg-white border border-[#E5EAF2] rounded-[9px] px-3 py-2.5 text-[#0D1B2E] outline-none placeholder:text-[#9BAABB] resize-y min-h-[80px] transition-all duration-150 focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/10"
+      className="w-full text-[13px] bg-white border border-[#E5EAF2] rounded-[9px] px-3 py-2.5 text-[#0D1B2E] outline-none placeholder:text-[#9BAABB] resize-y min-h-[80px] transition-all duration-150 focus:border-primary focus:ring-2 focus:ring-primary/10"
       style={{ fontFamily: "inherit" }}
     />
   );
@@ -259,7 +259,7 @@ function FieldError({ message }: { message?: string }) {
         gap: 5,
         marginTop: 5,
         fontSize: 11.5,
-        color: "#DC2626",
+        color: "#DC5252",
       }}
     >
       <AlertTriangle size={12} />
@@ -509,7 +509,7 @@ export function SupplierModal({
                 height="16"
                 viewBox="0 0 24 24"
                 fill="none"
-                stroke="#1D4ED8"
+                stroke="#1682D4"
                 strokeWidth="2"
               >
                 <path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2" />
@@ -555,7 +555,7 @@ export function SupplierModal({
                 height="15"
                 viewBox="0 0 24 24"
                 fill="none"
-                stroke={errors.name ? "#DC2626" : "#1D4ED8"}
+                stroke={errors.name ? "#DC5252" : "#1682D4"}
                 strokeWidth="2"
               >
                 <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
@@ -565,7 +565,7 @@ export function SupplierModal({
                 <polyline points="10,9 9,9 8,9" />
               </svg>
             }
-            iconColor={errors.name ? "#DC2626" : "#1D4ED8"}
+            iconColor={errors.name ? "#DC5252" : "#1682D4"}
             title="Basic Information"
             subtitle="Supplier name, type and status"
             badge="required"
@@ -622,7 +622,7 @@ export function SupplierModal({
                   <div
                     className="w-10 h-[22px] rounded-full transition-colors duration-200"
                     style={{
-                      background: form.active ? "#1D4ED8" : "#CBD5E1",
+                      background: form.active ? "#1682D4" : "#CBD5E1",
                     }}
                   >
                     <div
@@ -750,14 +750,14 @@ export function SupplierModal({
                 height="15"
                 viewBox="0 0 24 24"
                 fill="none"
-                stroke="#D97706"
+                stroke="#E9A23B"
                 strokeWidth="2"
               >
                 <rect x="1" y="4" width="22" height="16" rx="2" ry="2" />
                 <line x1="1" y1="10" x2="23" y2="10" />
               </svg>
             }
-            iconColor="#D97706"
+            iconColor="#E9A23B"
             title="Bank Information"
             subtitle="Payment receiving account details"
             badge="optional"
@@ -857,7 +857,7 @@ export function SupplierModal({
               className="inline-flex items-center gap-2 px-6 py-2.5 rounded-[9px] text-[13px] font-bold text-white transition-all duration-150 hover:shadow-lg hover:shadow-blue-200 active:scale-[0.97] disabled:opacity-60 disabled:cursor-not-allowed"
               style={{
                 background:
-                  "linear-gradient(135deg, #1D4ED8, #7C3AED)",
+                  "linear-gradient(135deg, #1682D4, #7C3AED)",
               }}
             >
               {isLoading ? (

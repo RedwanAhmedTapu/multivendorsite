@@ -44,14 +44,14 @@ function PasswordInput({
           onChange={(e) => onChange(e.target.value)}
           className="w-full px-4 py-3 pr-11 rounded-xl border border-slate-200 bg-slate-50
           text-slate-800 text-sm placeholder:text-slate-400
-          focus:outline-none focus:border-[#0052cc] focus:bg-white
-          focus:ring-[3.5px] focus:ring-[#0052cc]/10 transition-all"
+          focus:outline-none focus:border-primary focus:bg-white
+          focus:ring-[3.5px] focus:ring-primary/10 transition-all"
         />
 
         <button
           type="button"
           onClick={() => setShow(!show)}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#0052cc]"
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-primary"
         >
           {show ? <EyeOff size={16} /> : <Eye size={16} />}
         </button>
@@ -75,8 +75,8 @@ function StrengthMeter({ password }: { password: string }) {
   if (!password) return null;
 
   const labels = ["", "Weak", "Fair", "Good", "Strong"];
-  const colors = ["", "bg-red-400", "bg-orange-400", "bg-emerald-400", "bg-emerald-500"];
-  const textColors = ["", "text-red-500", "text-orange-500", "text-emerald-600", "text-emerald-600"];
+  const colors = ["", "bg-red-400", "bg-orange-400", "bg-[#4FC293]", "bg-[#16A36A]"];
+  const textColors = ["", "text-red-500", "text-orange-500", "text-[#12805A]", "text-[#12805A]"];
 
   return (
     <div className="mt-2 space-y-1.5">
@@ -156,7 +156,7 @@ export default function ChangePasswordPage() {
       <div className="w-full max-w-[480px] bg-white rounded-2xl shadow-lg overflow-hidden">
 
         {/* Header */}
-        <div className="bg-gradient-to-br from-[#0052cc] to-[#2684ff] px-10 py-9 text-white">
+        <div className="bg-gradient-to-br from-primary to-[#2684ff] px-10 py-9 text-white">
           <div className="flex items-center gap-3 mb-3">
             <Lock size={22} />
             <h1 className="text-lg font-bold">Change Password</h1>
@@ -222,7 +222,7 @@ export default function ChangePasswordPage() {
           <button
             onClick={handleSubmit}
             disabled={isLoading}
-            className="w-full py-3 bg-[#0052cc] text-white rounded-xl font-semibold"
+            className="w-full py-3 bg-primary text-white rounded-xl font-semibold"
           >
             {isLoading ? "Updating..." : "Update Password"}
           </button>

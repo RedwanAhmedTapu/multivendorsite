@@ -56,14 +56,38 @@ const quote = (over = {}) => ({
 
 test("review table: every warehouse shipment of a seller has its own delivery row and charge", () => {
   const html = renderToStaticMarkup(createElement(ReviewItemsTable, { groups: d.groupByVendor([cartLine()]), quote: quote(), calculating: false }));
-  assert.equal((html.match(/data-fm-shipment=/g) ?? []).length, 2, "two shipments, two rows");
-  assert.match(html, /Pathao delivery.*?from Dhaka.*?5 units.*?<\/td><td[^>]*>৳ 90<\/td>/s);
-  assert.match(html, /RedX delivery.*?from Chattogram.*?3 units.*?<\/td><td[^>]*>৳ 140<\/td>/s);
+  // The component renders a mobile card list AND the desktop table; the
+  // shipment-row contract is asserted on the desktop table markup.
+  const tableHtml = html.slice(html.indexOf("<table"));
+  assert.equal((tableHtml.match(/data-fm-shipment=/g) ?? []).length, 2, "two shipments, two rows");
+  // Delivery rows show only the fee — courier/provider names stay internal.
+  assert.match(tableHtml, />Delivery</);
+  assert.match(tableHtml, /৳ 90/);
+  assert.match(tableHtml, /৳ 140/);
+  assert.doesNotMatch(html, /Pathao|RedX|from Dhaka|from Chattogram|units</, "no courier/provider/warehouse text in delivery rows");
+  // Mobile layout: same shipments as compact rows — no table, no scroll region.
+  const mobileHtml = html.slice(0, html.indexOf("<table"));
+  assert.match(mobileHtml, /data-fm-review-mobile=""/);
+  assert.match(mobileHtml, />Delivery</);
+  assert.match(mobileHtml, /৳ 90/);
+});
+
+test("review table: discounted lines show original price struck through + discount badge; subtotal uses special price", () => {
+  const html = renderToStaticMarkup(
+    createElement(ReviewItemsTable, {
+      groups: d.groupByVendor([cartLine({ compareAtPrice: 1500 })]),
+      quote: quote(),
+      calculating: false,
+    }),
+  );
+  assert.match(html, /line-through[^>]*>৳ 1,500</, "original price struck through");
+  assert.match(html, /-36%/, "discount % vs the quoted special price (960/1500)");
+  assert.match(html, />৳ 960<\/span>[\s\S]*?<\/td><td[^>]*>8<\/td><td[^>]*>৳ 7,680<\/td>/, "subtotal still = special price × qty");
 });
 
 test("review table: amounts come from the quote, and a price changed since adding is marked", () => {
   const html = renderToStaticMarkup(createElement(ReviewItemsTable, { groups: d.groupByVendor([cartLine()]), quote: quote(), calculating: false }));
-  assert.match(html, />৳ 960<\/td><td[^>]*>8<\/td><td[^>]*>৳ 7,680<\/td>/, "unit = current price, subtotal = quote lineTotal");
+  assert.match(html, />৳ 960<\/span>[\s\S]*?<\/td><td[^>]*>8<\/td><td[^>]*>৳ 7,680<\/td>/, "unit = current price, subtotal = quote lineTotal");
   assert.match(html, /data-fm-price-changed="">Price updated: ৳ 1,200 → ৳ 960/);
 });
 
@@ -146,7 +170,7 @@ test("confirmation panel: shows the changes and the new total; confirm disabled 
 
 test("checkout page sends only quoteHash + acknowledgment, and confirms a 409 only through the panel", async () => {
   const { readFileSync } = await import("node:fs");
-  const src = readFileSync(new URL("../src/app/checkout/page.tsx", import.meta.url), "utf8");
+  const src = readFileSync(new URL("../src/app/(storefront)/checkout/page.tsx", import.meta.url), "utf8");
   const body = src.match(/placeOrder\(\{([\s\S]*?)\}\s*as never\)/)?.[1] ?? "";
   assert.match(body, /quoteHash: reviewed\?\.quoteHash/);
   assert.match(body, /acknowledgePriceChanges: acceptedPrices/);
@@ -157,4 +181,27 @@ test("checkout page sends only quoteHash + acknowledgment, and confirms a 409 on
   assert.match(src, /"Review the updated order above\."/);
   assert.match(src, /"Accept the updated prices to continue\."/);
   assert.match(src, /setAcceptedPrices\(false\)/, "acceptance never carries over to a new quote");
+});
+
+test("checkout page: voucher flows through the server quote; quote is a cached query keyed by address+voucher only", async () => {
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(new URL("../src/app/(storefront)/checkout/page.tsx", import.meta.url), "utf8");
+  // The quote is the cached RTK query — not a per-mount mutation — so Cart ↔
+  // Checkout navigation and payment switching reuse it instead of refetching.
+  assert.match(src, /useGetCheckoutQuoteQuery\(/);
+  assert.doesNotMatch(src, /useCalculateDeliveryFeesMutation/, "no imperative quote mutation left");
+  const args = src.match(/useGetCheckoutQuoteQuery\(\s*\{([\s\S]*?)\},\s*\{/);
+  assert.ok(args, "quote args object found");
+  assert.match(args[1], /userAddressId: selectedAddressId/);
+  assert.match(args[1], /voucherCode/);
+  assert.doesNotMatch(args[1], /selectedPayment|codEnabled|paymentMethod/i, "payment method is not a quote input");
+  // The applied code is sent with placement so the server re-validates it in
+  // the same quote computation (quoteHash covers it).
+  const body = src.match(/placeOrder\(\{([\s\S]*?)\}\s*as never\)/)?.[1] ?? "";
+  assert.match(body, /voucherCode/);
+  // Voucher UI: picker row + modal + server-priced discount row.
+  assert.match(src, /VoucherModal/);
+  assert.match(src, /Apply voucher/);
+  assert.match(src, /voucherDiscount/);
+  assert.match(src, /voucherError/);
 });

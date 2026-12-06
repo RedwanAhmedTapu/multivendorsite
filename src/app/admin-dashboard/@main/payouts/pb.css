@@ -1,0 +1,244 @@
+/* Self-hosted Material Symbols Outlined (variable, opsz/wght/FILL/GRAD) for the
+   preserved Stitch screens. Previously this was a Google Fonts <link> injected
+   by LegacyFrame with `display=optional`: on a cold load the font missed the
+   ~100ms block window and never swapped in, so every icon rendered as its
+   literal ligature text ("search", "calendar_month", …) at 24px and overflowed
+   its containers until a tab switch forced a remount with the font cached.
+   Serving it from /fonts makes it a normal same-origin font discovered at CSS
+   parse time, so it is available on the first render. */
+@font-face {
+  font-family: "Material Symbols Outlined";
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: swap;
+  src: url("/fonts/material-symbols-outlined.woff2") format("woff2");
+}
+
+/* Stage 2 — Professional Blue token layer for the preserved payout screens.
+   Rules and Vendor Rules/Cycle Settings keep their original markup and all of
+   their fields; this file only re-points the Stitch utility palette they were
+   authored against onto the admin Professional Blue tokens and rounds panels
+   to ~8px. Selectors are `.payout-console.pb-legacy …` (0,3,0) so they win over
+   the generated `.payout-console …` / `.payout-console.va-proto …` rules
+   regardless of source order. */
+
+.payout-console.pb-legacy {
+  --s-surface: #f5f8fc;
+  --s-surface-dim: #e4ecf4;
+  --s-surface-container-lowest: #ffffff;
+  --s-surface-container-low: #f5f8fc;
+  --s-surface-container: #edf2f8;
+  --s-surface-container-high: #e4ecf4;
+  --s-surface-container-highest: #dce6f0;
+  --s-surface-variant: #e4ecf4;
+  --s-on-surface: #172b45;
+  --s-on-surface-variant: #41566e;
+  --s-outline: #8aa0b2;
+  --s-outline-variant: #c9d6e2;
+  --s-primary: #2495e8;
+  --s-on-primary: #ffffff;
+  --s-primary-container: #1677c8;
+  --s-on-primary-container: #ffffff;
+  --s-primary-fixed: #e9f2fc;
+  --s-primary-fixed-dim: #c9def2;
+  --s-on-primary-fixed: #172b45;
+  --s-secondary: #71839a;
+  --s-on-secondary: #ffffff;
+  --s-secondary-container: #e9f2fc;
+  --s-on-secondary-container: #1677c8;
+  --s-on-secondary-fixed: #172b45;
+  --s-tertiary: #16a36a;
+  --s-on-tertiary: #ffffff;
+  --s-tertiary-container: #12805a;
+  --s-tertiary-fixed: #e9f8f0;
+  --s-on-tertiary: #ffffff;
+  --s-on-tertiary-fixed: #0f5132;
+  --s-error: #e05252;
+  --s-on-error: #ffffff;
+  --s-error-container: #fdecec;
+  --s-on-error-container: #b23a3a;
+  font-family: inherit;
+}
+
+/* Radius — compact enterprise surfaces, ~8px panels. */
+.payout-console.pb-legacy .rounded { border-radius: 6px; }
+.payout-console.pb-legacy .rounded-md { border-radius: 6px; }
+.payout-console.pb-legacy .rounded-lg { border-radius: 8px; }
+.payout-console.pb-legacy .rounded-xl { border-radius: 8px; }
+
+/* Surfaces */
+.payout-console.pb-legacy .bg-surface { background-color: #f5f8fc; }
+.payout-console.pb-legacy .bg-surface-dim { background-color: #e4ecf4; }
+.payout-console.pb-legacy .bg-surface-container-lowest { background-color: #ffffff; }
+.payout-console.pb-legacy .bg-surface-container-lowest\/95 { background-color: rgb(255 255 255 / 0.95); }
+.payout-console.pb-legacy .bg-surface-container-low { background-color: #f5f8fc; }
+.payout-console.pb-legacy .bg-surface-container-low\/20 { background-color: rgb(245 248 252 / 0.2); }
+.payout-console.pb-legacy .bg-surface-container-low\/50 { background-color: rgb(245 248 252 / 0.5); }
+.payout-console.pb-legacy .bg-surface-container-low\/60 { background-color: rgb(245 248 252 / 0.6); }
+.payout-console.pb-legacy .bg-surface-container-low\/70 { background-color: rgb(245 248 252 / 0.7); }
+.payout-console.pb-legacy .bg-surface-container { background-color: #edf2f8; }
+.payout-console.pb-legacy .bg-surface-container\/50 { background-color: rgb(237 242 248 / 0.5); }
+.payout-console.pb-legacy .bg-surface-container-high { background-color: #e4ecf4; }
+.payout-console.pb-legacy .bg-surface-container-high\/40 { background-color: rgb(228 236 244 / 0.4); }
+.payout-console.pb-legacy .bg-surface-container-high\/60 { background-color: rgb(228 236 244 / 0.6); }
+.payout-console.pb-legacy .bg-surface-container-highest { background-color: #dce6f0; }
+.payout-console.pb-legacy .bg-surface-variant { background-color: #e4ecf4; }
+
+/* Primary / secondary / tertiary */
+.payout-console.pb-legacy .bg-primary { background-color: #2495e8; }
+.payout-console.pb-legacy .bg-primary\/5 { background-color: rgb(36 149 232 / 0.05); }
+.payout-console.pb-legacy .bg-primary\/10 { background-color: rgb(36 149 232 / 0.1); }
+.payout-console.pb-legacy .bg-primary\/20 { background-color: rgb(36 149 232 / 0.2); }
+.payout-console.pb-legacy .bg-primary\/75 { background-color: rgb(36 149 232 / 0.75); }
+.payout-console.pb-legacy .bg-primary-container { background-color: #1677c8; }
+.payout-console.pb-legacy .bg-primary-container\/10 { background-color: rgb(22 119 200 / 0.1); }
+.payout-console.pb-legacy .bg-primary-fixed { background-color: #e9f2fc; }
+.payout-console.pb-legacy .bg-primary-fixed\/30 { background-color: rgb(233 242 252 / 0.3); }
+.payout-console.pb-legacy .bg-secondary { background-color: #71839a; }
+.payout-console.pb-legacy .bg-secondary-container { background-color: #e9f2fc; }
+.payout-console.pb-legacy .bg-secondary-container\/50 { background-color: rgb(233 242 252 / 0.5); }
+.payout-console.pb-legacy .bg-secondary-container\/60 { background-color: rgb(233 242 252 / 0.6); }
+.payout-console.pb-legacy .bg-tertiary { background-color: #16a36a; }
+.payout-console.pb-legacy .bg-tertiary-container { background-color: #12805a; }
+.payout-console.pb-legacy .bg-tertiary-container\/20 { background-color: rgb(18 128 90 / 0.2); }
+.payout-console.pb-legacy .bg-tertiary-container\/80 { background-color: rgb(18 128 90 / 0.8); }
+.payout-console.pb-legacy .bg-tertiary-fixed { background-color: #e9f8f0; }
+
+/* Error */
+.payout-console.pb-legacy .bg-error { background-color: #e05252; }
+.payout-console.pb-legacy .bg-error-container { background-color: #fdecec; }
+.payout-console.pb-legacy .bg-error-container\/5 { background-color: rgb(253 236 236 / 0.5); }
+.payout-console.pb-legacy .bg-error-container\/10 { background-color: rgb(253 236 236 / 0.6); }
+.payout-console.pb-legacy .bg-error-container\/40 { background-color: rgb(253 236 236 / 0.9); }
+
+/* Text */
+.payout-console.pb-legacy .text-primary { color: #2495e8; }
+.payout-console.pb-legacy .text-primary-container { color: #1677c8; }
+.payout-console.pb-legacy .text-primary-fixed { color: #e9f2fc; }
+.payout-console.pb-legacy .text-on-primary { color: #ffffff; }
+.payout-console.pb-legacy .text-on-primary-fixed { color: #172b45; }
+.payout-console.pb-legacy .text-on-primary-container { color: #ffffff; }
+.payout-console.pb-legacy .text-secondary { color: #71839a; }
+.payout-console.pb-legacy .text-secondary\/30 { color: rgb(113 131 154 / 0.3); }
+.payout-console.pb-legacy .text-secondary\/40 { color: rgb(113 131 154 / 0.4); }
+.payout-console.pb-legacy .text-secondary\/50 { color: rgb(113 131 154 / 0.5); }
+.payout-console.pb-legacy .text-tertiary { color: #16a36a; }
+.payout-console.pb-legacy .text-tertiary-container { color: #12805a; }
+.payout-console.pb-legacy .text-on-tertiary { color: #ffffff; }
+.payout-console.pb-legacy .text-on-tertiary-fixed { color: #0f5132; }
+.payout-console.pb-legacy .text-on-surface { color: #172b45; }
+.payout-console.pb-legacy .text-on-surface-variant { color: #41566e; }
+.payout-console.pb-legacy .text-on-secondary-container { color: #1677c8; }
+.payout-console.pb-legacy .text-on-secondary-fixed { color: #172b45; }
+.payout-console.pb-legacy .text-error { color: #e05252; }
+.payout-console.pb-legacy .text-error\/80 { color: rgb(224 82 82 / 0.8); }
+.payout-console.pb-legacy .text-on-error { color: #ffffff; }
+.payout-console.pb-legacy .text-on-error-container { color: #b23a3a; }
+.payout-console.pb-legacy .text-outline-variant { color: #c9d6e2; }
+
+/* Borders + divides */
+.payout-console.pb-legacy .border-primary\/20 { border-color: rgb(36 149 232 / 0.2); }
+.payout-console.pb-legacy .border-primary\/40 { border-color: rgb(36 149 232 / 0.4); }
+.payout-console.pb-legacy .border-secondary-container { border-color: #e9f2fc; }
+.payout-console.pb-legacy .border-surface { border-color: #f5f8fc; }
+.payout-console.pb-legacy .border-surface-container { border-color: #edf2f8; }
+.payout-console.pb-legacy .border-surface-container-low { border-color: #f5f8fc; }
+.payout-console.pb-legacy .border-surface-container\/60 { border-color: rgb(237 242 248 / 0.6); }
+.payout-console.pb-legacy .border-surface-container\/80 { border-color: rgb(237 242 248 / 0.8); }
+.payout-console.pb-legacy .border-surface-container-high\/40 { border-color: rgb(228 236 244 / 0.4); }
+.payout-console.pb-legacy .border-error\/30 { border-color: rgb(224 82 82 / 0.3); }
+.payout-console.pb-legacy .divide-surface-container > :not([hidden]) ~ :not([hidden]) { border-color: #edf2f8; }
+.payout-console.pb-legacy .divide-surface-container-low > :not([hidden]) ~ :not([hidden]) { border-color: #f5f8fc; }
+.payout-console.pb-legacy .divide-surface-container-high\/40 > :not([hidden]) ~ :not([hidden]) { border-color: rgb(228 236 244 / 0.4); }
+
+/* Focus / accent / gradients */
+.payout-console.pb-legacy .ring-primary { --tw-ring-color: #2495e8; }
+.payout-console.pb-legacy .focus\:ring-primary:focus { --tw-ring-color: #2495e8; }
+.payout-console.pb-legacy .focus\:ring-primary\/20:focus { --tw-ring-color: rgb(36 149 232 / 0.2); }
+.payout-console.pb-legacy .accent-primary { accent-color: #2495e8; }
+.payout-console.pb-legacy .from-primary { --tw-gradient-from: #2495e8; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to, transparent); }
+.payout-console.pb-legacy .to-primary-container { --tw-gradient-to: #1677c8; }
+
+/* Hover */
+.payout-console.pb-legacy .hover\:bg-primary:hover { background-color: #1677c8; }
+.payout-console.pb-legacy .hover\:bg-primary-container:hover { background-color: #1677c8; }
+.payout-console.pb-legacy .hover\:bg-surface-container:hover { background-color: #edf2f8; }
+.payout-console.pb-legacy .hover\:bg-surface-container-high:hover { background-color: #e4ecf4; }
+.payout-console.pb-legacy .hover\:bg-surface-container-low:hover { background-color: #f5f8fc; }
+.payout-console.pb-legacy .hover\:bg-surface-container-low\/50:hover { background-color: rgb(245 248 252 / 0.5); }
+.payout-console.pb-legacy .hover\:bg-surface-container-low\/60:hover { background-color: rgb(245 248 252 / 0.6); }
+.payout-console.pb-legacy .hover\:bg-surface-dim:hover { background-color: #e4ecf4; }
+.payout-console.pb-legacy .hover\:bg-error:hover { background-color: #e05252; }
+.payout-console.pb-legacy .hover\:bg-error-container:hover { background-color: #fdecec; }
+.payout-console.pb-legacy .hover\:text-primary:hover { color: #1677c8; }
+.payout-console.pb-legacy .hover\:text-primary-container:hover { color: #1677c8; }
+.payout-console.pb-legacy .hover\:text-on-surface:hover { color: #172b45; }
+.payout-console.pb-legacy .hover\:text-on-error:hover { color: #ffffff; }
+.payout-console.pb-legacy .hover\:text-error:hover { color: #e05252; }
+.payout-console.pb-legacy .placeholder\:text-secondary::placeholder { color: #8aa0b2; }
+
+/* ── Stage 3 — unify the payout console on the Admin Sidebar typeface ──
+   The admin sidebar (.payout-console.admin-sidebar-shell) resolves to Plus
+   Jakarta Sans. The pb console previously inherited Inter, while the
+   preserved Rules/Settings tabs carried Hanken Grotesk from the Stitch
+   `font-*` classes. Everything inside `.payout-type` (the PbShell root) now
+   uses Plus Jakarta Sans; genuine identifiers, references and code keep
+   JetBrains Mono. Scoped to the payout page only — no global tokens, no
+   `.payout-scope`, and no Admin Sidebar changes. */
+
+.payout-type {
+  font-family: var(--font-plus-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+/* Headings keep the primary family explicitly (the global h1–h6 rule already
+   sets Plus Jakarta; this only guards against any scoped family override). */
+.payout-type h1,
+.payout-type h2,
+.payout-type h3,
+.payout-type h4,
+.payout-type h5,
+.payout-type h6 {
+  font-family: var(--font-plus-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+/* Re-point the preserved Stitch `font-*` utilities (0,3,0) past the Hanken
+   rules in payout-console.css (0,2,0) regardless of stylesheet order.
+   `font-code-*` is intentionally excluded so codes stay monospace. */
+.payout-type .payout-console .font-display,
+.payout-type .payout-console .font-headline-lg,
+.payout-type .payout-console .font-headline-lg-mobile,
+.payout-type .payout-console .font-headline-md,
+.payout-type .payout-console .font-headline-sm,
+.payout-type .payout-console .font-body-lg,
+.payout-type .payout-console .font-body-md,
+.payout-type .payout-console .font-body-sm,
+.payout-type .payout-console .font-label-lg,
+.payout-type .payout-console .font-label-md,
+.payout-type .payout-console .font-label-sm {
+  font-family: var(--font-plus-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+/* Genuine financial identifiers, transaction references, hashes and code
+   blocks: repair the undefined `font-mono` utility and the inert
+   `.payout-code` so they render in JetBrains Mono. Limited to `dd.payout-code`
+   (KeyValue mono) so KPI labels that also carry `.payout-code` stay Plus
+   Jakarta. */
+.payout-type .font-mono,
+.payout-type dd.payout-code,
+.payout-type pre,
+.payout-type code,
+.payout-type kbd,
+.payout-type samp,
+.payout-type .payout-console .font-code-md,
+.payout-type .payout-console .font-code-sm {
+  font-family: var(--font-jetbrains), "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Form controls inherit the scoped family instead of the UA/system font
+   (the pb inputs/selects carry no explicit family). */
+.payout-type input,
+.payout-type select,
+.payout-type textarea {
+  font-family: inherit;
+}

@@ -50,7 +50,7 @@ export function HrmGate({ section, children }: { section: string; children: Reac
       <div className="flex items-center justify-center p-6" style={{ minHeight: "60vh" }}>
         <div className="hrm-card max-w-md p-8 text-center">
           <div style={{ width: 48, height: 48, borderRadius: 14, background: "#FEF2F2", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 14px" }}>
-            <ShieldCheck size={22} style={{ color: "#DC2626" }} />
+            <ShieldCheck size={22} style={{ color: "#DC5252" }} />
           </div>
           <p style={{ fontSize: 15, fontWeight: 700, color: "var(--hrm-text)", margin: 0 }}>Access denied</p>
           <p style={{ fontSize: 12.5, color: "var(--hrm-muted)", marginTop: 6 }}>

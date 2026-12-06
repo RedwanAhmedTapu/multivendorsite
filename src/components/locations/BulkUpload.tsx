@@ -84,8 +84,8 @@ export default function BulkUpload({ open, onClose }: BulkUploadProps) {
   const summaryCards = uploadResult
     ? [
         { label: "Divisions", value: uploadResult.divisions.created + uploadResult.divisions.updated, cls: "text-sky-600" },
-        { label: "Districts", value: uploadResult.districts.created + uploadResult.districts.updated, cls: "text-emerald-600" },
-        { label: "Thanas", value: uploadResult.thanas.created + uploadResult.thanas.updated, cls: "text-indigo-600" },
+        { label: "Districts", value: uploadResult.districts.created + uploadResult.districts.updated, cls: "text-[#12805A]" },
+        { label: "Thanas", value: uploadResult.thanas.created + uploadResult.thanas.updated, cls: "text-primary" },
       ]
     : [];
 
@@ -148,12 +148,12 @@ export default function BulkUpload({ open, onClose }: BulkUploadProps) {
             className={cx(
               "cursor-pointer rounded-lg border-2 border-dashed p-8 text-center transition-colors",
               isDragActive
-                ? "border-[#4338CA] bg-indigo-50/60"
-                : "border-slate-300 hover:border-[#4338CA]/60 hover:bg-slate-50/60",
+                ? "border-primary bg-primary-tint/60"
+                : "border-slate-300 hover:border-primary/60 hover:bg-slate-50/60",
             )}
           >
             <input {...getInputProps()} />
-            <span className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-lg bg-indigo-50 text-[#4338CA]">
+            <span className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-lg bg-primary-tint text-primary">
               <Upload className="h-5 w-5" />
             </span>
             <p className="text-[13px] font-semibold text-slate-800">
@@ -167,7 +167,7 @@ export default function BulkUpload({ open, onClose }: BulkUploadProps) {
           {file && (
             <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2.5">
               <div className="flex items-center gap-2.5">
-                <FileSpreadsheet className="h-5 w-5 shrink-0 text-[#4338CA]" />
+                <FileSpreadsheet className="h-5 w-5 shrink-0 text-primary" />
                 <div>
                   <p className="text-[12px] font-medium text-slate-800">{file.name}</p>
                   <p className="text-[11px] text-slate-500">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
@@ -175,7 +175,7 @@ export default function BulkUpload({ open, onClose }: BulkUploadProps) {
               </div>
               {isUploading ? (
                 <div className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-100">
-                  <div className="h-full w-2/3 animate-pulse rounded-full bg-[#4338CA]" />
+                  <div className="h-full w-2/3 animate-pulse rounded-full bg-primary" />
                 </div>
               ) : (
                 <Button size="sm" variant="ghost" title="Remove file" onClick={() => setFile(null)}>

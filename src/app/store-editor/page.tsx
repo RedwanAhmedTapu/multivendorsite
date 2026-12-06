@@ -93,32 +93,32 @@ interface DeleteModalProps {
 
 function DeleteConfirmModal({ moduleName, onConfirm, onCancel, isDeleting }: DeleteModalProps) {
   return (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm border border-rose-100">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-foreground/5 backdrop-blur-sm p-4">
+      <div className="bg-card rounded-2xl shadow-2xl w-full max-w-sm border border-border">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-border">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center">
-              <Trash2 size={15} className="text-rose-500" />
+            <div className="w-8 h-8 rounded-xl bg-destructive/10 border border-destructive/20 flex items-center justify-center">
+              <Trash2 size={15} className="text-destructive" />
             </div>
-            <span className="font-bold text-slate-700 text-sm">Delete component</span>
+            <span className="font-bold text-foreground text-sm">Delete component</span>
           </div>
           <button
             onClick={onCancel}
             disabled={isDeleting}
-            className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-400 transition-colors disabled:opacity-40"
+            className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-muted text-muted-foreground transition-colors disabled:opacity-40"
           >
             <X size={14} />
           </button>
         </div>
 
         <div className="p-5">
-          <div className="flex items-start gap-3 mb-5 bg-rose-50 border border-rose-100 rounded-xl px-4 py-3">
-            <AlertTriangle size={16} className="text-rose-500 shrink-0 mt-0.5" />
+          <div className="flex items-start gap-3 mb-5 bg-destructive/5 border border-destructive/10 rounded-xl px-4 py-3">
+            <AlertTriangle size={16} className="text-destructive shrink-0 mt-0.5" />
             <div>
-              <p className="text-sm font-semibold text-slate-700 mb-0.5">
+              <p className="text-sm font-semibold text-foreground mb-0.5">
                 Delete &ldquo;{moduleName}&rdquo;?
               </p>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted-foreground">
                 This will permanently remove the component and all its configuration. This action cannot be undone.
               </p>
             </div>
@@ -128,14 +128,14 @@ function DeleteConfirmModal({ moduleName, onConfirm, onCancel, isDeleting }: Del
             <button
               onClick={onCancel}
               disabled={isDeleting}
-              className="px-4 py-2 text-xs font-semibold text-slate-500 bg-slate-50 border border-slate-200 rounded-xl hover:bg-slate-100 transition-colors disabled:opacity-50"
+              className="px-4 py-2 text-xs font-semibold text-muted-foreground bg-muted border border-border rounded-xl hover:bg-muted/80 transition-colors disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               onClick={onConfirm}
               disabled={isDeleting}
-              className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-rose-500 rounded-xl hover:bg-rose-600 disabled:opacity-60 shadow-sm shadow-rose-200 transition-all active:scale-95"
+              className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-destructive rounded-xl hover:bg-destructive/90 disabled:opacity-60 shadow-sm shadow-destructive/20 transition-all active:scale-95"
             >
               {isDeleting
                 ? <><Loader2 size={12} className="animate-spin" /> Deleting&hellip;</>
@@ -157,10 +157,10 @@ function Toast({ toast }: { toast: ToastState | null }) {
   if (!toast) return null;
   return (
     <div className={`fixed bottom-5 right-5 z-[300] flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl text-sm font-medium pointer-events-none transition-all
-      ${toast.type === "success" ? "bg-slate-800 text-white" : "bg-rose-50 text-rose-700 border border-rose-200"}`}
+      ${toast.type === "success" ? "bg-success text-success-foreground" : "bg-destructive text-destructive-foreground border border-destructive/20"}`}
     >
       {toast.type === "success"
-        ? <div className="w-4 h-4 rounded-full bg-emerald-400 flex items-center justify-center flex-shrink-0">
+        ? <div className="w-4 h-4 rounded-full bg-success-foreground flex items-center justify-center flex-shrink-0">
             <svg width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M1 4l2 2 4-4" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
           </div>
         : <AlertTriangle size={14} className="flex-shrink-0" />
@@ -761,8 +761,8 @@ const StoreLayoutEditor = () => {
 
   // ── Render ─────────────────────────────────────────────────────────────────
   return (
-    <div className="min-h-screen bg-gray-50 font-sans flex flex-col">
-      <div className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 shadow-sm">
+    <div className="min-h-screen bg-background font-sans flex flex-col">
+      <div className="fixed top-0 left-0 right-0 z-50 bg-card border-b border-border shadow-sm">
         <TopBar
           currentView={currentView}
           onViewChange={setCurrentView}
@@ -772,18 +772,19 @@ const StoreLayoutEditor = () => {
       </div>
 
       {isGlobalLoading && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-white/70 backdrop-blur-sm">
-          <div className="flex items-center gap-3 bg-white border border-gray-200 rounded-xl px-6 py-4 shadow-lg">
-            <Loader2 className="animate-spin text-blue-500" size={22} />
-            <span className="text-sm font-medium text-gray-700">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-foreground/5 backdrop-blur-sm">
+          <div className="flex items-center gap-3 bg-card border border-border rounded-xl px-6 py-4 shadow-lg">
+            <Loader2 className="animate-spin text-primary" size={22} />
+            <span className="text-sm font-medium text-foreground">
               {isCreating || isBootstrapping ? "Setting up your store..." : "Loading decoration..."}
             </span>
           </div>
         </div>
       )}
 
-      <div className="flex flex-1 pt-16">
-        <div ref={sidebarRef} className="h-[calc(100vh-64px)] sticky top-16">
+      <div className="flex flex-1 pt-14">
+        {/* Left module palette — full sheet on small screens, fixed column on desktop */}
+        <div ref={sidebarRef} className="hidden md:flex h-[calc(100vh-56px)] w-80 sticky top-14 bg-card border-r border-border overflow-y-auto">
           <StoreModulesSidebar
             showStoreModules={showStoreModules}
             setShowStoreModules={setShowStoreModules}
@@ -793,8 +794,8 @@ const StoreLayoutEditor = () => {
           />
         </div>
 
-        <div className="flex-1 flex min-h-[calc(100vh-64px)]">
-          <div className="flex-1">
+        <div className="flex-1 flex min-h-[calc(100vh-56px)] flex-col lg:flex-row">
+          <div className="flex-1 min-w-0">
             <PreviewArea
               activeModules={activeModules}
               onModuleDrop={handleModuleDrop}
@@ -809,20 +810,12 @@ const StoreLayoutEditor = () => {
             />
           </div>
 
-          {!showRightPanel && (
-            <button
-              onClick={toggleRightPanel}
-              className="absolute right-0 top-1/2 transform -translate-y-1/2 bg-teal-500 text-white p-2 rounded-l-lg shadow-lg hover:bg-teal-600 transition-colors z-10"
-            >
-              <ChevronLeft size={20} />
-            </button>
-          )}
-
+          {/* Right panel — overlays on tablet, fixed column on desktop */}
           {showRightPanel && (
-            <div className="w-96 bg-white border-l border-gray-200 h-[calc(100vh-64px)] overflow-y-auto sticky top-16">
+            <div className="lg:w-96 lg:flex-shrink-0 bg-card border-l border-border h-[calc(100vh-56px)] overflow-y-auto sticky top-14">
               <button
                 onClick={togglePanelView}
-                className="absolute -left-6 top-1/2 transform -translate-y-1/2 bg-teal-500 text-white p-1 rounded-l shadow-lg hover:bg-teal-600 transition-colors z-10"
+                className="lg:hidden absolute -left-6 top-1/2 transform -translate-y-1/2 bg-primary text-primary-foreground p-1 rounded-l shadow-lg hover:bg-primary-hover transition-colors z-10"
                 title={showConfigForm ? "Show Modules" : "Show Configuration"}
               >
                 {showConfigForm ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
@@ -848,6 +841,17 @@ const StoreLayoutEditor = () => {
                 />
               )}
             </div>
+          )}
+
+          {/* Mobile: toggle right panel open/closed sheet */}
+          {!showRightPanel && typeof window !== "undefined" && window.innerWidth < 1024 && (
+            <button
+              onClick={toggleRightPanel}
+              className="fixed right-4 bottom-4 bg-primary text-primary-foreground p-3 rounded-full shadow-lg hover:bg-primary-hover transition-colors z-[60]"
+              aria-label="Open configuration panel"
+            >
+              <ChevronRight size={20} />
+            </button>
           )}
         </div>
 

@@ -284,7 +284,7 @@ export default function LocationForm({ open, onClose, locationId }: LocationForm
 
           {!isEditing && (
             <p className="flex items-center gap-1.5 text-[11px] text-slate-500">
-              <MapPin className="h-3.5 w-3.5 text-[#4338CA]" />
+              <MapPin className="h-3.5 w-3.5 text-primary" />
               New locations appear in the list, tree view, and courier area sync immediately.
             </p>
           )}

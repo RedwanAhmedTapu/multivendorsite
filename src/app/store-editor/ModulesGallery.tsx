@@ -1,11 +1,16 @@
 import { ModuleItem, ActiveModule } from "./page";
+import { Trash2, PackageOpen } from "lucide-react";
+import { Separator } from "@/components/ui/separator";
+import { cn } from "@/lib/utils";
 
 interface ModulesGalleryProps {
   selectedSidebarModule: ModuleItem | null;
   moduleCategories: any[];
   activeModules: ActiveModule[];
-  onModuleSelect: (module: ActiveModule) => void; // Changed to ActiveModule
+  onModuleSelect: (module: ActiveModule) => void;
   onModuleDelete: (moduleId: string) => void;
+  /** Optional: highlights the row of the module currently selected on the canvas. */
+  selectedModuleId?: string | null;
 }
 
 export const ModulesGallery = ({
@@ -14,13 +19,13 @@ export const ModulesGallery = ({
   activeModules,
   onModuleSelect,
   onModuleDelete,
+  selectedModuleId = null,
 }: ModulesGalleryProps) => {
-  
   // Get modules that are currently in the preview area
   const getAddedModules = () => {
     return moduleCategories.map(category => ({
       ...category,
-      items: category.items.filter((module: ModuleItem) => 
+      items: category.items.filter((module: ModuleItem) =>
         activeModules.some(activeModule => activeModule.type === module.id)
       )
     })).filter(category => category.items.length > 0);
@@ -29,15 +34,13 @@ export const ModulesGallery = ({
   const addedCategories = getAddedModules();
 
   const handleModuleClick = (module: ModuleItem) => {
-    // Find the active module that matches this module type
     const activeModule = activeModules.find(activeModule => activeModule.type === module.id);
     if (activeModule) {
-      onModuleSelect(activeModule); // Select the active module in preview
+      onModuleSelect(activeModule);
     }
   };
 
   const handleModuleDelete = (module: ModuleItem) => {
-    // Find the active module with this type and delete it
     const activeModuleToDelete = activeModules.find(activeModule => activeModule.type === module.id);
     if (activeModuleToDelete) {
       onModuleDelete(activeModuleToDelete.id);
@@ -45,75 +48,75 @@ export const ModulesGallery = ({
   };
 
   return (
-    <div className="w-96 bg-white border-l border-gray-200 h-screen overflow-y-auto">
-      <div className="p-6">
-        <h2 className="text-xl font-bold text-gray-900 mb-6">Added Modules</h2>
+    /* 384px panel (w-96) per reference §15.2; height matches the 64px top bar */
+    <div className="w-96 bg-card border-l border-border h-[calc(100vh-4rem)] overflow-y-auto">
+      <div className="p-4">
+        <h2 className="text-lg font-semibold text-foreground mb-4">Added Modules</h2>
 
-        {/* Added Modules List */}
         {addedCategories.length > 0 ? (
-          <div className="space-y-8">
+          <div className="space-y-6">
             {addedCategories.map((category) => (
-              <div key={category.name} className="space-y-4">
-                <h4 className="text-lg font-semibold text-gray-900 border-b pb-2">
+              <div key={category.name} className="space-y-2">
+                <h4 className="text-sm font-semibold text-foreground">
                   {category.name}
                 </h4>
-                
-                <div className="space-y-2">
-                  {category.items.map((module: ModuleItem) => (
-                    <div
-                      key={module.id}
-                      className="p-3 rounded-lg cursor-pointer transition-all hover:bg-gray-50 flex items-center justify-between border border-transparent"
-                      onClick={() => handleModuleClick(module)}
-                    >
-                      <div className="flex items-center gap-3">
-                        <img
-                          src={module.icon}
-                          alt={module.name}
-                          className="w-6 h-6"
-                        />
-                        <div>
-                          <h5 className="font-normal text-gray-700 text-sm">
-                            {module.name}
-                          </h5>
-                          <p className="text-xs text-gray-500">
-                            {module.count}
-                          </p>
+                <Separator />
+
+                <div className="space-y-1">
+                  {category.items.map((module: ModuleItem) => {
+                    const activeModule = activeModules.find(m => m.type === module.id);
+                    const isSelected = !!selectedModuleId && activeModule?.id === selectedModuleId;
+
+                    return (
+                      <div
+                        key={module.id}
+                        onClick={() => handleModuleClick(module)}
+                        className={cn(
+                          "flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg border cursor-pointer transition-colors",
+                          isSelected
+                            ? "bg-primary-tint border-border-strong"
+                            : "border-transparent hover:bg-muted"
+                        )}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <img src={module.icon} alt={module.name} className="w-6 h-6 shrink-0" />
+                          <div className="min-w-0">
+                            <h5
+                              className={cn(
+                                "text-sm truncate",
+                                isSelected
+                                  ? "font-bold text-primary-hover"
+                                  : "font-medium text-foreground"
+                              )}
+                            >
+                              {module.name}
+                            </h5>
+                            <p className="text-xs text-muted-foreground">{module.count}</p>
+                          </div>
                         </div>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <button 
-                          className="text-red-400 hover:text-red-600 p-1"
+                        <button
+                          type="button"
+                          aria-label={`Remove ${module.name}`}
+                          className="text-destructive hover:text-destructive/90 p-1 rounded-md transition-colors shrink-0"
                           onClick={(e) => {
                             e.stopPropagation();
                             handleModuleDelete(module);
                           }}
-                          title="Remove from Preview"
                         >
-                          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                            <path 
-                              d="M4 4L12 12M4 12L12 4" 
-                              stroke="currentColor" 
-                              strokeWidth="2" 
-                              strokeLinecap="round"
-                            />
-                          </svg>
+                          <Trash2 size={14} />
                         </button>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             ))}
           </div>
         ) : (
           <div className="text-center py-12">
-            <div className="text-gray-400 mb-4">
-              <svg className="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
-              </svg>
-            </div>
-            <h3 className="text-lg font-medium text-gray-900 mb-2">No Modules Added</h3>
-            <p className="text-gray-500 text-sm">
+            <PackageOpen size={36} className="mx-auto text-muted-foreground mb-3" />
+            <h3 className="text-base font-semibold text-foreground mb-1">No modules added</h3>
+            <p className="text-sm text-muted-foreground">
               Add modules from the left sidebar to see them here.
             </p>
           </div>

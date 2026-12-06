@@ -82,7 +82,7 @@ export default function AdminOrdersPage() {
                 </span>{" "}
                 total orders
                 {activeFilterCount > 0 && (
-                  <span className="ml-1 text-teal-600 font-medium">
+                  <span className="ml-1 text-primary font-medium">
                     · {activeFilterCount} filter{activeFilterCount > 1 ? "s" : ""} active
                   </span>
                 )}
@@ -108,7 +108,7 @@ export default function AdminOrdersPage() {
         {/* Refetch indicator */}
         {isFetching && !isLoading && (
           <div className="flex items-center gap-2 text-xs text-slate-500 -mt-3">
-            <div className="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse" />
+            <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
             Updating…
           </div>
         )}

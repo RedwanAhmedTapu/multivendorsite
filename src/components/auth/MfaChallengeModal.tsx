@@ -132,7 +132,7 @@ export default function MfaChallengeModal({
         </button>
 
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-xl bg-teal-600 flex items-center justify-center flex-shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center flex-shrink-0">
             <ShieldCheck className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -163,7 +163,7 @@ export default function MfaChallengeModal({
             </div>
             <button
               onClick={copyCodes}
-              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg border border-teal-600 text-teal-700 text-sm font-semibold hover:bg-teal-50 transition-colors"
+              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg border border-primary text-primary text-sm font-semibold hover:bg-primary-tint transition-colors"
             >
               {copied ? <Check size={14} /> : <Copy size={14} />}
               {copied ? "Copied" : "Copy recovery codes"}
@@ -238,7 +238,7 @@ export default function MfaChallengeModal({
                 (enrollmentRequired && !enrollment) ||
                 (useRecovery ? !recoveryCode.trim() : code.length !== 6)
               }
-              className="w-full bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white text-sm font-semibold py-2.5 rounded-lg transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+              className="w-full bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary-hover text-white text-sm font-semibold py-2.5 rounded-lg transition-all disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {verifying ? (
                 <>
@@ -257,7 +257,7 @@ export default function MfaChallengeModal({
               <button
                 type="button"
                 onClick={() => setUseRecovery((p) => !p)}
-                className="w-full text-xs text-teal-600 hover:text-teal-700 font-medium"
+                className="w-full text-xs text-primary hover:text-primary font-medium"
               >
                 {useRecovery
                   ? "Use authenticator code instead"

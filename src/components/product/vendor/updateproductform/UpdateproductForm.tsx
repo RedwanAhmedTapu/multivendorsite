@@ -63,15 +63,15 @@ const PALETTE = {
   panelBg: "#FAFBFD",
   pageBg: "#F0F4FA",
   iconBg: "#EEF3FB",
-  primary: "#1D4ED8",
+  primary: "#1682D4",
   purple: "#7C3AED",
-  danger: "#DC2626",
+  danger: "#DC5252",
   dangerBg: "#FEF2F2",
   dangerBorder: "#FECACA",
   success: "#16A34A",
   successBg: "#F0F9F0",
   successBorder: "#BBF7D0",
-  amber: "#D97706",
+  amber: "#E9A23B",
   amberBg: "#FFFBEB",
   amberBorder: "#FDE68A",
 };
@@ -159,7 +159,7 @@ if (typeof document !== "undefined" && !document.getElementById("fm-error-glow-s
   s.textContent = `
     @keyframes fm-error-pulse {
       0%, 100% { box-shadow: 0 0 0 2px rgba(168,85,247,0.35), 0 0 10px 0 rgba(239,68,68,0.12); border-color: #A855F7 !important; }
-      50% { box-shadow: 0 0 0 4px rgba(239,68,68,0.28), 0 0 20px 2px rgba(168,85,247,0.18); border-color: #EF4444 !important; }
+      50% { box-shadow: 0 0 0 4px rgba(239,68,68,0.28), 0 0 20px 2px rgba(168,85,247,0.18); border-color: #DC5252 !important; }
     }
     .${ERROR_GLOW_CLASS} { animation: fm-error-pulse 0.9s ease-in-out 4 !important; }
   `;
@@ -261,7 +261,7 @@ function PrimaryButton({ isLoading, disabled, onClick, label, loadingLabel }: { 
   const isDisabled = disabled || isLoading;
 
   return (
-    <button type="button" onClick={onClick} disabled={isDisabled} onMouseEnter={() => setHovered(true)} onMouseLeave={() => { setHovered(false); setPressed(false); }} onMouseDown={() => setPressed(true)} onMouseUp={() => setPressed(false)} style={{ padding: "11px 32px", borderRadius: 11, border: "none", background: isDisabled ? "#CBD5E1" : hovered ? "linear-gradient(135deg,#2563EB,#8B5CF6)" : "linear-gradient(135deg,#1D4ED8,#7C3AED)", color: "#fff", fontSize: 13.5, fontWeight: 700, cursor: isDisabled ? "not-allowed" : "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, boxShadow: isDisabled ? "none" : hovered ? "0 10px 24px rgba(124,58,237,0.35), 0 2px 6px rgba(29,78,216,0.25)" : "0 4px 14px rgba(124,58,237,0.25)", transform: pressed ? "scale(0.97)" : hovered ? "translateY(-1px)" : "translateY(0)", transition: "all 0.18s ease" }}>
+    <button type="button" onClick={onClick} disabled={isDisabled} onMouseEnter={() => setHovered(true)} onMouseLeave={() => { setHovered(false); setPressed(false); }} onMouseDown={() => setPressed(true)} onMouseUp={() => setPressed(false)} style={{ padding: "11px 32px", borderRadius: 11, border: "none", background: isDisabled ? "#CBD5E1" : hovered ? "linear-gradient(135deg,#2997E8,#8B5CF6)" : "linear-gradient(135deg,#1682D4,#7C3AED)", color: "#fff", fontSize: 13.5, fontWeight: 700, cursor: isDisabled ? "not-allowed" : "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, boxShadow: isDisabled ? "none" : hovered ? "0 10px 24px rgba(124,58,237,0.35), 0 2px 6px rgba(29,78,216,0.25)" : "0 4px 14px rgba(124,58,237,0.25)", transform: pressed ? "scale(0.97)" : hovered ? "translateY(-1px)" : "translateY(0)", transition: "all 0.18s ease" }}>
       {isLoading ? <><Loader2 size={15} style={{ animation: "spin 1s linear infinite" }} /> {loadingLabel}</> : <><Sparkles size={14} style={{ opacity: 0.9 }} /> {label} <ArrowRight size={14} style={{ transition: "transform 0.18s ease", transform: hovered ? "translateX(3px)" : "translateX(0)" }} /></>}
     </button>
   );
@@ -663,7 +663,7 @@ export default function UpdateProductForm() {
                 <div style={{ position: "relative" }}>
                   <Search size={14} color="#94A3B8" style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }} />
                   <Input ref={nameInputRef} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Samsung Galaxy S24 Ultra 5G" maxLength={255} style={{ paddingLeft: 32, paddingRight: name.length >= 10 && !nameValidationError ? 32 : 12, fontSize: 13, borderColor: validationErrors.productName || validationErrors.productNameLength ? "#FCA5A5" : name.length >= 10 && !nameValidationError ? "#6EE7B7" : undefined }} />
-                  {name.length >= 10 && !nameValidationError && <Check size={14} color="#10B981" style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)" }} />}
+                  {name.length >= 10 && !nameValidationError && <Check size={14} color="#16A36A" style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)" }} />}
                 </div>
                 {validationErrors.productName && <FieldError message="Product name is required" />}
                 {nameValidationError && <FieldError message={nameValidationError} />}
@@ -684,10 +684,10 @@ export default function UpdateProductForm() {
                 <FieldLabel hint="Enter the applicable VAT/tax rate (0–100%)">VAT / Tax Rate <span style={{ marginLeft: 4, fontSize: 10, fontWeight: 500, color: "#9BAABB" }}>(%)</span></FieldLabel>
                 <div style={{ position: "relative" }}>
                   <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 36, display: "flex", alignItems: "center", justifyContent: "center", background: vatError ? "#FEF2F2" : "#F1F5F9", borderRight: `1px solid ${vatError ? "#FCA5A5" : "#E2E8F0"}`, borderRadius: "6px 0 0 6px", pointerEvents: "none" }}>
-                    <Percent size={13} color={vatError ? "#DC2626" : "#64748B"} />
+                    <Percent size={13} color={vatError ? "#DC5252" : "#64748B"} />
                   </div>
                   <Input type="text" inputMode="decimal" value={vatPercentage} onChange={(e) => handleVatChange(e.target.value)} placeholder="e.g. 15" style={{ paddingLeft: 44, paddingRight: vatPercentage !== "" && !vatError ? 32 : 12, fontSize: 13, borderColor: vatError ? "#FCA5A5" : vatPercentage !== "" && !vatError ? "#6EE7B7" : undefined }} />
-                  {vatPercentage !== "" && !vatError && <Check size={14} color="#10B981" style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)" }} />}
+                  {vatPercentage !== "" && !vatError && <Check size={14} color="#16A36A" style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)" }} />}
                 </div>
                 {vatError && <FieldError message={vatError} />}
               </div>

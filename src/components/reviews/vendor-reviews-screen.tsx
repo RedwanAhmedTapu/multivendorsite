@@ -92,7 +92,7 @@ export function VendorReviewsScreen({ enabled = REVIEW_MODERATION_API_READY }: V
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Total reviews" value={enabled ? pagination?.totalItems ?? rows.length : null} icon={<MessageSquare size={14} />} accent="from-blue-500 to-cyan-400" />
-        <Stat label="Answered" value={enabled ? answered : null} icon={<Reply size={14} />} accent="from-emerald-500 to-teal-400" />
+        <Stat label="Answered" value={enabled ? answered : null} icon={<Reply size={14} />} accent="from-[#16A36A] to-[#4FA9EC]" />
         <Stat label="Average rating" value={enabled ? averageOf(rows) : null} icon={<Star size={14} />} accent="from-amber-400 to-orange-400" />
         <Stat label="Hidden" value={enabled ? rows.filter((r) => r.status === "HIDDEN").length : null} icon={<ShieldOff size={14} />} accent="from-rose-400 to-pink-400" />
       </div>

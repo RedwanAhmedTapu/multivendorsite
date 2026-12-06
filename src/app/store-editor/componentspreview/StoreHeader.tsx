@@ -1,5 +1,8 @@
 import { MessageSquare, Star, Users } from "lucide-react";
+import type { ReactNode } from "react";
 import { ComponentHandler } from "../ComponentHandler";
+import { Container } from "@/components/Container";
+import type { ContainerWidth } from "@/lib/storefront-theme/model";
 
 export interface StoreHeaderStyles {
   headerBgColor?:         string;
@@ -38,6 +41,11 @@ interface StoreHeaderProps {
   activeTab?:     "store" | "products";
   onTabChange?:   (tab: "store" | "products") => void;
   onChatClick?:   () => void;
+  /** Live storefront only: constrain the header's inner content (profile +
+   *  tabs) to the navbar's container width. The background band stays
+   *  full-width. The editor preview doesn't pass this, so its rendering is
+   *  unchanged. */
+  containerWidth?: ContainerWidth;
 }
 
 export const StoreHeader = ({
@@ -53,6 +61,7 @@ export const StoreHeader = ({
   activeTab = "store",
   onTabChange,
   onChatClick,
+  containerWidth,
 }: StoreHeaderProps) => {
   const {
     headerBgColor        = "#0f172a",
@@ -61,9 +70,9 @@ export const StoreHeader = ({
     headerOverlayOpacity = 0,
     storeNameColor       = "#ffffff",
     followersColor       = "#cbd5e1",
-    iconsColor           = "#f59e0b",
+    iconsColor           = "#E9A23B",
     logoRingColor        = "#ffffff",
-    chatButtonColor      = "#f97316",
+    chatButtonColor      = "#2997E8",
     chatButtonTextColor  = "#ffffff",
     showLogo             = true,
     showStoreName        = true,
@@ -106,7 +115,7 @@ export const StoreHeader = ({
   return (
     <div
       className={`relative ${
-        isActive ? "border-2 border-teal-500" : "border-2 border-transparent"
+        isActive ? "border-2 border-primary" : "border-2 border-transparent"
       } rounded-lg`}
       onDragOver={onDragOver}
       onDrop={onDrop}
@@ -114,14 +123,17 @@ export const StoreHeader = ({
       <div className="store-header">
         {/* ── Header band ─────────────────────────────────────────── */}
         <div
-          className="header-background pt-7 px-2 relative"
+          className={`header-background pt-7 ${containerWidth ? "" : "px-2"} relative`}
           style={headerBgStyle}
         >
           {/* Overlay tint */}
           <div style={overlayStyle} />
 
-          {/* Content sits above the overlay */}
-          <div className="relative z-10">
+          {/* Content sits above the overlay. On the live storefront
+              (containerWidth set) it is constrained to the navbar's
+              container so the profile/tabs share the header's edges; the
+              editor preview keeps the plain full-width div. */}
+          <HeaderContent containerWidth={containerWidth}>
             {/* Store info row */}
             <div className="store-info flex items-center mb-4">
               {showLogo && (
@@ -184,7 +196,7 @@ export const StoreHeader = ({
             </div>
 
             {/* Tabs */}
-            <div className="store-tabs flex justify-around px-4">
+            <div className={`store-tabs flex justify-around ${containerWidth ? "" : "px-4"}`}>
               <div
                 onClick={() => onTabChange?.("store")}
                 className="tab py-2 px-3 text-sm font-semibold relative cursor-pointer"
@@ -215,7 +227,7 @@ export const StoreHeader = ({
                 )}
               </div>
             </div>
-          </div>
+          </HeaderContent>
         </div>
       </div>
 
@@ -231,3 +243,22 @@ export const StoreHeader = ({
     </div>
   );
 };
+
+// Inner content wrapper: the shared <Container> (same width presets +
+// gutters the navbar uses) on the live storefront, plain div in the editor.
+function HeaderContent({
+  containerWidth,
+  children,
+}: {
+  containerWidth?: ContainerWidth;
+  children: ReactNode;
+}) {
+  if (containerWidth) {
+    return (
+      <Container width={containerWidth} bare className="relative z-10">
+        {children}
+      </Container>
+    );
+  }
+  return <div className="relative z-10">{children}</div>;
+}

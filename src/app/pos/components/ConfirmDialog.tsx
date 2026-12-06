@@ -34,7 +34,7 @@ export default function ConfirmDialog({
     amber: "bg-amber-500 hover:bg-amber-600",
     red: "bg-red-600 hover:bg-red-700",
     green: "bg-green-600 hover:bg-green-700",
-    blue: "bg-gradient-to-r from-blue-600 to-cyan-500",
+    blue: "bg-gradient-to-r from-violet-600 to-cyan-500",
   };
 
   return (

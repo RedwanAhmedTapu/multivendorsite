@@ -26,7 +26,7 @@ export function HrmPlaceholder({ title, subtitle }: { title: string; subtitle: s
             margin: "0 auto 16px",
           }}
         >
-          <Construction size={24} style={{ color: "#059669" }} />
+          <Construction size={24} style={{ color: "#12805A" }} />
         </div>
         <p style={{ fontSize: 15, fontWeight: 700, color: "#0D1B2E", margin: 0 }}>
           Coming in the next phase

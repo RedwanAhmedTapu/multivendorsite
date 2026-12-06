@@ -325,8 +325,8 @@ const BenefitsSection: React.FC<BenefitsSectionProps> = ({
 
   // Default variant
   return (
-    <Container className="">
-      <div className=" grid grid-cols-3 2xl:grid-cols-6 justify-items-center-safe py-4    gap-1    bg-primary-tint rounded-sm">
+    <Container width="standard">
+      <div className="grid grid-cols-2 sm:grid-cols-3 2xl:grid-cols-6 justify-items-center-safe py-4 px-2 gap-2 bg-primary-tint rounded-lg">
         {benefits.map((benefit, index) => {
           const iconName = getIconName(benefit.icon);
           const bgColorClass =

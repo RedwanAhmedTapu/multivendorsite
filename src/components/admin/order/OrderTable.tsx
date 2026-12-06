@@ -101,7 +101,7 @@ const OrderTable: React.FC<OrderTableProps> = ({
       [OrderStatus.PENDING]: { color: "bg-yellow-100 text-yellow-800", icon: Clock },
       [OrderStatus.CONFIRMED]: { color: "bg-blue-100 text-blue-800", icon: CheckCircle },
       [OrderStatus.PROCESSING]: { color: "bg-purple-100 text-purple-800", icon: RefreshCw },
-      [OrderStatus.SHIPPED]: { color: "bg-indigo-100 text-indigo-800", icon: Truck },
+      [OrderStatus.SHIPPED]: { color: "bg-primary-tint text-primary-hover", icon: Truck },
       [OrderStatus.DELIVERED]: { color: "bg-green-100 text-green-800", icon: CheckCircle },
       [OrderStatus.CANCELLED]: { color: "bg-red-100 text-red-800", icon: XCircle },
       [OrderStatus.RETURNED]: { color: "bg-orange-100 text-orange-800", icon: RefreshCw },

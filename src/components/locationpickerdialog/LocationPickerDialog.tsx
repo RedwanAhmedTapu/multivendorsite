@@ -100,8 +100,8 @@ export function LocationPickerDialog({
   selectedId,
   title = "Choose location",
   description,
-  accent = "#1D4ED8",
-  accentBg = "#EFF6FF",
+  accent = "#1682D4",
+  accentBg = "#EAF5FF",
   accentBorder = "#BFDBFE",
   onSelect,
 }: Props) {
@@ -570,7 +570,7 @@ export function LocationPickerDialog({
                         onMouseLeave={(e) => (e.currentTarget.style.background = currentPick?.id === loc.id ? accentBg : "none")}
                       >
                         <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1 }}>{loc.name}</span>
-                        <Check size={11} color={currentPick?.id === loc.id ? accent : "#93C5FD"} style={{ flexShrink: 0, opacity: currentPick?.id === loc.id ? 1 : 0.5 }} />
+                        <Check size={11} color={currentPick?.id === loc.id ? accent : "#A9D4F5"} style={{ flexShrink: 0, opacity: currentPick?.id === loc.id ? 1 : 0.5 }} />
                       </button>
                     ))
                   )}

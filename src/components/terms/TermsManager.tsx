@@ -298,7 +298,7 @@ export default function TermsManager() {
             resetForm();
             setActiveTab("create");
           }}
-          className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-br from-[#2563EB] to-[#8B5CF6] px-3.5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#8B5CF6]/25 transition hover:brightness-105"
+          className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-br from-primary to-[#8B5CF6] px-3.5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#8B5CF6]/25 transition hover:brightness-105"
         >
           <Plus className="w-4 h-4" /> New Document
         </Button>
@@ -319,7 +319,7 @@ export default function TermsManager() {
           <section className="rounded-[14px] border border-[#E5EAF2] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-t-[13px] border-b border-[#F0F4FA] bg-[#FAFBFD] px-3.5 py-2.5">
               <div className="flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-[8px] bg-[#EEF3FB] text-[#2563EB]">
+                <span className="flex h-6 w-6 items-center justify-center rounded-[8px] bg-[#EEF3FB] text-primary">
                   <Search size={12} />
                 </span>
                 <h2 className="text-[11px] font-semibold uppercase tracking-wide text-[#3D5068]">Filters</h2>
@@ -443,7 +443,7 @@ export default function TermsManager() {
                         </span>
                       )}
                       {term.isPublished && (
-                        <span className="rounded-full bg-[#EEF3FB] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[#2563EB] ring-1 ring-[#D5DEEC]">
+                        <span className="rounded-full bg-[#EEF3FB] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-primary ring-1 ring-[#D5DEEC]">
                           Published
                         </span>
                       )}
@@ -468,7 +468,7 @@ export default function TermsManager() {
                         type="button"
                         onClick={() => handleEdit(term)}
                         aria-label={`Edit ${term.title}`}
-                        className="rounded-[9px] p-1.5 text-[#9BAABB] transition hover:bg-[#EEF3FB] hover:text-[#2563EB]"
+                        className="rounded-[9px] p-1.5 text-[#9BAABB] transition hover:bg-[#EEF3FB] hover:text-primary"
                       >
                         <Edit size={13} />
                       </button>
@@ -496,7 +496,7 @@ export default function TermsManager() {
                         type="button"
                         onClick={() => handleDelete(term.id)}
                         aria-label={`Delete ${term.title}`}
-                        className="rounded-[9px] p-1.5 text-[#9BAABB] transition hover:bg-[#FEF2F2] hover:text-[#DC2626]"
+                        className="rounded-[9px] p-1.5 text-[#9BAABB] transition hover:bg-[#FEF2F2] hover:text-[#DC5252]"
                       >
                         <Trash2 size={13} />
                       </button>
@@ -517,7 +517,7 @@ export default function TermsManager() {
                     ? "Try adjusting your filters to find what you're looking for."
                     : "Get started by creating your first terms and conditions document."}
                 </p>
-                <Button className="h-8 rounded-[10px] border-0 bg-[linear-gradient(135deg,#2563EB,#8B5CF6)] px-3.5 text-[11.5px] font-semibold text-white shadow-sm hover:opacity-95" onClick={() => {
+                <Button className="h-8 rounded-[10px] border-0 bg-[linear-gradient(135deg,#2997E8,#8B5CF6)] px-3.5 text-[11.5px] font-semibold text-white shadow-sm hover:opacity-95" onClick={() => {
                   if (terms && terms.length > 0) {
                     clearFilters();
                   } else {
@@ -692,7 +692,7 @@ export default function TermsManager() {
               <Button variant="outline" onClick={handleCancel} className="h-8 rounded-[10px] border border-[#E5EAF2] bg-white px-3 text-[11.5px] font-semibold text-[#3D5068] hover:bg-[#FAFBFD]">
                 <X className="w-4 h-4 mr-2" /> Cancel
               </Button>
-              <Button onClick={handleSave} className="h-8 rounded-[10px] border-0 bg-[linear-gradient(135deg,#2563EB,#8B5CF6)] px-3.5 text-[11.5px] font-semibold text-white shadow-sm hover:opacity-95">
+              <Button onClick={handleSave} className="h-8 rounded-[10px] border-0 bg-[linear-gradient(135deg,#2997E8,#8B5CF6)] px-3.5 text-[11.5px] font-semibold text-white shadow-sm hover:opacity-95">
                 <Save className="w-4 h-4 mr-2" /> Create Document
               </Button>
             </CardFooter>
@@ -876,7 +876,7 @@ export default function TermsManager() {
                   <CheckCircle className="w-4 h-4 mr-2" />{" "}
                   {form.isActive ? "Active" : "Activate"}
                 </Button>
-              <Button onClick={handleSave} className="h-8 rounded-[10px] border-0 bg-[linear-gradient(135deg,#2563EB,#8B5CF6)] px-3.5 text-[11.5px] font-semibold text-white shadow-sm hover:opacity-95">
+              <Button onClick={handleSave} className="h-8 rounded-[10px] border-0 bg-[linear-gradient(135deg,#2997E8,#8B5CF6)] px-3.5 text-[11.5px] font-semibold text-white shadow-sm hover:opacity-95">
                   <Save className="w-4 h-4 mr-2" /> Save Changes
                 </Button>
               </div>

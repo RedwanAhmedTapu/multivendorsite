@@ -628,10 +628,10 @@ export default function ProductCategories({
                     "flex items-center justify-between px-4 py-3 cursor-pointer transition-all duration-200",
                     "hover:bg-gray-50 ",
                     activeCategory?.id === cat.id && !isMobile
-                      ? "border-l-2 border-teal-700 bg-gray-50"
+                      ? "border-l-2 border-primary-hover bg-gray-50"
                       : "",
                     activeCategory?.id === cat.id && isMobile
-                      ? "bg-teal-50"
+                      ? "bg-primary-tint"
                       : ""
                   )}
                 >
@@ -676,14 +676,14 @@ export default function ProductCategories({
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
                   {activeCategory.children?.map((sub) => (
                     <div key={sub.id} className="group">
-                      <h4 className="font-semibold text-gray-900 mb-3 pb-1 border-b border-gray-200 group-hover:border-teal-300 transition-colors duration-200">
+                      <h4 className="font-semibold text-gray-900 mb-3 pb-1 border-b border-gray-200 group-hover:border-border-strong transition-colors duration-200">
                         {sub.name}
                       </h4>
                       <ul className="space-y-2">
                         {sub.children?.map((child) => (
                           <li
                             key={child.id}
-                            className="text-sm text-gray-700 hover:text-teal-700 cursor-pointer transition-all duration-200 transform origin-left hover:scale-105"
+                            className="text-sm text-gray-700 hover:text-primary-hover cursor-pointer transition-all duration-200 transform origin-left hover:scale-105"
                             onClick={() => {
                               onSelectCategory?.(child.id);
                               setOpen(false);
@@ -726,7 +726,7 @@ export default function ProductCategories({
                       {sub.children?.map((child) => (
                         <li
                           key={child.id}
-                          className="text-sm text-gray-700 hover:text-teal-700 cursor-pointer py-2 border-b border-gray-100 last:border-b-0"
+                          className="text-sm text-gray-700 hover:text-primary-hover cursor-pointer py-2 border-b border-gray-100 last:border-b-0"
                           onClick={() => {
                             onSelectCategory?.(child.id);
                             setOpen(false);

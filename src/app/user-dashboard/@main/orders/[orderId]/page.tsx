@@ -32,21 +32,21 @@ const orderStatusBadge: Record<string, string> = {
   PENDING:           "bg-amber-50 text-amber-600 border border-amber-200",
   CONFIRMED:         "bg-blue-50 text-blue-600 border border-blue-200",
   PROCESSING:        "bg-purple-50 text-purple-600 border border-purple-200",
-  PACKAGING:         "bg-indigo-50 text-indigo-600 border border-indigo-200",
+  PACKAGING:         "bg-primary-tint text-primary border border-border-strong",
   SHIPPED:           "bg-sky-50 text-sky-600 border border-sky-200",
   DELIVERED:         "bg-green-50 text-green-600 border border-green-200",
   RETURNED:          "bg-orange-50 text-orange-600 border border-orange-200",
   FAILED_TO_DELIVER: "bg-red-50 text-red-600 border border-red-200",
   CANCELLED:         "bg-blue-50 text-blue-500 border border-blue-200",
-  REFUNDED:          "bg-teal-50 text-teal-600 border border-teal-200",
+  REFUNDED:          "bg-primary-tint text-primary border border-border-strong",
 };
 
 const paymentStatusConfig: Record<PaymentStatus, { label: string; className: string }> = {
   PENDING:  { label: "Pending",  className: "text-slate-500" },
   PAID:     { label: "Paid",     className: "text-green-600" },
-  PARTIALLY_REFUNDED: { label: "Partially refunded", className: "text-teal-600" },
+  PARTIALLY_REFUNDED: { label: "Partially refunded", className: "text-primary" },
   FAILED:   { label: "Failed",   className: "text-red-500" },
-  REFUNDED: { label: "Refunded", className: "text-teal-600" },
+  REFUNDED: { label: "Refunded", className: "text-primary" },
 };
 
 function fmt(date: string | null | undefined) {

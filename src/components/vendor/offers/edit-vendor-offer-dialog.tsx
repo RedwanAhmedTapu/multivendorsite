@@ -106,7 +106,7 @@ export function EditVendorOfferDialog({ offer, onOpenChange, permissions }: Edit
         <form onSubmit={handleSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
           <DialogHeader className="border-b border-[#EEF2F7] px-5 py-4 text-left">
             <div className="flex items-start gap-3">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary to-violet-600 text-white">
                 <Pencil className="h-4 w-4" />
               </span>
               <div className="min-w-0 space-y-1">

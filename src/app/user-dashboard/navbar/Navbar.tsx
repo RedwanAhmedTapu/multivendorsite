@@ -44,7 +44,7 @@ interface Category {
 function CountBadge({ count }: { count: number }) {
   if (count <= 0) return null;
   return (
-    <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full bg-red-500 text-white text-[10px] font-bold leading-none pointer-events-none">
+    <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full bg-[#DC5252] text-white text-[10px] font-bold leading-none pointer-events-none">
       {count > 99 ? "99+" : count}
     </span>
   );
@@ -69,12 +69,12 @@ function SearchSuggestions({
 
   return (
     <div
-      className="absolute top-full left-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-xl z-[200] overflow-hidden"
+      className="absolute top-full left-0 mt-1 bg-white border border-[#E2EAF1] rounded-xl shadow-[0_18px_44px_-18px_rgba(21,50,75,0.35)] z-[200] overflow-hidden"
       style={{ width: width ? `${width}px` : "100%" }}
     >
       {isFetching ? (
-        <div className="px-4 py-3 flex items-center gap-2 text-gray-400 text-sm">
-          <span className="inline-block w-3 h-3 border-2 border-gray-300 border-t-[#0052cc] rounded-full animate-spin" />
+        <div className="px-4 py-3 flex items-center gap-2 text-[#8AA0B2] text-sm">
+          <span className="inline-block w-3 h-3 border-2 border-border border-t-primary rounded-full animate-spin" />
           Searching…
         </div>
       ) : (
@@ -83,15 +83,15 @@ function SearchSuggestions({
             <li key={cat.id}>
               <button
                 onMouseDown={(e) => { e.preventDefault(); onSelect(cat.slug, cat.name); }}
-                className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-blue-50 text-left group"
+                className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-primary-tint text-left group"
               >
-                <Tag className="w-3.5 h-3.5 text-[#0052cc] flex-shrink-0" />
-                <span className="text-sm font-medium text-gray-800 group-hover:text-[#0052cc] truncate block flex-1">
+                <Tag className="w-3.5 h-3.5 text-primary flex-shrink-0" />
+                <span className="text-sm font-medium text-[#172B3A] group-hover:text-primary truncate block flex-1">
                   {cat.name}
                 </span>
-                <Search className="w-3 h-3 text-gray-300 group-hover:text-[#0052cc] flex-shrink-0" />
+                <Search className="w-3 h-3 text-[#8AA0B2] group-hover:text-primary flex-shrink-0" />
               </button>
-              <div className="border-b border-gray-100 last:border-0" />
+              <div className="border-b border-[#EFF4F9] last:border-0" />
             </li>
           ))}
         </ul>
@@ -195,25 +195,25 @@ export function UserNavbar({
   ];
 
   return (
-    <nav className="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm">
+    <nav className="sticky top-0 z-40 bg-white border-b border-[#E2EAF1] shadow-[0_1px_3px_rgba(21,50,75,0.05)]">
       <div className="px-4 py-2.5">
         <div className="flex items-center gap-3">
 
           {/* ── Search Bar with Category ── */}
           <div
             ref={searchContainerRef}
-            className="flex flex-1 items-center border border-slate-300 rounded-lg bg-white overflow-visible relative focus-within:border-[#0052cc] focus-within:ring-1 focus-within:ring-[#0052cc]/20 transition-all"
+            className="flex flex-1 items-center border border-[#C9D6E2] rounded-lg bg-white overflow-visible relative focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all"
           >
             {/* Browse Category Button */}
             <div className="relative">
               <button
                 ref={categoryButtonRef}
                 onClick={(e) => { e.stopPropagation(); setIsCategoryMenuOpen(!isCategoryMenuOpen); }}
-                className="flex items-center gap-1.5 px-3 h-10 bg-[#f5f7f8] hover:bg-slate-100 border-r border-slate-300 text-slate-600 text-sm whitespace-nowrap rounded-l-lg transition-colors"
+                className="flex items-center gap-1.5 px-3 h-10 bg-primary-tint hover:bg-[#D5EAFC] border-r border-[#C9D6E2] text-[#4A6478] text-sm whitespace-nowrap rounded-l-lg transition-colors"
               >
                 <span className="hidden sm:inline font-medium">Browse</span>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${isCategoryMenuOpen ? "rotate-180" : ""}`}
+                  className={`w-3.5 h-3.5 text-[#8AA0B2] transition-transform duration-200 ${isCategoryMenuOpen ? "rotate-180" : ""}`}
                 />
               </button>
 
@@ -241,14 +241,14 @@ export function UserNavbar({
               onFocus={() => search.trim() && setShowSuggestions(true)}
               onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
               placeholder="Search products, orders, help..."
-              className="flex-1 h-10 px-3 text-sm text-slate-700 placeholder:text-slate-400 outline-none bg-transparent"
+              className="flex-1 h-10 px-3 text-sm text-[#172B3A] placeholder:text-[#8AA0B2] outline-none bg-transparent"
             />
 
             {/* Clear */}
             {search && (
               <button
                 onClick={() => { setSearch(""); setShowSuggestions(false); }}
-                className="p-2 text-slate-400 hover:text-slate-600 transition-colors"
+                className="p-2 text-[#8AA0B2] hover:text-[#4A6478] transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -257,7 +257,7 @@ export function UserNavbar({
             {/* Search Button */}
             <button
               onClick={handleSearchSubmit}
-              className="flex items-center justify-center h-10 px-4 bg-[#0052cc] hover:bg-[#0047b3] text-white rounded-r-lg transition-colors"
+              className="flex items-center justify-center h-10 px-4 bg-primary hover:bg-primary text-white rounded-r-lg transition-colors shadow-[0_4px_12px_-6px_rgba(41,151,232,0.6)]"
               aria-label="Search"
             >
               <Search className="w-4 h-4" />
@@ -277,7 +277,7 @@ export function UserNavbar({
           <div className="relative">
             <button
               onClick={() => setCartOpen(!cartOpen)}
-              className="relative flex items-center justify-center w-10 h-10 rounded-lg text-slate-600 hover:bg-[#0052cc]/10 hover:text-[#0052cc] transition-colors"
+              className="relative flex items-center justify-center w-10 h-10 rounded-lg text-[#4A6478] hover:bg-primary-tint hover:text-primary transition-colors"
               aria-label="Shopping cart"
             >
               <ShoppingBag className="w-5 h-5" />
@@ -291,33 +291,33 @@ export function UserNavbar({
                   className="fixed inset-0 z-40"
                   onClick={() => setCartOpen(false)}
                 />
-                <div className="absolute right-0 mt-2 w-80 bg-white border border-slate-200 rounded-xl shadow-2xl z-50 overflow-hidden">
+                <div className="absolute right-0 mt-2 w-80 bg-white border border-[#E2EAF1] rounded-xl shadow-[0_24px_56px_-20px_rgba(21,50,75,0.35)] z-50 overflow-hidden">
                   {/* Header */}
-                  <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-[#f5f7f8]">
+                  <div className="flex items-center justify-between px-4 py-3 border-b border-[#EFF4F9] bg-[#F8FBFE]">
                     <div>
-                      <h3 className="text-sm font-semibold text-slate-800">Shopping Cart</h3>
-                      <p className="text-xs text-slate-500 mt-0.5">{cartItems.length} items</p>
+                      <h3 className="text-sm font-semibold text-[#172B3A]">Shopping Cart</h3>
+                      <p className="text-xs text-[#647789] mt-0.5">{cartItems.length} items</p>
                     </div>
                     <button
                       onClick={() => setCartOpen(false)}
-                      className="p-1 hover:bg-slate-200 rounded-md transition-colors"
+                      className="p-1 hover:bg-[#EFF4F9] rounded-md transition-colors"
                     >
-                      <X className="w-4 h-4 text-slate-500" />
+                      <X className="w-4 h-4 text-[#647789]" />
                     </button>
                   </div>
 
                   {/* Items */}
-                  <div className="max-h-64 overflow-y-auto divide-y divide-slate-100">
+                  <div className="max-h-64 overflow-y-auto divide-y divide-[#EFF4F9]">
                     {cartItems.map((item) => (
-                      <div key={item.id} className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50 transition-colors">
-                        <div className="w-10 h-10 bg-[#0052cc]/10 rounded-lg flex items-center justify-center text-lg flex-shrink-0">
+                      <div key={item.id} className="flex items-center gap-3 px-4 py-3 hover:bg-[#F6F9FC] transition-colors">
+                        <div className="w-10 h-10 bg-primary-tint rounded-lg flex items-center justify-center text-lg flex-shrink-0">
                           {item.image}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-slate-800 truncate">{item.name}</p>
+                          <p className="text-sm font-medium text-[#172B3A] truncate">{item.name}</p>
                           <div className="flex items-center justify-between mt-0.5">
-                            <span className="text-sm font-semibold text-[#0052cc]">{item.price}</span>
-                            <span className="text-xs text-slate-400">Qty: {item.quantity}</span>
+                            <span className="text-sm font-semibold text-primary">{item.price}</span>
+                            <span className="text-xs text-[#8AA0B2]">Qty: {item.quantity}</span>
                           </div>
                         </div>
                       </div>
@@ -325,14 +325,14 @@ export function UserNavbar({
                   </div>
 
                   {/* Footer */}
-                  <div className="px-4 py-3 border-t border-slate-100 bg-[#f5f7f8]">
+                  <div className="px-4 py-3 border-t border-[#EFF4F9] bg-[#F8FBFE]">
                     <div className="flex items-center justify-between mb-3">
-                      <span className="text-sm text-slate-600 font-medium">Total</span>
-                      <span className="text-base font-bold text-slate-800">$409.96</span>
+                      <span className="text-sm text-[#4A6478] font-medium">Total</span>
+                      <span className="text-base font-bold text-[#15324B]">$409.96</span>
                     </div>
                     <Link
                       href="/cart"
-                      className="block w-full py-2.5 bg-[#0052cc] hover:bg-[#0047b3] text-white text-center text-sm font-medium rounded-lg transition-colors"
+                      className="block w-full py-2.5 bg-primary hover:bg-primary text-white text-center text-sm font-medium rounded-lg transition-colors"
                       onClick={() => setCartOpen(false)}
                     >
                       View Cart & Checkout

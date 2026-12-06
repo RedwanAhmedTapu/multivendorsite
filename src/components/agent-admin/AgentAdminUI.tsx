@@ -72,7 +72,7 @@ const VARIANT: Record<Variant, string> = {
   primary: "bg-blue-600 text-white hover:bg-blue-700 shadow-sm shadow-blue-200",
   outline: "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
   danger: "bg-red-600 text-white hover:bg-red-700",
-  success: "bg-emerald-600 text-white hover:bg-emerald-700",
+  success: "bg-[#16A36A] text-white hover:bg-[#12805A]",
   ghost: "text-slate-600 hover:bg-slate-100",
 };
 
@@ -131,7 +131,7 @@ export type Tone = "slate" | "blue" | "green" | "amber" | "red" | "violet";
 const TONE: Record<Tone, string> = {
   slate: "bg-slate-100 text-slate-600 border-slate-200",
   blue: "bg-blue-50 text-blue-700 border-blue-200",
-  green: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  green: "bg-[#E9F8F0] text-[#12805A] border-[#A7E3C7]",
   amber: "bg-amber-50 text-amber-700 border-amber-200",
   red: "bg-red-50 text-red-700 border-red-200",
   violet: "bg-violet-50 text-violet-700 border-violet-200",

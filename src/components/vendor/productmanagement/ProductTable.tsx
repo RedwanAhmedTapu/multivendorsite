@@ -166,7 +166,7 @@ const ProductTable: React.FC<ProductTableProps> = ({
   const getStatusColor = (status: string) => {
     switch (status) {
       case "ACTIVE":
-        return "bg-emerald-50 text-emerald-700 border-emerald-200";
+        return "bg-[#E9F8F0] text-[#12805A] border-[#A7E3C7]";
       case "PENDING":
         return "bg-amber-50 text-amber-700 border-amber-200";
       case "DRAFT":
@@ -472,8 +472,8 @@ const ProductTable: React.FC<ProductTableProps> = ({
                           </Tooltip>
                         ) : (
                           <div className="flex items-center gap-2">
-                            <div className="h-1.5 w-1.5 bg-emerald-500 rounded-full" />
-                            <span className="text-[11px] text-emerald-700">Good</span>
+                            <div className="h-1.5 w-1.5 bg-[#16A36A] rounded-full" />
+                            <span className="text-[11px] text-[#12805A]">Good</span>
                           </div>
                         )}
                       </td>

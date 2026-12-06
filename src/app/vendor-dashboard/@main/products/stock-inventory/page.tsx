@@ -387,7 +387,7 @@ export default function StockInventoryPage() {
             value={stats ? `৳${stats.totalValue.toLocaleString()}` : "—"}
             sub={`৳${stats ? (stats.totalValue / Math.max(stats.totalVariants, 1)).toFixed(0) : 0} avg/product`}
             icon={<span style={{ fontSize: "18px", fontWeight: 600 }}>৳</span>}
-            accent="from-cyan-500 to-emerald-400"
+            accent="from-cyan-500 to-[#4FC293]"
             loading={statsLoading}
           />
           <StatCard
@@ -671,7 +671,7 @@ export default function StockInventoryPage() {
                             <span
                               className={`text-sm font-bold ${
                                 group.available > 0
-                                  ? "text-emerald-600"
+                                  ? "text-[#12805A]"
                                   : "text-rose-500"
                               }`}
                             >
@@ -792,7 +792,7 @@ export default function StockInventoryPage() {
                                   <span
                                     className={`text-sm font-bold ${
                                       row.availableStock > 0
-                                        ? "text-emerald-600"
+                                        ? "text-[#12805A]"
                                         : "text-rose-500"
                                     }`}
                                   >

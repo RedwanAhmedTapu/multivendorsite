@@ -15,6 +15,25 @@ export async function getCategoriesServer() {
   }
 }
 
+/**
+ * Categories tagged `featured` (admin-curated through the existing tag
+ * endpoints). Used by the config-driven homepage category strip only.
+ */
+export async function getFeaturedCategoriesServer() {
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+  try {
+    const response = await fetch(`${baseUrl}/categories/tag/featured`, {
+      next: { revalidate: 900 },
+    });
+    if (!response.ok) return [];
+    const json = await response.json();
+    return Array.isArray(json) ? json : [];
+  } catch (error) {
+    console.error("Failed to fetch featured categories:", error);
+    return [];
+  }
+}
+
 export async function getCategoryBySlugServer(slug: string) {
   const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
   

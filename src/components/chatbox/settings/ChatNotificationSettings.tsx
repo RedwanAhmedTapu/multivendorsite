@@ -51,7 +51,7 @@ export function ChatNotificationSettings() {
     <ChatSettingsShell title="Chat notifications" description="How the chat alerts you to new customer messages on this account.">
       <div aria-live="polite" className="mb-3">
         {notice ? (
-          <p role={notice.kind === "error" ? "alert" : "status"} className={`rounded-lg px-3 py-2 text-sm ${notice.kind === "error" ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700"}`}>
+          <p role={notice.kind === "error" ? "alert" : "status"} className={`rounded-lg px-3 py-2 text-sm ${notice.kind === "error" ? "bg-rose-50 text-rose-700" : "bg-[#E9F8F0] text-[#12805A]"}`}>
             {notice.text}
           </p>
         ) : null}
@@ -104,7 +104,7 @@ function Row({ icon, title, text, control, busy }: { icon: React.ReactNode; titl
   return (
     <div className="flex items-center justify-between gap-4 p-4">
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">{icon}</span>
+        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-tint text-primary">{icon}</span>
         <div>
           <p className="text-sm font-semibold text-slate-900">{title}</p>
           <p className="text-xs text-slate-500">{text}</p>

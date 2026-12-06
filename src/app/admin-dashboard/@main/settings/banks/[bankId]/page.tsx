@@ -91,7 +91,7 @@ export default function BankDetailPage() {
             gap: 6,
             border: "none",
             background: "none",
-            color: "#1D4ED8",
+            color: "#1682D4",
             fontSize: 12.5,
             fontWeight: 700,
             cursor: "pointer",
@@ -114,7 +114,7 @@ export default function BankDetailPage() {
               overflow: "hidden",
             }}
           >
-            <div style={{ padding: "14px 18px", background: "linear-gradient(135deg,#1D4ED8,#7C3AED)" }}>
+            <div style={{ padding: "14px 18px", background: "linear-gradient(135deg,#1682D4,#7C3AED)" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <div style={{ width: 38, height: 38, borderRadius: 10, background: "rgba(255,255,255,0.18)" }} />
                 <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -175,7 +175,7 @@ export default function BankDetailPage() {
             <div
               style={{
                 padding: "14px 18px",
-                background: "linear-gradient(135deg,#1D4ED8,#7C3AED)",
+                background: "linear-gradient(135deg,#1682D4,#7C3AED)",
                 color: "#fff",
                 display: "flex",
                 alignItems: "center",
@@ -324,7 +324,7 @@ export default function BankDetailPage() {
                               padding: "2px 8px",
                               borderRadius: 20,
                               background: b.isActive ? "#F0F9F0" : "#FEF2F2",
-                              color: b.isActive ? "#16A34A" : "#DC2626",
+                              color: b.isActive ? "#16A34A" : "#DC5252",
                               border: `1px solid ${b.isActive ? "#BBF7D0" : "#FECACA"}`,
                             }}
                           >

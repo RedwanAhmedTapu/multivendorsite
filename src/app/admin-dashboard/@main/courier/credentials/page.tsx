@@ -4,28 +4,37 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
-  AlertCircle, ArrowRight, Building2, Check, ChevronLeft, Cloud, Eye, EyeOff, Key,
-  PencilLine, Plus, RefreshCw, Settings, Shield, TestTube, Trash2, Wallet, XCircle,
+  ArrowRight, Building2, Check, ChevronLeft, Cloud, Eye, EyeOff,
+  PencilLine, Plus, RefreshCw, Settings, Shield, TestTube, Trash2, XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
-  Badge, Button, Card, EmptyState, Field, Modal, Notice, PageHeader, PageTabs,
-  PayoutShell, Skeleton, cx, inputCls, tableCls, tdCls, thCls,
+  Badge, Button, Card, EmptyState, Field, Notice, PageTabs,
+  cx, inputCls, tableCls, tdCls, thCls,
 } from "@/components/payouts/ui";
+import { CourierShell } from "@/components/courier/CourierShell";
+import { useCourierEnvironment } from "@/components/courier/CourierEnvironment";
 import {
   useGetCourierProvidersQuery,
   useCreateCourierProviderMutation,
   useCreateCourierCredentialsMutation,
   useUpdateCourierCredentialsMutation,
   useDeleteCourierCredentialsMutation,
-  useTestCourierCredentialsMutation,
   useRefreshCredentialTokenMutation,
-  useLazySteadfastGetBalanceQuery,
   type CourierProvider,
   type CourierCredential,
-  type Environment,
   type CourierAuthType,
 } from "@/features/courierApi";
+import {
+  useTestCourierConnectionMutation,
+  useGetCourierConnectionChecksQuery,
+  type ConnectionStep,
+  type ConnectionTokenStatus,
+  type ConnectionTrigger,
+  type CourierConnectionCheckRow,
+  type CourierConnectionHistoryPage,
+  type CourierConnectionTestResult,
+} from "@/features/courierHubApi";
 
 type ProviderTemplate = {
   name: string;
@@ -108,8 +117,10 @@ const AUTH_LABEL: Record<CourierAuthType, string> = {
 export default function CourierCredentialsPage() {
   const [selectedProvider, setSelectedProvider] = useState<CourierProvider | null>(null);
   const [editingCredential, setEditingCredential] = useState<CourierCredential | null>(null);
-  const [deletingCredential, setDeletingCredential] = useState<CourierCredential | null>(null);
   const [activeTab, setActiveTab] = useState<string>("providers");
+
+  const { environment, requestConfirm } = useCourierEnvironment();
+  const [deleteCredentials] = useDeleteCourierCredentialsMutation();
 
   const { data: providersData, isLoading, refetch } = useGetCourierProvidersQuery({
     includeCredentials: true,
@@ -123,24 +134,39 @@ export default function CourierCredentialsPage() {
     }
   }, [isLoading, providers.length]);
 
-  return (
-    <PayoutShell>
-      <PageHeader
-        icon={<Key />}
-        title="Courier Credentials"
-        subtitle="Manage API credentials for courier integrations. Secrets are stored encrypted and only ever shown masked."
-        actions={
-          <>
-            <Link href="/admin-dashboard/courier">
-              <Button variant="secondary">
-                <ChevronLeft className="h-3.5 w-3.5" /> Back to Courier
-              </Button>
-            </Link>
-            <Badge tone="blue" dot>Platform Admin</Badge>
-          </>
-        }
-      />
+  const handleDelete = async (credential: CourierCredential) => {
+    const providerName =
+      credential.courier_providers?.displayName ??
+      credential.courier_providers?.name ??
+      "this provider";
 
+    const confirmed = await requestConfirm({
+      provider: providerName,
+      action: `Delete the ${credential.environment} API credentials`,
+      detail:
+        "This permanently deletes the stored secret. Sync, testing and booking for this provider and environment will fail until new credentials are saved. This cannot be undone.",
+      confirmLabel: environment === "PRODUCTION" ? "Run in PRODUCTION" : "Delete credentials",
+      destructive: true,
+    });
+    if (!confirmed) return;
+
+    try {
+      await deleteCredentials({ credentialId: credential.id, environment }).unwrap();
+      toast.success("Credentials deleted successfully");
+      refetch();
+    } catch (error: any) {
+      toast.error("Failed to delete credentials", {
+        description: error?.data?.message || "Please try again",
+      });
+    }
+  };
+
+  return (
+    <CourierShell
+      activeTab="credentials"
+      title="Courier Credentials"
+      description="Add, test and manage each provider's API credentials for the selected environment. Secrets are stored encrypted and only ever shown masked."
+    >
       <PageTabs
         active={activeTab}
         onChange={setActiveTab}
@@ -204,8 +230,12 @@ export default function CourierCredentialsPage() {
               setEditingCredential(credential);
               setActiveTab("add-provider");
             }}
-            onDelete={(credential) => setDeletingCredential(credential)}
+            onDelete={(credential) => void handleDelete(credential)}
             onRefetch={refetch}
+            onAdd={() => {
+              setEditingCredential(null);
+              setActiveTab("add-provider");
+            }}
           />
         ) : (
           <EmptyState
@@ -216,12 +246,7 @@ export default function CourierCredentialsPage() {
           />
         ))}
 
-      <DeleteCredentialModal
-        credential={deletingCredential}
-        onClose={() => setDeletingCredential(null)}
-        onSuccess={() => refetch()}
-      />
-    </PayoutShell>
+    </CourierShell>
   );
 }
 
@@ -332,13 +357,13 @@ function ProviderCard({
   );
 
   return (
-    <Card className={cx("p-4", isSelected && "ring-2 ring-[#4338CA]")}>
+    <Card className={cx("p-4", isSelected && "ring-2 ring-primary")}>
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <span
             className={cx(
               "grid h-9 w-9 shrink-0 place-items-center rounded-lg [&>svg]:h-4 [&>svg]:w-4",
-              provider.isActive ? "bg-emerald-50 text-emerald-600" : "bg-slate-100 text-slate-500"
+              provider.isActive ? "bg-[#E9F8F0] text-[#12805A]" : "bg-slate-100 text-slate-500"
             )}
           >
             <Building2 />
@@ -428,10 +453,10 @@ function AddProviderAndCredentialsTab({
   onCancel: () => void;
 }) {
   const isEditing = Boolean(editingCredential);
+  const { environment, requestConfirm } = useCourierEnvironment();
   const [step, setStep] = useState<"provider" | "credentials">(
     selectedProvider || editingCredential ? "credentials" : "provider"
   );
-  const [environment, setEnvironment] = useState<Environment>("PRODUCTION");
   const [showSecrets, setShowSecrets] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<string>("");
   const [newProvider, setNewProvider] = useState<CourierProvider | null>(null);
@@ -468,7 +493,6 @@ function AddProviderAndCredentialsTab({
         storeId: editingCredential.storeId || "",
         merchantId: editingCredential.merchantId || "",
       });
-      setEnvironment(editingCredential.environment);
       setShowSecrets(false);
       setStep("credentials");
       return;
@@ -476,7 +500,6 @@ function AddProviderAndCredentialsTab({
 
     setCredentialsForm(EMPTY_CREDENTIALS_FORM);
     setShowSecrets(false);
-    setEnvironment("PRODUCTION");
     setStep(selectedProvider ? "credentials" : "provider");
 
     if (!selectedProvider) {
@@ -491,7 +514,6 @@ function AddProviderAndCredentialsTab({
         authType: "API_KEY",
       });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedProvider?.id, editingCredential?.id]);
 
   const handleTemplateSelect = (templateKey: string) => {
@@ -556,11 +578,22 @@ function AddProviderAndCredentialsTab({
 
     const isSteadfast = (provider?.name || "").toLowerCase() === "steadfast";
 
+    const confirmed = await requestConfirm({
+      provider: provider?.displayName ?? editingCredential?.courier_providers?.displayName ?? "this provider",
+      action: isEditing ? "Update the saved API credentials" : "Save a new set of API credentials",
+      detail: isEditing
+        ? "Blank secret fields keep the stored value. The credential is stored encrypted for this environment only."
+        : "Secrets are stored encrypted (AES-256-GCM) and never sent back to the browser. This credential is used only for the selected environment.",
+      confirmLabel: environment === "PRODUCTION" ? "Run in PRODUCTION" : isEditing ? "Update credentials" : "Save credentials",
+    });
+    if (!confirmed) return;
+
     if (isEditing) {
       // Blank secret fields are omitted so the backend keeps the stored value.
       try {
         await updateCredentials({
           credentialId: editingCredential!.id,
+          environment,
           clientId: credentialsForm.clientId || undefined,
           username: credentialsForm.username || undefined,
           storeId: credentialsForm.storeId || undefined,
@@ -640,12 +673,12 @@ function AddProviderAndCredentialsTab({
               <span
                 className={cx(
                   "grid h-7 w-7 place-items-center rounded-full text-[12px] font-semibold",
-                  step === "provider" ? "bg-[#4338CA] text-white" : newProvider ? "bg-emerald-500 text-white" : "bg-slate-200 text-slate-600"
+                  step === "provider" ? "bg-primary text-white" : newProvider ? "bg-[#16A36A] text-white" : "bg-slate-200 text-slate-600"
                 )}
               >
                 {newProvider ? <Check className="h-3.5 w-3.5" /> : "1"}
               </span>
-              <span className={cx("text-[12px] font-medium", step === "provider" ? "text-[#4338CA]" : "text-slate-500")}>
+              <span className={cx("text-[12px] font-medium", step === "provider" ? "text-primary" : "text-slate-500")}>
                 Create Provider
               </span>
             </div>
@@ -654,12 +687,12 @@ function AddProviderAndCredentialsTab({
               <span
                 className={cx(
                   "grid h-7 w-7 place-items-center rounded-full text-[12px] font-semibold",
-                  step === "credentials" ? "bg-[#4338CA] text-white" : "bg-slate-200 text-slate-600"
+                  step === "credentials" ? "bg-primary text-white" : "bg-slate-200 text-slate-600"
                 )}
               >
                 2
               </span>
-              <span className={cx("text-[12px] font-medium", step === "credentials" ? "text-[#4338CA]" : "text-slate-400")}>
+              <span className={cx("text-[12px] font-medium", step === "credentials" ? "text-primary" : "text-slate-400")}>
                 Add Credentials
               </span>
             </div>
@@ -679,7 +712,7 @@ function AddProviderAndCredentialsTab({
                   className={cx(
                     "flex w-full items-center gap-2 rounded border px-3 py-2 text-left text-[12px] font-medium transition-colors",
                     selectedTemplate === key
-                      ? "border-[#4338CA] bg-indigo-50 text-[#4338CA]"
+                      ? "border-primary bg-primary-tint text-primary"
                       : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
                   )}
                 >
@@ -798,16 +831,17 @@ function AddProviderAndCredentialsTab({
               </div>
 
               {!isEditing && (
-                <Field label="Environment *">
-                  <select
-                    className={inputCls}
-                    value={environment}
-                    onChange={(e) => setEnvironment(e.target.value as Environment)}
-                  >
-                    <option value="PRODUCTION">Production</option>
-                    <option value="SANDBOX">Sandbox</option>
-                  </select>
-                </Field>
+                <div>
+                  <p className="text-[11px] text-slate-500">Environment</p>
+                  <p className="mt-0.5">
+                    <Badge tone={environment === "PRODUCTION" ? "red" : "amber"} dot>
+                      {environment === "PRODUCTION" ? "Production" : "Sandbox"}
+                    </Badge>
+                  </p>
+                  <p className="mt-1 text-[11px] leading-4 text-slate-500">
+                    Set by the environment switch at the top of this page.
+                  </p>
+                </div>
               )}
               {isSteadfastProvider && (
                 <p className="text-[11px] leading-4 text-slate-500">
@@ -972,6 +1006,340 @@ function AddProviderAndCredentialsTab({
   );
 }
 
+// ==================== CONNECTION TEST HELPERS ====================
+type ConnectionState = "working" | "failing" | "never";
+
+interface ConnectionSummary {
+  state: ConnectionState;
+  lastSuccessAt: string | null;
+  lastFailureAt: string | null;
+  checkedCount: number;
+  /** Plain-language cause of the latest failure, shown next to the chip. */
+  reason: string | null;
+}
+
+const STEP_ORDER: ConnectionStep[] = ["TOKEN", "READ_ONLY_CALL", "HOST_CHECK"];
+const STEP_TITLE: Record<ConnectionStep, string> = {
+  TOKEN: "Token",
+  READ_ONLY_CALL: "Read-only call",
+  HOST_CHECK: "Host check",
+};
+const TRIGGER_LABEL: Record<ConnectionTrigger, string> = {
+  MANUAL_TEST: "Manual test",
+  SYNC: "Sync run",
+  BOOKING: "Booking",
+  QUOTE: "Quote",
+};
+const TRIGGER_TONE: Record<ConnectionTrigger, "violet" | "blue" | "amber" | "slate"> = {
+  MANUAL_TEST: "violet",
+  SYNC: "blue",
+  BOOKING: "amber",
+  QUOTE: "slate",
+};
+
+const formatWhen = (value: string | null) =>
+  value ? new Date(value).toLocaleString() : "—";
+
+function newerOf(existing: string | null, candidate: string): string {
+  return !existing || candidate > existing ? candidate : existing;
+}
+
+/** One manual test persists one row per executed step, all sharing checkedAt. */
+function groupByCheck(rows: CourierConnectionCheckRow[]): CourierConnectionCheckRow[][] {
+  const sorted = [...rows].sort((a, b) =>
+    a.checkedAt < b.checkedAt ? 1 : a.checkedAt > b.checkedAt ? -1 : 0,
+  );
+  const groups: CourierConnectionCheckRow[][] = [];
+  let current: CourierConnectionCheckRow[] | null = null;
+  let currentKey = "";
+  for (const row of sorted) {
+    if (!current || row.checkedAt !== currentKey) {
+      current = [];
+      groups.push(current);
+      currentKey = row.checkedAt;
+    }
+    current.push(row);
+  }
+  return groups;
+}
+
+function summarizeConnection(
+  rows: CourierConnectionCheckRow[],
+  fallback?: CourierConnectionTestResult | null,
+): ConnectionSummary {
+  const groups = groupByCheck(rows);
+  let lastSuccessAt: string | null = null;
+  let lastFailureAt: string | null = null;
+  let state: ConnectionState = "never";
+  let reason: string | null = null;
+
+  if (groups.length > 0) {
+    // A check group passed only when every persisted step passed.
+    state = groups[0].every((row) => row.ok) ? "working" : "failing";
+    if (state === "failing") reason = groups[0].find((row) => !row.ok)?.message ?? null;
+    for (const group of groups) {
+      const ok = group.every((row) => row.ok);
+      if (ok && !lastSuccessAt) lastSuccessAt = group[0].checkedAt;
+      if (!ok && !lastFailureAt) lastFailureAt = group[0].checkedAt;
+      if (lastSuccessAt && lastFailureAt) break;
+    }
+  }
+
+  // The just-returned result is authoritative even before history refetches
+  // (or when the history table is not created yet).
+  if (fallback) {
+    state = fallback.ok ? "working" : "failing";
+    if (fallback.ok) {
+      lastSuccessAt = newerOf(lastSuccessAt, fallback.checkedAt);
+      reason = null;
+    } else {
+      lastFailureAt = newerOf(lastFailureAt, fallback.checkedAt);
+      reason = fallback.steps.find((step) => !step.ok && !step.skipped)?.message ?? fallback.message;
+    }
+  }
+
+  return { state, lastSuccessAt, lastFailureAt, checkedCount: groups.length, reason };
+}
+
+function tokenStatusLine(token: ConnectionTokenStatus): string {
+  if (token.state === "issued") {
+    return token.expiresAt
+      ? `Token issued, expires ${new Date(token.expiresAt).toLocaleString()}`
+      : "Token issued.";
+  }
+  if (token.state === "not_issued") {
+    return `Token not issued${token.reason ? `: ${token.reason}` : "."}`;
+  }
+  return token.reason ?? "Not applicable, uses a saved token/key.";
+}
+
+function ConnectionStatusCard({
+  environment,
+  summary,
+  lastResult,
+  testing,
+  noCredentials,
+  historyAvailable,
+  onTest,
+}: {
+  environment: string;
+  summary: ConnectionSummary;
+  lastResult: CourierConnectionTestResult | null;
+  testing: boolean;
+  noCredentials: boolean;
+  historyAvailable: boolean;
+  onTest: () => void;
+}) {
+  return (
+    <Card
+      title="Connection test"
+      action={
+        <Button size="sm" onClick={onTest} loading={testing} disabled={noCredentials}>
+          <TestTube className="h-3.5 w-3.5" /> Test connection
+        </Button>
+      }
+    >
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {summary.state === "working" ? (
+            <Badge tone="green" dot>Working</Badge>
+          ) : summary.state === "failing" ? (
+            <Badge tone="red" dot>Failing</Badge>
+          ) : (
+            <Badge tone="slate" dot>Never tested</Badge>
+          )}
+          {summary.state === "failing" && summary.reason && (
+            <span className="text-[12px] font-medium text-rose-700">{summary.reason}</span>
+          )}
+          <span className="text-[12px] text-slate-600">
+            <span className="font-medium text-slate-700">{environment}</span> ·{" "}
+            {summary.checkedCount > 0
+              ? `${summary.checkedCount} check(s) recorded`
+              : "No checks recorded yet"}
+          </span>
+          <span className="text-[11px] text-slate-500">
+            Last success:{" "}
+            <span className="text-slate-700">{formatWhen(summary.lastSuccessAt)}</span>
+          </span>
+          <span className="text-[11px] text-slate-500">
+            Last failure:{" "}
+            <span className="text-slate-700">{formatWhen(summary.lastFailureAt)}</span>
+          </span>
+        </div>
+
+        <p className="text-[12px] leading-5 text-slate-500">
+          This checks that the saved credentials can log in and read data. It does not create orders.
+        </p>
+
+        {noCredentials && (
+          <Notice tone="amber">
+            No {environment.toLowerCase()} credentials are saved for this provider yet. Add them below
+            first.
+          </Notice>
+        )}
+
+        {!historyAvailable && (
+          <Notice tone="amber">
+            Connection history is not stored yet — the <code>courier_connection_checks</code> table is
+            missing. Results still appear here for this visit.
+          </Notice>
+        )}
+
+        {lastResult && <ConnectionResultPanel result={lastResult} />}
+      </div>
+    </Card>
+  );
+}
+
+function ConnectionResultPanel({ result }: { result: CourierConnectionTestResult }) {
+  return (
+    <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50/60 p-3">
+      <Notice tone={result.ok ? "green" : "red"}>{result.message}</Notice>
+      <p className="text-[12px] text-slate-600">{tokenStatusLine(result.tokenStatus)}</p>
+      {result.steps.length === 0 ? (
+        <p className="text-[12px] text-slate-500">No steps ran.</p>
+      ) : (
+        <ol className="space-y-1.5">
+          {result.steps.map((step) => (
+            <li key={step.step} className="rounded border border-slate-200 bg-white px-2.5 py-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge tone={step.skipped ? "slate" : step.ok ? "green" : "red"} dot>
+                  {step.skipped ? "Skipped" : step.ok ? "Passed" : "Failed"}
+                </Badge>
+                <span className="text-[12px] font-medium text-slate-800">
+                  Step {STEP_ORDER.indexOf(step.step) + 1} · {STEP_TITLE[step.step]}
+                </span>
+                {step.httpStatus != null && (
+                  <span className="text-[11px] text-slate-500">HTTP {step.httpStatus}</span>
+                )}
+                {step.latencyMs != null && (
+                  <span className="text-[11px] text-slate-500">{step.latencyMs} ms</span>
+                )}
+                {step.hostCalled && (
+                  <span className="font-mono text-[11px] text-slate-400">{step.hostCalled}</span>
+                )}
+              </div>
+              <p className="mt-1 text-[11px] leading-4 text-slate-600">{step.message}</p>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}
+
+function ConnectionHistoryCard({
+  history,
+  environment,
+  loading,
+  onRefresh,
+}: {
+  history?: CourierConnectionHistoryPage;
+  environment: string;
+  loading: boolean;
+  onRefresh: () => void;
+}) {
+  const rows = history?.rows ?? [];
+  return (
+    <Card
+      title="Connection history"
+      action={
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] text-slate-500">
+            {history ? `${rows.length} of ${history.total}` : environment}
+          </span>
+          <Button size="sm" variant="secondary" onClick={onRefresh} loading={loading}>
+            <RefreshCw className="h-3.5 w-3.5" /> Refresh
+          </Button>
+        </div>
+      }
+      flush
+    >
+      {history && !history.historyAvailable ? (
+        <div className="p-3">
+          <Notice tone="amber">
+            History is unavailable because the <code>courier_connection_checks</code> table is not
+            created yet. Test results still appear above.
+          </Notice>
+        </div>
+      ) : rows.length === 0 ? (
+        <div className="p-3">
+          <EmptyState
+            icon={<TestTube />}
+            title={`No ${environment.toLowerCase()} connection checks yet`}
+            body="Run Test connection above. Every manual test and every sync run is recorded here."
+          />
+        </div>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className={tableCls}>
+            <thead>
+              <tr>
+                <th className={thCls}>Time</th>
+                <th className={thCls}>Trigger</th>
+                <th className={thCls}>Step</th>
+                <th className={thCls}>Result</th>
+                <th className={thCls}>Reason</th>
+                <th className={thCls}>Response</th>
+                <th className={thCls}>Who</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.id} className="transition-colors hover:bg-primary-tint/40">
+                  <td className={`${tdCls} whitespace-nowrap text-[12px]`}>
+                    <div>{new Date(row.checkedAt).toLocaleDateString()}</div>
+                    <div className="text-[11px] text-slate-400">
+                      {new Date(row.checkedAt).toLocaleTimeString()}
+                    </div>
+                  </td>
+                  <td className={tdCls}>
+                    <Badge tone={TRIGGER_TONE[row.trigger] ?? "slate"}>
+                      {TRIGGER_LABEL[row.trigger] ?? row.trigger}
+                    </Badge>
+                  </td>
+                  <td className={`${tdCls} whitespace-nowrap text-[12px] text-slate-700`}>
+                    {row.step
+                      ? `${STEP_ORDER.indexOf(row.step) + 1} · ${STEP_TITLE[row.step]}`
+                      : "Overall"}
+                  </td>
+                  <td className={tdCls}>
+                    <Badge tone={row.ok ? "green" : "red"} dot>
+                      {row.ok ? "Passed" : "Failed"}
+                    </Badge>
+                    {!row.ok && (
+                      <div className="mt-0.5 text-[10px] uppercase tracking-wide text-slate-400">
+                        {row.category.replace("_", " ")}
+                      </div>
+                    )}
+                  </td>
+                  <td className={`${tdCls} max-w-[340px] text-[12px] text-slate-600`}>{row.message}</td>
+                  <td className={`${tdCls} whitespace-nowrap text-[12px] text-slate-700`}>
+                    {row.latencyMs != null ? `${row.latencyMs} ms` : "—"}
+                    {row.httpStatus != null && (
+                      <div className="text-[11px] text-slate-400">HTTP {row.httpStatus}</div>
+                    )}
+                  </td>
+                  <td
+                    className={`${tdCls} text-[11px] text-slate-500`}
+                    title={row.adminUserId ?? undefined}
+                  >
+                    {row.adminUserId
+                      ? row.adminUserId.length > 12
+                        ? `${row.adminUserId.slice(0, 12)}…`
+                        : row.adminUserId
+                      : "—"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Card>
+  );
+}
+
 // ==================== MANAGE PROVIDER TAB ====================
 function ManageProviderTab({
   provider,
@@ -979,45 +1347,67 @@ function ManageProviderTab({
   onEdit,
   onDelete,
   onRefetch,
+  onAdd,
 }: {
   provider: CourierProvider;
   onBack: () => void;
   onEdit: (credential: CourierCredential) => void;
   onDelete: (credential: CourierCredential) => void;
   onRefetch: () => void;
+  onAdd: () => void;
 }) {
-  const [testCredentials] = useTestCourierCredentialsMutation();
+  const { environment, requestConfirm } = useCourierEnvironment();
+  const [testConnection, { isLoading: isTestingConnection }] = useTestCourierConnectionMutation();
   const [refreshToken] = useRefreshCredentialTokenMutation();
-  const [getSteadfastBalance] = useLazySteadfastGetBalanceQuery();
+  const {
+    data: historyData,
+    isFetching: historyFetching,
+    refetch: refetchHistory,
+  } = useGetCourierConnectionChecksQuery({ providerId: provider.id, environment, take: 50 });
   const [testingId, setTestingId] = useState<string | null>(null);
   const [refreshingId, setRefreshingId] = useState<string | null>(null);
-  const [credTab, setCredTab] = useState<"production" | "sandbox">("production");
+  const [lastResult, setLastResult] = useState<CourierConnectionTestResult | null>(null);
+  const credTab = environment === "PRODUCTION" ? "production" : "sandbox";
 
   const isSteadfast = provider.name.toLowerCase() === "steadfast";
 
-  const handleTest = async (credential: CourierCredential) => {
-    setTestingId(credential.id);
+  // A connection test only logs in and reads a small list — no order, booking
+  // or pickup is created. On Pathao the login POST does refresh the stored
+  // OAuth token, encrypted in place, so the modal says so.
+  const handleTest = async (credential?: CourierCredential) => {
+    const confirmed = await requestConfirm({
+      provider: provider.displayName || provider.name,
+      action: `test that the saved ${environment.toLowerCase()} credentials can log in and read data`,
+      detail:
+        "This checks that the saved credentials can log in and read data. It does not create orders." +
+        (provider.authType === "OAUTH2"
+          ? " On Pathao the login step also refreshes the stored OAuth token."
+          : ""),
+      confirmLabel: environment === "PRODUCTION" ? "Run in PRODUCTION" : "Test connection",
+    });
+    if (!confirmed) return;
+    setTestingId(credential?.id ?? "provider");
     try {
-      if (isSteadfast) {
-        // courier.controller.ts's testCourierCredentials only implements
-        // Pathao/RedX and returns "not implemented" for everything else.
-        // Steadfast's balance endpoint is a practical substitute — it
-        // fails with a real auth error if the Api-Key/Secret-Key pair is
-        // wrong, exactly like a dedicated credential test would.
-        const result = await getSteadfastBalance({
-          courierProviderId: provider.id,
-          environment: credential.environment,
-        }).unwrap();
-        toast.success("Steadfast credentials are valid!", {
-          description: `Current balance: ৳${result.data?.current_balance ?? 0}`,
-        });
+      const response = await testConnection({
+        providerId: provider.id,
+        environment,
+        credentialId: credential?.id ?? null,
+        confirmProduction: environment === "PRODUCTION",
+      }).unwrap();
+      const result = response.data ?? null;
+      if (result) setLastResult(result);
+      if (result?.ok) {
+        toast.success("Connection works", { description: result.message });
       } else {
-        await testCredentials({ credentialId: credential.id }).unwrap();
-        toast.success("Credentials are valid!");
+        toast.error("Connection failing", {
+          description: result?.message || response.message || "The connection test did not pass.",
+        });
       }
+      // A Pathao token test updates tokenExpiresAt on the credential row.
+      onRefetch();
     } catch (error: any) {
       toast.error("Test failed", {
-        description: error?.data?.message || error?.data?.error || "Credential test failed",
+        description: error?.data?.message || error?.data?.error || "Connection test failed",
       });
     } finally {
       setTestingId(null);
@@ -1032,9 +1422,17 @@ function ManageProviderTab({
       return;
     }
 
+    const confirmed = await requestConfirm({
+      provider: provider.displayName || provider.name,
+      action: "Refresh the OAuth access token",
+      detail: "Requests a new access token from the provider and stores it encrypted in place of the old one.",
+      confirmLabel: environment === "PRODUCTION" ? "Run in PRODUCTION" : "Refresh token",
+    });
+    if (!confirmed) return;
+
     setRefreshingId(credential.id);
     try {
-      await refreshToken({ credentialId: credential.id }).unwrap();
+      await refreshToken({ credentialId: credential.id, environment }).unwrap();
       toast.success("Token refreshed successfully");
       onRefetch();
     } catch (error: any) {
@@ -1050,6 +1448,15 @@ function ManageProviderTab({
   const sandboxCredentials = provider.courier_credentials?.filter((c) => c.environment === "SANDBOX") || [];
   const activeCredentials = credTab === "production" ? prodCredentials : sandboxCredentials;
 
+  const historyRows = historyData?.data?.rows ?? [];
+  const historyAvailable = historyData ? historyData.data?.historyAvailable !== false : true;
+  const providerSummary = summarizeConnection(historyRows, lastResult);
+  const summaryFor = (credential: CourierCredential) =>
+    summarizeConnection(
+      historyRows.filter((row) => row.credentialId === credential.id),
+      lastResult && lastResult.credentialId === credential.id ? lastResult : null,
+    );
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1064,6 +1471,16 @@ function ManageProviderTab({
         </div>
         <Badge tone="blue">{AUTH_LABEL[provider.authType]}</Badge>
       </div>
+
+      <ConnectionStatusCard
+        environment={environment}
+        summary={providerSummary}
+        lastResult={lastResult}
+        testing={isTestingConnection}
+        noCredentials={activeCredentials.length === 0}
+        historyAvailable={historyAvailable}
+        onTest={() => handleTest()}
+      />
 
       {isSteadfast && (
         <Notice tone="violet">
@@ -1097,7 +1514,7 @@ function ManageProviderTab({
         <Card title="Credentials Summary">
           <div className="space-y-2">
             {[
-              { label: "Production", rows: prodCredentials.length, tone: "text-emerald-600 bg-emerald-50" },
+              { label: "Production", rows: prodCredentials.length, tone: "text-[#12805A] bg-[#E9F8F0]" },
               { label: "Sandbox", rows: sandboxCredentials.length, tone: "text-sky-600 bg-sky-50" },
             ].map((env) => (
               <div key={env.label} className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2">
@@ -1111,7 +1528,7 @@ function ManageProviderTab({
                   </div>
                 </div>
                 {env.rows > 0
-                  ? <Check className="h-4 w-4 text-emerald-600" />
+                  ? <Check className="h-4 w-4 text-[#12805A]" />
                   : <XCircle className="h-4 w-4 text-slate-300" />}
               </div>
             ))}
@@ -1138,38 +1555,33 @@ function ManageProviderTab({
         </Card>
       </div>
 
-      <div className="flex items-center gap-1 border-b border-slate-200">
-        {(["production", "sandbox"] as const).map((key) => (
-          <button
-            key={key}
-            role="tab"
-            aria-selected={credTab === key}
-            onClick={() => setCredTab(key)}
-            className={cx(
-              "relative flex items-center gap-1.5 px-3 pb-2.5 pt-1 text-[13px] font-medium transition-colors",
-              credTab === key ? "text-[#4338CA]" : "text-slate-500 hover:text-slate-800"
-            )}
-          >
-            {key === "production" ? "Production Credentials" : "Sandbox Credentials"}
-            <span
-              aria-hidden
-              className={cx(
-                "absolute inset-x-1 -bottom-px h-0.5 rounded-full",
-                credTab === key ? "bg-[#4338CA]" : "bg-transparent"
-              )}
-            />
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+        <p className="text-[13px] font-medium text-slate-800">
+          {credTab === "production" ? "Production credentials" : "Sandbox credentials"}{" "}
+          <span className="font-normal text-slate-500">({activeCredentials.length})</span>
+        </p>
+        <p className="text-[11px] text-slate-500">Switch environment at the top of this page to see the other set.</p>
       </div>
 
       <CredentialsTable
         credentials={activeCredentials}
+        environmentLabel={credTab === "production" ? "Production" : "Sandbox"}
+        providerName={provider.displayName || provider.name}
+        onAdd={onAdd}
         onEdit={onEdit}
         onDelete={onDelete}
         onTest={handleTest}
         onRefreshToken={handleRefreshToken}
+        summaryFor={summaryFor}
         testingId={testingId}
         refreshingId={refreshingId}
+      />
+
+      <ConnectionHistoryCard
+        history={historyData?.data}
+        environment={environment}
+        loading={historyFetching}
+        onRefresh={() => refetchHistory()}
       />
     </div>
   );
@@ -1178,18 +1590,26 @@ function ManageProviderTab({
 // ==================== CREDENTIALS TABLE ====================
 function CredentialsTable({
   credentials,
+  environmentLabel,
+  providerName,
+  onAdd,
   onEdit,
   onDelete,
   onTest,
   onRefreshToken,
+  summaryFor,
   testingId,
   refreshingId,
 }: {
   credentials: CourierCredential[];
+  environmentLabel: string;
+  providerName: string;
+  onAdd: () => void;
   onEdit: (credential: CourierCredential) => void;
   onDelete: (credential: CourierCredential) => void;
-  onTest: (credential: CourierCredential) => void;
+  onTest: (credential?: CourierCredential) => void;
   onRefreshToken: (credential: CourierCredential) => void;
+  summaryFor: (credential: CourierCredential) => ConnectionSummary;
   testingId: string | null;
   refreshingId: string | null;
 }) {
@@ -1197,8 +1617,13 @@ function CredentialsTable({
     return (
       <EmptyState
         icon={<Shield />}
-        title="No credentials found"
-        body="No credentials configured for this environment yet."
+        title={`No ${environmentLabel.toLowerCase()} credentials for ${providerName} yet`}
+        body={`Sync and booking calls will fail for ${providerName} until ${environmentLabel.toLowerCase()} credentials are saved. Add them now — secrets are stored encrypted.`}
+        action={
+          <Button size="sm" onClick={onAdd}>
+            <Plus className="h-3.5 w-3.5" /> Add {environmentLabel} credentials
+          </Button>
+        }
       />
     );
   }
@@ -1219,7 +1644,7 @@ function CredentialsTable({
           {credentials.map((credential) => {
             const isSteadfastCred = credential.courier_providers?.name?.toLowerCase() === "steadfast";
             return (
-              <tr key={credential.id} className="transition-colors hover:bg-indigo-50/40">
+              <tr key={credential.id} className="transition-colors hover:bg-primary-tint/40">
                 <td className={tdCls}>
                   <Badge tone={credential.isActive ? "green" : "slate"} dot>
                     {credential.isActive ? "Active" : "Inactive"}
@@ -1242,24 +1667,50 @@ function CredentialsTable({
                   </div>
                 </td>
                 <td className={tdCls}>
-                  {isSteadfastCred ? (
-                    <span className="flex items-center gap-1.5 text-[12px] text-slate-600">
-                      <span aria-hidden className="h-2 w-2 rounded-full bg-sky-500" /> Static key — no token
-                    </span>
-                  ) : credential.accessToken ? (
-                    <span className="flex flex-wrap items-center gap-1.5 text-[12px] text-slate-600">
-                      <span aria-hidden className="h-2 w-2 rounded-full bg-emerald-500" /> Valid
-                      {credential.tokenExpiresAt && (
-                        <span className="text-[11px] text-slate-400">
-                          expires {new Date(credential.tokenExpiresAt).toLocaleDateString()}
-                        </span>
-                      )}
-                    </span>
-                  ) : (
-                    <span className="flex items-center gap-1.5 text-[12px] text-slate-600">
-                      <span aria-hidden className="h-2 w-2 rounded-full bg-slate-400" /> Not authenticated
-                    </span>
-                  )}
+                  {(() => {
+                    const connection = summaryFor(credential);
+                    return (
+                      <div className="space-y-1">
+                        {isSteadfastCred ? (
+                          <span className="flex items-center gap-1.5 text-[12px] text-slate-600">
+                            <span aria-hidden className="h-2 w-2 rounded-full bg-sky-500" /> Static key — no token
+                          </span>
+                        ) : credential.accessToken ? (
+                          <span className="flex flex-wrap items-center gap-1.5 text-[12px] text-slate-600">
+                            <span aria-hidden className="h-2 w-2 rounded-full bg-[#16A36A]" /> Token present
+                            {credential.tokenExpiresAt && (
+                              <span className="text-[11px] text-slate-400">
+                                expires {new Date(credential.tokenExpiresAt).toLocaleDateString()}
+                              </span>
+                            )}
+                          </span>
+                        ) : (
+                          <span className="flex items-center gap-1.5 text-[12px] text-slate-600">
+                            <span aria-hidden className="h-2 w-2 rounded-full bg-slate-400" /> Token not stored yet
+                          </span>
+                        )}
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {connection.state === "working" ? (
+                            <Badge tone="green" dot>Working</Badge>
+                          ) : connection.state === "failing" ? (
+                            <Badge tone="red" dot>Failing</Badge>
+                          ) : (
+                            <Badge tone="slate" dot>Never tested</Badge>
+                          )}
+                          {connection.lastSuccessAt && (
+                            <span className="text-[10px] text-slate-400">
+                              ok {new Date(connection.lastSuccessAt).toLocaleDateString()}
+                            </span>
+                          )}
+                          {connection.lastFailureAt && (
+                            <span className="text-[10px] text-slate-400">
+                              failed {new Date(connection.lastFailureAt).toLocaleDateString()}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </td>
                 <td className={`${tdCls} text-[12px]`}>
                   <div>{new Date(credential.updatedAt).toLocaleDateString()}</div>
@@ -1303,51 +1754,5 @@ function CredentialsTable({
         </tbody>
       </table>
     </div>
-  );
-}
-
-// ==================== DELETE CONFIRMATION ====================
-function DeleteCredentialModal({
-  credential,
-  onClose,
-  onSuccess,
-}: {
-  credential: CourierCredential | null;
-  onClose: () => void;
-  onSuccess?: () => void;
-}) {
-  const [deleteCredentials, { isLoading }] = useDeleteCourierCredentialsMutation();
-
-  const handleDelete = async () => {
-    if (!credential) return;
-    try {
-      await deleteCredentials({ credentialId: credential.id }).unwrap();
-      toast.success("Credentials deleted successfully");
-      onClose();
-      if (onSuccess) onSuccess();
-    } catch (error: any) {
-      toast.error("Failed to delete credentials", {
-        description: error?.data?.message || "Please try again",
-      });
-    }
-  };
-
-  return (
-    <Modal
-      open={Boolean(credential)}
-      title="Delete credentials?"
-      onClose={onClose}
-      footer={
-        <>
-          <Button variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button variant="danger" loading={isLoading} onClick={handleDelete}>Delete</Button>
-        </>
-      }
-    >
-      <p className="text-[13px] leading-5 text-slate-600">
-        This will permanently delete these credentials. All active courier operations using these
-        credentials will fail. This action cannot be undone.
-      </p>
-    </Modal>
   );
 }

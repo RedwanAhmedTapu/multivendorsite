@@ -1,0 +1,120 @@
+.next/dev/types/app/cart/page.ts(2,24): error TS2307: Cannot find module '../../../../../src/app/cart/page.js' or its corresponding type declarations.
+.next/dev/types/app/cart/page.ts(7,29): error TS2307: Cannot find module '../../../../../src/app/cart/page.js' or its corresponding type declarations.
+.next/dev/types/app/checkout/page.ts(2,24): error TS2307: Cannot find module '../../../../../src/app/checkout/page.js' or its corresponding type declarations.
+.next/dev/types/app/checkout/page.ts(7,29): error TS2307: Cannot find module '../../../../../src/app/checkout/page.js' or its corresponding type declarations.
+.next/types/validator.ts(935,39): error TS2307: Cannot find module '../../src/app/cart/page.js' or its corresponding type declarations.
+.next/types/validator.ts(953,39): error TS2307: Cannot find module '../../src/app/checkout/page.js' or its corresponding type declarations.
+src/app/admin-dashboard/@main/products/[id]/page.tsx(739,93): error TS2339: Property 'name' does not exist on type 'Vendor'.
+src/app/admin-dashboard/@main/products/[id]/page.tsx(741,55): error TS2339: Property 'brand' does not exist on type 'Product'.
+src/app/admin-dashboard/@main/products/[id]/page.tsx(951,38): error TS2339: Property 'taxRate' does not exist on type 'ProductVariant'.
+src/app/admin-dashboard/@main/products/[id]/page.tsx(951,78): error TS2339: Property 'taxRate' does not exist on type 'ProductVariant'.
+src/app/admin-dashboard/@main/products/[id]/page.tsx(1237,67): error TS2339: Property 'name' does not exist on type 'Vendor'.
+src/app/admin-dashboard/@main/products/[id]/page.tsx(1240,38): error TS2339: Property 'status' does not exist on type 'Vendor'.
+src/app/admin-dashboard/@main/products/[id]/page.tsx(1242,46): error TS2339: Property 'status' does not exist on type 'Vendor'.
+src/app/admin-dashboard/@main/products/[id]/page.tsx(1243,47): error TS2339: Property 'status' does not exist on type 'Vendor'.
+src/app/admin-dashboard/@main/products/[id]/page.tsx(1244,44): error TS2339: Property 'status' does not exist on type 'Vendor'.
+src/app/admin-dashboard/@main/products/[id]/page.tsx(1245,48): error TS2339: Property 'status' does not exist on type 'Vendor'.
+src/app/admin-dashboard/@main/products/[id]/page.tsx(1278,53): error TS2339: Property 'brand' does not exist on type 'Product'.
+src/app/inventory/page.tsx(241,36): error TS2339: Property 'status' does not exist on type 'PurchaseOrder'.
+src/app/inventory/page.tsx(484,5): error TS2353: Object literal may only specify known properties, and 'status' does not exist in type 'PurchaseOrderListParams'.
+src/app/inventory/page.tsx(568,68): error TS2339: Property 'status' does not exist on type 'PurchaseOrder'.
+src/app/inventory/page.tsx(613,38): error TS2339: Property 'status' does not exist on type 'PurchaseOrder'.
+src/app/login/page.tsx(252,9): error TS2741: Property 'employeeId' is missing in type '{ id: string; name?: string | undefined; email?: string | undefined; phone?: string | undefined; role: string; employee?: { vendorId: string | null; } | null | undefined; }' but required in type 'User'.
+src/app/products/ProductsPageClient.tsx(483,13): error TS2322: Type '{ isMobileOpen: boolean; onMobileClose: () => void; categorySlug: string; onFiltersChange: (filters: ProductFilters) => void; currentFilters: ProductFilters; }' is not assignable to type 'IntrinsicAttributes & FilterSidebarProps'.
+  Property 'isMobileOpen' does not exist on type 'IntrinsicAttributes & FilterSidebarProps'.
+src/app/user-dashboard/@main/address/page.tsx(367,15): error TS2345: Argument of type '{ fullName: string; phone: string; addressLine1: string; addressType: AddressType; isDefault: boolean; }' is not assignable to parameter of type 'SetStateAction<{ fullName: string; phone: string; addressLine1: string; addressLine2: string; landmark: string; addressType: AddressType; isDefault: boolean; }>'.
+  Type '{ fullName: string; phone: string; addressLine1: string; addressType: AddressType; isDefault: boolean; }' is missing the following properties from type '{ fullName: string; phone: string; addressLine1: string; addressLine2: string; landmark: string; addressType: AddressType; isDefault: boolean; }': addressLine2, landmark
+src/app/user-dashboard/@main/orders/pending/page.tsx(58,36): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/app/vendor-dashboard/@main/products/_components/purchase/PurchaseEntryForm.tsx(1018,9): error TS2353: Object literal may only specify known properties, and 'vendorPaymentAccountId' does not exist in type 'CreatePurchaseOrderRequest'.
+src/app/vendor-dashboard/@main/products/_components/purchase/PurchaseOrderDetailPage.tsx(2562,5): error TS2353: Object literal may only specify known properties, and 'supplierStatus' does not exist in type 'PurchaseOrderListParams'.
+src/app/vendor-dashboard/@main/products/_components/purchase/PurchaseOrderDetailPage.tsx(2739,27): error TS2339: Property 'totalOrders' does not exist on type '{ count: number; totalValue: number; totalPaid: number; totalDue: number; }'.
+src/app/vendor-dashboard/@main/products/_components/purchase/PurchaseOrderDetailPage.tsx(2745,21): error TS2339: Property 'totalAmount' does not exist on type '{ count: number; totalValue: number; totalPaid: number; totalDue: number; }'.
+src/app/vendor-dashboard/@main/products/_components/purchase/SupplierSearch.tsx(3,10): error TS2305: Module '"../../../../../../types/purchase.types"' has no exported member 'Supplier'.
+src/app/vendor-dashboard/@main/products/stock-inventory/components/SellDamageModal.tsx(56,47): error TS2339: Property 'voucherNumber' does not exist on type 'StockSellDamageResponse'.
+src/app/vendor-dashboard/@main/products/supplier/page.tsx(377,5): error TS2322: Type 'string | undefined' is not assignable to type 'SupplierStatus | undefined'.
+  Type 'string' is not assignable to type 'SupplierStatus | undefined'.
+src/app/vendor-dashboard/@main/settings/authsettings/page.tsx(1091,45): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/app/vendor-dashboard/@main/settings/commission/page.tsx(121,31): error TS7006: Parameter 'acc' implicitly has an 'any' type.
+src/app/vendor-dashboard/@main/settings/commission/page.tsx(121,36): error TS7006: Parameter 'curr' implicitly has an 'any' type.
+src/app/vendor-dashboard/@main/settings/profile-settings/page.tsx(49,47): error TS2339: Property 'email' does not exist on type 'CompleteVendorProfile'.
+src/app/vendor-store-decoration/page.tsx(516,22): error TS2554: Expected 1 arguments, but got 0.
+src/app/vendorauth/page.tsx(182,38): error TS2741: Property 'employeeId' is missing in type '{ id: string; name?: string | undefined; email?: string | undefined; phone?: string | undefined; role: string; employee?: { vendorId: string | null; } | null | undefined; }' but required in type 'User'.
+src/components/admin/employee/edit-employee-dialog.tsx(94,18): error TS2345: Argument of type '{ name: string; email: string; phone: string; designation: string | null | undefined; department: string | null | undefined; isActive: boolean; }' is not assignable to parameter of type '{ name: string; email: string; designation: string; department: string; isActive: boolean; phone?: string | undefined; } | { name?: string | undefined; email?: string | undefined; designation?: string | undefined; department?: string | undefined; isActive?: boolean | undefined; phone?: string | undefined; } | ResetA...'.
+  Types of property 'designation' are incompatible.
+    Type 'string | null | undefined' is not assignable to type 'string | undefined'.
+      Type 'null' is not assignable to type 'string | undefined'.
+src/components/admin/employee/employee-permissions-dialog.tsx(54,22): error TS2345: Argument of type 'EmployeePermissions' is not assignable to parameter of type 'SetStateAction<PermissionsState>'.
+  Type 'EmployeePermissions' is not assignable to type 'PermissionsState'.
+    Types of property 'productManagement' are incompatible.
+      Type 'boolean | undefined' is not assignable to type 'boolean'.
+        Type 'undefined' is not assignable to type 'boolean'.
+src/components/admin/employee/employee-permissions-dialog.tsx(78,9): error TS2353: Object literal may only specify known properties, and 'data' does not exist in type '{ employeeId: string; permissions: EmployeePermissions; }'.
+src/components/admin/employee/employee-permissions-dialog.tsx(90,22): error TS2345: Argument of type 'EmployeePermissions' is not assignable to parameter of type 'SetStateAction<PermissionsState>'.
+  Type 'EmployeePermissions' is not assignable to type 'PermissionsState'.
+    Types of property 'productManagement' are incompatible.
+      Type 'boolean | undefined' is not assignable to type 'boolean'.
+        Type 'undefined' is not assignable to type 'boolean'.
+src/components/admin/employee/employee-stats.tsx(4,15): error TS2305: Module '"@/features/employeeApi"' has no exported member 'EmployeeStats'.
+src/components/admin/employee/employee-table.tsx(46,25): error TS2305: Module '"@/features/employeeApi"' has no exported member 'EmployeeFilters'.
+src/components/admin/offers/offer-product-selector.tsx(318,61): error TS2554: Expected 1-2 arguments, but got 0.
+src/components/admin/products/ProductsTable.tsx(213,71): error TS2339: Property 'total' does not exist on type 'OffsetPagination'.
+src/components/admin/products/ProductsTable.tsx(214,34): error TS2339: Property 'total' does not exist on type 'OffsetPagination'.
+src/components/brand/BranddetailsModal.tsx(190,28): error TS2339: Property 'categories' does not exist on type 'Brand'.
+src/components/brand/BranddetailsModal.tsx(190,45): error TS7006: Parameter 'c' implicitly has an 'any' type.
+src/components/brand/BranddocumentUploader.tsx(63,28): error TS2339: Property 'key' does not exist on type '{ url: string; }'.
+src/components/bulkproducttemplate/BulkProductTemplate.tsx(597,14): error TS2339: Property 'warnings' does not exist on type 'BulkImportSummary'.
+src/components/bulkproducttemplate/BulkProductTemplate.tsx(597,39): error TS7006: Parameter 'w' implicitly has an 'any' type.
+src/components/bulkproducttemplate/BulkProductTemplate.tsx(915,34): error TS2339: Property 'warnings' does not exist on type 'BulkImportSummary'.
+src/components/bulkproducttemplate/BulkProductTemplate.tsx(919,40): error TS2339: Property 'warnings' does not exist on type 'BulkImportSummary'.
+src/components/bulkproducttemplate/BulkProductTemplate.tsx(919,61): error TS7006: Parameter 'w' implicitly has an 'any' type.
+src/components/bulkproducttemplate/BulkProductTemplate.tsx(919,64): error TS7006: Parameter 'i' implicitly has an 'any' type.
+src/components/mediauploader/MediaCenter.tsx(135,7): error TS2322: Type '"IMAGE" | "VIDEO"' is not assignable to type '"IMAGE" | "DOCUMENT" | undefined'.
+  Type '"VIDEO"' is not assignable to type '"IMAGE" | "DOCUMENT" | undefined'.
+src/components/offers/CheckoutPage.tsx(395,60): error TS2339: Property 'variantImage' does not exist on type 'CartItemVariant'.
+src/components/product/vendor/order/VendorOrderTable.tsx(73,46): error TS7053: Element implicitly has an 'any' type because expression of type 'OrderStatus' can't be used to index type '{ PENDING: string; CONFIRMED: string; PROCESSING: string; SHIPPED: string; DELIVERED: string; CANCELLED: string; }'.
+  Property '[OrderStatus.RETURNED]' does not exist on type '{ PENDING: string; CONFIRMED: string; PROCESSING: string; SHIPPED: string; DELIVERED: string; CANCELLED: string; }'.
+src/components/product/vendor/productform/CatalogRequestModal.tsx(210,9): error TS2322: Type 'CategoryAttribute[]' is not assignable to type 'Attribute[]'.
+  Property 'slug' is missing in type 'CategoryAttribute' but required in type 'Attribute'.
+src/components/product/vendor/productform/VariantManager.tsx(317,13): error TS2339: Property 'price' does not exist on type 'ProductVariantInput'.
+src/components/product/vendor/productform/VariantManager.tsx(318,13): error TS2339: Property 'stock' does not exist on type 'ProductVariantInput'.
+src/components/product/vendor/productform/VariantManager.tsx(366,11): error TS2322: Type 'ProductVariantInput | { id: string; name: string; sku: string; price: number; stock: number; images: never[]; attributes: { attributeValueId: string; value: string; }[]; availability: true; }' is not assignable to type 'ProductVariantInput'.
+  Object literal may only specify known properties, and 'price' does not exist in type 'ProductVariantInput'.
+src/components/product/vendor/productform/VariantManager.tsx(366,11): error TS2353: Object literal may only specify known properties, and 'price' does not exist in type 'ProductVariantInput'.
+src/components/product/vendor/productform/VariantManager.tsx(427,61): error TS2339: Property 'price' does not exist on type 'ProductVariantInput'.
+src/components/product/vendor/productform/VariantManager.tsx(428,30): error TS2339: Property 'price' does not exist on type 'ProductVariantInput'.
+src/components/product/vendor/productform/VariantManager.tsx(428,62): error TS2339: Property 'price' does not exist on type 'ProductVariantInput'.
+src/components/product/vendor/productform/VariantManager.tsx(441,41): error TS2339: Property 'price' does not exist on type 'ProductVariantInput'.
+src/components/product/vendor/productform/VariantManager.tsx(441,64): error TS2339: Property 'price' does not exist on type 'ProductVariantInput'.
+src/components/product/vendor/productform/VariantManager.tsx(441,90): error TS2339: Property 'price' does not exist on type 'ProductVariantInput'.
+src/components/product/vendor/productform/VariantManager.tsx(460,65): error TS2353: Object literal may only specify known properties, and 'price' does not exist in type 'ProductVariantInput'.
+src/components/product/vendor/productform/VariantManager.tsx(871,52): error TS2339: Property 'barcode' does not exist on type 'ProductVariantInput'.
+src/components/product/vendor/productform/VariantManager.tsx(872,79): error TS2345: Argument of type '"barcode"' is not assignable to parameter of type 'keyof ProductVariantInput'.
+src/components/product/vendor/productform/VariantManager.tsx(876,60): error TS2339: Property 'barcode' does not exist on type 'ProductVariantInput'.
+src/components/product/vendor/productform/VariantManager.tsx(877,59): error TS2339: Property 'barcode' does not exist on type 'ProductVariantInput'.
+src/components/product/vendor/productform/VariantManager.tsx(885,62): error TS2345: Argument of type '"barcode"' is not assignable to parameter of type 'keyof ProductVariantInput'.
+src/components/product/vendor/updateproductform/UpdateproductForm.tsx(104,3): error TS2353: Object literal may only specify known properties, and 'barcode' does not exist in type 'ProductVariantInput'.
+src/components/product/vendor/updateproductform/UpdateproductForm.tsx(465,94): error TS2339: Property 'isForVariant' does not exist on type 'Attribute'.
+src/components/product/vendor/updateproductform/UpdateproductForm.tsx(552,20): error TS2339: Property 'barcode' does not exist on type 'ProductVariantInput'.
+src/components/product/vendor/updateproductform/UpdateproductForm.tsx(554,19): error TS2339: Property 'weight' does not exist on type 'ProductVariantInput'.
+src/components/sociallogin/SocialAuth.tsx(394,9): error TS2741: Property 'employeeId' is missing in type '{ id: string; name?: string | undefined; email?: string | undefined; phone?: string | undefined; role: string; employee?: { vendorId: string | null; } | null | undefined; }' but required in type 'User'.
+src/components/sociallogin/SocialAuth.tsx(528,9): error TS2741: Property 'employeeId' is missing in type '{ id: string; name?: string | undefined; email?: string | undefined; phone?: string | undefined; role: string; employee?: { vendorId: string | null; } | null | undefined; }' but required in type 'User'.
+src/components/vendorinfo/BankInfoStep.tsx(234,11): error TS2322: Type 'Dispatch<SetStateAction<VendorBankAccount[]>>' is not assignable to type '(accounts: VendorPaymentAccount[]) => void'.
+  Types of parameters 'value' and 'accounts' are incompatible.
+    Type 'VendorPaymentAccount[]' is not assignable to type 'SetStateAction<VendorBankAccount[]>'.
+      Type 'VendorPaymentAccount[]' is not assignable to type 'VendorBankAccount[]'.
+        Type 'VendorPaymentAccount' is not assignable to type 'VendorBankAccount'.
+          Types of property 'bankBranchId' are incompatible.
+            Type 'string | null | undefined' is not assignable to type 'string | null'.
+              Type 'undefined' is not assignable to type 'string | null'.
+src/components/vendorinfo/DocumentsStep.tsx(396,10): error TS7006: Parameter 'doc' implicitly has an 'any' type.
+src/components/vendorinfo/DocumentsStep.tsx(399,10): error TS7006: Parameter 'doc' implicitly has an 'any' type.
+src/components/vendorinfo/DocumentsStep.tsx(511,29): error TS7006: Parameter 'doc' implicitly has an 'any' type.
+src/components/vendorinfo/OnboardingWizard.tsx(113,28): error TS2339: Property 'data' does not exist on type 'CompleteVendorProfile'.
+src/components/vendorinfo/OnboardingWizard.tsx(117,29): error TS2339: Property 'data' does not exist on type 'VendorOnboardingStatus'.
+src/components/vendorinfo/OnboardingWizard.tsx(442,30): error TS7006: Parameter 'a' implicitly has an 'any' type.
+src/features/baseQueryWithReauth.ts(106,45): error TS2322: Type 'User | null' is not assignable to type 'User'.
+  Type 'null' is not assignable to type 'User'.
+src/features/chatSlice.ts(3,10): error TS2724: '"./chatApi"' has no exported member named 'Conversation'. Did you mean 'ConversationType'?
+src/features/chatSlice.ts(3,24): error TS2305: Module '"./chatApi"' has no exported member 'Message'.

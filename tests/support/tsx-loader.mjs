@@ -55,6 +55,11 @@ export async function load(url, context, nextLoad) {
       source: 'export default new Proxy({}, { get: (_t, key) => (typeof key === "string" ? key : undefined) });',
     };
   }
+  // Plain `.css` imports are side-effect only in Next; tests never assert on
+  // them, so expose an empty module (same idea as the .module.css proxy).
+  if (url.startsWith("file:") && url.endsWith(".css") && fileURLToPath(url).startsWith(SRC)) {
+    return { format: "module", shortCircuit: true, source: "export {};" };
+  }
   // JSON under src/ (e.g. next-intl message catalogues) — Next bundles these;
   // plain Node would require an import attribute, so expose them as a default export.
   if (url.startsWith("file:") && url.endsWith(".json") && fileURLToPath(url).startsWith(SRC)) {

@@ -153,7 +153,7 @@ const CategoryForm: React.FC<CategoryFormProps> = ({
           {editingCategory ? (
             <>
               <Button
-                className="bg-teal-600 hover:bg-teal-700 flex-1"
+                className="bg-primary hover:bg-primary flex-1"
                 onClick={handleSubmit}
               >
                 Update Category
@@ -164,7 +164,7 @@ const CategoryForm: React.FC<CategoryFormProps> = ({
             </>
           ) : (
             <Button
-              className="bg-teal-600 hover:bg-teal-700 flex-1"
+              className="bg-primary hover:bg-primary flex-1"
               onClick={handleSubmit}
               disabled={!formState.name || !formState.slug}
             >

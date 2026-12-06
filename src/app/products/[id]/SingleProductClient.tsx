@@ -35,8 +35,7 @@ import {
   useLazyCheckInWishlistQuery,
 } from "@/features/cartWishApi";
 import { useGetOffersForProductQuery, type Offer } from "@/features/offerApi";
-import { useGetRelatedProductsQuery } from "@/features/productapi/commonProductApi";
-import { SharedProductCard } from "@/components/product/card/SharedProductCard";
+import { RecommendationSection } from "@/components/recommendations/RecommendationSection";
 import { effectivePrice } from "@/lib/pricing/effective-price";
 import { toast } from "sonner";
 import { useTrackProductView } from "@/lib/analytics/useAnalytics";
@@ -44,13 +43,6 @@ import { useTrackProductView } from "@/lib/analytics/useAnalytics";
 // =============================
 // SHARED PRIMITIVES
 // =============================
-
-// Still needed: RelatedProducts fetches client-side after mount, which is
-// a separate loading moment from the route-level loading.tsx (that only
-// covers the initial server fetch in page.tsx).
-const Skeleton = ({ className = "" }: { className?: string }) => (
-  <div className={`animate-pulse bg-gray-200 rounded ${className}`} />
-);
 
 const ProductImage = ({ src, alt, ...props }: any) => {
   const [imgSrc, setImgSrc] = useState(src);
@@ -184,7 +176,7 @@ const Breadcrumb = ({ items }: { items: BreadcrumbItem[] }) => {
         <li className="flex items-center gap-1.5 flex-shrink-0">
           <Link
             href="/"
-            className="inline-block py-1.5 text-gray-500 hover:text-teal-700 transition-colors"
+            className="inline-block py-1.5 text-gray-500 hover:text-primary transition-colors"
           >
             <Home className="w-4 h-4" />
           </Link>
@@ -199,7 +191,7 @@ const Breadcrumb = ({ items }: { items: BreadcrumbItem[] }) => {
               <Link
                 href={item.url}
                 title={item.name}
-                className={`inline-block py-1.5 px-1 rounded transition-colors hover:text-teal-700 ${
+                className={`inline-block py-1.5 px-1 rounded transition-colors hover:text-primary ${
                   isLast
                     ? "text-gray-800 font-medium truncate max-w-[45vw] sm:max-w-none"
                     : "text-gray-500"
@@ -256,7 +248,7 @@ const FlashSaleBanner = ({ offer }: { offer: Offer }) => {
       : 0;
 
   return (
-    <div className="rounded-lg bg-gradient-to-r from-teal-900 to-teal-700 text-white px-4 py-3">
+    <div className="rounded-lg bg-gradient-to-r from-primary-hover to-primary-hover text-white px-4 py-3">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-1.5 font-extrabold tracking-wide text-sm sm:text-base italic">
           <Zap className="w-4 h-4 fill-yellow-300 text-yellow-300" />
@@ -341,7 +333,7 @@ const VoucherSection = ({ offers, sku }: { offers: Offer[]; sku?: string }) => {
           {vouchers.length > 0 ? (
             <button
               onClick={() => setIsOpen((o) => !o)}
-              className="flex items-center gap-1 text-teal-700 font-medium bg-teal-50 border border-teal-100 rounded-full px-3 py-1 whitespace-nowrap"
+              className="flex items-center gap-1 text-primary font-medium bg-primary-tint border border-primary-tint rounded-full px-3 py-1 whitespace-nowrap"
             >
               {headlineMinSpend ? `Min. spend \u09F3${headlineMinSpend}` : `${vouchers.length} available`}
               <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isOpen ? "rotate-180" : ""}`} />
@@ -362,7 +354,7 @@ const VoucherSection = ({ offers, sku }: { offers: Offer[]; sku?: string }) => {
                 onClick={() => setActiveTab(t.key)}
                 className={`text-sm whitespace-nowrap pb-2 border-b-2 transition-colors ${
                   activeTab === t.key
-                    ? "border-teal-700 text-teal-800 font-semibold"
+                    ? "border-primary-hover text-primary-hover font-semibold"
                     : "border-transparent text-gray-400 hover:text-gray-600"
                 }`}
               >
@@ -378,14 +370,14 @@ const VoucherSection = ({ offers, sku }: { offers: Offer[]; sku?: string }) => {
             {activeList.map((offer) => (
               <div
                 key={offer.id}
-                className="flex items-center gap-3 bg-teal-50/60 border border-teal-100 rounded-lg p-3"
+                className="flex items-center gap-3 bg-primary-tint/60 border border-primary-tint rounded-lg p-3"
               >
-                <div className="flex items-center justify-center w-10 h-10 rounded-full bg-teal-100 text-teal-700 flex-shrink-0">
+                <div className="flex items-center justify-center w-10 h-10 rounded-full bg-primary-tint text-primary flex-shrink-0">
                   <Ticket className="w-5 h-5" />
                 </div>
-                <div className="w-px self-stretch bg-teal-100" />
+                <div className="w-px self-stretch bg-primary-tint" />
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-teal-900">{formatDiscountLabel(offer)}</p>
+                  <p className="font-semibold text-primary-hover">{formatDiscountLabel(offer)}</p>
                   <p className="text-xs text-gray-600 truncate">
                     {offer.minOrderAmount ? `Min. Spend \u09F3${offer.minOrderAmount}` : ""}
                     {offer.maxDiscountAmount ? ` | Max Discount \u09F3${offer.maxDiscountAmount}` : ""}
@@ -400,7 +392,7 @@ const VoucherSection = ({ offers, sku }: { offers: Offer[]; sku?: string }) => {
                   size="sm"
                   disabled={collectedIds.includes(offer.id)}
                   onClick={() => handleCollect(offer.id)}
-                  className="bg-teal-700 hover:bg-teal-800 text-white rounded-full px-4 flex-shrink-0"
+                  className="bg-primary hover:bg-primary-hover text-white rounded-full px-4 flex-shrink-0"
                 >
                   {collectedIds.includes(offer.id) ? "Collected" : "Collect"}
                 </Button>
@@ -409,47 +401,6 @@ const VoucherSection = ({ offers, sku }: { offers: Offer[]; sku?: string }) => {
           </div>
         </div>
       )}
-    </div>
-  );
-};
-
-// =============================
-// RELATED PRODUCTS
-// =============================
-
-const RelatedProducts = ({ productId }: { productId: string }) => {
-  const { data, isLoading } = useGetRelatedProductsQuery({ productId, limit: 10 });
-  const products = data || [];
-
-  if (isLoading) {
-    return (
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-        {[...Array(5)].map((_, i) => (
-          <div key={i} className="space-y-2">
-            <Skeleton className="w-full aspect-square rounded-lg" />
-            <Skeleton className="h-4 w-3/4" />
-            <Skeleton className="h-4 w-1/2" />
-          </div>
-        ))}
-      </div>
-    );
-  }
-
-  if (!products.length) return null;
-
-  return (
-    <div>
-      <h3 className="text-lg font-semibold text-teal-900 mb-4">Related Products</h3>
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-        {/* Shared global product card (real link, same design as every listing). */}
-        {products.map((p: any) => (
-          <SharedProductCard
-            key={p.id}
-            product={p}
-            imageSizes="(max-width: 639px) 50vw, (max-width: 767px) 33vw, (max-width: 1023px) 25vw, 20vw"
-          />
-        ))}
-      </div>
     </div>
   );
 };
@@ -527,7 +478,6 @@ const SingleProductClient: React.FC<SingleProductClientProps> = ({ initialProduc
 
   useEffect(() => {
     if (productImages.length > 0) setSelectedImg(productImages[0]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product]);
 
   useEffect(() => {
@@ -655,7 +605,7 @@ const SingleProductClient: React.FC<SingleProductClientProps> = ({ initialProduc
      case TabType.SPECIFICATIONS:
   return (
     <div className="p-6 bg-white rounded-lg">
-      <h3 className="text-xl font-semibold mb-6 text-teal-900">Specifications</h3>
+      <h3 className="text-xl font-semibold mb-6 text-primary-hover">Specifications</h3>
       <table className="min-w-full divide-y divide-gray-100">
         <tbody className="divide-y divide-gray-100">
           {product?.attributes?.length > 0 ? (
@@ -706,7 +656,7 @@ const SingleProductClient: React.FC<SingleProductClientProps> = ({ initialProduc
       case TabType.REVIEWS:
         return (
           <div className="p-6 bg-white rounded-lg">
-            <h3 className="text-xl font-semibold mb-6 text-teal-900">Customer Reviews</h3>
+            <h3 className="text-xl font-semibold mb-6 text-primary-hover">Customer Reviews</h3>
             <div className="flex items-center gap-6 mb-8 p-4 bg-gray-50 rounded-lg">
               <div className="text-center">
                 <div className="text-4xl font-bold text-gray-900">{averageRating.toFixed(1)}</div>
@@ -755,7 +705,7 @@ const SingleProductClient: React.FC<SingleProductClientProps> = ({ initialProduc
                 }
                 document.getElementById("product-reviews")?.scrollIntoView({ behavior: "smooth", block: "start" });
               }}
-              className="mt-6 bg-teal-800 hover:bg-teal-900"
+              className="mt-6 bg-primary-hover hover:bg-primary-hover"
             >
               <MessageSquare className="w-4 h-4 mr-2" /> Write a Review
             </Button>
@@ -821,8 +771,8 @@ const SingleProductClient: React.FC<SingleProductClientProps> = ({ initialProduc
                 onClick={() => setSelectedImg(img)}
                 className={`flex-shrink-0 border-2 rounded-md p-1 transition-all ${
                   selectedImg === img
-                    ? "border-teal-700 scale-105"
-                    : "border-gray-200 hover:border-teal-400"
+                    ? "border-primary-hover scale-105"
+                    : "border-gray-200 hover:border-[#4FA9EC]"
                 }`}
               >
                 <ProductImage
@@ -844,18 +794,18 @@ const SingleProductClient: React.FC<SingleProductClientProps> = ({ initialProduc
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 {product.vendor?.verificationStatus === "VERIFIED" && (
-                  <span className="inline-flex items-center gap-1 text-xs bg-teal-900 text-white px-2 py-0.5 rounded-full mb-2">
+                  <span className="inline-flex items-center gap-1 text-xs bg-primary-hover text-white px-2 py-0.5 rounded-full mb-2">
                     <ShieldCheck className="w-3 h-3" /> Verified
                   </span>
                 )}
-                <h1 className="text-xl sm:text-2xl font-bold text-teal-900 leading-snug">
+                <h1 className="text-xl sm:text-2xl font-bold text-primary-hover leading-snug">
                   {product.name}
                 </h1>
               </div>
               <div className="flex items-center gap-1 flex-shrink-0">
                 <button
                   onClick={handleShare}
-                  className="p-2 rounded-full text-gray-400 hover:text-teal-700 hover:bg-gray-50"
+                  className="p-2 rounded-full text-gray-400 hover:text-primary hover:bg-gray-50"
                   aria-label="Share"
                 >
                   <Share2 className="w-4 h-4" />
@@ -882,16 +832,16 @@ const SingleProductClient: React.FC<SingleProductClientProps> = ({ initialProduc
                 />
               ))}
               <span className="text-sm font-medium text-gray-700">{averageRating.toFixed(1)}</span>
-              <span className="text-sm text-teal-700">{reviewCount} Ratings</span>
+              <span className="text-sm text-primary">{reviewCount} Ratings</span>
             </div>
           </div>
 
           {/* Brand + free shipping */}
           <div className="py-3 flex items-center justify-between text-sm">
             <span>
-              Brand: <span className="text-teal-700 font-medium">{product.brand?.name || "No Brand"}</span>
+              Brand: <span className="text-primary font-medium">{product.brand?.name || "No Brand"}</span>
             </span>
-            {hasFreeShipping && <span className="text-teal-700 font-medium">Free Shipping</span>}
+            {hasFreeShipping && <span className="text-primary font-medium">Free Shipping</span>}
           </div>
 
           {/* Flash sale banner */}
@@ -904,10 +854,10 @@ const SingleProductClient: React.FC<SingleProductClientProps> = ({ initialProduc
           {/* Price + stock */}
           <div className="py-3 flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-3">
-              <span className="text-2xl font-semibold text-teal-900">৳{shownPrice.price}</span>
+              <span className="text-2xl font-semibold text-primary-hover">৳{shownPrice.price}</span>
               {shownPrice.discounted && <span className="line-through text-gray-400">৳{price}</span>}
               {shownPrice.discounted && variant?.discount && (
-                <span className="text-xs font-semibold text-teal-800 bg-teal-50 px-2 py-1 rounded-full">
+                <span className="text-xs font-semibold text-primary-hover bg-primary-tint px-2 py-1 rounded-full">
                   -{variant.discount}%
                 </span>
               )}
@@ -945,8 +895,8 @@ const SingleProductClient: React.FC<SingleProductClientProps> = ({ initialProduc
                       <span
                         className={`border-2 rounded-lg p-1 transition-all ${
                           v.id === variantId
-                            ? "border-teal-700"
-                            : "border-gray-200 hover:border-teal-400"
+                            ? "border-primary-hover"
+                            : "border-gray-200 hover:border-[#4FA9EC]"
                         }`}
                       >
                         <ProductImage
@@ -997,7 +947,7 @@ const SingleProductClient: React.FC<SingleProductClientProps> = ({ initialProduc
             <Button
               onClick={() => handleCartAction(true)}
               disabled={isAddingToCart || totalStock <= 0}
-              className="bg-teal-800 hover:bg-teal-900 text-white flex-1 py-3"
+              className="bg-primary-hover hover:bg-primary-hover text-white flex-1 py-3"
             >
               {isAddingToCart ? "Processing..." : "Buy Now"}
             </Button>
@@ -1005,7 +955,7 @@ const SingleProductClient: React.FC<SingleProductClientProps> = ({ initialProduc
               onClick={() => handleCartAction(false)}
               disabled={isAddingToCart || totalStock <= 0}
               variant="outline"
-              className="border-teal-800 text-teal-800 hover:bg-teal-50 flex-1 py-3"
+              className="border-primary-hover text-primary-hover hover:bg-primary-tint flex-1 py-3"
             >
               <ShoppingCart className="w-4 h-4 mr-2" /> Add to Cart
             </Button>
@@ -1072,7 +1022,7 @@ const SingleProductClient: React.FC<SingleProductClientProps> = ({ initialProduc
                 onClick={() => setActiveTab(tab)}
                 className={`px-4 py-3 text-sm font-medium rounded-t-lg transition-colors ${
                   activeTab === tab
-                    ? "border-b-2 border-teal-800 text-teal-900"
+                    ? "border-b-2 border-primary-hover text-primary-hover"
                     : "text-gray-400 hover:text-gray-600"
                 }`}
               >
@@ -1094,7 +1044,7 @@ const SingleProductClient: React.FC<SingleProductClientProps> = ({ initialProduc
           isAuthenticated={isAuthenticated}
           onRequireAuth={() => setIsLoginModalOpen(true)}
         />
-        <RelatedProducts productId={product.id} />
+        <RecommendationSection page="product" productId={product.id} />
       </section>
 
       <LoginModal

@@ -83,7 +83,7 @@ export default function LocationStats() {
 
   const codFooter = (cod: number, dgCod: number) => (
     <span className="flex items-center gap-3">
-      <span className="flex items-center gap-1"><CheckCircle className="h-3 w-3 text-emerald-500" /> COD {cod}</span>
+      <span className="flex items-center gap-1"><CheckCircle className="h-3 w-3 text-[#16A36A]" /> COD {cod}</span>
       <span className="flex items-center gap-1"><Package className="h-3 w-3 text-sky-500" /> DG COD {dgCod}</span>
     </span>
   );

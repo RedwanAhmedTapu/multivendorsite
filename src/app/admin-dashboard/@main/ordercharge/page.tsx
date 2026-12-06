@@ -1,4 +1,5 @@
 "use client";
+import { SettingsPageHeader } from "@/components/admin/settings-hub/SettingsPageHeader";
 import { useState, useCallback } from "react";
 import {
   Plus, ChevronRight, Building2, ReceiptText, Percent, Tag,
@@ -49,7 +50,7 @@ const EMPTY_FORM: ChargeFormState = {
 const APPLIES_TO_CONFIG: Record<ChargeAppliesTo, { label: string; bg: string; text: string; border: string }> = {
   [ChargeAppliesTo.ALL]: { label: "All Orders", bg: "bg-blue-50", text: "text-blue-700", border: "border-blue-200" },
   [ChargeAppliesTo.COD_ONLY]: { label: "COD Only", bg: "bg-amber-50", text: "text-amber-700", border: "border-amber-200" },
-  [ChargeAppliesTo.PREPAID_ONLY]: { label: "Prepaid Only", bg: "bg-emerald-50", text: "text-emerald-700", border: "border-emerald-200" },
+  [ChargeAppliesTo.PREPAID_ONLY]: { label: "Prepaid Only", bg: "bg-[#E9F8F0]", text: "text-[#12805A]", border: "border-[#A7E3C7]" },
 };
 
 const APPLIES_TO_OPTIONS = [
@@ -341,7 +342,7 @@ function ChargeFormModal({
             </div>
             <button
               onClick={() => set("isActive", !form.isActive)}
-              className={form.isActive ? "text-emerald-500" : "text-slate-300"}
+              className={form.isActive ? "text-[#16A36A]" : "text-slate-300"}
             >
               {form.isActive ? <ToggleRight size={32} /> : <ToggleLeft size={32} />}
             </button>
@@ -495,7 +496,7 @@ function ChargeRow({
       <td className="px-4 py-3">
         <button onClick={handleToggle} disabled={toggling} className="disabled:opacity-50">
           {charge.isActive ? (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border bg-emerald-50 text-emerald-700 border-emerald-200">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border bg-[#E9F8F0] text-[#12805A] border-[#A7E3C7]">
               <CheckCircle size={11} /> Active
             </span>
           ) : (
@@ -627,6 +628,9 @@ export default function OrderChargesPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-cyan-50/20 font-sans text-slate-800">
+      <div className="mx-auto max-w-screen-xl px-4 pt-3 sm:px-6">
+        <SettingsPageHeader title="Order Charges" />
+      </div>
 
       {/* ── Top Nav ── */}
       <header className="bg-white/80 backdrop-blur-md border-b border-blue-100 sticky top-0 z-40 shadow-sm shadow-blue-50">
@@ -677,10 +681,10 @@ export default function OrderChargesPage() {
 
         {/* Success Alert */}
         {successMsg && (
-          <div className="mb-4 flex items-center gap-2.5 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 text-sm text-emerald-700">
+          <div className="mb-4 flex items-center gap-2.5 bg-[#E9F8F0] border border-[#A7E3C7] rounded-xl px-4 py-3 text-sm text-[#12805A]">
             <CheckCircle size={15} className="shrink-0" />
             <span>{successMsg}</span>
-            <button onClick={() => setSuccessMsg("")} className="ml-auto text-emerald-400 hover:text-emerald-600"><X size={13} /></button>
+            <button onClick={() => setSuccessMsg("")} className="ml-auto text-[#4FC293] hover:text-[#12805A]"><X size={13} /></button>
           </div>
         )}
 

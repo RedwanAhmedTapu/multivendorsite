@@ -130,7 +130,7 @@ export function SellDamageModal({
         </div>
       )}
       {success && (
-        <div className="mb-3 flex items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-xs text-emerald-700">
+        <div className="mb-3 flex items-center gap-2 bg-[#E9F8F0] border border-[#A7E3C7] rounded-xl px-3 py-2 text-xs text-[#12805A]">
           <CheckCircle size={13} /> {success}
         </div>
       )}

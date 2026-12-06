@@ -378,7 +378,7 @@ const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
               <img
                 src={profileData.avatar}
                 alt="Store avatar"
-                className="w-12 h-12 rounded-full object-cover border-2 border-[#c7d2fe]"
+                className="w-12 h-12 rounded-full object-cover border-2 border-border-strong"
               />
             )}
             <div>
@@ -402,7 +402,7 @@ const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
             </div>
             <div>
               <p className="text-xs text-[#6d28d9] font-medium mb-0.5">Detailed Address</p>
-              <p className="text-sm text-[#3730a3]">{addr.detailsAddress}</p>
+              <p className="text-sm text-primary-hover">{addr.detailsAddress}</p>
             </div>
           </div>
         ) : null;
@@ -429,7 +429,7 @@ const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
       case "documents":
         title = "Documents";
         content = (
-          <p className="text-sm text-[#3730a3]">
+          <p className="text-sm text-primary-hover">
             {profileData.documents?.length || 0} document(s) uploaded
           </p>
         );
@@ -449,11 +449,11 @@ const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
               </div>
               <div>
                 <p className="text-xs text-[#6d28d9] font-medium mb-0.5">Bank</p>
-                <p className="text-sm text-[#3730a3]">{defaultAccount.bank?.name}</p>
+                <p className="text-sm text-primary-hover">{defaultAccount.bank?.name}</p>
               </div>
               <div>
                 <p className="text-xs text-[#6d28d9] font-medium mb-0.5">Account Number</p>
-                <p className="text-sm text-[#3730a3]">****{defaultAccount.accountNumber?.slice(-4)}</p>
+                <p className="text-sm text-primary-hover">****{defaultAccount.accountNumber?.slice(-4)}</p>
               </div>
             </div>
             {bankAccounts.length > 1 && (
@@ -467,11 +467,11 @@ const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
     }
 
     return (
-      <div className="relative mb-6 rounded-2xl border border-[#c7d2fe] bg-[#eef2ff] p-5 overflow-hidden shadow-sm">
+      <div className="relative mb-6 rounded-2xl border border-border-strong bg-primary-tint p-5 overflow-hidden shadow-sm">
         {/* Decorative left accent bar */}
         <div
           className="absolute left-0 top-0 bottom-0 w-1 rounded-l-2xl"
-          style={{ background: "linear-gradient(180deg,#2563eb,#7c3aed)" }}
+          style={{ background: "linear-gradient(180deg,#2997E8,#7c3aed)" }}
         />
 
         <div className="flex items-start justify-between pl-3">
@@ -481,7 +481,7 @@ const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
               {/* Checkmark circle */}
               <div
                 className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full shadow-sm"
-                style={{ background: "linear-gradient(135deg,#2563eb,#7c3aed)" }}
+                style={{ background: "linear-gradient(135deg,#2997E8,#7c3aed)" }}
               >
                 <svg
                   className="h-4 w-4 text-white"
@@ -510,7 +510,7 @@ const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
           <button
             type="button"
             onClick={() => toggleEditMode(step)}
-            className="ml-4 flex flex-shrink-0 items-center gap-1.5 rounded-lg border border-[#c7d2fe] bg-white px-3.5 py-2 text-xs font-medium text-[#4338ca] transition-all hover:border-[#2563eb] hover:bg-[#eef2ff] active:scale-95"
+            className="ml-4 flex flex-shrink-0 items-center gap-1.5 rounded-lg border border-border-strong bg-white px-3.5 py-2 text-xs font-medium text-primary transition-all hover:border-primary hover:bg-primary-tint active:scale-95"
           >
             {editMode[step] ? (
               <>
@@ -538,15 +538,15 @@ const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
   return (
     <div
       className="min-h-screen py-10 px-4"
-      style={{ background: "radial-gradient(1200px 500px at 50% -10%, #eef2ff 0%, #faf8ff 55%, #faf8ff 100%)" }}
+      style={{ background: "radial-gradient(1200px 500px at 50% -10%, #EAF5FF 0%, #faf8ff 55%, #faf8ff 100%)" }}
     >
       <div className="mx-auto max-w-7xl">
         {/* Page background card */}
         <div className="relative rounded-3xl border border-[#e0e0f0] bg-white shadow-[0_8px_40px_rgba(79,70,229,0.10)] overflow-hidden">
 
           {/* Decorative corner blobs (subtle, matches WizardProgress header) */}
-          <div className="pointer-events-none absolute -top-16 -right-10 h-56 w-56 rounded-full opacity-[0.04]" style={{ background: "linear-gradient(135deg,#2563eb,#7c3aed)" }} />
-          <div className="pointer-events-none absolute -bottom-20 -left-10 h-48 w-48 rounded-full opacity-[0.04]" style={{ background: "linear-gradient(135deg,#7c3aed,#2563eb)" }} />
+          <div className="pointer-events-none absolute -top-16 -right-10 h-56 w-56 rounded-full opacity-[0.04]" style={{ background: "linear-gradient(135deg,#2997E8,#7c3aed)" }} />
+          <div className="pointer-events-none absolute -bottom-20 -left-10 h-48 w-48 rounded-full opacity-[0.04]" style={{ background: "linear-gradient(135deg,#7c3aed,#2997E8)" }} />
 
           {/* Wizard Progress */}
           <div className="relative px-6 pt-6">
@@ -563,7 +563,7 @@ const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
             <div className="relative mx-6 mb-5 flex items-start gap-3 rounded-xl border border-[#fca5a5] bg-[#fef2f2] p-4 shadow-sm">
               <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-[#fee2e2]">
                 <svg
-                  className="h-4 w-4 text-[#dc2626]"
+                  className="h-4 w-4 text-[#DC5252]"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -578,7 +578,7 @@ const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
               </div>
               <div>
                 <p className="text-sm font-medium text-[#991b1b]">Something went wrong</p>
-                <p className="mt-0.5 text-xs text-[#dc2626]">{errors.submit}</p>
+                <p className="mt-0.5 text-xs text-[#DC5252]">{errors.submit}</p>
               </div>
             </div>
           )}

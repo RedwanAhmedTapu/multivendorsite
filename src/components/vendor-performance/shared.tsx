@@ -78,8 +78,8 @@ export function Meter({
 }) {
   const width = typeof value === "number" && Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 0;
   const bar: Record<Tone, string> = {
-    emerald: "bg-emerald-500",
-    indigo: "bg-indigo-500",
+    emerald: "bg-[#16A36A]",
+    indigo: "bg-primary",
     sky: "bg-sky-500",
     amber: "bg-amber-500",
     rose: "bg-rose-500",
@@ -104,16 +104,16 @@ export function Meter({
 
 const KPI_SKIN: Record<Tone, { card: string; tile: string; label: string; hint: string }> = {
   indigo: {
-    card: "border-indigo-200/80 bg-gradient-to-br from-indigo-50 via-white to-violet-50 dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-violet-950/40",
-    tile: "from-indigo-500 to-violet-600 shadow-indigo-500/30",
-    label: "text-indigo-700/80 dark:text-indigo-300",
-    hint: "text-indigo-950/60 dark:text-indigo-200/60",
+    card: "border-border-strong/80 bg-gradient-to-br from-primary-tint via-white to-violet-50 dark:border-primary-hover/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-violet-950/40",
+    tile: "from-primary to-violet-600 shadow-primary/30",
+    label: "text-primary/80 dark:text-[#C9DEF2]",
+    hint: "text-indigo-950/60 dark:text-[#C9DEF2]/60",
   },
   emerald: {
-    card: "border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-teal-50 dark:border-emerald-900/60 dark:from-emerald-950/50 dark:via-slate-900 dark:to-teal-950/40",
-    tile: "from-emerald-500 to-teal-600 shadow-emerald-500/30",
-    label: "text-emerald-700/80 dark:text-emerald-300",
-    hint: "text-emerald-950/60 dark:text-emerald-200/60",
+    card: "border-[#A7E3C7]/80 bg-gradient-to-br from-[#E9F8F0] via-white to-primary-tint dark:border-[#12805A]/60 dark:from-emerald-950/50 dark:via-slate-900 dark:to-teal-950/40",
+    tile: "from-[#16A36A] to-primary shadow-[#16A36A]/30",
+    label: "text-[#12805A]/80 dark:text-[#A7E3C7]",
+    hint: "text-emerald-950/60 dark:text-[#A7E3C7]/60",
   },
   sky: {
     card: "border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-cyan-50 dark:border-sky-900/60 dark:from-sky-950/50 dark:via-slate-900 dark:to-cyan-950/40",
@@ -189,8 +189,8 @@ export function Kpi({
 }
 
 const PANEL_HEAD: Record<Tone, string> = {
-  indigo: "from-indigo-50/90 via-white to-violet-50/70 dark:from-indigo-950/50 dark:via-slate-900 dark:to-violet-950/30",
-  emerald: "from-emerald-50/90 via-white to-teal-50/70 dark:from-emerald-950/50 dark:via-slate-900 dark:to-teal-950/30",
+  indigo: "from-primary-tint/90 via-white to-violet-50/70 dark:from-indigo-950/50 dark:via-slate-900 dark:to-violet-950/30",
+  emerald: "from-[#E9F8F0]/90 via-white to-primary-tint/70 dark:from-emerald-950/50 dark:via-slate-900 dark:to-teal-950/30",
   sky: "from-sky-50/90 via-white to-cyan-50/70 dark:from-sky-950/50 dark:via-slate-900 dark:to-cyan-950/30",
   amber: "from-amber-50/90 via-white to-orange-50/70 dark:from-amber-950/50 dark:via-slate-900 dark:to-orange-950/30",
   rose: "from-rose-50/90 via-white to-pink-50/70 dark:from-rose-950/50 dark:via-slate-900 dark:to-pink-950/30",
@@ -198,8 +198,8 @@ const PANEL_HEAD: Record<Tone, string> = {
 };
 
 const PANEL_TILE: Record<Tone, string> = {
-  indigo: "bg-indigo-100 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300",
-  emerald: "bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300",
+  indigo: "bg-primary-tint text-primary dark:bg-primary/15 dark:text-[#C9DEF2]",
+  emerald: "bg-[#E9F8F0] text-[#12805A] dark:bg-[#16A36A]/15 dark:text-[#A7E3C7]",
   sky: "bg-sky-100 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300",
   amber: "bg-amber-100 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300",
   rose: "bg-rose-100 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300",

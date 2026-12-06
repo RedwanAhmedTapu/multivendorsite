@@ -33,6 +33,7 @@ import { faqApi } from "@/features/faqApi";
 import { themeApi } from "@/features/themeApi";
 import { themePaletteApi } from "@/features/themePaletteApi";
 import { productCardConfigApi } from "@/features/productCardConfigApi";
+import { storefrontThemeApi } from "@/features/storefrontThemeApi";
 import { locationApi } from "@/features/locationApi";
 import { courierApi } from "@/features/courierApi";
 import { cartWishApi } from "@/features/cartWishApi";
@@ -54,6 +55,7 @@ import {campaignPageApi } from "@/features/campaignPageApi";
 import { marketingAdminApi } from "@/features/marketingAdminApi";
 import { posApi } from "../features/posApi";
 import { productrequiredfieldsettingsAdminApi } from "@/features/productrequiredfieldsettingsAdmin";
+import { recommendationApi } from "@/features/recommendationApi";
 
 // --------------------
 // All API imports in one array for easier management
@@ -85,6 +87,7 @@ const apiMiddlewares = [
   themeApi.middleware,
   themePaletteApi.middleware,
   productCardConfigApi.middleware,
+  storefrontThemeApi.middleware,
   courierApi.middleware,
   cartWishApi.middleware,
   warehouseApi.middleware,
@@ -105,6 +108,7 @@ const apiMiddlewares = [
   marketingAdminApi.middleware,
   posApi.middleware,
   productrequiredfieldsettingsAdminApi.middleware,
+  recommendationApi.middleware,
 ];
 
 const apiReducers = {
@@ -136,6 +140,7 @@ const apiReducers = {
   [themeApi.reducerPath]: themeApi.reducer,
   [themePaletteApi.reducerPath]: themePaletteApi.reducer,
   [productCardConfigApi.reducerPath]: productCardConfigApi.reducer,
+  [storefrontThemeApi.reducerPath]: storefrontThemeApi.reducer,
   [courierApi.reducerPath]: courierApi.reducer,
   [cartWishApi.reducerPath]: cartWishApi.reducer,
   [warehouseApi.reducerPath]: warehouseApi.reducer,
@@ -160,6 +165,7 @@ const apiReducers = {
   // this single registration covers both; without it the store throws
   // "Middleware for RTK-Query API at reducerPath posApi has not been added".
   [posApi.reducerPath]: posApi.reducer,
+  [recommendationApi.reducerPath]: recommendationApi.reducer,
 };
 
 // --------------------

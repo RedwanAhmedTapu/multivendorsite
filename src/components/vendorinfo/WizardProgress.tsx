@@ -118,7 +118,7 @@ export default function WizardProgress({
           {/* ── Indigo gradient header ── */}
           <div
             className="relative overflow-hidden px-6 py-5"
-            style={{ background: "linear-gradient(135deg,#1e1b4b 0%,#3730a3 45%,#4f46e5 100%)" }}
+            style={{ background: "linear-gradient(135deg,#1e1b4b 0%,#1573BD 45%,#2997E8 100%)" }}
           >
             {/* Decorative blobs */}
             <div className="pointer-events-none absolute -top-7 -right-4 h-32 w-32 rounded-full bg-white/5" />
@@ -185,7 +185,7 @@ export default function WizardProgress({
                     className="absolute top-[22px] z-0 h-0.5 rounded-full"
                     style={{
                       background: filled
-                        ? "linear-gradient(90deg,#4f46e5,#7c3aed)"
+                        ? "linear-gradient(90deg,#2997E8,#7c3aed)"
                         : "#e0e0f0",
                       transition: "background 0.5s",
                       left:  `calc(${leftPct}% + 5px)`,
@@ -205,7 +205,7 @@ export default function WizardProgress({
                   status === "completed"
                     ? "linear-gradient(135deg,#7c3aed,#6d28d9)"
                     : status === "current"
-                    ? "linear-gradient(135deg,#4f46e5,#4338ca)"
+                    ? "linear-gradient(135deg,#2997E8,#1682D4)"
                     : "#fff";
 
                 const btnShadow =
@@ -217,7 +217,7 @@ export default function WizardProgress({
 
                 const labelColor =
                   status === "completed" ? "#6d28d9"
-                  : status === "current"  ? "#4338ca"
+                  : status === "current"  ? "#1682D4"
                   : "#b0b0cc";
 
                 const badgeBg =
@@ -227,12 +227,12 @@ export default function WizardProgress({
 
                 const badgeColor =
                   status === "completed" ? "#5b21b6"
-                  : status === "current"  ? "#3730a3"
+                  : status === "current"  ? "#1573BD"
                   : "#a0a0c0";
 
                 const dotBg =
                   status === "completed" ? "#7c3aed"
-                  : status === "current"  ? "#4f46e5"
+                  : status === "current"  ? "#2997E8"
                   : "#e0e0f0";
 
                 return (
@@ -283,7 +283,7 @@ export default function WizardProgress({
                       {/* Animated pulse ring — current step only */}
                       {status === "current" && (
                         <div
-                          className="wiz-pulse-ring pointer-events-none absolute rounded-full border-2 border-[#4f46e5]"
+                          className="wiz-pulse-ring pointer-events-none absolute rounded-full border-2 border-primary"
                           style={{ inset: -7 }}
                         />
                       )}
@@ -350,9 +350,9 @@ export default function WizardProgress({
           </div>
 
           {/* ── Current step info bar ── */}
-          <div className="wiz-info-bar mx-5 mb-[18px] flex items-center gap-2.5 rounded-[10px] border border-[#c7d2fe] bg-[#eef2ff] px-3.5 py-2.5">
-            <div className="h-2 w-2 flex-shrink-0 rounded-full bg-[#4f46e5] shadow-[0_0_0_3px_rgba(79,70,229,0.2)]" />
-            <p className="text-xs text-[#3730a3]">
+          <div className="wiz-info-bar mx-5 mb-[18px] flex items-center gap-2.5 rounded-[10px] border border-border-strong bg-primary-tint px-3.5 py-2.5">
+            <div className="h-2 w-2 flex-shrink-0 rounded-full bg-primary shadow-[0_0_0_3px_rgba(79,70,229,0.2)]" />
+            <p className="text-xs text-primary-hover">
               Currently on:{" "}
               <strong className="font-medium">{currentStepData?.title}</strong>
               {" "}— {currentStepData?.description}

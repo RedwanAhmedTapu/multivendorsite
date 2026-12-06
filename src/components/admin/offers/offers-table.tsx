@@ -234,7 +234,7 @@ export function OffersTable({
           {requiresApproval && (
             <>
               <DropdownMenuLabel className="text-xs text-[#7A90AB]">Vendor approval</DropdownMenuLabel>
-              <DropdownMenuItem onClick={() => handleApproveVendorOffer(offer, true)} className="text-emerald-700 focus:text-emerald-800">
+              <DropdownMenuItem onClick={() => handleApproveVendorOffer(offer, true)} className="text-[#12805A] focus:text-[#12805A]">
                 <CheckCircle className="mr-2 h-4 w-4" /> Approve
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => handleApproveVendorOffer(offer, false)} className="text-rose-600 focus:text-rose-700">
@@ -260,7 +260,7 @@ export function OffersTable({
           {canToggleActive && (
             <DropdownMenuItem
               onClick={() => handleToggleActive(offer)}
-              className={offer.status === "ACTIVE" ? "text-orange-600 focus:text-orange-700" : "text-emerald-700 focus:text-emerald-800"}
+              className={offer.status === "ACTIVE" ? "text-orange-600 focus:text-orange-700" : "text-[#12805A] focus:text-[#12805A]"}
             >
               {offer.status === "ACTIVE" ? <><EyeOff className="mr-2 h-4 w-4" /> Pause offer</> : <><Eye className="mr-2 h-4 w-4" /> Activate offer</>}
             </DropdownMenuItem>
@@ -294,7 +294,7 @@ export function OffersTable({
           <DialogHeader>
             <div className="flex items-start gap-3">
               <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-xl ring-1",
-                tone === 'destructive' ? "bg-rose-50 text-rose-600 ring-rose-100" : tone === 'success' ? "bg-emerald-50 text-emerald-600 ring-emerald-100" : "bg-indigo-50 text-indigo-600 ring-indigo-100")}>
+                tone === 'destructive' ? "bg-rose-50 text-rose-600 ring-rose-100" : tone === 'success' ? "bg-[#E9F8F0] text-[#12805A] ring-[#E9F8F0]" : "bg-primary-tint text-primary ring-primary-tint")}>
                 {tone === 'destructive' ? <AlertTriangle className="h-4 w-4" /> : <Info className="h-4 w-4" />}
               </span>
               <div className="space-y-1 text-left">
@@ -328,7 +328,7 @@ export function OffersTable({
               Cancel
             </Button>
             <Button
-              className={tone === 'destructive' ? "bg-rose-600 text-white hover:bg-rose-500" : tone === 'success' ? "bg-emerald-600 text-white hover:bg-emerald-500" : offerPrimaryButton}
+              className={tone === 'destructive' ? "bg-rose-600 text-white hover:bg-rose-500" : tone === 'success' ? "bg-[#16A36A] text-white hover:bg-[#16A36A]" : offerPrimaryButton}
               onClick={handleConfirmAction}
               disabled={rejectReasonMissing || working}
             >

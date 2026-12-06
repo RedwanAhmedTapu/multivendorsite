@@ -100,9 +100,9 @@ const VerifyEmailPage = () => {
 
   if (status === 'success') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-cyan-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-gradient-to-br from-primary-tint via-white to-cyan-50 flex items-center justify-center p-4">
         <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 text-center">
-          <div className="w-20 h-20 bg-gradient-to-br from-green-400 to-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6 animate-bounce">
+          <div className="w-20 h-20 bg-gradient-to-br from-green-400 to-[#16A36A] rounded-full flex items-center justify-center mx-auto mb-6 animate-bounce">
             <CheckCircle className="w-12 h-12 text-white" />
           </div>
           <h1 className="text-3xl font-bold text-gray-900 mb-3">
@@ -112,8 +112,8 @@ const VerifyEmailPage = () => {
             {errorMessage || 'Your account has been successfully created. Redirecting you to login...'}
           </p>
           <div className="flex justify-center items-center space-x-2">
-            <Loader className="w-5 h-5 text-teal-500 animate-spin" />
-            <span className="text-teal-600 text-sm">Redirecting...</span>
+            <Loader className="w-5 h-5 text-primary animate-spin" />
+            <span className="text-primary text-sm">Redirecting...</span>
           </div>
           <button
             onClick={handleGoToLogin}
@@ -128,7 +128,7 @@ const VerifyEmailPage = () => {
   
   if (!tokenValid && status === 'error') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-cyan-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-gradient-to-br from-primary-tint via-white to-cyan-50 flex items-center justify-center p-4">
         <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 text-center">
           <div className="w-20 h-20 bg-gradient-to-br from-red-400 to-rose-500 rounded-full flex items-center justify-center mx-auto mb-6">
             <AlertCircle className="w-12 h-12 text-white" />
@@ -141,7 +141,7 @@ const VerifyEmailPage = () => {
           </p>
           <button
             onClick={handleBackToSignup}
-            className="w-full bg-gradient-to-r from-teal-500 to-cyan-600 text-white py-3 rounded-lg font-semibold hover:shadow-lg transition-all duration-300"
+            className="w-full bg-gradient-to-r from-primary to-cyan-600 text-white py-3 rounded-lg font-semibold hover:shadow-lg transition-all duration-300"
           >
             Back to Signup
           </button>
@@ -152,9 +152,9 @@ const VerifyEmailPage = () => {
   
   if (status === 'loading') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-cyan-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-gradient-to-br from-primary-tint via-white to-cyan-50 flex items-center justify-center p-4">
         <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 text-center">
-          <div className="w-20 h-20 bg-gradient-to-br from-teal-400 to-cyan-500 rounded-full flex items-center justify-center mx-auto mb-6">
+          <div className="w-20 h-20 bg-gradient-to-br from-[#4FA9EC] to-cyan-500 rounded-full flex items-center justify-center mx-auto mb-6">
             <Loader className="w-12 h-12 text-white animate-spin" />
           </div>
           <h1 className="text-3xl font-bold text-gray-900 mb-3">
@@ -164,7 +164,7 @@ const VerifyEmailPage = () => {
             {errorMessage || 'Please wait while we verify your email address.'}
           </p>
           {retryCount > 0 && (
-            <div className="flex items-center justify-center space-x-2 text-sm text-teal-600">
+            <div className="flex items-center justify-center space-x-2 text-sm text-primary">
               <Loader className="w-4 h-4 animate-spin" />
               <span>Attempt {retryCount + 1} of 3</span>
             </div>
@@ -176,7 +176,7 @@ const VerifyEmailPage = () => {
   
   if (status === 'error') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-cyan-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-gradient-to-br from-primary-tint via-white to-cyan-50 flex items-center justify-center p-4">
         <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 text-center">
           <div className="w-20 h-20 bg-gradient-to-br from-red-400 to-rose-500 rounded-full flex items-center justify-center mx-auto mb-6">
             <AlertCircle className="w-12 h-12 text-white" />
@@ -192,7 +192,7 @@ const VerifyEmailPage = () => {
               <button
                 onClick={handleRetry}
                 disabled={isLoading}
-                className="w-full bg-gradient-to-r from-teal-500 to-cyan-600 text-white py-3 rounded-lg font-semibold hover:shadow-lg transition-all duration-300 disabled:opacity-50 flex items-center justify-center"
+                className="w-full bg-gradient-to-r from-primary to-cyan-600 text-white py-3 rounded-lg font-semibold hover:shadow-lg transition-all duration-300 disabled:opacity-50 flex items-center justify-center"
               >
                 {isLoading ? (
                   <>
@@ -212,7 +212,7 @@ const VerifyEmailPage = () => {
             </button>
             <button
               onClick={handleGoToLogin}
-              className="w-full border border-teal-500 text-teal-600 py-3 rounded-lg font-semibold hover:bg-teal-50 transition-all duration-300"
+              className="w-full border border-primary text-primary py-3 rounded-lg font-semibold hover:bg-primary-tint transition-all duration-300"
             >
               Go to Login
             </button>
@@ -223,9 +223,9 @@ const VerifyEmailPage = () => {
   }
   
   return (
-    <div className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-cyan-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-primary-tint via-white to-cyan-50 flex items-center justify-center p-4">
       <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 text-center">
-        <div className="w-20 h-20 bg-gradient-to-br from-teal-400 to-cyan-500 rounded-full flex items-center justify-center mx-auto mb-6">
+        <div className="w-20 h-20 bg-gradient-to-br from-[#4FA9EC] to-cyan-500 rounded-full flex items-center justify-center mx-auto mb-6">
           <Loader className="w-12 h-12 text-white animate-spin" />
         </div>
         <h1 className="text-3xl font-bold text-gray-900 mb-3">

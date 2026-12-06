@@ -57,9 +57,9 @@ const PALETTE = {
   panelBg: "#FAFBFD",
   pageBg: "#F0F4FA",
   iconBg: "#EEF3FB",
-  primary: "#1D4ED8",
+  primary: "#1682D4",
   primarySoft: "#EEF3FB",
-  danger: "#DC2626",
+  danger: "#DC5252",
   dangerBg: "#FEF2F2",
   dangerBorder: "#FECACA",
   success: "#16A34A",
@@ -233,8 +233,8 @@ function GradientButton({
         background: disabled
           ? "#CBD5E1"
           : hovered
-            ? "linear-gradient(135deg,#2563EB,#8B5CF6)"
-            : "linear-gradient(135deg,#1D4ED8,#7C3AED)",
+            ? "linear-gradient(135deg,#2997E8,#8B5CF6)"
+            : "linear-gradient(135deg,#1682D4,#7C3AED)",
         color: "#fff",
         fontSize: 13.5,
         fontWeight: 700,
@@ -465,7 +465,7 @@ const SliderAdmin: React.FC = () => {
               width: 38,
               height: 38,
               borderRadius: 11,
-              background: "linear-gradient(135deg,#1D4ED8,#7C3AED)",
+              background: "linear-gradient(135deg,#1682D4,#7C3AED)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -808,7 +808,7 @@ const SliderAdmin: React.FC = () => {
                         width: 42,
                         height: 42,
                         borderRadius: 12,
-                        background: dragActive ? "#DBEAFE" : PALETTE.iconBg,
+                        background: dragActive ? "#D5EAFC" : PALETTE.iconBg,
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",

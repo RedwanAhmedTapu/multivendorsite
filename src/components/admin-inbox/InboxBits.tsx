@@ -4,7 +4,7 @@ export type InboxKind = "CUSTOMER" | "VENDOR" | "AGENT";
 
 const KIND_STYLE: Record<InboxKind, { label: string; cls: string }> = {
   CUSTOMER: { label: "Customer", cls: "bg-sky-50 text-sky-700 border-sky-200" },
-  VENDOR: { label: "Vendor", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+  VENDOR: { label: "Vendor", cls: "bg-[#E9F8F0] text-[#12805A] border-[#A7E3C7]" },
   AGENT: { label: "Agent", cls: "bg-violet-50 text-violet-700 border-violet-200" },
 };
 
@@ -13,7 +13,7 @@ export function KindBadge({ kind }: { kind: InboxKind }) {
   return <span className={`inline-flex shrink-0 items-center rounded-full border px-1.5 py-px text-[10px] font-bold uppercase tracking-wide ${s.cls}`}>{s.label}</span>;
 }
 
-const AVATAR_COLORS = ["bg-indigo-100 text-indigo-700", "bg-sky-100 text-sky-700", "bg-emerald-100 text-emerald-700", "bg-amber-100 text-amber-700", "bg-rose-100 text-rose-700", "bg-violet-100 text-violet-700"];
+const AVATAR_COLORS = ["bg-primary-tint text-primary", "bg-sky-100 text-sky-700", "bg-[#E9F8F0] text-[#12805A]", "bg-amber-100 text-amber-700", "bg-rose-100 text-rose-700", "bg-violet-100 text-violet-700"];
 
 export function InboxAvatar({ name, image, online }: { name: string; image?: string | null; online?: boolean }) {
   const code = [...name].reduce((s, c) => s + c.charCodeAt(0), 0);
@@ -24,7 +24,7 @@ export function InboxAvatar({ name, image, online }: { name: string; image?: str
       ) : (
         <span className={`flex size-10 items-center justify-center rounded-full text-xs font-bold ${AVATAR_COLORS[code % AVATAR_COLORS.length]}`}>{name.slice(0, 2).toUpperCase()}</span>
       )}
-      {online && <span className="absolute bottom-0 right-0 size-2.5 rounded-full border-2 border-white bg-emerald-500" aria-label="Online" />}
+      {online && <span className="absolute bottom-0 right-0 size-2.5 rounded-full border-2 border-white bg-[#16A36A]" aria-label="Online" />}
     </span>
   );
 }

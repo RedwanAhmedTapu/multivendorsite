@@ -1,8 +1,8 @@
 import React from "react";
 
-const DownloadApp: React.FC = () => {
+const DownloadApp: React.FC<{ responsive?: boolean }> = ({ responsive = false }) => {
   return (
-    <div className="hidden lg:flex items-center justify-center ">
+    <div className={`${responsive ? "flex p-4 lg:p-3" : "hidden lg:flex"} items-center justify-center`}>
       <div className="max-w-xs mx-auto">
         {/* Header */}
         <div className="flex items-center gap-2 mb-4">

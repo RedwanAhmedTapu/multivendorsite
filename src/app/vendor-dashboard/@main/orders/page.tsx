@@ -51,7 +51,7 @@ export default function VendorOrdersPage() {
         {/* ── Header ─────────────────────────────────────────────────── */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-teal-700 text-white shadow-lg shadow-teal-700/20">
+            <div className="p-2.5 rounded-2xl bg-primary text-white shadow-lg shadow-primary-hover/20">
               <ShoppingBag className="w-5 h-5" />
             </div>
             <div>
@@ -85,7 +85,7 @@ export default function VendorOrdersPage() {
                   </span>{" "}
                   total
                   {activeFilterCount > 0 && (
-                    <span className="ml-1 text-teal-600 font-medium">
+                    <span className="ml-1 text-primary font-medium">
                       · {activeFilterCount} filter{activeFilterCount > 1 ? "s" : ""}
                     </span>
                   )}
@@ -110,7 +110,7 @@ export default function VendorOrdersPage() {
 
         {isFetching && !isLoading && (
           <div className="flex items-center gap-2 text-xs text-slate-500 -mt-3">
-            <div className="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse" />
+            <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
             Updating…
           </div>
         )}

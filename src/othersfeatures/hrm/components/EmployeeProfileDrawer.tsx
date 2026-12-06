@@ -19,7 +19,7 @@ import {
 import { toArray } from "@/components/hrm/hrm-utils";
 
 const inputCls =
-  "w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-indigo-500";
+  "w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:ring-primary";
 
 export function EmployeeProfileDrawer({ employeeId, onClose }: { employeeId: string; onClose: () => void }) {
   const { data, isLoading } = useGetEmployeeByIdQuery(employeeId);
@@ -107,7 +107,7 @@ export function EmployeeProfileDrawer({ employeeId, onClose }: { employeeId: str
             {error && <div className="rounded-md bg-red-50 p-3 text-sm text-red-600">{error}</div>}
 
             <div className="flex items-center gap-3 rounded-lg bg-gray-50 p-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-700">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-tint text-sm font-semibold text-primary-hover">
                 {profile?.code}
               </div>
               <div>
@@ -220,7 +220,7 @@ export function EmployeeProfileDrawer({ employeeId, onClose }: { employeeId: str
 
             <div className="sticky bottom-0 flex justify-end gap-2 border-t bg-white pt-4">
               <button onClick={onClose} className="rounded-md border border-gray-300 px-4 py-2 text-sm">Cancel</button>
-              <button onClick={handleSave} disabled={saving} className="rounded-md bg-indigo-600 px-4 py-2 text-sm text-white disabled:opacity-50">
+              <button onClick={handleSave} disabled={saving} className="rounded-md bg-primary px-4 py-2 text-sm text-white disabled:opacity-50">
                 {saving ? "Saving…" : "Save Profile"}
               </button>
             </div>

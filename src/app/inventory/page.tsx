@@ -35,9 +35,9 @@ const statusColors: Record<string, string> = {
   INACTIVE: "bg-slate-100 text-slate-600",
   PENDING: "bg-amber-100 text-amber-800",
   CONFIRMED: "bg-blue-100 text-blue-800",
-  PARTIALLY_PAID: "bg-indigo-100 text-indigo-700",
+  PARTIALLY_PAID: "bg-primary-tint text-primary",
   CANCELLED: "bg-red-100 text-red-700",
-  in_stock: "bg-emerald-100 text-emerald-800",
+  in_stock: "bg-[#E9F8F0] text-[#12805A]",
   low_stock: "bg-amber-100 text-amber-800",
   out_stock: "bg-red-100 text-red-800",
   overstock: "bg-blue-100 text-blue-800",
@@ -563,7 +563,7 @@ function PurchasesTab() {
                         <td className="px-5 py-4 text-slate-700">{o.supplier.name}</td>
                         <td className="px-5 py-4 text-slate-500">{o.purchaseDate.slice(0, 10)}</td>
                         <td className="px-5 py-4 font-semibold text-slate-800">{fmtCurrency(o.totalAmount)}</td>
-                        <td className="px-5 py-4 text-emerald-600 font-medium">{fmtCurrency(o.paidAmount)}</td>
+                        <td className="px-5 py-4 text-[#12805A] font-medium">{fmtCurrency(o.paidAmount)}</td>
                         <td className="px-5 py-4 text-red-500 font-medium">{fmtCurrency(o.dueAmount)}</td>
                         <td className="px-5 py-4"><Badge status={o.status} /></td>
                         <td className="px-5 py-4">
@@ -617,7 +617,7 @@ function PurchasesTab() {
                     <span className="font-semibold text-slate-700">{fmtCurrency(o.totalAmount)}</span>
                   </div>
                   <div className="flex gap-4 mt-1 text-xs">
-                    <span className="text-emerald-600">Paid: {fmtCurrency(o.paidAmount)}</span>
+                    <span className="text-[#12805A]">Paid: {fmtCurrency(o.paidAmount)}</span>
                     <span className="text-red-500">Due: {fmtCurrency(o.dueAmount)}</span>
                   </div>
                 </div>
@@ -666,7 +666,7 @@ function StockTab() {
   const stats = statsData?.data;
 
   const stockBg: Record<string, string> = {
-    in_stock: "bg-emerald-50 border-emerald-200",
+    in_stock: "bg-[#E9F8F0] border-[#A7E3C7]",
     low_stock: "bg-amber-50 border-amber-200",
     out_stock: "bg-red-50 border-red-200",
     overstock: "bg-blue-50 border-blue-200",
@@ -740,7 +740,7 @@ function StockTab() {
                   <p className="text-xs text-slate-400">Total</p>
                 </div>
                 <div className="text-center">
-                  <p className="text-lg font-bold text-emerald-600">{fmt(item.availableStock)}</p>
+                  <p className="text-lg font-bold text-[#12805A]">{fmt(item.availableStock)}</p>
                   <p className="text-xs text-slate-400">Available</p>
                 </div>
                 <div className="text-center">

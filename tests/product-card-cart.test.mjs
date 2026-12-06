@@ -549,7 +549,9 @@ test("title: one line with an ellipsis (no line clamp), configured size / weight
     config.title.color = "#123456";
     config.title.weight = "bold";
     const html = renderToStaticMarkup(createElement(Provider, { store: store() }, createElement(ProductCardConfigProvider, { config }, createElement(SharedProductCard, { product: product({ name }) }))));
-    assert.ok(html.includes(`class="text-gray-800 mb-2 hover:text-teal-700 transition-colors title" style="color:#123456" title="${name}">${name}</h3>`), "full name rendered (CSS truncates) with tooltip + color");
+    // The title's hover color is a palette token (brief §7), so it follows the
+    // global palette instead of pinning the legacy teal.
+    assert.ok(html.includes(`class="text-gray-800 mb-2 hover:text-primary-hover transition-colors title" style="color:#123456" title="${name}">${name}</h3>`), "full name rendered (CSS truncates) with tooltip + color");
     assert.match(html, /--fmc-title-weight:700/);
   }
 });

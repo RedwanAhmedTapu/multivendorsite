@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { Hanken_Grotesk, Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
 import Navbar from "@/components/publicnavbar/Navbar";
+import { ActiveLayoutProvider } from "@/components/publicnavbar/ActiveLayoutContext";
 import ReduxProvider from "@/context/ReduxProvider";
 import MobileBottomNav from "@/components/movilebottomnav/MobileBottomNav";
 import SessionReplayBoot from "@/components/analytics/SessionReplayBoot";
 import { ProductCardConfigProvider } from "@/components/product/card/ProductCardConfigProvider";
-import { getPublishedProductCardConfig } from "@/lib/theme-utils";
+import { getActiveLayoutType, getPublishedProductCardConfig } from "@/lib/theme-utils";
+import { getPublishedStorefrontTheme } from "@/lib/storefront-theme/active";
+import { buildGlobalPaletteCss, getActivePaletteServer } from "@/lib/palette/active";
 
 import { config } from "@fortawesome/fontawesome-svg-core";
 import "@fortawesome/fontawesome-svg-core/styles.css";
@@ -30,6 +33,22 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   display: "swap",
   variable: "--font-plus-jakarta",
   weight: ["300", "400", "500", "600", "700"],
+});
+
+// Payout console (Stitch finixmart_admin_console). Declared here but only
+// applied inside .payout-scope, so the rest of the storefront is untouched.
+const hankenGrotesk = Hanken_Grotesk({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-hanken",
+  weight: ["400", "500", "600", "700"],
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-jetbrains",
+  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
@@ -76,14 +95,32 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   // Global product card design for every listing below (never throws; defaults on any problem).
-  const productCardConfig = await getPublishedProductCardConfig();
+  // Published storefront header config: null keeps today's header (never throws).
+  // Active global color palette: one palette for the whole application (never
+  // throws; the FinixMart default palette on any problem).
+  const [productCardConfig, storefrontTheme, activeLayoutType, activePalette] = await Promise.all([
+    getPublishedProductCardConfig(),
+    getPublishedStorefrontTheme(),
+    getActiveLayoutType(),
+    getActivePaletteServer(),
+  ]);
+
+  // One <style> at the application root: storefront, dashboards and shared
+  // components all inherit it, and client-side navigation can never reset it.
+  // Empty for the default palette (globals.css :root already carries those
+  // exact values), so the default look stays byte-identical.
+  const paletteCss = buildGlobalPaletteCss(activePalette);
 
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${plusJakartaSans.variable}`}
+      className={`${inter.variable} ${plusJakartaSans.variable} ${hankenGrotesk.variable} ${jetbrainsMono.variable}`}
     >
       <head>
+        {/* Global palette — SSR'd, so there is no flash of the default colors. */}
+        {paletteCss ? (
+          <style id="fm-global-palette" data-palette={activePalette.name} dangerouslySetInnerHTML={{ __html: paletteCss }} />
+        ) : null}
         {/* FontAwesome CDN as backup */}
         <link
           rel="stylesheet"
@@ -93,7 +130,9 @@ export default async function RootLayout({
 
       <body className="font-sans antialiased">
         <ReduxProvider>
-          <Navbar />
+          <ActiveLayoutProvider layoutType={activeLayoutType}>
+            <Navbar storefrontTheme={storefrontTheme} />
+          </ActiveLayoutProvider>
 
           <ProductCardConfigProvider config={productCardConfig}>{children}</ProductCardConfigProvider>
 

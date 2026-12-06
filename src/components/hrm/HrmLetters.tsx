@@ -109,7 +109,7 @@ function printLetter(letter: any) {
     `<style>body{font-family:Arial,sans-serif;padding:40px;color:#000}` +
     `.company{font-size:21px;font-weight:bold;text-align:center}` +
     `.sub{text-align:center;font-size:12px;color:#555}` +
-    `.rule{border:none;border-top:2px solid #059669;margin:8px 0 20px}` +
+    `.rule{border:none;border-top:2px solid #12805A;margin:8px 0 20px}` +
     `.ref{display:flex;justify-content:space-between;font-size:13px;color:#555}` +
     `.subject{font-size:17px;font-weight:bold;margin-top:20px}` +
     `.content{white-space:pre-wrap;font-size:14px;line-height:1.7;margin-top:16px}` +
@@ -194,7 +194,7 @@ export function HrmLetters() {
     catch (err: any) { toast.error(err?.data?.message || err?.message || "Action failed."); }
   }
 
-  const inputCls = "w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:ring-emerald-500";
+  const inputCls = "w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-[#A7E3C7] focus:ring-[#16A36A]";
 
   return (
     <div>
@@ -268,7 +268,7 @@ export function HrmLetters() {
                   <span style={{ fontSize: 12.5, fontWeight: 600, color: "#065F46" }}>
                     {selectedEmployee.fullName} ({selectedEmployee.code}) · {selectedEmployee.designation?.name ?? "—"}
                   </span>
-                  <button className="text-xs text-emerald-600 hover:underline" onClick={() => setStep(1)}>Change</button>
+                  <button className="text-xs text-[#12805A] hover:underline" onClick={() => setStep(1)}>Change</button>
                 </div>
               )}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 max-h-80 overflow-y-auto">
@@ -310,7 +310,7 @@ export function HrmLetters() {
               {!generated ? (
                 <div className="py-10 text-center">
                   <button className="rounded-lg px-6 py-3 text-sm font-bold text-white"
-                    style={{ background: "linear-gradient(135deg,#1D4ED8,#7C3AED)" }}
+                    style={{ background: "linear-gradient(135deg,#1682D4,#7C3AED)" }}
                     disabled={generating}
                     onClick={async () => {
                       try {
@@ -596,7 +596,7 @@ function TemplateModal({
     setTimeout(() => { el.focus(); el.selectionStart = el.selectionEnd = start + insert.length; }, 10);
   }
 
-  const inputCls = "w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:ring-emerald-500";
+  const inputCls = "w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-[#A7E3C7] focus:ring-[#16A36A]";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
@@ -643,7 +643,7 @@ function TemplateModal({
             <div className="flex flex-wrap gap-1.5">
               {VARIABLE_CHIPS.map((v) => (
                 <button key={v} type="button" className="rounded px-2 py-0.5 text-[11px] font-mono"
-                  style={{ background: "#EEF2FF", color: "#4F46E5", border: "1px solid #C7D2FE", cursor: "pointer" }}
+                  style={{ background: "#EAF5FF", color: "#2997E8", border: "1px solid #C9DEF2", cursor: "pointer" }}
                   onClick={() => insertVariable(v.replace(/[{}]/g, ""))}>
                   {v}
                 </button>

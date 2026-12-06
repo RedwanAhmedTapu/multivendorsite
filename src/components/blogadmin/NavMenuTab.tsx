@@ -117,7 +117,7 @@ export default function NavMenuTab() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <SectionCard
-        icon={<Menu size={15} color="#1D4ED8" />}
+        icon={<Menu size={15} color="#1682D4" />}
         title="Header Navigation"
         subtitle="Two-layer dropdown menu — top-level items with optional sub-items"
         right={<SecondaryButton label="+ Top-level Item" onClick={() => startCreate()} />}

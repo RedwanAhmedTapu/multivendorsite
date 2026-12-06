@@ -117,7 +117,7 @@ export function CreateVendorVoucherDialog({ open, onOpenChange, permissions }: C
         <form onSubmit={handleSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
           <DialogHeader className="border-b border-[#EEF2F7] px-5 py-4 text-left">
             <div className="flex items-start gap-3">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-violet-600 to-primary text-white">
                 <Ticket className="h-4 w-4" />
               </span>
               <div className="space-y-1">
@@ -135,7 +135,7 @@ export function CreateVendorVoucherDialog({ open, onOpenChange, permissions }: C
             )}
 
             {/* Live preview */}
-            <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 p-4 text-white">
+            <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-primary via-violet-600 to-fuchsia-600 p-4 text-white">
               <div aria-hidden className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-white/10" />
               <p className="text-[11px] font-semibold uppercase tracking-wider text-white/70">Preview</p>
               <p className="mt-0.5 truncate text-lg font-bold">{formData.title.trim() || "Voucher title"}</p>
@@ -167,8 +167,8 @@ export function CreateVendorVoucherDialog({ open, onOpenChange, permissions }: C
               <div role="radiogroup" aria-label="Discount type" className="grid grid-cols-2 gap-2">
                 {(["PERCENTAGE", "FIXED_AMOUNT"] as const).map((t) => (
                   <button key={t} type="button" role="radio" aria-checked={formData.discountType === t} onClick={() => set("discountType", t)}
-                    className={cn("rounded-lg border px-3 py-2 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300",
-                      formData.discountType === t ? "border-indigo-300 bg-indigo-50 text-indigo-700" : "border-[#E5EAF2] bg-white text-[#3D5068] hover:bg-[#F5F8FD]")}>
+                    className={cn("rounded-lg border px-3 py-2 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-strong",
+                      formData.discountType === t ? "border-border-strong bg-primary-tint text-primary" : "border-[#E5EAF2] bg-white text-[#3D5068] hover:bg-[#F5F8FD]")}>
                     <span className="font-semibold">{t === "PERCENTAGE" ? "Percentage" : "Fixed amount"}</span>
                     <span className="block text-xs opacity-80">{t === "PERCENTAGE" ? `Up to ${permissions?.maxDiscountPercent ?? 100}%` : permissions ? `Up to ${formatTaka(permissions.maxDiscountAmount)}` : "Taka off the order"}</span>
                   </button>

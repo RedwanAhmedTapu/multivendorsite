@@ -5,7 +5,7 @@ import { useState, ReactNode, useMemo, useRef, useEffect } from "react";
 import {
   LayoutDashboard, Package, ShoppingCart, DollarSign, BarChart3, Megaphone, Star,
   MessageSquare, Calculator, Settings, HelpCircle, Mail, Plus, List, Clock, Tag,
-  TrendingUp, FileText, Send, Crown, Users, Store, CreditCard, Receipt, PieChart,
+  TrendingUp, FileText, Send, Crown, Users, Store, PieChart,
   User, Lock, Wallet, MessageCircle, CheckCircle, Database, FolderOpen, StoreIcon,
   ChevronLeft, ChevronRight, BookOpen, Calendar,
 } from "lucide-react";
@@ -56,7 +56,7 @@ function VendorLayout({ main }: VendorLayoutProps) {
   const sections: PermissionAwareSection[] = [
       {
     items: [
-      { title: "Dashboard", href: "/vendor-dashboard", icon: LayoutDashboard, color: "text-[#4f46e5]" },
+      { title: "Dashboard", href: "/vendor-dashboard", icon: LayoutDashboard, color: "text-primary" },
       // Reviews of this vendor's products. Gated on the same key as product
       // management (stricter than the API, which also allows EMPLOYEE), so the
       // link never appears for staff who cannot reach the product screens.
@@ -101,7 +101,7 @@ function VendorLayout({ main }: VendorLayoutProps) {
           title: "Orders",
           href: "#",
           icon: ShoppingCart,
-          color: "text-[#4338ca]",
+          color: "text-primary",
           permissionKey: "orderManagement",
           subItems: [{ title: "All Orders", href: "/vendor-dashboard/orders", icon: List }],
         },
@@ -111,11 +111,10 @@ function VendorLayout({ main }: VendorLayoutProps) {
       items: [
         {
           title: "Accounting",
-          href: "#",
+          href: "/vendor-dashboard/accounting",
           icon: Calculator,
           color: "text-[#6d28d9]",
           permissionKey: "OWNER_ONLY",
-          subItems: [{ title: "Account Management", href: "/accounting", icon: Receipt }],
         },
       ],
     },
@@ -125,7 +124,7 @@ function VendorLayout({ main }: VendorLayoutProps) {
           title: "Analytics",
           href: "#",
           icon: BarChart3,
-          color: "text-[#4f46e5]",
+          color: "text-primary",
           permissionKey: "analytics",
           subItems: [{ title: "Business Advisor", href: "/vendor-dashboard/buisnessadvisor", icon: TrendingUp }],
         },
@@ -146,13 +145,10 @@ function VendorLayout({ main }: VendorLayoutProps) {
         // Owner only until an advertising permission exists for vendor staff (UI visibility, not authorization).
         { title: "Advertisements", href: "/vendor-dashboard/advertisements", icon: Megaphone, color: "text-[#7c3aed]", permissionKey: "OWNER_ONLY" },
         // POS: the owner, or staff holding posAccess (server re-checks every POS call).
-        // Opens the full-screen POS in its own tab; the dashboard stays open here.
-        { title: "POS Terminal", href: "/pos", icon: Calculator, color: "text-[#0891b2]", permissionKey: "posAccess", openInNewTab: true },
-        // Buying/renewing the POS plan is the owner's decision (backend: VENDOR role only).
-        { title: "POS Subscription", href: "/vendor-dashboard/pos-billing", icon: CreditCard, color: "text-[#0891b2]", permissionKey: "OWNER_ONLY" },
+        { title: "POS Terminal", href: "/vendor-dashboard/pos", icon: Calculator, color: "text-[#7c3aed]", permissionKey: "posAccess" },
         // FinixMart plan and earnings payouts are the owner's business (backend: VENDOR role only).
         { title: "Subscription Plan", href: "/vendor-dashboard/subscription", icon: Crown, color: "text-[#7c3aed]", permissionKey: "OWNER_ONLY" },
-        { title: "Payouts", href: "/vendor-dashboard/payouts", icon: Wallet, color: "text-[#4f46e5]", permissionKey: "OWNER_ONLY" },
+        { title: "Payouts", href: "/vendor-dashboard/payouts", icon: Wallet, color: "text-primary", permissionKey: "OWNER_ONLY" },
       ],
     },
     {
@@ -168,7 +164,7 @@ function VendorLayout({ main }: VendorLayoutProps) {
             { title: "All Reviews", href: "/vendor-dashboard/reviews", icon: List },
           ],
         },
-        { title: "Live Chat", href: "/vendor-dashboard/chat", icon: MessageSquare, color: "text-[#4f46e5]", permissionKey: "customerSupport" },
+        { title: "Live Chat", href: "/vendor-dashboard/chat", icon: MessageSquare, color: "text-primary", permissionKey: "customerSupport" },
       ],
     },
     {
@@ -177,7 +173,7 @@ function VendorLayout({ main }: VendorLayoutProps) {
           title: "Storage",
           href: "#",
           icon: Database,
-          color: "text-[#4338ca]",
+          color: "text-primary",
           permissionKey: "OWNER_ONLY",
           subItems: [
             { title: "Storage Overview", href: "/vendor-dashboard/vendor-storage", icon: PieChart },
@@ -224,7 +220,7 @@ function VendorLayout({ main }: VendorLayoutProps) {
           title: "Employees (HR)",
           href: "#",
           icon: Users,
-          color: "text-[#4338ca]",
+          color: "text-primary",
           permissionKey: "hrManagement",
           subItems: [
             { title: "Employee Directory", href: "/vendor-dashboard/hrm/employees", icon: Users, permissionKey: "hrEmployeeView" },
@@ -289,12 +285,12 @@ function VendorLayout({ main }: VendorLayoutProps) {
   const sidebarWidth = sidebarOpen ? SIDEBAR_EXPANDED_WIDTH : SIDEBAR_COLLAPSED_WIDTH;
 
   if (permissionsLoading) {
-    return <div className="flex h-screen items-center justify-center" style={{ backgroundColor: "#f5f5ff" }}>Loading…</div>;
+    return <div className="flex h-screen items-center justify-center" style={{ backgroundColor: "#F6F9FC" }}>Loading…</div>;
   }
 
   return (
-    <div className="flex h-screen overflow-hidden" style={{ backgroundColor: "#f5f5ff" }}>
-      <div className="hidden lg:block relative shrink-0 transition-all duration-300 bg-red-600" style={{ width: sidebarWidth }}>
+    <div className="flex h-screen overflow-hidden" style={{ backgroundColor: "#F6F9FC" }}>
+      <div className="hidden lg:block relative shrink-0 transition-all duration-300" style={{ width: sidebarWidth }}>
         <VendorSidebar
           logo={logo}
           sections={visibleSections}
@@ -304,10 +300,10 @@ function VendorLayout({ main }: VendorLayoutProps) {
         />
         <button
           onClick={toggleSidebar}
-          className="absolute top-4 -right-3 z-50 flex items-center justify-center rounded-full border border-[#c7d2fe] bg-white p-1.5 shadow-[0_2px_8px_rgba(79,70,229,0.15)] transition-all duration-200 hover:scale-110 hover:border-[#4f46e5] hover:shadow-[0_2px_12px_rgba(79,70,229,0.25)]"
+          className="absolute top-4 -right-3 z-50 flex items-center justify-center rounded-full border border-border-strong bg-white p-1.5 shadow-[0_2px_8px_rgba(21,50,75,0.10)] transition-all duration-200 hover:scale-110 hover:border-primary hover:shadow-[0_4px_14px_rgba(41,151,232,0.30)]"
           aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
         >
-          {sidebarOpen ? <ChevronLeft className="h-4 w-4 text-[#4f46e5]" /> : <ChevronRight className="h-4 w-4 text-[#4f46e5]" />}
+          {sidebarOpen ? <ChevronLeft className="h-4 w-4 text-primary" /> : <ChevronRight className="h-4 w-4 text-primary" />}
         </button>
       </div>
 
@@ -322,7 +318,7 @@ function VendorLayout({ main }: VendorLayoutProps) {
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <main ref={mainContentRef} className="flex-1 overflow-y-auto" style={{ backgroundColor: "#f5f5ff" }}>
+        <main ref={mainContentRef} className="flex-1 overflow-y-auto" style={{ backgroundColor: "#F6F9FC" }}>
           <div className="pt-2">
             <div className="p-4 sm:p-6">{main}</div>
           </div>

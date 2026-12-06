@@ -1,0 +1,477 @@
+"use client";
+
+// Storefront preview canvas (Phase 1e header + Phase 2, Step E full page).
+// Lives at /storefront-preview inside the normal root layout (the site navbar
+// hides on this route) and is driven only by postMessage from the admin preview
+// modal: the draft config is validated here before rendering, so an invalid
+// draft can never be previewed.
+//
+// The page renders from the UNSAVED draft:
+//   • a complete section list (it includes the footer) renders as stored,
+//   • otherwise today's live layout renders, with the draft's hero / category /
+//     trust settings applied — exactly what publishing would do at that point.
+// Product and category data is fetched live in the admin session only; the
+// draft itself is never written anywhere, and nothing is shown to customers.
+// Admin-only: the route is public but content requires an ADMIN session.
+
+import { Fragment, useEffect, useState } from "react";
+import Link from "next/link";
+import { Lock } from "lucide-react";
+import type { HomeLayout, HomeSection, SectionVisibility, StorefrontThemeConfig } from "@/lib/storefront-theme/model";
+import { getDefaultStorefrontThemeConfig } from "@/lib/storefront-theme/defaults";
+import { validateStorefrontThemeConfig } from "@/lib/storefront-theme/schema";
+import { resolveHeaderPlan } from "@/lib/storefront-theme/plan";
+import {
+  readPreviewMessage,
+  STOREFRONT_PREVIEW_READY,
+  type PreviewPaletteTokens,
+} from "@/lib/storefront-theme/preview";
+import { TOKEN_TO_CSS_VAR } from "@/lib/palette/css";
+import {
+  getDefaultHomepageConfig,
+  normalizeLayoutId,
+  visibilityClass as legacyVisibilityClass,
+  type ProductCollectionSettings,
+} from "@/lib/homepage-config/core";
+import type { LegacyHomeSection } from "@/lib/storefront-home/sections";
+import { productSettingsFromSection, resolveSectionsForLayout, sectionEnabled, themeSectionsAuthoritative } from "@/lib/storefront-home/sections";
+import { resolveStorefrontLayout } from "@/lib/storefront-home/layout";
+import type { ContainerWidth, SectionSpacing } from "@/lib/storefront-theme/model";
+import { defaultHeroVariantForLayout, heroFromSection, resolveHeroPlan } from "@/lib/storefront-home/hero";
+import { resolveTrustStripPlan, trustStripFromSection } from "@/lib/storefront-home/trust";
+import { categoryFromSection, resolveCategoryPlan } from "@/lib/storefront-home/categories";
+import { useNavbarState } from "@/components/publicnavbar/useNavbarState";
+import ConfiguredHeader from "@/components/publicnavbar/ConfiguredHeader";
+import ModernNavbar from "@/components/publicnavbar/variants/ModernNavbar";
+import DefaultNavbar from "@/components/publicnavbar/variants/DefaultNavbar";
+import ConfiguredHero from "@/components/storefront-home/Hero";
+import TrustStrip from "@/components/storefront-home/TrustStrip";
+import { CategoryStripView } from "@/components/storefront-home/CategoryStrip";
+import HeroSlider from "@/components/homesections/HomeSection";
+import CategorySection from "@/components/homesections/CategorySection";
+import ProductSection from "@/components/homesections/ProductSection";
+import BenefitsSection from "../../../public/svg/BenefitsSection";
+import HorizontalCategoryNav from "@/components/homesections/CategoryLayout_2";
+import CategoryLayout3 from "@/components/homesections/CategoryLayout_3";
+import Footer from "@/components/footer/Footer";
+import { useGetCategoriesByTagQuery, useGetCategoriesQuery } from "@/features/apiSlice";
+import {
+  useGetActiveHomeLayoutQuery,
+  useGetLegacyHomepageConfigQuery,
+  useGetPreviewProductsQuery,
+} from "@/features/storefrontThemeApi";
+
+type PreviewCategories = Parameters<typeof CategoryStripView>[0]["categories"];
+
+const VISIBLE_EVERYWHERE: SectionVisibility = { mobile: true, tablet: true, desktop: true };
+
+export default function StorefrontPreviewCanvas() {
+  const nav = useNavbarState();
+  const [draft, setDraft] = useState<StorefrontThemeConfig | null>(null);
+  const [previewLayoutType, setPreviewLayoutType] = useState<HomeLayout | null>(null);
+  const [paletteTokens, setPaletteTokens] = useState<PreviewPaletteTokens | undefined>(undefined);
+  const isAdmin = nav.user?.role === "ADMIN";
+
+  useEffect(() => {
+    // The iframe announces readiness so the modal can (re)post the draft even
+    // if it fired its first message before hydration finished.
+    window.parent?.postMessage({ type: STOREFRONT_PREVIEW_READY }, window.location.origin);
+
+    const onMessage = (event: MessageEvent) => {
+      const msg = readPreviewMessage({
+        origin: event.origin,
+        expectedOrigin: window.location.origin,
+        data: event.data,
+      });
+      if (!msg) return;
+      const validation = validateStorefrontThemeConfig(msg.config);
+      if (!validation.ok || !validation.config) {
+        console.warn("Storefront preview: invalid draft ignored:", validation.message);
+        return;
+      }
+      setDraft(validation.config);
+      if (msg.layoutType) setPreviewLayoutType(msg.layoutType);
+      setPaletteTokens(msg.palette);
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
+
+  // Palette preview: override the storefront's :root color variables inside
+  // this iframe only. The style element is created once and its text is
+  // swapped per message; it is removed on unmount. Token values were already
+  // sanitized by readPreviewMessage, and --fm-*/--color-* aliases resolve
+  // through these vars, so every themed surface follows the palette.
+  useEffect(() => {
+    const style = document.createElement("style");
+    style.id = "fm-preview-palette";
+    document.head.appendChild(style);
+    return () => style.remove();
+  }, []);
+
+  useEffect(() => {
+    const style = document.getElementById("fm-preview-palette");
+    if (!style) return;
+    if (!paletteTokens) {
+      style.textContent = "";
+      return;
+    }
+    const lines = TOKEN_TO_CSS_VAR
+      .map(([token, cssVar]) => [cssVar, paletteTokens[token]] as const)
+      .filter((entry): entry is readonly [string, string] => typeof entry[1] === "string")
+      .map(([cssVar, value]) => `  ${cssVar}: ${value};`);
+    style.textContent = lines.length > 0 ? `:root {\n${lines.join("\n")}\n}` : "";
+  }, [paletteTokens]);
+
+  // Until the draft arrives the default config renders, so the canvas is never empty.
+  const previewConfig = draft ?? getDefaultStorefrontThemeConfig();
+  const activeLayoutQuery = useGetActiveHomeLayoutQuery(undefined, { skip: Boolean(previewLayoutType) });
+  const effectiveLayoutId = normalizeLayoutId(previewLayoutType ?? activeLayoutQuery.data?.data?.layoutType ?? nav.activeLayoutType);
+  const hasGlobalThemeSections = themeSectionsAuthoritative(previewConfig);
+  const resolvedSections = resolveSectionsForLayout(previewConfig, effectiveLayoutId);
+  const themeMode = resolvedSections !== null || hasGlobalThemeSections;
+  const categoryPlan = resolveCategoryPlan(previewConfig);
+  const needsFeatured = !themeMode && categoryPlan?.mode === "configured" && categoryPlan.strip.source === "featured";
+
+  // Live data: categories for the strip views, today's layout only when the
+  // draft doesn't carry a complete section list.
+  const { data: categories } = useGetCategoriesQuery();
+  const { data: featuredCategories } = useGetCategoriesByTagQuery("featured", { skip: !needsFeatured });
+  const legacyConfigQuery = useGetLegacyHomepageConfigQuery(undefined, { skip: themeMode });
+  const legacySections: LegacyHomeSection[] = (() => {
+    const payload = legacyConfigQuery.data?.data;
+    const raw = payload?.source === "published"
+      ? payload.config?.layouts?.[effectiveLayoutId]?.sections
+      : getDefaultHomepageConfig().layouts[effectiveLayoutId].sections;
+    return Array.isArray(raw) ? (raw as unknown as LegacyHomeSection[]) : [];
+  })();
+
+  if (!isAdmin) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-6">
+        <div className="w-full max-w-sm rounded-lg border border-slate-200 bg-white p-6 text-center shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <Lock className="mx-auto h-6 w-6 text-slate-400" aria-hidden="true" />
+          <h1 className="mt-3 text-sm font-semibold text-slate-800">Admin preview</h1>
+          <p className="mt-1 text-xs leading-5 text-slate-500">
+            Sign in with an admin account to open the storefront preview.
+          </p>
+          <Link
+            href="/login"
+            className="mt-4 inline-flex h-8 items-center rounded border border-primary bg-primary px-3 text-[12px] font-semibold text-white hover:bg-primary-hover"
+          >
+            Go to sign in
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const plan = resolveHeaderPlan({ layoutType: effectiveLayoutId, published: previewConfig });
+  const geometry = resolveStorefrontLayout(previewConfig, effectiveLayoutId) ?? { container: "standard", spacing: "standard" };
+  const stripCategories = categoryPlan?.mode === "configured" && categoryPlan.strip.source === "featured"
+    ? featuredCategories
+    : categories;
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <div
+        role="status"
+        className="sticky top-0 z-50 border-b border-amber-200 bg-amber-50/95 px-3 py-1 text-center text-[11px] font-semibold uppercase tracking-wide text-amber-700"
+      >
+        Draft — not live · nothing here is published · {effectiveLayoutId.replace("_", " ")}{draft ? "" : " · default draft"}
+      </div>
+
+      {plan.mode === "configured" ? (
+        <ConfiguredHeader nav={nav} plan={plan} layoutType={effectiveLayoutId} />
+      ) : plan.variant === "modern" ? (
+        <ModernNavbar nav={nav} />
+      ) : (
+        <DefaultNavbar nav={nav} />
+      )}
+
+      <main aria-label="Homepage preview">
+        {resolvedSections ? (
+          <ThemeSections
+            config={previewConfig}
+            sections={resolvedSections.sections}
+            layoutId={effectiveLayoutId}
+            categories={stripCategories}
+            containerWidth={geometry.container}
+            spacing={geometry.spacing}
+          />
+        ) : (
+          <LegacyLayout
+            config={previewConfig}
+            sections={legacySections}
+            layoutId={effectiveLayoutId}
+            categories={stripCategories}
+            containerWidth={geometry.container}
+          />
+        )}
+      </main>
+    </div>
+  );
+}
+
+// ── theme section list (complete draft) ────────────────────────────────────
+
+function renderPreviewHeroForLayout(
+  config: StorefrontThemeConfig,
+  containerWidth: ContainerWidth,
+  layoutId: HomeLayout,
+  embedded: boolean = false,
+) {
+  const plan = resolveHeroPlan(config, layoutId);
+  if (plan === null) {
+    return (
+      <ConfiguredHero
+        hero={{
+          variant: defaultHeroVariantForLayout(layoutId),
+          autoplay: true,
+          intervalMs: 5000,
+          arrows: true,
+          dots: true,
+          height: layoutId === "layout_3" ? "compact" : "standard",
+          visibility: { mobile: true, tablet: true, desktop: true },
+        }}
+        containerWidth={containerWidth}
+        embedded={embedded}
+      />
+    );
+  }
+  if (plan.mode === "hidden") return null;
+  return <ConfiguredHero hero={plan.hero} containerWidth={containerWidth} embedded={embedded} />;
+}
+
+function ThemeSections({ config, sections, layoutId, categories, containerWidth, spacing }: {
+  config: StorefrontThemeConfig;
+  sections: HomeSection[];
+  layoutId: HomeLayout;
+  categories: PreviewCategories;
+  containerWidth: ContainerWidth;
+  spacing: SectionSpacing;
+}) {
+  const body = sections.filter((section) => section.type !== "footer");
+  const footer = sections.find((section) => section.type === "footer");
+  const hasHero = body.some((section) => section.type === "hero");
+  const hasExplicitLayout3Sections = Boolean(config.layoutOverrides?.layout_3?.home?.sections?.length);
+  return (
+    <>
+      {layoutId === "layout_2" ? (
+        <HorizontalCategoryNav
+          categories={(categories ?? []) as unknown as Parameters<typeof HorizontalCategoryNav>[0]["categories"]}
+          containerWidth={containerWidth}
+        />
+      ) : null}
+      {layoutId === "layout_3" && !hasHero ? (
+        <CategoryLayout3
+          categories={(categories ?? []) as unknown as Parameters<typeof CategoryLayout3>[0]["categories"]}
+          containerWidth={containerWidth}
+          heroNode={renderPreviewHeroForLayout(config, containerWidth, "layout_3", true)}
+        />
+      ) : null}
+      {body.map((section) => {
+        if (layoutId === "layout_3" && section.type === "hero") {
+          const hero = heroFromSection(section);
+          if (!hero) return null;
+          return (
+            <Fragment key={section.id}>
+              <CategoryLayout3
+                categories={(categories ?? []) as unknown as Parameters<typeof CategoryLayout3>[0]["categories"]}
+                containerWidth={containerWidth}
+                heroNode={<ConfiguredHero hero={hero} containerWidth={containerWidth} embedded />}
+              />
+            </Fragment>
+          );
+        }
+        if (layoutId === "layout_3" && section.type === "categoryStrip" && !hasExplicitLayout3Sections) {
+          return null;
+        }
+        return (
+          <Fragment key={section.id}>
+            {renderThemeSection(section, config, categories, containerWidth, spacing)}
+          </Fragment>
+        );
+      })}
+      {footer ? <Footer containerWidth={containerWidth} /> : null}
+    </>
+  );
+}
+
+function renderThemeSection(
+  section: HomeSection,
+  config: StorefrontThemeConfig,
+  categories: PreviewCategories,
+  containerWidth: ContainerWidth,
+  spacing: SectionSpacing,
+) {
+  switch (section.type) {
+    case "hero": {
+      const hero = heroFromSection(section);
+      return hero ? <ConfiguredHero hero={hero} containerWidth={containerWidth} /> : null;
+    }
+    case "categoryStrip": {
+      const strip = categoryFromSection(section);
+      return strip ? (
+        <CategoryStripView strip={strip} categories={categories} containerWidth={containerWidth} spacing={spacing} />
+      ) : null;
+    }
+    case "trustStrip": {
+      const strip = trustStripFromSection(section, config.trustCards ?? []);
+      return strip ? <TrustStrip strip={strip} containerWidth={containerWidth} spacing={spacing} /> : null;
+    }
+    case "productGrid": {
+      if (!sectionEnabled(section)) return null;
+      return (
+        <PreviewProductGrid
+          settings={productSettingsFromSection(section)}
+          visibility={section.visibility}
+          containerWidth={containerWidth}
+          spacing={spacing}
+        />
+      );
+    }
+    case "footer":
+      return <Footer containerWidth={containerWidth} />;
+    default:
+      return null;
+  }
+}
+
+// ── today's live layout (partial or empty draft) ───────────────────────────
+
+function LegacyLayout({ config, sections, layoutId, categories, containerWidth }: {
+  config: StorefrontThemeConfig;
+  sections: LegacyHomeSection[];
+  layoutId: HomeLayout;
+  categories: PreviewCategories;
+  containerWidth: ContainerWidth;
+}) {
+  const enabled = sections.filter((section) => section.enabled !== false);
+  const hasPrimaryCatNav = enabled.some(
+    (section) => section.type === "horizontalCategoryNav" || section.type === "categoryGrid",
+  );
+  const visibleSections = hasPrimaryCatNav
+    ? enabled.filter((section) => section.type !== "categoryCircles")
+    : enabled;
+
+  return (
+    <>
+      {visibleSections.map((section) => {
+        const className = legacyVisibilityClass(section.visibility ?? VISIBLE_EVERYWHERE);
+        if (className === "never") return null;
+        const node = renderLegacySection(section, config, layoutId, categories, containerWidth);
+        const resolvedClass = section.type === "categoryGrid" ? null : className;
+        return resolvedClass ? (
+          <div key={section.id} className={resolvedClass}>{node}</div>
+        ) : (
+          <Fragment key={section.id}>{node}</Fragment>
+        );
+      })}
+    </>
+  );
+}
+
+function legacyProductSettings(section: LegacyHomeSection): ProductCollectionSettings {
+  const settings = (section.settings ?? {}) as Partial<ProductCollectionSettings>;
+  return {
+    source: settings.source ?? "featured",
+    title: settings.title ?? "Featured",
+    subtitle: settings.subtitle ?? null,
+    limit: settings.limit ?? 12,
+    columns: settings.columns ?? { mobile: 2, tablet: 5, desktop: 6 },
+    showSeeAll: settings.showSeeAll !== false,
+  };
+}
+
+function renderLegacyHero(config: StorefrontThemeConfig, containerWidth: ContainerWidth) {
+  const plan = resolveHeroPlan(config);
+  if (plan === null) return <HeroSlider />;
+  if (plan.mode === "hidden") return null;
+  return <ConfiguredHero hero={plan.hero} containerWidth={containerWidth} />;
+}
+
+function renderLegacySection(
+  section: LegacyHomeSection,
+  config: StorefrontThemeConfig,
+  layoutId: HomeLayout,
+  categories: PreviewCategories,
+  containerWidth: ContainerWidth,
+) {
+  switch (section.type) {
+    case "hero": {
+      const plan = resolveHeroPlan(config, layoutId);
+      if (plan === null) return renderPreviewHeroForLayout(config, containerWidth, layoutId);
+      if (plan.mode === "hidden") return null;
+      return <ConfiguredHero hero={plan.hero} containerWidth={containerWidth} />;
+    }
+    case "benefits": {
+      const plan = resolveTrustStripPlan(config);
+      if (plan === null) return <BenefitsSection />;
+      if (plan.mode === "hidden") return null;
+      return <TrustStrip strip={plan.strip} containerWidth={containerWidth} />;
+    }
+    case "categoryCircles": {
+      const plan = resolveCategoryPlan(config);
+      if (plan === null) return <CategorySection />;
+      if (plan.mode === "hidden") return null;
+      return <CategoryStripView strip={plan.strip} categories={categories} containerWidth={containerWidth} />;
+    }
+    case "horizontalCategoryNav":
+      return (
+        <HorizontalCategoryNav
+          categories={(categories ?? []) as unknown as Parameters<typeof HorizontalCategoryNav>[0]["categories"]}
+          containerWidth={containerWidth}
+        />
+      );
+    case "categoryGrid": {
+      const heroNode = renderPreviewHeroForLayout(config, containerWidth, layoutId, true);
+      return (
+        <CategoryLayout3
+          categories={(categories ?? []) as unknown as Parameters<typeof CategoryLayout3>[0]["categories"]}
+          containerWidth={containerWidth}
+          heroNode={heroNode}
+        />
+      );
+    }
+    case "productCollection":
+      return <PreviewProductGrid settings={legacyProductSettings(section)} containerWidth={containerWidth} />;
+    case "footer":
+      return <Footer containerWidth={containerWidth} />;
+    default:
+      return null;
+  }
+}
+
+// ── live product row (client fetch, one hook per row) ──────────────────────
+
+function PreviewProductGrid({ settings, visibility, containerWidth, spacing }: {
+  settings: ProductCollectionSettings;
+  visibility?: SectionVisibility;
+  containerWidth?: ContainerWidth;
+  spacing?: SectionSpacing;
+}) {
+  const { data, isLoading } = useGetPreviewProductsQuery({ source: settings.source, limit: settings.limit });
+  const products = Array.isArray(data?.data) ? data.data : [];
+  const className = visibility ? legacyVisibilityClass(visibility) : null;
+
+  return (
+    <div className={className && className !== "never" ? className : undefined}>
+      {isLoading ? (
+        <div className="mx-auto max-w-7xl px-4 py-6">
+          <div className="h-48 animate-pulse rounded-lg border border-slate-200 bg-white" />
+        </div>
+      ) : (
+        <ProductSection
+          title={settings.title}
+          subtitle={settings.subtitle}
+          showSeeAll={settings.showSeeAll}
+          columns={settings.columns}
+          products={products}
+          containerWidth={containerWidth}
+          spacing={spacing}
+        />
+      )}
+    </div>
+  );
+}

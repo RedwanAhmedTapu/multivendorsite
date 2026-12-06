@@ -8,9 +8,9 @@ export const STATUS_CONFIG: Record<
 > = {
   in_stock: {
     label: "In Stock",
-    bg: "bg-emerald-50 border-emerald-200",
-    text: "text-emerald-700",
-    dot: "bg-emerald-500",
+    bg: "bg-[#E9F8F0] border-[#A7E3C7]",
+    text: "text-[#12805A]",
+    dot: "bg-[#16A36A]",
     icon: <CheckCircle size={11} />,
   },
   low_stock: {

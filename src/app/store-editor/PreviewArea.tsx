@@ -91,9 +91,9 @@ const DEFAULT_HEADER_STYLES: Required<
   headerOverlayOpacity: 0,
   storeNameColor: "#ffffff",
   followersColor: "#cbd5e1",
-  iconsColor: "#f59e0b",
+  iconsColor: "#E9A23B",
   logoRingColor: "#ffffff",
-  chatButtonColor: "#f97316",
+  chatButtonColor: "#2997E8",
   chatButtonTextColor: "#ffffff",
   showLogo: true,
   showStoreName: true,
@@ -244,7 +244,7 @@ export const PreviewArea = ({
       />
     ) : (
       <div
-        className={`border rounded-lg p-4 bg-gray-100 ${isSelected ? "ring-2 ring-teal-500 ring-offset-2" : ""}`}
+        className={`border rounded-lg p-4 bg-gray-100 ${isSelected ? "ring-2 ring-primary ring-offset-2" : ""}`}
       >
         <div className="flex items-center gap-2">
           <img src={module.icon} alt={module.name} className="w-6 h-6" />
@@ -267,7 +267,7 @@ export const PreviewArea = ({
         }
         onDragEnd={!isLocked ? handleDragEnd : undefined}
         onClick={() => onModuleSelect(module)}
-        className={`cursor-pointer relative ${isSelected ? "ring-2 ring-teal-500 ring-offset-2 rounded-lg" : ""}`}
+        className={`cursor-pointer relative ${isSelected ? "ring-2 ring-primary ring-offset-2 rounded-lg" : ""}`}
       >
         {cardContent}
 
@@ -293,15 +293,15 @@ export const PreviewArea = ({
 
   return (
     <div
-      className="flex-1 bg-gray-100 flex items-center justify-center overflow-auto p-4"
+      className="flex-1 bg-background flex items-center justify-center overflow-auto p-4"
       style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
       onDragEnter={handleDragEnter}
       onDragLeave={handleDragLeave}
       onDragEnd={handleDragEnd}
       onDragOver={(e) => e.preventDefault()}
     >
-      <div className="bg-white rounded-lg shadow-lg">
-        <div className={`${cw} ${ch} bg-white transition-all duration-300`}>
+      <div className="bg-card rounded-lg shadow-lg">
+        <div className={`${cw} ${ch} bg-card transition-all duration-300`}>
           <div className="space-y-2 p-2">
             {activeModules.map((module, index) => (
               <React.Fragment key={module.id}>

@@ -103,8 +103,8 @@ export default function HrmDashboardPage() {
     { label: "PRESENT", value: attPresent.isError ? null : present, color: "#047857", bg: "#ECFDF5" },
     { label: "LATE", value: attLate.isError ? null : attLate.data?.total ?? 0, color: "#B45309", bg: "#FEF9E7" },
     { label: "ON LEAVE", value: attLeave.isError ? null : attLeave.data?.total ?? 0, color: "#C2410C", bg: "#FFF4EC" },
-    { label: "ABSENT", value: attAbsent.isError ? null : attAbsent.data?.total ?? 0, color: "#B91C1C", bg: "#FEF2F2" },
-    { label: "WFH / TRIP", value: attWfh.isError ? null : attWfh.data?.total ?? 0, color: "#0F766E", bg: "#ECFDF9" },
+    { label: "ABSENT", value: attAbsent.isError ? null : attAbsent.data?.total ?? 0, color: "#C03B3B", bg: "#FEF2F2" },
+    { label: "WFH / TRIP", value: attWfh.isError ? null : attWfh.data?.total ?? 0, color: "#1682D4", bg: "#ECFDF9" },
   ];
 
   return (
@@ -122,7 +122,7 @@ export default function HrmDashboardPage() {
         <div className="flex flex-wrap gap-2">
           {quickActions.map((a) => (
             <Link key={a.label} href={a.href} className="hrm-pill">
-              <a.icon size={13} style={{ color: "#059669" }} />
+              <a.icon size={13} style={{ color: "#12805A" }} />
               {a.label}
             </Link>
           ))}
@@ -163,10 +163,10 @@ export default function HrmDashboardPage() {
           <div className="mt-4">
             <div className="flex items-center justify-between" style={{ fontSize: 12, color: "#7A90AB" }}>
               <span>Attendance rate today</span>
-              <span style={{ fontWeight: 800, color: "#059669" }}>{totalEmployees > 0 ? `${rate}%` : "—"}</span>
+              <span style={{ fontWeight: 800, color: "#12805A" }}>{totalEmployees > 0 ? `${rate}%` : "—"}</span>
             </div>
             <div style={{ height: 8, borderRadius: 999, background: "#E2E8F0", marginTop: 6, overflow: "hidden" }}>
-              <div style={{ width: `${rate}%`, height: "100%", borderRadius: 999, background: "linear-gradient(90deg,#34D399,#059669)" }} />
+              <div style={{ width: `${rate}%`, height: "100%", borderRadius: 999, background: "linear-gradient(90deg,#7FD3AE,#12805A)" }} />
             </div>
           </div>
 

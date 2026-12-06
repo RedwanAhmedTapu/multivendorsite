@@ -3,33 +3,20 @@
 
 import { useState, useEffect } from "react";
 import {
-  Activity, BarChart3, Building2, Check, ChevronRight, DollarSign, Info,
-  MapPin, Package, PencilLine, Plus, Power, Search, Trash2, Truck,
-  X,
+  AlertTriangle, ArrowRight, BarChart3, Building2, CheckCircle2, DollarSign, Info,
+  PencilLine, Plus, Power, ShieldAlert, Trash2, Truck,
 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 import {
-  Badge, Button, Card, EmptyState, Field, Modal, Notice, PageHeader, PageTabs,
-  Pager, PayoutShell, SearchBox, Skeleton, Toggle, cx, inputCls,
+  Badge, Button, Card, EmptyState, Field, Modal, Notice, PageTabs,
+  Pager, Skeleton, Toggle, cx, inputCls,
   tableCls, tdCls, thCls,
 } from "@/components/payouts/ui";
-import {
-  useGetCourierProvidersQuery,
-  usePathaoGetCitiesQuery,
-  useLazyPathaoGetZonesQuery,
-  useLazyPathaoGetAreasQuery,
-  useRedxGetAreasQuery,
-  useGetServiceableAreasQuery,
-  useDeleteServiceableAreaMutation,
-  type PathaoCity,
-  type PathaoZone,
-  type PathaoArea,
-  type RedXArea,
-  type ServiceableArea,
-  Environment,
-} from "@/features/courierApi";
-import { LocationSelectorDialog } from "@/components/courier/LocationSelectorDialog";
+import { CourierShell } from "@/components/courier/CourierShell";
+import { useCourierEnvironment } from "@/components/courier/CourierEnvironment";
+import { RateLimitsPanel } from "@/components/courier/hub/RateLimitsPanel";
+import { useGetCourierProvidersQuery } from "@/features/courierApi";
 import {
   useGetPricingRulesQuery,
   useCreatePricingRuleMutation,
@@ -41,56 +28,45 @@ import {
   type UpdatePricingRuleRequest,
 } from "@/features/courierPricingRulesApi";
 import { useGetLeafLocationsQuery } from "@/features/locationApi";
+import {
+  useGetCourierActiveEnvironmentQuery,
+  useSwitchCourierActiveEnvironmentMutation,
+} from "@/features/courierHubApi";
+
+const AUTH_LABELS: Record<string, string> = {
+  API_KEY: "API key",
+  OAUTH2: "OAuth 2.0",
+  BEARER: "Bearer token",
+  BASIC: "Basic auth",
+};
 
 export default function CourierAdminPage() {
   const [activeTab, setActiveTab] = useState("overview");
 
   return (
-    <PayoutShell>
-      <PageHeader
-        icon={<Truck />}
-        title="Courier Management"
-        subtitle="Manage courier integrations, serviceable areas, and delivery settings."
-        actions={
-          <>
-            <Badge tone="blue" dot>Platform Admin</Badge>
-            <Link href="/admin-dashboard/courier/courier-store">
-              <Button variant="secondary">
-                <Package className="h-3.5 w-3.5" /> Courier Store
-              </Button>
-            </Link>
-            <Link href="/admin-dashboard/courier/credentials">
-              <Button>
-                <Activity className="h-3.5 w-3.5" /> Manage Credentials
-              </Button>
-            </Link>
-          </>
-        }
-      />
-
+    <CourierShell
+      activeTab="providers"
+      title="Courier Providers"
+      description="See which courier providers are switched on, their priority and base URLs, and the delivery pricing rules that apply."
+    >
       <PageTabs
         active={activeTab}
         onChange={setActiveTab}
         items={[
           { key: "overview", label: "Overview", icon: <BarChart3 /> },
-          { key: "pathao", label: "Pathao", icon: <Building2 /> },
-          { key: "redx", label: "RedX", icon: <Building2 /> },
-          { key: "areas", label: "Areas", icon: <MapPin /> },
           { key: "pricing", label: "Pricing Rules", icon: <DollarSign /> },
         ]}
       />
 
       {activeTab === "overview" && <CourierOverview />}
-      {activeTab === "pathao" && <PathaoManagement />}
-      {activeTab === "redx" && <RedXManagement />}
-      {activeTab === "areas" && <ServiceableAreasManagement />}
       {activeTab === "pricing" && <PricingRulesManagement />}
-    </PayoutShell>
+    </CourierShell>
   );
 }
 
 // ==================== OVERVIEW TAB ====================
 function CourierOverview() {
+  const { environment } = useCourierEnvironment();
   const { data: providersData, isLoading } = useGetCourierProvidersQuery({
     includeCredentials: true,
   });
@@ -110,6 +86,7 @@ function CourierOverview() {
   if (isLoading) {
     return (
       <div className="space-y-4" aria-busy="true" aria-label="Loading courier providers">
+        <ActiveEnvironmentCard />
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="animate-pulse rounded-lg border border-slate-200 bg-white p-3.5">
@@ -131,6 +108,7 @@ function CourierOverview() {
 
   return (
     <div className="space-y-4">
+      <ActiveEnvironmentCard />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="p-3.5">
           <p className="text-[10px] font-semibold uppercase tracking-[0.09em] text-slate-500">Active Providers</p>
@@ -170,7 +148,7 @@ function CourierOverview() {
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-[14px] font-semibold text-slate-800">Courier Providers</h2>
-          <Link href="/admin-dashboard/courier/credentials">
+          <Link href={`/admin-dashboard/courier/credentials?env=${environment}`}>
             <Button size="sm" variant="secondary">Manage All</Button>
           </Link>
         </div>
@@ -188,14 +166,18 @@ function CourierOverview() {
           />
         ) : (
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-            {providers.map((provider) => (
+            {providers.map((provider) => {
+              const envCredentials =
+                provider.courier_credentials?.filter((c) => c.environment === environment) ?? [];
+              const envLabel = environment === "PRODUCTION" ? "Production" : "Sandbox";
+              return (
               <Card key={provider.id} className="p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-2.5">
                     <span
                       className={cx(
                         "grid h-9 w-9 shrink-0 place-items-center rounded-lg [&>svg]:h-4 [&>svg]:w-4",
-                        provider.isActive ? "bg-emerald-50 text-emerald-600" : "bg-slate-100 text-slate-500"
+                        provider.isActive ? "bg-[#E9F8F0] text-[#12805A]" : "bg-slate-100 text-slate-500"
                       )}
                     >
                       <Building2 />
@@ -229,900 +211,320 @@ function CourierOverview() {
                   </div>
                 </div>
 
-                <div className="mt-2 flex items-center gap-2 text-[11px] text-slate-500">
-                  <Badge tone="slate">{provider._count?.courier_credentials || 0} credentials</Badge>
-                  <Badge tone="blue">{provider.authType}</Badge>
+                <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                  <Badge tone={envCredentials.length ? "green" : "amber"} dot>
+                    {envCredentials.length
+                      ? `${envLabel} credentials saved`
+                      : `No ${envLabel.toLowerCase()} credentials`}
+                  </Badge>
+                  <Badge tone="blue">{AUTH_LABELS[provider.authType] ?? provider.authType}</Badge>
+                  <Badge tone="slate">Priority {provider.priority ?? 0}</Badge>
+                </div>
+
+                <div className="mt-2 space-y-0.5 border-t border-slate-100 pt-2 text-[10px] text-slate-500">
+                  <p className="truncate">
+                    Production URL: <span className="font-mono">{provider.productionBaseUrl || "not set"}</span>
+                  </p>
+                  <p className="truncate">
+                    Sandbox URL: <span className="font-mono">{provider.sandboxBaseUrl || "not set"}</span>
+                  </p>
                 </div>
 
                 <div className="mt-3 border-t border-slate-100 pt-3">
-                  <Link href="/admin-dashboard/courier/credentials" className="block">
+                  <Link href={`/admin-dashboard/courier/credentials?env=${environment}`} className="block">
                     <Button size="sm" variant="secondary" className="w-full">Configure</Button>
                   </Link>
                 </div>
               </Card>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
+
+      <RateLimitsPanel />
     </div>
   );
 }
 
-// ==================== PATHAO MANAGEMENT TAB ====================
-function PathaoManagement() {
-  const { data: providersData } = useGetCourierProvidersQuery({
-    includeCredentials: true,
-  });
-  const providers = providersData?.data || [];
-  const pathaoProvider = providers.find(
-    (p) => p.name.toLowerCase() === "pathao"
-  );
+// ==================== ACTIVE ENVIRONMENT ====================
 
-  const [selectedCity, setSelectedCity] = useState<string>("");
-  const [selectedZone, setSelectedZone] = useState<string>("");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [showLocationDialog, setShowLocationDialog] = useState(false);
-  const [selectedAreaForMapping, setSelectedAreaForMapping] =
-    useState<PathaoArea | null>(null);
+const ACTIVE_REASON_TEXT: Record<string, string> = {
+  FORCED_BY_SERVER: "Locked to Sandbox by the server flag COURIER_BOOKING_ENV=sandbox",
+  SETTING: "Set by an admin and stored in the database",
+  DEFAULT: "No stored setting — the safe default is Sandbox",
+};
 
-  const getCourierEnvironment = (): Environment =>
-    process.env.NEXT_PUBLIC_ENVIRONMENT === "PRODUCTION" ? "PRODUCTION" : "SANDBOX";
+function ActiveEnvironmentCard() {
+  const { data, isLoading } = useGetCourierActiveEnvironmentQuery();
+  const [switchEnvironment, { isLoading: switching }] = useSwitchCourierActiveEnvironmentMutation();
+  const [productionOpen, setProductionOpen] = useState(false);
+  const [phrase, setPhrase] = useState("");
 
-  const { data: citiesData, isLoading: citiesLoading } =
-    usePathaoGetCitiesQuery(
-      {
-        courierProviderId: pathaoProvider?.id || "",
-        environment: getCourierEnvironment(),
-      },
-      { skip: !pathaoProvider }
-    );
+  const view = data?.data;
+  const live = view?.environment;
+  const liveProduction = live === "PRODUCTION";
+  const readiness = view?.readiness;
+  const audits = view?.audits ?? [];
+  const forced = view?.forcedByServer === true;
+  const label = (env: "SANDBOX" | "PRODUCTION") => (env === "PRODUCTION" ? "Production" : "Sandbox");
 
-  const [getZones, { data: zonesData, isFetching: zonesLoading }] =
-    useLazyPathaoGetZonesQuery();
-  const [getAreas, { data: areasData, isFetching: areasLoading }] =
-    useLazyPathaoGetAreasQuery();
-
-  const cities = citiesData?.data?.data?.data || [];
-  const zones = zonesData?.data?.data?.data || [];
-  const areas = areasData?.data?.data?.data || [];
-
-  const filteredAreas = areas.filter((area: PathaoArea) =>
-    area.area_name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-
-  useEffect(() => {
-    if (selectedCity && pathaoProvider) {
-      getZones({
-        courierProviderId: pathaoProvider.id,
-        cityId: parseInt(selectedCity),
-        environment: getCourierEnvironment(),
-      });
-    }
-  }, [selectedCity, pathaoProvider, getZones]);
-
-  useEffect(() => {
-    if (selectedZone && pathaoProvider) {
-      getAreas({
-        courierProviderId: pathaoProvider.id,
-        zoneId: parseInt(selectedZone),
-        environment: getCourierEnvironment(),
-      });
-    }
-  }, [selectedZone, pathaoProvider, getAreas]);
-
-  const handleMapArea = (area: PathaoArea) => {
-    setSelectedAreaForMapping({
-      ...area,
-      city_id: parseInt(selectedCity),
-      zone_id: parseInt(selectedZone),
-    });
-    setShowLocationDialog(true);
-  };
-
-  const handleMappingComplete = () => {
-    if (selectedZone && pathaoProvider) {
-      getAreas({
-        courierProviderId: pathaoProvider.id,
-        zoneId: parseInt(selectedZone),
-        environment: getCourierEnvironment(),
-      });
-    }
-    setShowLocationDialog(false);
-    setSelectedAreaForMapping(null);
-  };
-
-  if (!pathaoProvider) {
-    return (
-      <EmptyState
-        icon={<Building2 />}
-        title="Pathao not configured"
-        body="You need to add Pathao as a courier provider first."
-        action={
-          <Link href="/admin-dashboard/courier/credentials">
-            <Button size="sm"><Plus className="h-3.5 w-3.5" /> Add Pathao Provider</Button>
-          </Link>
-        }
-      />
-    );
-  }
-
-  return (
-    <div className="space-y-4">
-      <Notice tone="violet">
-        <span className="flex items-start gap-2">
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          <span>
-            <b>Pathao Area Explorer.</b> Browse Pathao&apos;s serviceable areas and map them to
-            your platform locations for automatic courier routing.
-          </span>
-        </span>
-      </Notice>
-
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card title="Filters" subtitle="Navigate through cities, zones, and areas">
-          <div className="space-y-4">
-            <Field label="City">
-              <select
-                className={inputCls}
-                value={selectedCity}
-                onChange={(e) => {
-                  setSelectedCity(e.target.value);
-                  setSelectedZone("");
-                }}
-              >
-                <option value="">
-                  {citiesLoading ? "Loading cities..." : "Select a city..."}
-                </option>
-                {cities.map((city: PathaoCity) => (
-                  <option key={city.city_id} value={city.city_id.toString()}>
-                    {city.city_name}
-                  </option>
-                ))}
-              </select>
-            </Field>
-
-            {selectedCity && (
-              <Field label="Zone">
-                <select
-                  className={inputCls}
-                  value={selectedZone}
-                  onChange={(e) => setSelectedZone(e.target.value)}
-                  disabled={zonesLoading || zones.length === 0}
-                >
-                  <option value="">
-                    {zonesLoading ? "Loading zones..." : "Select a zone..."}
-                  </option>
-                  {zones.map((zone: PathaoZone) => (
-                    <option key={zone.zone_id} value={zone.zone_id.toString()}>
-                      {zone.zone_name}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-            )}
-
-            {selectedZone && areas.length > 0 && (
-              <div className="space-y-1.5 border-t border-slate-100 pt-3 text-[12px]">
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Total Areas</span>
-                  <span className="font-semibold tabular-nums text-slate-800">{areas.length}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Home Delivery</span>
-                  <span className="font-semibold tabular-nums text-slate-800">
-                    {areas.filter((a: PathaoArea) => a.home_delivery_available).length}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Pickup Available</span>
-                  <span className="font-semibold tabular-nums text-slate-800">
-                    {areas.filter((a: PathaoArea) => a.pickup_available).length}
-                  </span>
-                </div>
-              </div>
-            )}
-          </div>
-        </Card>
-
-        <Card
-          className="lg:col-span-2"
-          title="Available Areas"
-          subtitle={selectedZone ? `${filteredAreas.length} areas found` : "Select a zone to view areas"}
-          action={
-            selectedZone && areas.length > 0 ? (
-              <SearchBox
-                value={searchQuery}
-                onChange={setSearchQuery}
-                placeholder="Search areas..."
-                className="w-full sm:w-56"
-              />
-            ) : undefined
-          }
-        >
-          {!selectedZone ? (
-            <EmptyState
-              icon={<MapPin />}
-              title="No zone selected"
-              body="Select a city and zone to view available areas."
-            />
-          ) : areasLoading ? (
-            <Skeleton rows={6} />
-          ) : filteredAreas.length === 0 ? (
-            <EmptyState
-              icon={<MapPin />}
-              title={searchQuery ? "No areas match your search" : "No areas found in this zone"}
-              body={searchQuery ? `Nothing matches "${searchQuery}".` : "Try a different zone."}
-            />
-          ) : (
-            <div className="overflow-x-auto">
-              <table className={tableCls}>
-                <thead>
-                  <tr>
-                    <th className={thCls}>Area Name</th>
-                    <th className={`${thCls} text-center`}>Home Delivery</th>
-                    <th className={`${thCls} text-center`}>Pickup</th>
-                    <th className={`${thCls} text-right`}>Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredAreas.map((area: PathaoArea) => (
-                    <tr key={area.area_id} className="transition-colors hover:bg-indigo-50/40">
-                      <td className={`${tdCls} font-medium`}>{area.area_name}</td>
-                      <td className={`${tdCls} text-center`}>
-                        {area.home_delivery_available
-                          ? <Check className="mx-auto h-4 w-4 text-emerald-600" />
-                          : <X className="mx-auto h-4 w-4 text-slate-300" />}
-                      </td>
-                      <td className={`${tdCls} text-center`}>
-                        {area.pickup_available
-                          ? <Check className="mx-auto h-4 w-4 text-emerald-600" />
-                          : <X className="mx-auto h-4 w-4 text-slate-300" />}
-                      </td>
-                      <td className={tdCls}>
-                        <div className="flex justify-end">
-                          <Button size="sm" variant="secondary" onClick={() => handleMapArea(area)}>
-                            Map <ChevronRight className="h-3.5 w-3.5" />
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </Card>
-      </div>
-
-      {selectedAreaForMapping && pathaoProvider && (
-        <LocationSelectorDialog
-          open={showLocationDialog}
-          onClose={() => {
-            setShowLocationDialog(false);
-            setSelectedAreaForMapping(null);
-          }}
-          courierProviderId={pathaoProvider.id}
-          courierProviderName={
-            pathaoProvider.displayName || pathaoProvider.name
-          }
-          courierArea={{
-            courierAreaId: selectedAreaForMapping.area_id.toString(),
-            courierAreaName: selectedAreaForMapping.area_name,
-            courierCityId: selectedCity,
-            courierCityName: cities.find(
-              (c: PathaoCity) => c.city_id.toString() === selectedCity
-            )?.city_name,
-            courierZoneId: selectedZone,
-            courierZoneName: zones.find(
-              (z: PathaoZone) => z.zone_id.toString() === selectedZone
-            )?.zone_name,
-            homeDeliveryAvailable:
-              selectedAreaForMapping.home_delivery_available,
-            pickupAvailable: selectedAreaForMapping.pickup_available,
-          }}
-          onMapComplete={handleMappingComplete}
-        />
-      )}
-    </div>
-  );
-}
-
-// ==================== REDX MANAGEMENT TAB ====================
-function RedXManagement() {
-  const { data: providersData } = useGetCourierProvidersQuery({
-    includeCredentials: true,
-  });
-  const providers = providersData?.data || [];
-  const redxProvider = providers.find((p) => p.name.toLowerCase() === "redx");
-
-  const [postCode, setPostCode] = useState("");
-  const [districtName, setDistrictName] = useState("");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [hasSearched, setHasSearched] = useState(false);
-  const [showLocationDialog, setShowLocationDialog] = useState(false);
-  const [selectedAreaForMapping, setSelectedAreaForMapping] =
-    useState<RedXArea | null>(null);
-
-  const getCourierEnvironment = (): Environment =>
-    process.env.NEXT_PUBLIC_ENVIRONMENT === "PRODUCTION" ? "PRODUCTION" : "SANDBOX";
-
-  const {
-    data: areasData,
-    isFetching,
-    error,
-    refetch,
-  } = useRedxGetAreasQuery(
-    {
-      courierProviderId: redxProvider?.id || "",
-      environment: getCourierEnvironment(),
-      post_code: postCode ? parseInt(postCode) : undefined,
-      district_name: districtName || undefined,
-    },
-    { skip: !redxProvider || !hasSearched }
-  );
-
-  const areas = areasData?.data?.areas || [];
-  const totalAvailable = areasData?.data?.totalAvailable || 0;
-  const availableSample = areasData?.data?.availableSample || [];
-  const hasMessage = areasData?.data?.message;
-
-  const hasActiveCredentials = redxProvider?.courier_credentials?.some(
-    (cred: any) => cred.isActive && cred.environment === getCourierEnvironment()
-  );
-
-  const isAuthenticated = hasSearched && !error;
-  const authenticationFailed = hasSearched && (error as any)?.status === 401;
-
-  const filteredAreas = areas.filter((area: RedXArea) =>
-    area.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-
-  const handleSearch = () => {
-    setHasSearched(true);
-    refetch();
-  };
-
-  const handleTestConnection = async () => {
-    setPostCode("");
-    setDistrictName("");
-    setHasSearched(true);
-    const result = await refetch();
-
-    if (result.error) {
-      const errorStatus = (result.error as any)?.status;
-      if (errorStatus === 401) {
-        toast.error("Authentication Failed", {
-          description: "RedX bearer token is invalid or expired. Please update your credentials.",
-        });
-      } else {
-        toast.error("Connection test failed", {
-          description: "Please check your RedX credentials and try again.",
-        });
-      }
-    } else {
-      const totalAreas = result.data?.data?.totalAvailable || 0;
-      toast.success("RedX connection successful!", {
-        description: `Connected to ${getCourierEnvironment()} environment. Found ${totalAreas} area${totalAreas !== 1 ? "s" : ""}.`,
-      });
-    }
-  };
-
-  const handleMapArea = (area: RedXArea) => {
-    setSelectedAreaForMapping(area);
-    setShowLocationDialog(true);
-  };
-
-  const handleMappingComplete = () => {
-    toast.success("Area mapped successfully");
-    setShowLocationDialog(false);
-    setSelectedAreaForMapping(null);
-    refetch();
-  };
-
-  if (!redxProvider) {
-    return (
-      <EmptyState
-        icon={<Building2 />}
-        title="RedX not configured"
-        body="You need to add RedX as a courier provider first."
-        action={
-          <Link href="/admin-dashboard/courier/credentials">
-            <Button size="sm"><Plus className="h-3.5 w-3.5" /> Add RedX Provider</Button>
-          </Link>
-        }
-      />
-    );
-  }
-
-  return (
-    <div className="space-y-4">
-      {hasSearched && (
-        <Notice tone={isAuthenticated && !authenticationFailed ? "green" : "red"}>
-          <span className="flex items-start gap-2">
-            {isAuthenticated && !authenticationFailed
-              ? <Check className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              : <X className="mt-0.5 h-3.5 w-3.5 shrink-0" />}
-            <span>
-              {isAuthenticated && !authenticationFailed ? (
-                <>
-                  <b>RedX Connected</b> ({getCourierEnvironment()}). Your RedX API credentials are
-                  active and working. Found {totalAvailable} serviceable area{totalAvailable !== 1 ? "s" : ""}.
-                </>
-              ) : (
-                <>
-                  <b>RedX Authentication Failed.</b>{" "}
-                  {authenticationFailed
-                    ? "Bearer token is invalid or expired. Please update your RedX credentials."
-                    : "Connection failed. Please check your bearer token and try again."}{" "}
-                  <Link href="/admin-dashboard/courier/credentials" className="font-semibold underline">
-                    Update Credentials
-                  </Link>
-                </>
-              )}
-            </span>
-          </span>
-        </Notice>
-      )}
-
-      <Notice tone="violet">
-        <span className="flex items-start gap-2">
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          <span>
-            <b>RedX Area Explorer</b> ({getCourierEnvironment()} mode). Search and browse
-            RedX&apos;s serviceable areas by post code or district name.
-            {getCourierEnvironment() === "SANDBOX" && (
-              <span className="mt-1 block">
-                Tip: Sandbox has limited test data. Try post code{" "}
-                <code className="rounded bg-white/70 px-1 py-0.5 text-[10px]">1212</code> or district{" "}
-                <code className="rounded bg-white/70 px-1 py-0.5 text-[10px]">Test District</code>.
-              </span>
-            )}
-          </span>
-        </span>
-      </Notice>
-
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card
-          title="Search Filters"
-          subtitle="Filter areas by post code or district"
-          action={
-            hasActiveCredentials && isAuthenticated && !authenticationFailed ? (
-              <Badge tone="green" dot>Connected</Badge>
-            ) : hasSearched && authenticationFailed ? (
-              <Badge tone="red" dot>Auth Failed</Badge>
-            ) : (
-              <Badge tone="slate" dot>Not Tested</Badge>
-            )
-          }
-        >
-          <div className="space-y-4">
-            <Field label="Post Code" hint={getCourierEnvironment() === "SANDBOX" ? "Sandbox test post code: 1212" : undefined}>
-              <input
-                className={inputCls}
-                type="number"
-                placeholder="e.g., 1212"
-                value={postCode}
-                onChange={(e) => setPostCode(e.target.value)}
-              />
-            </Field>
-
-            <Field label="District Name">
-              <input
-                className={inputCls}
-                placeholder="e.g., Test District"
-                value={districtName}
-                onChange={(e) => setDistrictName(e.target.value)}
-              />
-            </Field>
-
-            <div className="space-y-2">
-              <Button
-                className="w-full"
-                onClick={handleSearch}
-                disabled={isFetching || (!postCode && !districtName)}
-                loading={isFetching}
-              >
-                <Search className="h-3.5 w-3.5" /> Search Areas
-              </Button>
-              <Button variant="secondary" className="w-full" onClick={handleTestConnection} disabled={isFetching}>
-                <Activity className="h-3.5 w-3.5" /> Test Connection
-              </Button>
-              {hasSearched && (
-                <Button
-                  variant="ghost"
-                  className="w-full"
-                  onClick={() => {
-                    setPostCode("");
-                    setDistrictName("");
-                    setHasSearched(false);
-                    setSearchQuery("");
-                  }}
-                >
-                  <X className="h-3.5 w-3.5" /> Clear All
-                </Button>
-              )}
-            </div>
-
-            {hasSearched && areas.length > 0 && (
-              <div className="space-y-1.5 border-t border-slate-100 pt-3 text-[12px]">
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Found Areas</span>
-                  <span className="font-semibold tabular-nums text-slate-800">{areas.length}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Total Available</span>
-                  <span className="font-semibold tabular-nums text-slate-800">{totalAvailable}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Unique Districts</span>
-                  <span className="font-semibold tabular-nums text-slate-800">
-                    {new Set(areas.map((a: RedXArea) => a.district_name)).size}
-                  </span>
-                </div>
-              </div>
-            )}
-          </div>
-        </Card>
-
-        <Card
-          className="lg:col-span-2"
-          title="Search Results"
-          subtitle={
-            hasSearched
-              ? areasData?.data?.filtered
-                ? `${areas.length} of ${totalAvailable} areas match your filters`
-                : `${filteredAreas.length} areas found`
-              : "Use filters to search for areas"
-          }
-          action={
-            hasSearched && areas.length > 0 ? (
-              <SearchBox
-                value={searchQuery}
-                onChange={setSearchQuery}
-                placeholder="Filter results..."
-                className="w-full sm:w-56"
-              />
-            ) : undefined
-          }
-        >
-          {!hasSearched ? (
-            <EmptyState
-              icon={<Search />}
-              title="Search RedX areas"
-              body='Enter a post code or district name and click "Search Areas", or use "Test Connection" to verify your credentials.'
-            />
-          ) : isFetching ? (
-            <Skeleton rows={6} />
-          ) : hasMessage && filteredAreas.length === 0 ? (
-            <div className="space-y-4">
-              <Notice tone="amber">{areasData?.data?.message}</Notice>
-
-              {availableSample && availableSample.length > 0 && (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <p className="text-[12px] font-medium text-slate-700">
-                      Available areas in {getCourierEnvironment()}:
-                    </p>
-                    <Badge tone="slate">{totalAvailable} total</Badge>
-                  </div>
-                  <div className="overflow-x-auto">
-                    <table className={tableCls}>
-                      <thead>
-                        <tr>
-                          <th className={thCls}>Area Name</th>
-                          <th className={thCls}>Post Code</th>
-                          <th className={thCls}>District</th>
-                          <th className={`${thCls} text-right`}>Action</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {availableSample.map((area: any) => (
-                          <tr key={area.id} className="transition-colors hover:bg-indigo-50/40">
-                            <td className={`${tdCls} font-medium`}>{area.name}</td>
-                            <td className={tdCls}>
-                              <Badge tone="blue">{area.post_code}</Badge>
-                            </td>
-                            <td className={tdCls}>{area.district_name}</td>
-                            <td className={tdCls}>
-                              <div className="flex justify-end">
-                                <Button
-                                  size="sm"
-                                  variant="secondary"
-                                  onClick={() => {
-                                    setPostCode(area.post_code.toString());
-                                    setDistrictName("");
-                                    setTimeout(() => handleSearch(), 100);
-                                  }}
-                                >
-                                  Try this
-                                </Button>
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                  <div className="flex justify-center">
-                    <Button
-                      variant="secondary"
-                      onClick={() => {
-                        setPostCode("");
-                        setDistrictName("");
-                        handleSearch();
-                      }}
-                    >
-                      <MapPin className="h-3.5 w-3.5" /> View All Areas
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </div>
-          ) : filteredAreas.length === 0 ? (
-            <EmptyState
-              icon={<MapPin />}
-              title={searchQuery ? "No areas match your filter" : "No areas found"}
-              body={searchQuery ? `Nothing matches "${searchQuery}".` : "Try different filters."}
-            />
-          ) : (
-            <div className="overflow-x-auto">
-              <table className={tableCls}>
-                <thead>
-                  <tr>
-                    <th className={thCls}>Area Name</th>
-                    <th className={thCls}>Post Code</th>
-                    <th className={thCls}>District</th>
-                    <th className={thCls}>Division</th>
-                    <th className={`${thCls} text-right`}>Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredAreas.map((area: RedXArea) => (
-                    <tr key={area.id} className="transition-colors hover:bg-indigo-50/40">
-                      <td className={`${tdCls} font-medium`}>{area.name}</td>
-                      <td className={tdCls}><Badge tone="blue">{area.post_code}</Badge></td>
-                      <td className={tdCls}>{area.district_name || "N/A"}</td>
-                      <td className={tdCls}>{area.division_name}</td>
-                      <td className={tdCls}>
-                        <div className="flex justify-end">
-                          <Button size="sm" variant="secondary" onClick={() => handleMapArea(area)}>
-                            Map <ChevronRight className="h-3.5 w-3.5" />
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </Card>
-      </div>
-
-      {selectedAreaForMapping && redxProvider && (
-        <LocationSelectorDialog
-          open={showLocationDialog}
-          onClose={() => {
-            setShowLocationDialog(false);
-            setSelectedAreaForMapping(null);
-          }}
-          courierProviderId={redxProvider.id}
-          courierProviderName={redxProvider.displayName || redxProvider.name}
-          courierArea={{
-            courierAreaId: selectedAreaForMapping.id.toString(),
-            courierAreaName: selectedAreaForMapping.name,
-            courierCityName: selectedAreaForMapping.district_name,
-            homeDeliveryAvailable: true,
-            pickupAvailable: true,
-          }}
-          onMapComplete={handleMappingComplete}
-        />
-      )}
-    </div>
-  );
-}
-
-// ==================== SERVICEABLE AREAS TAB ====================
-function ServiceableAreasManagement() {
-  const { data: providersData } = useGetCourierProvidersQuery();
-  const providers = providersData?.data || [];
-
-  const [selectedCourier, setSelectedCourier] = useState<string>("");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
-
-  const [deleteArea, { isLoading: isDeleting }] = useDeleteServiceableAreaMutation();
-
-  const { data: areasData, isLoading: areasLoading, refetch } =
-    useGetServiceableAreasQuery(
-      selectedCourier ? { courierProviderId: selectedCourier } : undefined
-    );
-  const areas = areasData?.data || [];
-
-  const filteredAreas = areas.filter(
-    (area: ServiceableArea) =>
-      area.courierAreaName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      area.courierCityName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      area.locations?.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-
-  const handleConfirmDelete = async () => {
-    if (!deleteTarget) return;
+  const runSwitch = async (environment: "SANDBOX" | "PRODUCTION", confirmPhrase?: string) => {
     try {
-      await deleteArea({ areaId: deleteTarget.id }).unwrap();
-      toast.success("Area deleted successfully");
-      setDeleteTarget(null);
-      refetch();
+      const result = await switchEnvironment({
+        environment,
+        ...(confirmPhrase ? { confirmPhrase } : {}),
+      }).unwrap();
+      if (result?.data?.changed) {
+        toast.success(`The live system now uses ${label(environment)}`);
+      } else {
+        toast.message(`The live system already uses ${label(environment)}`);
+      }
+      setProductionOpen(false);
+      setPhrase("");
     } catch (error: any) {
-      toast.error("Failed to delete area", {
+      toast.error("Could not change the live environment", {
         description: error?.data?.message || "Please try again",
       });
     }
   };
 
-  const activeAreas = areas.filter((a: ServiceableArea) => a.isActive).length;
-  const homeDeliveryAreas = areas.filter(
-    (a: ServiceableArea) => a.homeDeliveryAvailable
-  ).length;
-  const pickupAreas = areas.filter(
-    (a: ServiceableArea) => a.pickupAvailable
-  ).length;
+  const checklist = readiness?.items ?? [];
 
   return (
-    <div className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Card className="p-3.5">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.09em] text-slate-500">Mapped Areas</p>
-          <p className="mt-1 text-[22px] font-semibold tracking-tight text-slate-900 tabular-nums">{areasLoading ? "—" : areas.length}</p>
-          <p className="mt-1 text-[11px] text-slate-500">{activeAreas} active</p>
-        </Card>
-        <Card className="p-3.5">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.09em] text-slate-500">Home Delivery</p>
-          <p className="mt-1 text-[22px] font-semibold tracking-tight text-slate-900 tabular-nums">{areasLoading ? "—" : homeDeliveryAreas}</p>
-          <p className="mt-1 text-[11px] text-slate-500">
-            {!areasLoading && areas.length > 0 ? ((homeDeliveryAreas / areas.length) * 100).toFixed(0) : 0}% coverage
-          </p>
-        </Card>
-        <Card className="p-3.5">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.09em] text-slate-500">Pickup Available</p>
-          <p className="mt-1 text-[22px] font-semibold tracking-tight text-slate-900 tabular-nums">{areasLoading ? "—" : pickupAreas}</p>
-          <p className="mt-1 text-[11px] text-slate-500">
-            {!areasLoading && areas.length > 0 ? ((pickupAreas / areas.length) * 100).toFixed(0) : 0}% coverage
-          </p>
-        </Card>
-      </div>
-
+    <>
       <Card
-        title="Serviceable Areas Management"
-        subtitle="Map courier serviceable areas to platform locations"
+        title="Active environment"
+        subtitle="The one environment that drives checkout quotes, stored rates, warehouse pickup lookup, booking and tracking. The Viewing switch above never changes it."
+        action={
+          live && (
+            <Badge tone={liveProduction ? "red" : "green"} dot>
+              Live: {label(live)}
+            </Badge>
+          )
+        }
       >
-        <div className="space-y-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-            <Field label="Courier Provider">
-              <select
-                className={cx(inputCls, "sm:w-64")}
-                value={selectedCourier}
-                onChange={(e) => setSelectedCourier(e.target.value)}
-              >
-                <option value="">Select courier...</option>
-                {providers.map((provider) => (
-                  <option key={provider.id} value={provider.id}>
-                    {provider.displayName || provider.name}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <p className="text-xs text-slate-500 sm:pb-2.5">
-              New mappings are added from the Pathao and RedX tabs above.
+        {isLoading ? (
+          <Skeleton rows={4} />
+        ) : !view ? (
+          <p className="text-[12px] text-slate-500">
+            The server did not report an active environment. Nothing is assumed — treat the live
+            environment as unknown until the server answers.
+          </p>
+        ) : (
+          <div className="space-y-4">
+            <Notice tone={liveProduction ? "red" : "amber"}>
+              <span className="flex items-start gap-2">
+                {liveProduction ? (
+                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+                ) : (
+                  <Info className="mt-0.5 h-4 w-4 shrink-0" />
+                )}
+                <span>
+                  {liveProduction ? (
+                    <>
+                      <b>Customers are served by PRODUCTION.</b> Checkout delivery quotes and
+                      bookings reach the real courier accounts, and a live shipment is created.
+                    </>
+                  ) : (
+                    <>
+                      <b>Customers are served by SANDBOX.</b> Checkout delivery quotes use Sandbox
+                      rates and bookings go to Sandbox courier accounts — no live shipment is
+                      created.
+                    </>
+                  )}
+                </span>
+              </span>
+            </Notice>
+
+            <p className="text-[12px] leading-5 text-slate-600">
+              <span className="font-medium text-slate-800">Why: </span>
+              {ACTIVE_REASON_TEXT[view.reason] ?? view.reason}
+              {view.storedValue ? (
+                <>
+                  {" · stored value "}
+                  <code className="rounded bg-slate-100 px-1 py-0.5 text-[11px] text-slate-700">
+                    {view.storedValue}
+                  </code>
+                </>
+              ) : null}
             </p>
-          </div>
 
-          {areas.length > 0 && (
-            <SearchBox
-              value={searchQuery}
-              onChange={setSearchQuery}
-              placeholder="Search areas, cities, or locations..."
-              className="w-full sm:w-80"
-            />
-          )}
+            {forced && (
+              <p className="text-[12px] leading-5 text-amber-700">
+                The server flag <code>COURIER_BOOKING_ENV=sandbox</code> is set. Remove it and
+                restart the backend before Production can be switched on.
+              </p>
+            )}
 
-          {!selectedCourier ? (
-            <EmptyState
-              icon={<Building2 />}
-              title="No courier selected"
-              body="Select a courier provider to view and manage areas."
-            />
-          ) : areasLoading ? (
-            <Skeleton rows={6} />
-          ) : filteredAreas.length === 0 ? (
-            <EmptyState
-              icon={<MapPin />}
-              title={searchQuery ? "No areas match your search" : "No areas mapped"}
-              body={
-                searchQuery
-                  ? `Nothing matches "${searchQuery}".`
-                  : "Start by mapping areas using the Pathao or RedX tabs."
-              }
-            />
-          ) : (
-            <div className="overflow-x-auto">
-              <table className={tableCls}>
-                <thead>
-                  <tr>
-                    <th className={thCls}>Platform Location</th>
-                    <th className={thCls}>Courier Area</th>
-                    <th className={`${thCls} text-center`}>Home Delivery</th>
-                    <th className={`${thCls} text-center`}>Pickup</th>
-                    <th className={`${thCls} text-center`}>Status</th>
-                    <th className={`${thCls} text-right`}>Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredAreas.map((area: ServiceableArea) => (
-                    <tr key={area.id} className="transition-colors hover:bg-indigo-50/40">
-                      <td className={tdCls}>
-                        <div className="font-medium text-slate-800">{area.locations?.name || "N/A"}</div>
-                        <div className="text-[11px] text-slate-400">ID: {area.locationId}</div>
-                      </td>
-                      <td className={tdCls}>
-                        <div className="font-medium text-slate-800">{area.courierAreaName}</div>
-                        {area.courierCityName && (
-                          <div className="text-[11px] text-slate-400">{area.courierCityName}</div>
-                        )}
-                      </td>
-                      <td className={`${tdCls} text-center`}>
-                        {area.homeDeliveryAvailable
-                          ? <Check className="mx-auto h-4 w-4 text-emerald-600" />
-                          : <X className="mx-auto h-4 w-4 text-slate-300" />}
-                      </td>
-                      <td className={`${tdCls} text-center`}>
-                        {area.pickupAvailable
-                          ? <Check className="mx-auto h-4 w-4 text-emerald-600" />
-                          : <X className="mx-auto h-4 w-4 text-slate-300" />}
-                      </td>
-                      <td className={`${tdCls} text-center`}>
-                        <Badge tone={area.isActive ? "green" : "slate"} dot>
-                          {area.isActive ? "Active" : "Inactive"}
-                        </Badge>
-                      </td>
-                      <td className={tdCls}>
-                        <div className="flex justify-end">
-                          <Button
-                            size="sm"
-                            variant="danger"
-                            title="Delete area"
-                            onClick={() => setDeleteTarget({ id: area.id, name: area.courierAreaName })}
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={switching || live === "SANDBOX"}
+                onClick={() => runSwitch("SANDBOX")}
+              >
+                Use Sandbox
+              </Button>
+              <Button
+                size="sm"
+                variant="danger"
+                disabled={switching || live === "PRODUCTION" || forced}
+                title={
+                  forced
+                    ? "server flag COURIER_BOOKING_ENV=sandbox is set; remove it and restart first"
+                    : "Requires the exact phrase and a passing readiness checklist"
+                }
+                onClick={() => {
+                  setPhrase("");
+                  setProductionOpen(true);
+                }}
+              >
+                Use Production…
+              </Button>
+              <span className="text-[11px] text-slate-500">
+                Switching to Production needs the exact phrase and a passing checklist. Every
+                switch is written to the audit log.
+              </span>
             </div>
-          )}
-        </div>
+
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                Production readiness
+              </p>
+              <ul className="mt-1.5 space-y-1.5">
+                {checklist.map((item) => (
+                  <li key={item.key} className="flex items-start gap-2 text-[12px] leading-5">
+                    {item.ok ? (
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#12805A]" />
+                    ) : (
+                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                    )}
+                    <span>
+                      <span className={cx("font-medium", item.ok ? "text-slate-700" : "text-amber-800")}>
+                        {item.label}
+                      </span>
+                      <span className="text-slate-500"> — {item.detail}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {readiness && !readiness.allowed && (
+                <p className="mt-2 text-[11px] text-amber-700">
+                  Production cannot be switched on until every check passes.
+                </p>
+              )}
+            </div>
+
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                Recent changes
+              </p>
+              {audits.length === 0 ? (
+                <p className="mt-1 text-[12px] text-slate-500">
+                  No environment changes recorded yet.
+                </p>
+              ) : (
+                <ul className="mt-1.5 divide-y divide-slate-100 overflow-hidden rounded border border-slate-200">
+                  {audits.map((audit) => (
+                    <li
+                      key={audit.id}
+                      className="flex flex-wrap items-center justify-between gap-1 px-2.5 py-1.5 text-[11px]"
+                    >
+                      <span className="flex items-center gap-1.5 text-slate-700">
+                        <span className="font-medium">{audit.oldData?.environment ?? "—"}</span>
+                        <ArrowRight className="h-3 w-3 text-slate-400" />
+                        <span className="font-medium">{audit.newData?.environment ?? "—"}</span>
+                      </span>
+                      <span className="text-slate-500">
+                        {audit.userId ? `${audit.userId} · ` : ""}
+                        {new Date(audit.createdAt).toLocaleString()}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        )}
       </Card>
 
       <Modal
-        open={Boolean(deleteTarget)}
-        title="Delete serviceable area?"
-        onClose={() => setDeleteTarget(null)}
+        open={productionOpen}
+        title="Switch the live system to PRODUCTION?"
+        onClose={() => {
+          setProductionOpen(false);
+          setPhrase("");
+        }}
         footer={
           <>
-            <Button variant="secondary" onClick={() => setDeleteTarget(null)}>Cancel</Button>
-            <Button variant="danger" loading={isDeleting} onClick={handleConfirmDelete}>Delete</Button>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setProductionOpen(false);
+                setPhrase("");
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="danger"
+              disabled={phrase !== "PRODUCTION" || !readiness?.allowed || switching}
+              loading={switching}
+              onClick={() => runSwitch("PRODUCTION", phrase)}
+            >
+              Switch to Production
+            </Button>
           </>
         }
       >
-        <p className="text-[13px] leading-5 text-slate-600">
-          This will permanently remove the mapping for <b className="text-slate-800">{deleteTarget?.name}</b>.
-          Courier routing for this location will stop until it is re-mapped.
-        </p>
+        <div className="space-y-3">
+          <Notice tone="red">
+            <span className="flex items-start gap-2">
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>
+                After the switch, customer checkout quotes, stored-rate lookups, warehouse pickup
+                lookup, booking and tracking all use PRODUCTION. Orders placed while Sandbox was
+                active are refused at booking until they are re-quoted.
+              </span>
+            </span>
+          </Notice>
+
+          {checklist.length > 0 && (
+            <ul className="space-y-1.5">
+              {checklist.map((item) => (
+                <li key={item.key} className="flex items-start gap-2 text-[12px] leading-5">
+                  {item.ok ? (
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#12805A]" />
+                  ) : (
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                  )}
+                  <span className={item.ok ? "text-slate-600" : "text-amber-800"}>
+                    <b>{item.label}</b> — {item.detail}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <Field label="Type PRODUCTION to confirm" hint="Exact value, upper case.">
+            <input
+              className={inputCls}
+              value={phrase}
+              onChange={(event) => setPhrase(event.target.value)}
+              placeholder="PRODUCTION"
+              autoComplete="off"
+            />
+          </Field>
+
+          {readiness && !readiness.allowed && (
+            <p className="text-[12px] leading-5 text-amber-700">
+              Fix the failing checks above first. The server refuses the switch otherwise.
+            </p>
+          )}
+        </div>
       </Modal>
-    </div>
+    </>
   );
 }
 
@@ -1509,7 +911,7 @@ function PricingRulesManagement() {
                 </thead>
                 <tbody>
                   {rules.map((rule) => (
-                    <tr key={rule.id} className="transition-colors hover:bg-indigo-50/40">
+                    <tr key={rule.id} className="transition-colors hover:bg-primary-tint/40">
                       <td className={`${tdCls} font-medium`}>
                         {rule.courier_providers?.displayName ||
                           rule.courier_providers?.name ||

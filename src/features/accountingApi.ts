@@ -429,6 +429,34 @@ export interface ApiResponse<T> {
   data?: T;
 }
 
+// Branding for printed accounting documents (GET /accounting/print-profile)
+export interface PrintParty {
+  name?: string | null;
+  legalName?: string | null;
+  logoUrl?: string | null;
+  address?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  taxId?: string | null;
+  registrationNo?: string | null;
+}
+
+export interface PrintPlatform {
+  name?: string | null;
+  logoUrl?: string | null;
+  address?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  dbidNumber?: string | null;
+  tradeLicense?: string | null;
+}
+
+export interface PrintProfile {
+  entityType: "VENDOR" | "ADMIN";
+  entity: PrintParty | null;
+  platform: PrintPlatform | null;
+}
+
 // ============================================
 // ACCOUNTING API
 // ============================================
@@ -819,6 +847,11 @@ export const accountingApi = createApi({
       providesTags: ["Ledger"],
     }),
 
+    getPrintProfile: builder.query<ApiResponse<PrintProfile>, void>({
+      query: () => "/accounting/print-profile",
+      providesTags: ["Statistics"],
+    }),
+
     getVendorPayableReport: builder.query<
       ApiResponse<VendorPayable[]>,
       { vendorId?: string }
@@ -1098,6 +1131,7 @@ export const {
   useLazyGetAccountLedgerQuery,
   useGetVendorPayableReportQuery,
   useLazyGetVendorPayableReportQuery,
+  useGetPrintProfileQuery,
 
   // Accounting Periods
   useCreateAccountingPeriodMutation,

@@ -88,7 +88,7 @@ function ExtraOption({ label, description, checked, disabled, onChange }: {
     <label className="flex items-start gap-3 rounded-lg border border-gray-200 p-3 hover:bg-gray-50 cursor-pointer">
       <input
         type="checkbox"
-        className="mt-1 h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+        className="mt-1 h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
@@ -125,7 +125,7 @@ export function PermissionCheckboxGroup({
         >
           <input
             type="checkbox"
-            className="mt-1 h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+            className="mt-1 h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
             checked={!!value[key]}
             disabled={disabled || !!disabledKeys?.includes(key)}
             onChange={(e) => onChange({ ...value, [key]: e.target.checked })}
@@ -213,7 +213,7 @@ export function PermissionCheckboxGroup({
           >
             <input
               type="checkbox"
-              className="mt-0.5 h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+              className="mt-0.5 h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
               checked={!!value[key]}
               disabled={disabled || !!disabledKeys?.includes(key)}
               onChange={(e) => onChange({ ...value, [key]: e.target.checked })}

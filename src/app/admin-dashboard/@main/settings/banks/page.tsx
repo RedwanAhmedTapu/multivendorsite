@@ -1,5 +1,6 @@
 // src/app/admin-dashboard/@main/settings/banks/page.tsx
 "use client";
+import { SettingsPageHeader } from "@/components/admin/settings-hub/SettingsPageHeader";
 import React, { useState, useCallback, useRef, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -72,11 +73,11 @@ function IconButton({
         background: isDisabled
           ? "#E2E8F0"
           : primary
-            ? "linear-gradient(135deg,#1D4ED8,#7C3AED)"
+            ? "linear-gradient(135deg,#1682D4,#7C3AED)"
             : danger
               ? "#FEF2F2"
               : "#fff",
-        color: isDisabled ? "#94A3B8" : primary ? "#fff" : danger ? "#DC2626" : "#334155",
+        color: isDisabled ? "#94A3B8" : primary ? "#fff" : danger ? "#DC5252" : "#334155",
         fontSize: 12.5,
         fontWeight: 700,
         cursor: isDisabled ? "not-allowed" : "pointer",
@@ -120,9 +121,9 @@ function RowIconButton({
         width: 26,
         height: 26,
         borderRadius: 6,
-        border: `1.5px solid ${danger ? "#FECACA" : "#DBEAFE"}`,
-        background: danger ? "#FEF2F2" : "#EFF6FF",
-        color: danger ? "#DC2626" : "#1D4ED8",
+        border: `1.5px solid ${danger ? "#FECACA" : "#D5EAFC"}`,
+        background: danger ? "#FEF2F2" : "#EAF5FF",
+        color: danger ? "#DC5252" : "#1682D4",
         display: "inline-flex",
         alignItems: "center",
         justifyContent: "center",
@@ -197,7 +198,7 @@ function TextField({
   return (
     <div style={{ flex }}>
       <label style={{ fontSize: 11, fontWeight: 700, color: "#64748B" }}>
-        {label} {required && <span style={{ color: "#DC2626" }}>*</span>}
+        {label} {required && <span style={{ color: "#DC5252" }}>*</span>}
       </label>
       <input
         value={value}
@@ -517,9 +518,9 @@ function UploadPanel({
             width: "100%",
             padding: "8px 12px",
             borderRadius: 8,
-            border: "1.5px solid #DBEAFE",
-            background: "#EFF6FF",
-            color: "#1D4ED8",
+            border: "1.5px solid #D5EAFC",
+            background: "#EAF5FF",
+            color: "#1682D4",
             fontSize: 12,
             fontWeight: 700,
             cursor: "pointer",
@@ -788,7 +789,7 @@ function AddBranchInlinePanel({
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
             <div style={{ flex: "1 1 220px" }}>
               <label style={{ fontSize: 11, fontWeight: 700, color: "#64748B" }}>
-                Bank <span style={{ color: "#DC2626" }}>*</span>
+                Bank <span style={{ color: "#DC5252" }}>*</span>
               </label>
               <select
                 value={bankId}
@@ -1037,7 +1038,7 @@ function BranchesTable({
                             flexShrink: 0,
                           }}
                         >
-                          <MapPin size={13} color="#1D4ED8" />
+                          <MapPin size={13} color="#1682D4" />
                         </div>
                         <span style={{ fontWeight: 700, color: "#0D1B2E" }}>
                           {branch.bankName || "—"}
@@ -1054,7 +1055,7 @@ function BranchesTable({
                           padding: "2px 8px",
                           borderRadius: 20,
                           background: branch.isActive ? "#F0F9F0" : "#FEF2F2",
-                          color: branch.isActive ? "#16A34A" : "#DC2626",
+                          color: branch.isActive ? "#16A34A" : "#DC5252",
                           border: `1px solid ${branch.isActive ? "#BBF7D0" : "#FECACA"}`,
                         }}
                       >
@@ -1235,6 +1236,7 @@ export default function BankListPage() {
         boxSizing: "border-box",
       }}
     >
+      <SettingsPageHeader title="Bank Settings" />
       <div style={{ width: "100%", margin: "0 auto" }}>
         {/* Header */}
         <div
@@ -1248,7 +1250,7 @@ export default function BankListPage() {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <Landmark size={18} color="#1D4ED8" />
+            <Landmark size={18} color="#1682D4" />
             <span style={{ fontSize: 16, fontWeight: 800, color: "#0D1B2E" }}>
               Bank &amp; Branch Master List
             </span>
@@ -1295,7 +1297,7 @@ export default function BankListPage() {
                 borderRadius: 8,
                 border: "none",
                 background: tab === t.key ? "#fff" : "transparent",
-                color: tab === t.key ? "#1D4ED8" : "#64748B",
+                color: tab === t.key ? "#1682D4" : "#64748B",
                 fontWeight: 700,
                 fontSize: 12.5,
                 cursor: "pointer",
@@ -1447,7 +1449,7 @@ export default function BankListPage() {
                                     flexShrink: 0,
                                     fontSize: 9.5,
                                     fontWeight: 800,
-                                    color: "#1D4ED8",
+                                    color: "#1682D4",
                                   }}
                                 >
                                   {badgeText}
@@ -1471,7 +1473,7 @@ export default function BankListPage() {
                                   padding: "2px 8px",
                                   borderRadius: 20,
                                   background: bank.isActive ? "#F0F9F0" : "#FEF2F2",
-                                  color: bank.isActive ? "#16A34A" : "#DC2626",
+                                  color: bank.isActive ? "#16A34A" : "#DC5252",
                                   border: `1px solid ${
                                     bank.isActive ? "#BBF7D0" : "#FECACA"
                                   }`,
@@ -1484,9 +1486,9 @@ export default function BankListPage() {
                               <button
                                 onClick={() => openBranchFormForBank(bank.id)}
                                 style={{
-                                  border: "1.5px solid #DBEAFE",
-                                  background: "#EFF6FF",
-                                  color: "#1D4ED8",
+                                  border: "1.5px solid #D5EAFC",
+                                  background: "#EAF5FF",
+                                  color: "#1682D4",
                                   borderRadius: 6,
                                   fontSize: 11,
                                   fontWeight: 700,

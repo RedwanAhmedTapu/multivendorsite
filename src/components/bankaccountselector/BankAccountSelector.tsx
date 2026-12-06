@@ -455,7 +455,7 @@ const BankAccountSelector: React.FC<BankAccountSelectorProps> = ({
     <div className={`bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden ${className}`}>
       <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-slate-100" style={{ backgroundColor: '#f2f3ff' }}>
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'linear-gradient(135deg,#2563eb,#7c3aed)' }}>
+          <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'linear-gradient(135deg,#2997E8,#7c3aed)' }}>
             <CardIcon />
           </div>
           <h3 className="text-sm font-black uppercase tracking-wider text-slate-700">{title}</h3>

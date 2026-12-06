@@ -37,14 +37,14 @@ export const DropZone = ({
     <div
       className={`h-32 border-2 border-dashed rounded-lg transition-all duration-200 ${
         isVisible
-          ? "border-sky-400 bg-sky-100 opacity-100 scale-105"
+          ? "border-primary bg-primary-tint/50 opacity-100 scale-105"
           : "border-transparent bg-transparent opacity-0"
       }`}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={(e) => { e.preventDefault(); onDrop(e); }}
     >
-      <div className="flex items-center justify-center h-full text-sky-500 text-xs font-medium">
+      <div className="flex items-center justify-center h-full text-primary text-xs font-medium">
         {isVisible && "Drop here to add module"}
       </div>
     </div>

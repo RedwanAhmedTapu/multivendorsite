@@ -91,12 +91,12 @@ const KYC_OPTIONS = [
 
 const GRADE_CARD: Record<Tone, { idle: string; active: string }> = {
   emerald: {
-    idle: "border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-teal-50 dark:border-emerald-900/60 dark:from-emerald-950/40 dark:via-slate-900 dark:to-teal-950/30",
-    active: "border-emerald-300 ring-2 ring-emerald-500/60 shadow-md shadow-emerald-500/20 dark:border-emerald-700",
+    idle: "border-[#A7E3C7]/80 bg-gradient-to-br from-[#E9F8F0] via-white to-primary-tint dark:border-[#12805A]/60 dark:from-emerald-950/40 dark:via-slate-900 dark:to-teal-950/30",
+    active: "border-[#A7E3C7] ring-2 ring-[#16A36A]/60 shadow-md shadow-[#16A36A]/20 dark:border-[#12805A]",
   },
   indigo: {
-    idle: "border-indigo-200/80 bg-gradient-to-br from-indigo-50 via-white to-violet-50 dark:border-indigo-900/60 dark:from-indigo-950/40 dark:via-slate-900 dark:to-violet-950/30",
-    active: "border-indigo-300 ring-2 ring-indigo-500/60 shadow-md shadow-indigo-500/20 dark:border-indigo-700",
+    idle: "border-border-strong/80 bg-gradient-to-br from-primary-tint via-white to-violet-50 dark:border-primary-hover/60 dark:from-indigo-950/40 dark:via-slate-900 dark:to-violet-950/30",
+    active: "border-border-strong ring-2 ring-primary/60 shadow-md shadow-primary/20 dark:border-primary-hover",
   },
   sky: {
     idle: "border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-cyan-50 dark:border-sky-900/60 dark:from-sky-950/40 dark:via-slate-900 dark:to-cyan-950/30",
@@ -120,8 +120,8 @@ const BUCKET_BARS = [
   "from-rose-400 to-rose-500",
   "from-amber-400 to-orange-500",
   "from-sky-400 to-cyan-500",
-  "from-indigo-400 to-violet-500",
-  "from-emerald-400 to-teal-500",
+  "from-[#4FA9EC] to-violet-500",
+  "from-[#4FC293] to-primary",
 ];
 
 export function Scoreboard({
@@ -235,7 +235,7 @@ export function Scoreboard({
             grade ? (
               <button
                 type="button"
-                className="rounded-md bg-white/70 px-2 py-1 text-[11px] font-semibold text-indigo-700 shadow-sm hover:bg-white dark:bg-indigo-500/20 dark:text-indigo-200"
+                className="rounded-md bg-white/70 px-2 py-1 text-[11px] font-semibold text-primary shadow-sm hover:bg-white dark:bg-primary/20 dark:text-[#C9DEF2]"
                 onClick={() => {
                   setGrade(null);
                   setPage(1);
@@ -395,7 +395,7 @@ export function Scoreboard({
           <div className="overflow-x-auto">
             <table className="w-full min-w-[860px] text-sm">
               <thead>
-                <tr className="border-b bg-gradient-to-r from-indigo-50/80 via-white to-violet-50/60 text-left text-[11px] uppercase tracking-wide text-slate-600 dark:from-indigo-950/40 dark:via-slate-900 dark:to-violet-950/30 dark:text-slate-300">
+                <tr className="border-b bg-gradient-to-r from-primary-tint/80 via-white to-violet-50/60 text-left text-[11px] uppercase tracking-wide text-slate-600 dark:from-indigo-950/40 dark:via-slate-900 dark:to-violet-950/30 dark:text-slate-300">
                   <th className="px-3 py-2 font-medium">Store</th>
                   <th className="px-3 py-2 font-medium">Score</th>
                   <th className="px-3 py-2 font-medium">Coverage</th>
@@ -507,13 +507,13 @@ function ScoreRow({
   const trend = scoreTrend(item.score.overallScore, item.previous?.overallScore);
   const TrendIcon = trend.direction === "up" ? ArrowUp : trend.direction === "down" ? ArrowDown : Minus;
   const trendTone =
-    trend.direction === "up" ? "text-emerald-600 dark:text-emerald-400" : trend.direction === "down" ? "text-rose-600 dark:text-rose-400" : "text-muted-foreground";
+    trend.direction === "up" ? "text-[#12805A] dark:text-[#4FC293]" : trend.direction === "down" ? "text-rose-600 dark:text-rose-400" : "text-muted-foreground";
   const kyc = kycMeta(item.metrics.kycStatus);
   const initials = item.vendor.storeName?.slice(0, 2).toUpperCase() ?? "??";
 
   return (
     <tr
-      className="cursor-pointer border-b transition-colors last:border-0 hover:bg-indigo-50/60 dark:hover:bg-indigo-500/10"
+      className="cursor-pointer border-b transition-colors last:border-0 hover:bg-primary-tint/60 dark:hover:bg-primary/10"
       onClick={onOpen}
       tabIndex={0}
       onKeyDown={(event) => {
@@ -530,7 +530,7 @@ function ScoreRow({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={item.vendor.avatar} alt="" className="h-8 w-8 rounded-full object-cover" />
           ) : (
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-[11px] font-bold text-white shadow-sm">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-primary to-violet-600 text-[11px] font-bold text-white shadow-sm">
               {initials}
             </span>
           )}

@@ -553,14 +553,14 @@ export default function VideoUploader({
             disabled={uploading || !ffmpegLoaded}
             className={`w-full border-2 border-dashed rounded-lg p-8 transition-all ${
               uploading || !ffmpegLoaded
-                ? "border-teal-400 bg-teal-50 cursor-not-allowed"
-                : "border-gray-300 hover:border-teal-500 hover:bg-gray-50 cursor-pointer"
+                ? "border-[#4FA9EC] bg-primary-tint cursor-not-allowed"
+                : "border-gray-300 hover:border-primary hover:bg-gray-50 cursor-pointer"
             }`}
           >
             <div className="flex flex-col items-center gap-3">
-              <div className={`p-4 rounded-full ${uploading || !ffmpegLoaded ? "bg-teal-100" : "bg-gray-100"}`}>
+              <div className={`p-4 rounded-full ${uploading || !ffmpegLoaded ? "bg-primary-tint" : "bg-gray-100"}`}>
                 {uploading || !ffmpegLoaded ? (
-                  <div className="w-8 h-8 border-4 border-teal-600 border-t-transparent rounded-full animate-spin" />
+                  <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
                 ) : (
                   <Upload className="w-8 h-8 text-gray-600" />
                 )}
@@ -584,7 +584,7 @@ export default function VideoUploader({
                   className="absolute inset-0 opacity-20"
                   style={{
                     backgroundImage:
-                      "repeating-linear-gradient(45deg, #0d9488 0, #0d9488 20px, #14b8a6 20px, #14b8a6 40px)",
+                      "repeating-linear-gradient(45deg, #2997E8 0, #2997E8 20px, #1682D4 20px, #1682D4 40px)",
                   }}
                 />
                 
@@ -596,7 +596,7 @@ export default function VideoUploader({
                     className="h-full"
                     style={{
                       backgroundImage:
-                        "repeating-linear-gradient(45deg, #0d9488 0, #0d9488 20px, #14b8a6 20px, #14b8a6 40px)",
+                        "repeating-linear-gradient(45deg, #2997E8 0, #2997E8 20px, #1682D4 20px, #1682D4 40px)",
                     }}
                   />
                 </div>

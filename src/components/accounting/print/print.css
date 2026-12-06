@@ -1,0 +1,250 @@
+/* Accounting print documents.
+   The print tree is rendered through a portal to <body> and kept off-screen
+   on display (still laid out so row heights can be measured for pagination).
+   When a print document is mounted, body gets .acc-print-active and @media
+   print hides every other body child — only the document prints. */
+
+.acc-print-root {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  width: 190mm;
+  pointer-events: none;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 9pt;
+  color: #000;
+  background: #fff;
+}
+.acc-print-root * {
+  box-sizing: border-box;
+}
+.acc-print-root.acc-print-landscape {
+  width: 277mm;
+}
+.acc-print-measure {
+  position: absolute;
+  left: -10000px;
+  top: 0;
+  width: inherit;
+  visibility: hidden;
+}
+
+.acc-print-sheet {
+  width: 190mm;
+  padding: 4mm 0 2mm;
+  page-break-after: always;
+  break-after: page;
+}
+.acc-print-root.acc-print-landscape .acc-print-sheet {
+  width: 277mm;
+}
+.acc-print-sheet:last-child {
+  page-break-after: auto;
+  break-after: auto;
+}
+
+.acc-print-head {
+  border-bottom: 1.5pt solid #000;
+  padding-bottom: 2mm;
+  margin-bottom: 2.5mm;
+}
+.acc-print-headrow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 6mm;
+}
+.acc-print-brand {
+  display: flex;
+  gap: 4mm;
+  align-items: flex-start;
+  min-width: 0;
+}
+.acc-print-logo {
+  height: 16mm;
+  width: 16mm;
+  object-fit: contain;
+  flex: none;
+}
+.acc-print-logo-sm {
+  height: 8mm;
+  width: 8mm;
+  object-fit: contain;
+}
+.acc-print-party-name {
+  font-size: 15pt;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #000;
+}
+.acc-print-party-legal {
+  font-size: 8.5pt;
+  color: #333;
+  margin-top: 0.5mm;
+}
+.acc-print-party-lines {
+  font-size: 8pt;
+  color: #333;
+  line-height: 1.45;
+  margin-top: 1mm;
+}
+.acc-print-party-mini {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  max-width: 70mm;
+  text-align: right;
+  flex: none;
+}
+.acc-print-party-mini .acc-print-party-name {
+  font-size: 8pt;
+  font-weight: 600;
+  color: #555;
+}
+
+.acc-print-title {
+  text-align: center;
+  margin-bottom: 2.5mm;
+}
+.acc-print-title h1 {
+  font-size: 13pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0;
+}
+.acc-print-meta {
+  font-size: 8.5pt;
+  color: #222;
+  margin-top: 1mm;
+  line-height: 1.5;
+}
+.acc-print-meta .acc-print-printed {
+  color: #555;
+  font-size: 7.5pt;
+}
+.acc-print-missing {
+  font-size: 6.5pt;
+  color: #777;
+  margin-top: 0.5mm;
+}
+
+.acc-print-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+  table-layout: auto;
+}
+.acc-print-table th,
+.acc-print-table td {
+  border: 0.5pt solid #555;
+  padding: 2.2pt 4pt;
+  vertical-align: top;
+  text-align: left;
+}
+.acc-print-table thead th {
+  background: #d9d9d9;
+  font-weight: 700;
+  font-size: 8.5pt;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.acc-print-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.acc-print-ctr {
+  text-align: center;
+}
+.acc-print-tr {
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+.acc-print-group td {
+  background: #efefef;
+  font-weight: 700;
+  font-size: 8pt;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.acc-print-subtotal td {
+  background: #f5f5f5;
+  font-weight: 600;
+}
+.acc-print-total td {
+  background: #e0e0e0;
+  font-weight: 700;
+  border-top: 1.2pt solid #000;
+}
+.acc-print-empty td {
+  text-align: center;
+  color: #555;
+  padding: 8pt;
+  font-style: italic;
+}
+.acc-print-tfoot td {
+  font-weight: 700;
+}
+
+.acc-print-foot {
+  margin-top: 3mm;
+  padding-top: 2mm;
+  border-top: 0.5pt solid #999;
+  font-size: 8pt;
+  color: #222;
+}
+.acc-print-summary {
+  font-weight: 600;
+  margin-bottom: 1.5mm;
+}
+.acc-print-sigs {
+  display: flex;
+  justify-content: space-between;
+  gap: 8mm;
+  margin: 6mm 0 2mm;
+}
+.acc-print-sig {
+  flex: 1;
+  text-align: center;
+}
+.acc-print-sig .acc-print-sig-line {
+  border-top: 0.7pt solid #000;
+  padding-top: 1mm;
+  font-size: 7.5pt;
+  font-weight: 600;
+}
+.acc-print-pageno {
+  display: flex;
+  justify-content: space-between;
+  font-size: 7.5pt;
+  color: #555;
+}
+
+@media print {
+  body.acc-print-active > *:not(.acc-print-root) {
+    display: none !important;
+  }
+  .acc-print-root {
+    position: static;
+    left: auto;
+    top: auto;
+    width: auto;
+  }
+  .acc-print-sheet {
+    width: auto;
+    padding: 0;
+  }
+  .acc-print-measure {
+    display: none !important;
+  }
+  /* keep colours off so B&W output stays clean */
+  .acc-print-table thead th,
+  .acc-print-group td,
+  .acc-print-subtotal td,
+  .acc-print-total td,
+  .acc-print-tfoot td {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

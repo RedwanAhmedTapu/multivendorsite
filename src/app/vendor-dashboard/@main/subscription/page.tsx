@@ -1,286 +1,673 @@
 "use client";
 
-// Vendor › Subscription: the store owner's plan, features, usage and payment
-// history, and the pricing page. Every plan, price and feature comes from the
-// API; nothing here is hardcoded. Choosing a paid plan sends a request that
-// FinixMart confirms after payment: nothing is charged from this page.
+// Vendor › Subscription: the store's plan at a glance, the plans on sale and
+// every payment. Plans, prices and features come from the API — nothing is
+// hardcoded. Choosing a plan opens the gateway the admin activated; the plan
+// starts the moment the gateway verifies the payment. A failed redirect is not
+// the final word: "Refresh" re-checks unfinished payments with the gateway.
 
-import { useMemo, useState } from "react";
-import { Check, Clock, Crown, Gift, Minus, Receipt, Sparkles, X } from "lucide-react";
+import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
+import {
+  ArrowRight,
+  CalendarClock,
+  Check,
+  CheckCircle2,
+  CreditCard,
+  Crown,
+  Gift,
+  Info,
+  Layers,
+  Lock,
+  Minus,
+  RefreshCw,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
 import {
   apiError,
-  useVendorCancelRequestMutation,
+  useVendorCheckoutPlanMutation,
   useVendorCurrentQuery,
   useVendorPlansQuery,
-  useVendorRequestPlanMutation,
   useVendorSubPaymentsQuery,
+  useVendorSyncPaymentsMutation,
+  type Entitlement,
+  type SubPayment,
+  type SubState,
+  type VendorCurrent,
   type VendorPlan,
 } from "@/features/billingApi";
-import { STATE_LABEL, STATE_TONE, cycleSavingsPercent, dateText, limitText, monthlyEquivalent, offerValueText, perCycle, taka, takaShort } from "@/lib/billing/format";
-import { Badge, Button, Card, EmptyState, Field, Modal, Notice, Shell, Skeleton, cx, inputCls, tableCls, tdCls, thCls } from "@/components/billing/ui";
+import {
+  STATE_LABEL,
+  STATE_TONE,
+  dateText,
+  limitText,
+  monthlyEquivalent,
+  offerValueText,
+  perCycle,
+  taka,
+  takaShort,
+} from "@/lib/billing/format";
+import { safeGatewayUrl } from "@/lib/pos/subscription-view";
+import {
+  Badge,
+  Breadcrumb,
+  Button,
+  Card,
+  EmptyState,
+  Modal,
+  Notice,
+  PageHeader,
+  PayoutShell,
+  PillTabs,
+  Skeleton,
+  cx,
+  tdCls,
+  thCls,
+} from "@/components/payouts/ui";
+
+const HERO = "linear-gradient(120deg,#1682D4 0%,#6D28D9 48%,#9333EA 100%)";
+type Msg = { tone: "green" | "red" | "violet"; text: string };
+type PlanPick = { plan: VendorPlan; cycleId: string };
 
 export default function VendorSubscriptionPage() {
-  const { data: cur, isLoading: l1, isError } = useVendorCurrentQuery();
-  const { data: plansRes, isLoading: l2 } = useVendorPlansQuery();
+  const { data: curRes, isLoading: loadingCur, isError, refetch } = useVendorCurrentQuery();
+  const { data: plansRes, isLoading: loadingPlans } = useVendorPlansQuery();
   const { data: payRes } = useVendorSubPaymentsQuery();
-  const [cycleMonths, setCycleMonths] = useState<number | null>(null);
-  const [choose, setChoose] = useState<{ plan: VendorPlan; cycleId: string } | null>(null);
-  const [msg, setMsg] = useState<{ tone: "green" | "red" | "violet"; text: string } | null>(null);
-  const [cancelReq] = useVendorCancelRequestMutation();
+  const [syncPayments, syncState] = useVendorSyncPaymentsMutation();
+  const [cycleId, setCycleId] = useState<string | null>(null);
+  const [pick, setPick] = useState<PlanPick | null>(null);
+  const [msg, setMsg] = useState<Msg | null>(null);
+  const plansRef = useRef<HTMLDivElement>(null);
 
   const cycles = plansRes?.data.cycles ?? [];
   const plans = plansRes?.data.plans ?? [];
-  const months = cycleMonths ?? cycles[0]?.months ?? 1;
-  const c = cur?.data;
-  const state = c?.evaluation.state ?? "NONE";
+  const cycle = cycles.find((x) => x.id === cycleId) ?? cycles[0] ?? null;
+  const cur = curRes?.data;
+  const state = cur?.evaluation.state ?? "NONE";
+  const payments = payRes?.data ?? [];
+  const pending = payments.filter((p) => p.status === "PENDING").length;
 
-  if (l1 || l2) return <Shell><Skeleton rows={6} /></Shell>;
-  if (isError) return <Shell><Notice tone="red">Subscription information isn&apos;t available right now. Only the store owner can open this page.</Notice></Shell>;
+  const scrollToPlans = () => plansRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  async function refreshPayments() {
+    setMsg(null);
+    try {
+      const r = await syncPayments().unwrap();
+      if (r.data.applied > 0) setMsg({ tone: "green", text: `${r.data.applied} payment${r.data.applied === 1 ? "" : "s"} verified — your plan is updated.` });
+      else if (r.data.checked > 0) setMsg({ tone: "violet", text: "The gateway is still confirming your payment. Try again in a minute." });
+      else setMsg({ tone: "violet", text: "No unfinished payments to check." });
+    } catch (e) {
+      setMsg({ tone: "red", text: apiError(e) });
+    }
+  }
+
+  if (loadingCur || loadingPlans) {
+    return (
+      <PayoutShell>
+        <div aria-busy="true" aria-label="Loading subscription" className="space-y-3">
+          <div className="h-28 animate-pulse rounded-xl bg-slate-200/70" />
+          <Skeleton rows={6} />
+        </div>
+      </PayoutShell>
+    );
+  }
+
+  if (isError) {
+    return (
+      <PayoutShell>
+        <Breadcrumb items={["FinixMart", "Vendor", "Subscription"]} />
+        <PageHeader title="Subscription" icon={<Crown aria-hidden />} subtitle="Your store's plan and payments." />
+        <Notice tone="red">
+          Could not load your subscription.{" "}
+          <button type="button" onClick={() => void refetch()} className="font-semibold underline">Try again</button>
+        </Notice>
+      </PayoutShell>
+    );
+  }
 
   return (
-    <Shell>
-      {/* hero: current plan */}
-      <section className="relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-[#312e81] via-[#4f46e5] to-[#9333ea] p-5 text-white shadow-[0_20px_40px_rgba(79,70,229,0.3)] sm:p-7">
-        <div aria-hidden className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
-        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-white/70"><Crown className="h-3.5 w-3.5" />Your FinixMart plan</p>
-            <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{c?.package?.name ?? "No plan yet"}</h1>
-            <p className="mt-1 text-sm text-white/80">
-              {state === "NONE" ? "Pick a plan below to unlock more tools for your store." : STATE_LABEL[state]}
-              {c?.subscription?.expiresAt && state !== "NONE" ? ` · ${state === "EXPIRED" ? "ended" : "renews / ends"} ${dateText(c.subscription.expiresAt)}` : ""}
-              {state === "ACTIVE" && !c?.subscription?.expiresAt ? " · no end date" : ""}
-              {c?.cycle ? ` · ${c.cycle.name}` : ""}
-            </p>
-            {state === "GRACE" && <p className="mt-2 inline-block rounded-lg bg-amber-400/20 px-2 py-1 text-xs font-semibold text-amber-100">Grace period until {dateText(c?.evaluation.graceEndsAt)}. Renew to keep your features.</p>}
+    <PayoutShell>
+      <Breadcrumb items={["FinixMart", "Vendor", "Subscription"]} />
+      <PageHeader
+        title="Subscription"
+        icon={<Crown aria-hidden />}
+        badge={<Badge tone={STATE_TONE[state] ?? "slate"} dot>{STATE_LABEL[state] ?? state}</Badge>}
+        subtitle="Your store's plan, what it includes and what you have paid."
+        actions={
+          <Button variant="secondary" onClick={scrollToPlans}>
+            {state === "NONE" ? "Choose a plan" : "Change plan"}
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          </Button>
+        }
+      />
+
+      <Suspense fallback={null}><CheckoutResultBanner /></Suspense>
+      {msg && <div className="mt-3"><Notice tone={msg.tone}>{msg.text}</Notice></div>}
+
+      <div className="mt-3"><Hero cur={cur} state={state} onChoose={scrollToPlans} /></div>
+
+      <div className="mt-4 grid items-start gap-4 lg:grid-cols-3">
+        <div className="space-y-4 lg:col-span-2">
+          <div ref={plansRef} className="scroll-mt-4">
+            <Card
+              title="Plans"
+              subtitle={cycle ? `Prices in Taka · ${cycle.name} billing · switch any time.` : undefined}
+              action={cycles.length > 1 ? (
+                <PillTabs options={cycles.map((c) => ({ key: c.id, label: c.name }))} value={cycle?.id ?? ""} onChange={setCycleId} />
+              ) : undefined}
+            >
+              {plans.length === 0 ? (
+                <EmptyState title="No plans on sale yet" body="Plans appear here as soon as the platform publishes them." />
+              ) : (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {plans.map((p) => (
+                    <PlanCard key={p.id} plan={p} cycle={cycle} cur={cur} state={state} onChoose={setPick} />
+                  ))}
+                </div>
+              )}
+              <ComparePlans plans={plans} />
+            </Card>
           </div>
-          {state === "ACTIVE" && c?.evaluation.daysLeft !== null && c?.evaluation.daysLeft !== undefined && (
-            <div className="rounded-2xl bg-white/15 px-4 py-3 text-center backdrop-blur">
-              <p className="text-3xl font-bold">{c.evaluation.daysLeft}</p>
-              <p className="text-xs text-white/80">days left</p>
+          <IncludedCard cur={cur} onUpgrade={scrollToPlans} />
+        </div>
+
+        <div className="space-y-4">
+          <PaymentsCard
+            payments={payments}
+            pending={pending}
+            refreshing={syncState.isLoading}
+            onRefresh={() => void refreshPayments()}
+          />
+          <OffersCard offers={cur?.offers ?? []} />
+          <HowItWorks />
+        </div>
+      </div>
+
+      <ChooseModal pick={pick} onClose={() => setPick(null)} onDone={setMsg} />
+    </PayoutShell>
+  );
+}
+
+// ─── hero ───────────────────────────────────────────────────────────────────
+
+function stateLine(cur: VendorCurrent | undefined, state: SubState): string {
+  const end = cur?.evaluation.expiresAt ?? null;
+  const grace = cur?.evaluation.graceEndsAt ?? null;
+  const days = cur?.evaluation.daysLeft ?? null;
+  const trial = cur?.subscription?.source === "TRIAL";
+  switch (state) {
+    case "NONE": return "Pick a plan to unlock your store features — the plan starts as soon as payment is verified.";
+    case "PENDING": return "Your payment is being confirmed by the gateway. This usually takes a moment.";
+    case "ACTIVE": return end
+      ? `${trial ? "Free trial" : "Active"}${days !== null ? ` · ${days} day${days === 1 ? "" : "s"} left` : ""} · ${trial ? "ends" : "renews"} ${dateText(end)}${trial ? " — upgrade any time to keep your features." : "."}`
+      : (trial ? "Free trial with no end date." : "Active with no expiry date.");
+    case "GRACE": return `Ended ${dateText(end)} — features stay on until ${dateText(grace)}. Renew to avoid interruption.`;
+    case "EXPIRED": return `Ended ${dateText(end)}. Renew to restore your store features.`;
+    case "CANCELLED": return "Your subscription was cancelled. Choose a plan to start again.";
+    case "SUSPENDED": return "Your subscription is suspended. Contact support to restore it.";
+    default: return "";
+  }
+}
+
+function Hero({ cur, state, onChoose }: { cur: VendorCurrent | undefined; state: SubState; onChoose: () => void }) {
+  const planName = cur?.package?.name ?? (state === "NONE" ? "No plan yet" : "Subscription");
+  const days = cur?.evaluation.daysLeft ?? null;
+  const total = cur?.entitlements.length ?? 0;
+  const granted = cur?.entitlements.filter((e) => e.granted).length ?? 0;
+  const paid = cur?.subscription?.amountPaid ?? null;
+  const trial = cur?.subscription?.source === "TRIAL";
+  const ends = cur?.evaluation.expiresAt ?? null;
+
+  const tile = (label: string, value: ReactNode) => (
+    <div key={label} className="rounded-lg border border-white/15 bg-white/10 px-2.5 py-2">
+      <dt className="text-[9px] font-semibold uppercase tracking-[0.1em] text-white/65">{label}</dt>
+      <dd className="mt-0.5 text-[15px] font-semibold tabular-nums">{value}</dd>
+    </div>
+  );
+
+  return (
+    <section className="relative overflow-hidden rounded-xl p-4 text-white shadow-[0_8px_24px_-16px_rgba(67,56,202,0.8)] sm:p-5" style={{ background: HERO }}>
+      <div aria-hidden className="pointer-events-none absolute -right-14 -top-24 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
+      <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-white/70">
+            <Sparkles className="h-3 w-3" aria-hidden />
+            {trial ? "Free trial" : state === "NONE" ? "Get started" : "Current plan"}
+          </p>
+          <div className="mt-1 flex flex-wrap items-center gap-2">
+            <h2 className="truncate text-xl font-semibold tracking-tight sm:text-2xl">{planName}</h2>
+            <span className="rounded border border-white/25 bg-white/15 px-1.5 py-0.5 text-[11px] font-medium">{STATE_LABEL[state] ?? state}</span>
+            {trial && <span className="rounded bg-white px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">Trial</span>}
+          </div>
+          <p className="mt-1 max-w-xl text-[12.5px] leading-5 text-white/80">{stateLine(cur, state)}</p>
+          <button
+            type="button"
+            onClick={onChoose}
+            className="mt-3 inline-flex h-8 items-center gap-1.5 rounded bg-white px-3 text-[12px] font-semibold text-primary transition-colors hover:bg-primary-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+          >
+            {state === "NONE" ? "Choose a plan" : trial ? "Upgrade now" : "Change plan"}
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          </button>
+        </div>
+        <dl className="grid grid-cols-3 gap-2 sm:w-[290px] sm:shrink-0">
+          {tile("Days left", days === null ? "∞" : days)}
+          {tile("Features", total > 0 ? `${granted}/${total}` : "—")}
+          {tile(trial ? "Trial ends" : "Last paid", trial ? (ends ? dateText(ends) : "—") : paid === null ? "—" : takaShort(paid))}
+        </dl>
+      </div>
+    </section>
+  );
+}
+
+// ─── plans ──────────────────────────────────────────────────────────────────
+
+function PlanCard({ plan, cycle, cur, state, onChoose }: {
+  plan: VendorPlan; cycle: { id: string; name: string; months: number } | null; cur: VendorCurrent | undefined; state: SubState; onChoose: (p: PlanPick) => void;
+}) {
+  const price = cycle ? plan.prices.find((p) => p.cycleId === cycle.id) ?? plan.prices.find((p) => p.months === cycle.months) : undefined;
+  const isCurrent = cur?.package?.id === plan.id && (state === "ACTIVE" || state === "GRACE" || state === "PENDING");
+  const free = price ? Number(price.finalPrice) === 0 : false;
+  const saved = price ? Number(price.listPrice) - Number(price.finalPrice) : 0;
+
+  return (
+    <article
+      className={cx(
+        "relative flex flex-col overflow-hidden rounded-lg border bg-white transition-shadow",
+        isCurrent ? "border-primary shadow-[0_0_0_1px_#1682D4]" : "border-slate-200 hover:shadow-[0_4px_14px_-8px_rgba(15,23,42,0.2)]",
+      )}
+    >
+      <span aria-hidden className="h-1 w-full" style={{ background: `linear-gradient(90deg,${plan.color ?? "#1682D4"},#1682D4)` }} />
+      <div className="flex flex-1 flex-col gap-2.5 p-3.5">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <h3 className="flex flex-wrap items-center gap-1.5 text-[14px] font-semibold text-slate-900">
+              {plan.name}
+              {plan.isPopular && <span className="rounded bg-primary-tint px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-primary">Popular</span>}
+            </h3>
+            {plan.description && <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-4 text-slate-500">{plan.description}</p>}
+          </div>
+          {isCurrent && <Badge tone="green" dot>Current</Badge>}
+        </div>
+
+        {price ? (
+          <div>
+            <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+              <span className="text-[22px] font-semibold tracking-tight text-slate-900 tabular-nums">{free ? "Free" : takaShort(price.finalPrice)}</span>
+              {!free && <span className="text-[11px] text-slate-500">{perCycle(price.months)}</span>}
+              {saved > 0 && <span className="text-[11px] text-slate-400 line-through tabular-nums">{takaShort(price.listPrice)}</span>}
+            </div>
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10.5px] text-slate-500">
+              {price.months > 1 && !free && <span>≈ {takaShort(monthlyEquivalent(price.finalPrice, price.months))} / month</span>}
+              {price.offerKind && <Badge tone="violet">Offer price</Badge>}
+              {plan.trialDays ? <span>{plan.trialDays}-day trial</span> : null}
+            </div>
+            {plan.freeUntil && (
+              <p className="mt-1 flex items-center gap-1 text-[10.5px] font-medium text-[#12805A]">
+                <Gift className="h-3 w-3" aria-hidden /> Free for you until {dateText(plan.freeUntil)}
+              </p>
+            )}
+          </div>
+        ) : (
+          <p className="text-[12px] text-slate-400">Not sold for this billing cycle.</p>
+        )}
+
+        <ul className="space-y-1">
+          {plan.features.slice(0, 3).map((f) => (
+            <li key={f.key} className="flex items-start gap-1.5 text-[11.5px] leading-4 text-slate-600">
+              <Check className="mt-0.5 h-3 w-3 shrink-0 text-[#12805A]" aria-hidden />
+              <span className="min-w-0 truncate">{f.name}</span>
+            </li>
+          ))}
+          {plan.features.length > 3 && <li className="text-[10.5px] text-slate-400">+{plan.features.length - 3} more</li>}
+        </ul>
+
+        <Button
+          size="sm"
+          className="mt-auto w-full"
+          variant={isCurrent ? "secondary" : plan.isPopular ? "primary" : "secondary"}
+          disabled={isCurrent || !price}
+          onClick={() => price && onChoose({ plan, cycleId: price.cycleId })}
+        >
+          {isCurrent ? (
+            <><Check className="h-3.5 w-3.5" aria-hidden /> Your plan</>
+          ) : (
+            <>Choose<ArrowRight className="h-3.5 w-3.5" aria-hidden /></>
+          )}
+        </Button>
+      </div>
+    </article>
+  );
+}
+
+function ComparePlans({ plans }: { plans: VendorPlan[] }) {
+  const features = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const p of plans) for (const f of p.features) if (!m.has(f.key)) m.set(f.key, f.name);
+    return [...m].map(([key, name]) => ({ key, name }));
+  }, [plans]);
+
+  if (plans.length < 2 || features.length === 0) return null;
+
+  return (
+    <details className="group mt-4 rounded-lg border border-slate-200">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2 text-[11.5px] font-medium text-slate-600 hover:bg-slate-50">
+        Compare all {features.length} features
+        <span aria-hidden className="text-slate-400 transition-transform group-open:rotate-180">▾</span>
+      </summary>
+      <div className="overflow-x-auto border-t border-slate-200">
+        <table className="w-full min-w-[520px] border-collapse text-left text-[11.5px]">
+          <thead>
+            <tr>
+              <th className={thCls}>Feature</th>
+              {plans.map((p) => <th key={p.id} className={cx(thCls, "text-center")}>{p.name}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {features.map((f) => (
+              <tr key={f.key}>
+                <td className={tdCls}>{f.name}</td>
+                {plans.map((p) => {
+                  const inPlan = p.features.some((x) => x.key === f.key);
+                  return (
+                    <td key={p.id} className={cx(tdCls, "text-center")}>
+                      {inPlan
+                        ? <Check className="mx-auto h-3.5 w-3.5 text-[#12805A]" aria-label="Included" />
+                        : <Minus className="mx-auto h-3.5 w-3.5 text-slate-300" aria-label="Not included" />}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  );
+}
+
+// ─── what's included ────────────────────────────────────────────────────────
+
+function usageText(e: Entitlement): string {
+  if (!e.limitDefs.length) return "Included";
+  return e.limitDefs.map((d) => {
+    const cap = e.limits[d.key];
+    if (d.type === "number" && typeof cap === "number") {
+      const used = e.usage.find((u) => u.key === d.key)?.used;
+      const amount = typeof used === "number" ? `${used.toLocaleString("en-BD")} / ${cap.toLocaleString("en-BD")}` : limitText(d.type, cap, d.unit, d.period);
+      return `${d.label}: ${amount}${d.period === "MONTH" ? " this month" : ""}`;
+    }
+    return `${d.label}: ${limitText(d.type, cap, d.unit, d.period)}`;
+  }).join(" · ");
+}
+
+function IncludedCard({ cur, onUpgrade }: { cur: VendorCurrent | undefined; onUpgrade: () => void }) {
+  const [all, setAll] = useState(false);
+  const ents = cur?.entitlements ?? [];
+  const granted = ents.filter((e) => e.granted);
+  const locked = ents.filter((e) => !e.granted);
+  const shown = all ? granted : granted.slice(0, 6);
+
+  return (
+    <Card
+      title={<span className="flex items-center gap-1.5"><Layers className="h-3.5 w-3.5 text-primary" aria-hidden />What&apos;s included</span>}
+      subtitle={ents.length > 0 ? `${granted.length} of ${ents.length} features unlocked` : undefined}
+    >
+      {ents.length === 0 ? (
+        <EmptyState title="No features yet" body="Features appear here once the platform adds them to your plan." />
+      ) : (
+        <>
+          {granted.length === 0 ? (
+            <Notice tone="slate">Your current plan does not include any features yet.</Notice>
+          ) : (
+            <ul className="grid gap-2 sm:grid-cols-2">
+              {shown.map((e) => (
+                <li key={e.key} className="flex items-start gap-2 rounded-lg border border-slate-100 bg-slate-50/60 px-2.5 py-2">
+                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded bg-white text-[#12805A] shadow-sm">
+                    <Check className="h-3 w-3" aria-hidden />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[11.5px] font-medium text-slate-800">{e.name}</p>
+                    <p className="mt-0.5 truncate text-[10.5px] text-slate-500" title={usageText(e)}>{usageText(e)}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          {granted.length > 6 && (
+            <button type="button" onClick={() => setAll((v) => !v)} className="mt-2.5 text-[11px] font-semibold text-primary hover:underline">
+              {all ? "Show less" : `Show all ${granted.length}`}
+            </button>
+          )}
+          {locked.length > 0 && (
+            <div className="mt-3 rounded-lg border border-dashed border-violet-200 bg-violet-50/40 p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="flex items-center gap-1.5 text-[11.5px] font-semibold text-slate-800">
+                  <Lock className="h-3 w-3 text-primary" aria-hidden />
+                  {locked.length} feature{locked.length === 1 ? "" : "s"} locked by your plan
+                </p>
+                <Button size="sm" onClick={onUpgrade}>
+                  Upgrade to unlock<ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                </Button>
+              </div>
+              <ul className="mt-2 flex flex-wrap gap-1.5">
+                {locked.map((e) => (
+                  <li key={e.key} className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10.5px] text-slate-500">{e.name}</li>
+                ))}
+              </ul>
             </div>
           )}
-        </div>
-      </section>
+        </>
+      )}
+    </Card>
+  );
+}
 
-      {msg && <div className="mb-4"><Notice tone={msg.tone}>{msg.text}</Notice></div>}
+// ─── payments / offers / help ───────────────────────────────────────────────
 
-      {(c?.pendingRequests.length ?? 0) > 0 && (
-        <Card className="mb-5" title={<span className="flex items-center gap-2"><Clock className="h-4 w-4 text-[#7c3aed]" />Waiting for confirmation</span>}>
-          <ul className="space-y-2">
-            {c!.pendingRequests.map((p) => (
-              <li key={p.id} className="flex flex-col gap-2 rounded-xl bg-[#faf9ff] p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
-                <span><b>{p.package?.name}</b> · {p.cycle?.name} · {taka(p.amount)}<span className="block text-xs text-[#64748b]">Pay FinixMart and share the transaction ID with support; your plan starts once it&apos;s confirmed.</span></span>
-                <Button size="sm" variant="ghost" onClick={async () => { try { await cancelReq(p.id).unwrap(); setMsg({ tone: "violet", text: "Request withdrawn." }); } catch (e) { setMsg({ tone: "red", text: apiError(e) }); } }}><X className="h-3.5 w-3.5" />Withdraw</Button>
+function PaymentsCard({ payments, pending, refreshing, onRefresh }: {
+  payments: SubPayment[]; pending: number; refreshing: boolean; onRefresh: () => void;
+}) {
+  const [all, setAll] = useState(false);
+  const shown = all ? payments : payments.slice(0, 5);
+
+  return (
+    <Card
+      title={<span className="flex items-center gap-1.5"><CreditCard className="h-3.5 w-3.5 text-primary" aria-hidden />Payments</span>}
+      subtitle={pending > 0 ? `${pending} waiting for the gateway` : "All settled"}
+      action={
+        <Button size="sm" variant="ghost" loading={refreshing} onClick={onRefresh} title="Check unfinished payments with the gateway">
+          <RefreshCw className="h-3.5 w-3.5" aria-hidden /> Refresh
+        </Button>
+      }
+      flush
+    >
+      {payments.length === 0 ? (
+        <div className="p-4"><EmptyState title="No payments yet" body="Plan payments will appear here." /></div>
+      ) : (
+        <>
+          <ul className="divide-y divide-slate-100">
+            {shown.map((p) => (
+              <li key={p.id} className="flex items-start justify-between gap-2 px-3.5 py-2.5">
+                <div className="min-w-0">
+                  <p className="truncate text-[12px] font-medium text-slate-800">
+                    {p.package?.name ?? "Plan"}{p.cycle?.name ? ` · ${p.cycle.name}` : ""}
+                  </p>
+                  <p className="mt-0.5 text-[10.5px] text-slate-500">
+                    {dateText(p.createdAt)}{p.method ? ` · ${p.method}` : ""}{p.status === "PENDING" ? " · waiting for gateway" : ""}
+                  </p>
+                </div>
+                <div className="shrink-0 text-right">
+                  <p className="text-[12px] font-semibold text-slate-800 tabular-nums">{taka(p.amount)}</p>
+                  <div className="mt-1 flex justify-end">
+                    <Badge tone={STATE_TONE[p.status] ?? "slate"}>{STATE_LABEL[p.status] ?? p.status}</Badge>
+                  </div>
+                </div>
               </li>
             ))}
           </ul>
-        </Card>
+          {payments.length > 5 && (
+            <button type="button" onClick={() => setAll((v) => !v)} className="w-full border-t border-slate-100 px-3.5 py-2 text-left text-[11px] font-semibold text-primary hover:bg-slate-50">
+              {all ? "Show less" : `View all ${payments.length}`}
+            </button>
+          )}
+        </>
       )}
-
-      {(c?.offers.length ?? 0) > 0 && (
-        <div className="mb-5 grid gap-3 md:grid-cols-2">
-          {c!.offers.map((o) => (
-            <div key={o.id} className="flex items-start gap-3 rounded-2xl border border-[#f5d0fe] bg-gradient-to-r from-[#fdf4ff] to-[#f5f3ff] p-4">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#c026d3] to-[#7c3aed] text-white"><Gift className="h-5 w-5" /></span>
-              <div className="text-sm">
-                <p className="font-semibold text-[#1e1b4b]">{o.kind === "FREE_PLAN" ? `Free ${o.planName} access` : o.kind === "FREE_FEATURE" ? `Free ${o.featureName}` : `${offerValueText(o.kind, o.value)} on ${o.planName}`}</p>
-                <p className="text-xs text-[#64748b]">{o.live ? "Active now" : `Starts ${dateText(o.startsAt)}`} · until {dateText(o.endsAt)}. Nothing is charged when it ends.</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* features + usage */}
-      {(c?.entitlements.length ?? 0) > 0 && (
-        <Card className="mb-6" title="Your features">
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {c!.entitlements.map((e) => (
-              <div key={e.key} className={cx("rounded-xl border p-3", e.granted ? "border-[#ddd6fe] bg-white" : "border-dashed border-slate-200 bg-slate-50/60")}>
-                <div className="flex items-center justify-between gap-2">
-                  <p className={cx("font-medium", e.granted ? "text-[#1e1b4b]" : "text-[#94a3b8]")}>{e.name}</p>
-                  {e.granted ? <Badge tone="green"><Check className="h-3 w-3" />{e.sources.includes("PLAN") ? "Included" : "Offer"}</Badge> : <Badge tone="slate">Not in plan</Badge>}
-                </div>
-                {e.granted && e.limitDefs.map((d) => {
-                  const cap = e.limits[d.key];
-                  const used = e.usage.find((u) => u.key === d.key)?.used ?? 0;
-                  if (d.type === "boolean") return <p key={d.key} className="mt-1 text-xs text-[#64748b]">{d.label}: {limitText("boolean", cap as boolean | null)}</p>;
-                  const pct = typeof cap === "number" && cap > 0 ? Math.min(100, Math.round((used / cap) * 100)) : 0;
-                  return (
-                    <div key={d.key} className="mt-2">
-                      <div className="flex justify-between text-xs text-[#64748b]"><span>{d.label}</span><span>{typeof cap === "number" ? `${used} / ${limitText("number", cap, d.unit, d.period)}` : "Unlimited"}</span></div>
-                      {typeof cap === "number" && <div className="mt-1 h-1.5 rounded-full bg-[#f1f0ff]"><div className={cx("h-1.5 rounded-full", pct >= 90 ? "bg-rose-500" : "bg-[#7c3aed]")} style={{ width: `${pct}%` }} /></div>}
-                    </div>
-                  );
-                })}
-              </div>
-            ))}
-          </div>
-        </Card>
-      )}
-
-      {/* pricing */}
-      <div className="mb-4 flex flex-col items-center text-center">
-        <h2 className="flex items-center gap-2 text-2xl font-bold text-[#1e1b4b]"><Sparkles className="h-5 w-5 text-[#7c3aed]" />Choose your plan</h2>
-        <p className="mt-1 text-sm text-[#64748b]">Prices in Taka. Your special offers are already applied.</p>
-        {cycles.length > 1 && (
-          <div className="mt-4 inline-flex rounded-2xl bg-white p-1 shadow-[0_4px_16px_rgba(79,70,229,0.1)]" role="tablist" aria-label="Billing cycle">
-            {cycles.map((cy) => (
-              <button key={cy.id} role="tab" aria-selected={months === cy.months} onClick={() => setCycleMonths(cy.months)}
-                className={cx("rounded-xl px-4 py-2 text-sm font-semibold transition", months === cy.months ? "bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white shadow" : "text-[#64748b] hover:text-[#4c1d95]")}>{cy.name}</button>
-            ))}
-          </div>
-        )}
-      </div>
-      {!plans.length ? <EmptyState icon={<Sparkles className="h-5 w-5" />} title="Plans are coming soon" body="FinixMart hasn't published any plans yet." /> : (
-        <PricingGrid plans={plans} months={months} currentPackageId={state === "ACTIVE" || state === "GRACE" ? c?.package?.id ?? null : null} currentCycleMonths={c?.cycle?.months ?? null} onChoose={(plan, cycleId) => setChoose({ plan, cycleId })} />
-      )}
-
-      {/* payment history */}
-      <Card className="mt-6" title={<span className="flex items-center gap-2"><Receipt className="h-4 w-4 text-[#7c3aed]" />Payment history</span>}>
-        {!(payRes?.data ?? []).length ? <p className="text-sm text-[#64748b]">No payments yet.</p> : (
-          <div className="overflow-x-auto">
-            <table className={tableCls}>
-              <thead><tr className="border-b border-[#ede9fe]"><th className={thCls}>Date</th><th className={thCls}>Plan</th><th className={`${thCls} text-right`}>Amount</th><th className={thCls}>Period</th><th className={thCls}>Status</th></tr></thead>
-              <tbody>
-                {payRes!.data.map((p) => (
-                  <tr key={p.id} className="border-b border-[#f5f3ff] last:border-0">
-                    <td className={tdCls}>{dateText(p.createdAt)}</td>
-                    <td className={tdCls}>{p.package?.name}<span className="block text-xs text-[#94a3b8]">{p.cycle?.name}</span></td>
-                    <td className={`${tdCls} text-right font-medium`}>{taka(p.amount)}</td>
-                    <td className={`${tdCls} text-xs`}>{p.periodStart ? `${dateText(p.periodStart)} – ${dateText(p.periodEnd)}` : "—"}</td>
-                    <td className={tdCls}><Badge tone={STATE_TONE[p.status]}>{p.status.toLowerCase()}</Badge></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Card>
-
-      {choose && <ChooseModal plan={choose.plan} cycleId={choose.cycleId} onClose={() => setChoose(null)} onDone={(t) => { setChoose(null); setMsg({ tone: "green", text: t }); }} />}
-    </Shell>
+    </Card>
   );
 }
 
-function PricingGrid({ plans, months, currentPackageId, currentCycleMonths, onChoose }: {
-  plans: VendorPlan[]; months: number; currentPackageId: string | null; currentCycleMonths: number | null; onChoose: (p: VendorPlan, cycleId: string) => void;
-}) {
-  const allFeatures = useMemo(() => {
-    const seen = new Map<string, string>();
-    for (const p of plans) for (const f of p.features) if (!seen.has(f.key)) seen.set(f.key, f.name);
-    return [...seen.entries()];
-  }, [plans]);
+function OffersCard({ offers }: { offers: VendorCurrent["offers"] }) {
+  const live = offers.filter((o) => o.live);
+  if (live.length === 0) return null;
   return (
-    <>
-      <div className={cx("grid gap-5", plans.length === 1 ? "mx-auto max-w-md" : plans.length === 2 ? "md:grid-cols-2" : "md:grid-cols-2 xl:grid-cols-3")}>
-        {plans.map((p) => {
-          const price = p.prices.find((x) => x.months === months) ?? null;
-          const monthly = p.prices.find((x) => x.months === 1);
-          const save = price && monthly ? cycleSavingsPercent(monthly.finalPrice, price.finalPrice, price.months) : 0;
-          const isCurrent = currentPackageId === p.id && (!price || currentCycleMonths === price.months);
-          return (
-            <article key={p.id} className={cx("relative flex flex-col rounded-3xl border bg-white p-5 shadow-[0_10px_30px_rgba(79,70,229,0.08)] transition hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(79,70,229,0.14)] sm:p-6", p.isPopular ? "border-[#a78bfa] ring-2 ring-[#a78bfa]/40" : "border-[#e6e3ff]")}>
-              {p.isPopular && <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-[#4f46e5] to-[#c026d3] px-3 py-1 text-xs font-bold text-white shadow">Most popular</span>}
-              <div className="flex items-center gap-2">
-                <span className="h-3 w-3 rounded-full" style={{ background: p.color || "#7c3aed" }} />
-                <h3 className="text-lg font-bold text-[#1e1b4b]">{p.name}</h3>
-                {isCurrent && <Badge tone="green">Current</Badge>}
-              </div>
-              {p.description && <p className="mt-1 text-sm text-[#64748b]">{p.description}</p>}
-              <div className="mt-5 min-h-[88px]">
-                {price ? (
-                  <>
-                    {price.finalPrice !== price.listPrice && <p className="text-sm text-[#94a3b8] line-through">{takaShort(price.listPrice)}</p>}
-                    <p className="flex items-end gap-1.5"><span className="text-4xl font-extrabold tracking-tight text-[#1e1b4b]">{takaShort(price.finalPrice)}</span><span className="mb-1 text-sm text-[#64748b]">{perCycle(price.months)}</span></p>
-                    <div className="mt-1 flex flex-wrap gap-1.5">
-                      {price.months > 1 && <span className="text-xs text-[#64748b]">≈ {taka(monthlyEquivalent(price.finalPrice, price.months))} / month</span>}
-                      {save > 0 && <Badge tone="green">Save {save}%</Badge>}
-                      {price.offerId && <Badge tone="violet"><Gift className="h-3 w-3" />Your offer</Badge>}
-                    </div>
-                  </>
-                ) : <p className="text-sm text-[#94a3b8]">Not available for this billing cycle.</p>}
-                {p.freeUntil && <p className="mt-2 text-xs font-semibold text-[#a21caf]">Free for you until {dateText(p.freeUntil)}</p>}
-              </div>
-              <ul className="mt-5 flex-1 space-y-2.5">
-                {p.features.map((f) => (
-                  <li key={f.key} className="flex items-start gap-2 text-sm text-[#334155]">
-                    <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#ede9fe] text-[#6d28d9]"><Check className="h-3 w-3" /></span>
-                    <span>
-                      {f.name}
-                      {f.limitDefs.length > 0 && <span className="block text-xs text-[#64748b]">{f.limitDefs.map((d) => `${d.label}: ${limitText(d.type, (f.limits ?? {})[d.key] ?? null, d.unit, d.period)}`).join(" · ")}</span>}
-                    </span>
-                  </li>
-                ))}
-                {!p.features.length && <li className="text-sm text-[#94a3b8]">Feature list coming soon</li>}
-              </ul>
-              <Button className="mt-6 w-full" variant={p.isPopular ? "primary" : "secondary"} disabled={!price || isCurrent} onClick={() => price && onChoose(p, price.cycleId)}>
-                {isCurrent ? "Your current plan" : currentPackageId ? (currentPackageId === p.id ? "Renew" : "Switch to this plan") : "Choose plan"}
-              </Button>
-            </article>
-          );
-        })}
-      </div>
-      {plans.length > 1 && allFeatures.length > 0 && (
-        <Card className="mt-6" title="Compare plans">
-          <div className="overflow-x-auto">
-            <table className={tableCls}>
-              <thead><tr className="border-b border-[#ede9fe]"><th className={thCls}>Feature</th>{plans.map((p) => <th key={p.id} className={`${thCls} text-center`}>{p.name}</th>)}</tr></thead>
-              <tbody>
-                {allFeatures.map(([key, name]) => (
-                  <tr key={key} className="border-b border-[#f5f3ff] last:border-0">
-                    <td className={tdCls}>{name}</td>
-                    {plans.map((p) => {
-                      const f = p.features.find((x) => x.key === key);
-                      return <td key={p.id} className={`${tdCls} text-center`}>{f ? (f.limitDefs.length ? <span className="text-xs">{f.limitDefs.map((d) => limitText(d.type, (f.limits ?? {})[d.key] ?? null, d.unit, d.period)).join(" · ")}</span> : <Check className="mx-auto h-4 w-4 text-[#7c3aed]" aria-label="Included" />) : <Minus className="mx-auto h-4 w-4 text-slate-300" aria-label="Not included" />}</td>;
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      )}
-    </>
+    <Card title={<span className="flex items-center gap-1.5"><Gift className="h-3.5 w-3.5 text-primary" aria-hidden />Your offers</span>} subtitle="Applied automatically at checkout">
+      <ul className="space-y-2">
+        {live.map((o) => (
+          <li key={o.id} className="flex items-start gap-2 rounded-lg border border-primary-tint bg-primary-tint/50 px-2.5 py-2">
+            <Gift className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
+            <div className="min-w-0">
+              <p className="text-[11.5px] font-medium text-slate-800">{offerValueText(o.kind, o.value)}</p>
+              <p className="text-[10.5px] text-slate-500">
+                {[o.planName ?? o.featureName, o.endsAt ? `until ${dateText(o.endsAt)}` : null].filter(Boolean).join(" · ")}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Card>
   );
 }
 
-function ChooseModal({ plan, cycleId, onClose, onDone }: { plan: VendorPlan; cycleId: string; onClose: () => void; onDone: (t: string) => void }) {
-  const [request, { isLoading }] = useVendorRequestPlanMutation();
-  const [method, setMethod] = useState("BKASH");
-  const [reference, setReference] = useState("");
+function HowItWorks() {
+  const steps = [
+    "Pick a plan and pay through the gateway the platform has activated.",
+    "Your plan starts the moment the gateway confirms the payment.",
+    "Page said failed but money left your account? Press Refresh — the gateway is checked again.",
+  ];
+  return (
+    <Card title={<span className="flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-primary" aria-hidden />How it works</span>}>
+      <ol className="space-y-2">
+        {steps.map((t, i) => (
+          <li key={t} className="flex items-start gap-2 text-[11.5px] leading-5 text-slate-600">
+            <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary-tint text-[10px] font-bold text-primary">{i + 1}</span>
+            {t}
+          </li>
+        ))}
+      </ol>
+    </Card>
+  );
+}
+
+// ─── gateway result ─────────────────────────────────────────────────────────
+
+function CheckoutResultBanner() {
+  const params = useSearchParams();
+  const result = params.get("result");
+  const ref = params.get("ref");
+  const [sync] = useVendorSyncPaymentsMutation();
+  const [applied, setApplied] = useState(0);
+  const ran = useRef(false);
+
+  useEffect(() => {
+    if (ran.current || !result || (result !== "failed" && result !== "pending")) return;
+    ran.current = true;
+    sync().unwrap().then((r) => setApplied(r.data.applied)).catch(() => {});
+  }, [result, sync]);
+
+  if (!result) return null;
+  const effective = applied > 0 ? "paid" : result;
+  const views: Record<string, { tone: "green" | "violet" | "amber" | "red"; icon: typeof Info; title: string; body: string }> = {
+    paid: { tone: "green", icon: CheckCircle2, title: "Payment received — your plan is active.", body: "Everything is unlocked. You can switch plans any time." },
+    pending: { tone: "violet", icon: RefreshCw, title: "Waiting for the gateway.", body: "The gateway has not confirmed the payment yet. Press Refresh in Payments once you have paid — the plan activates the moment it confirms." },
+    failed: { tone: "amber", icon: Info, title: "The gateway has not confirmed this payment.", body: "Nothing is marked as paid yet. If money left your account, press Refresh in Payments — the gateway is checked again and the plan activates as soon as it confirms." },
+    cancelled: { tone: "red", icon: Info, title: "Payment cancelled.", body: "Nothing was charged. You can try again whenever you like." },
+  };
+  const view = views[effective];
+  if (!view) return null;
+  const Icon = view.icon;
+
+  return (
+    <div className="mt-3">
+      <Notice tone={view.tone}>
+        <div className="flex items-start gap-2">
+          <Icon className={cx("mt-0.5 h-3.5 w-3.5 shrink-0", effective === "pending" && "animate-spin")} aria-hidden />
+          <div>
+            <p className="font-semibold">{view.title}</p>
+            <p className="mt-0.5">{view.body}</p>
+            {ref && <p className="mt-1 font-mono text-[10.5px] opacity-75">Ref {ref}</p>}
+          </div>
+        </div>
+      </Notice>
+    </div>
+  );
+}
+
+// ─── choose modal ───────────────────────────────────────────────────────────
+
+function ChooseModal({ pick, onClose, onDone }: { pick: PlanPick | null; onClose: () => void; onDone: (m: Msg) => void }) {
+  const [checkout, { isLoading }] = useVendorCheckoutPlanMutation();
   const [err, setErr] = useState<string | null>(null);
-  const price = plan.prices.find((p) => p.cycleId === cycleId)!;
-  const free = Number(price.finalPrice) === 0;
-  const submit = async () => {
+
+  useEffect(() => {
+    if (pick) setErr(null);
+  }, [pick]);
+
+  if (!pick) return null;
+  const { plan, cycleId } = pick;
+  const price = plan.prices.find((p) => p.cycleId === cycleId) ?? plan.prices[0];
+  if (!price) return null;
+  const free = Number(price.finalPrice) === 0 || Boolean(plan.freeUntil);
+  const saved = Number(price.listPrice) - Number(price.finalPrice);
+
+  async function pay() {
     setErr(null);
     try {
-      const res = await request({ packageId: plan.id, cycleId, method, reference: reference || undefined }).unwrap();
-      onDone(res.data.status === "ACTIVE" ? `${plan.name} is active.` : res.data.duplicate ? "You already asked for this plan; it's waiting for confirmation." : `Request sent. Pay ${taka(price.finalPrice)} to FinixMart and your ${plan.name} plan starts once the payment is confirmed.`);
+      const r = await checkout({ packageId: plan.id, cycleId }).unwrap();
+      const d = r.data;
+      if (d.status === "ACTIVE") {
+        onDone({ tone: "green", text: `${plan.name} is active — welcome aboard!` });
+        onClose();
+        return;
+      }
+      const url = safeGatewayUrl(d.redirectUrl);
+      if (!url) {
+        setErr("The gateway returned an invalid address. Please try again.");
+        return;
+      }
+      window.location.assign(url);
     } catch (e) {
       setErr(apiError(e));
     }
-  };
+  }
+
   return (
-    <Modal open title={`${plan.name} · ${price.cycleName}`} onClose={onClose} footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button loading={isLoading} onClick={submit}>{free ? "Activate" : "Send request"}</Button></>}>
-      <div className="space-y-4">
-        <div className="rounded-2xl bg-gradient-to-r from-[#f5f3ff] to-[#eef2ff] p-4">
-          <p className="text-sm text-[#64748b]">You pay</p>
-          <p className="text-3xl font-bold text-[#1e1b4b]">{taka(price.finalPrice)} <span className="text-sm font-normal text-[#64748b]">{perCycle(price.months)}</span></p>
-          {price.savings !== "0.00" && <p className="text-xs text-emerald-700">You save {taka(price.savings)}</p>}
+    <Modal
+      open
+      title={`${plan.name} · ${price.cycleName}`}
+      onClose={onClose}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>Back</Button>
+          <Button loading={isLoading} onClick={() => void pay()}>
+            {free ? "Activate plan" : `Pay ${taka(price.finalPrice)}`}
+          </Button>
+        </>
+      }
+    >
+      <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-[12px] text-slate-700">
+        <div className="flex items-baseline justify-between gap-2">
+          <span>You pay</span>
+          <span className="text-[17px] font-semibold text-slate-900 tabular-nums">{free ? "Free" : taka(price.finalPrice)}</span>
         </div>
-        {free ? <Notice tone="green">This plan costs nothing for you right now, so it starts immediately.</Notice> : (
-          <>
-            <Notice tone="violet">Nothing is charged here. FinixMart confirms your payment and then starts the plan. If you have already paid, add the transaction ID.</Notice>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="How will you pay?"><select className={inputCls} value={method} onChange={(e) => setMethod(e.target.value)}>{["BKASH", "NAGAD", "ROCKET", "BANK_TRANSFER", "CASH"].map((m) => <option key={m} value={m}>{m.replace("_", " ").toLowerCase()}</option>)}</select></Field>
-              <Field label="Transaction ID (optional)"><input className={inputCls} value={reference} onChange={(e) => setReference(e.target.value)} /></Field>
-            </div>
-          </>
-        )}
-        {err && <Notice tone="red">{err}</Notice>}
+        {saved > 0 && <p className="mt-0.5 text-right text-[10.5px] font-medium text-[#12805A]">You save {taka(saved)}</p>}
       </div>
+      <ul className="mt-3 space-y-1.5 text-[11.5px] leading-5 text-slate-600">
+        <li className="flex items-start gap-1.5"><Check className="mt-1 h-3 w-3 shrink-0 text-[#12805A]" aria-hidden />{plan.features.length} feature{plan.features.length === 1 ? "" : "s"} included</li>
+        <li className="flex items-start gap-1.5"><CalendarClock className="mt-1 h-3 w-3 shrink-0 text-slate-400" aria-hidden />Valid for {perCycle(price.months)}</li>
+        <li className="flex items-start gap-1.5"><ShieldCheck className="mt-1 h-3 w-3 shrink-0 text-slate-400" aria-hidden />The plan starts only after the gateway verifies your payment</li>
+      </ul>
+      {err && <div className="mt-3"><Notice tone="red">{err}</Notice></div>}
     </Modal>
   );
 }

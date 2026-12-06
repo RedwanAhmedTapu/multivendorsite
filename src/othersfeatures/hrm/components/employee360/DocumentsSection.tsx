@@ -76,7 +76,7 @@ export function DocumentsSection({
 
   return (
     <SectionCard
-      icon={<FileText size={16} className="text-indigo-600" />}
+      icon={<FileText size={16} className="text-primary" />}
       title="Documents"
       subtitle="NID, certificates, contracts — PDF or image up to 10 MB"
       badge="optional"
@@ -91,7 +91,7 @@ export function DocumentsSection({
         <input className={inputCls} placeholder="Type (NID, Certificate…)" value={meta.docType} onChange={(e) => setMeta((m) => ({ ...m, docType: e.target.value }))} />
         <input className={inputCls} placeholder="Title" value={meta.title} onChange={(e) => setMeta((m) => ({ ...m, title: e.target.value }))} />
         <input ref={fileRef} type="file" accept="image/*,application/pdf" className={`${inputCls} py-1.5`} />
-        <button type="submit" disabled={uploading} className="rounded-md bg-indigo-600 px-3 py-2 text-sm text-white disabled:opacity-50">
+        <button type="submit" disabled={uploading} className="rounded-md bg-primary px-3 py-2 text-sm text-white disabled:opacity-50">
           {uploading ? "Uploading…" : "Upload"}
         </button>
       </form>}
@@ -130,7 +130,7 @@ export function DocumentsSection({
                     </td>
                     <td className="px-3 py-2.5 text-right whitespace-nowrap text-xs">
                       {url && (
-                        <a href={url} target="_blank" rel="noreferrer" className="mr-3 text-indigo-600 hover:underline">View</a>
+                        <a href={url} target="_blank" rel="noreferrer" className="mr-3 text-primary hover:underline">View</a>
                       )}
                       {canVerify && !doc.verified && (
                         <button className="mr-3 text-green-700 hover:underline" onClick={() => onVerify(doc.id)}>Verify</button>

@@ -246,11 +246,22 @@ test("every --fm-* var consumed by components is emitted by the injection", () =
 
 // ── source guards: injection wiring ─────────────────────────────────────────
 
-test("homepage route injects via buildHomepagePaletteCss only", () => {
+// Part 4 (global palette): the injection moved from the homepage route to the
+// shared application root so one palette governs every surface. The homepage
+// must no longer mount its own style tag — a second injection point would let
+// navigation reset the palette and would double-emit the same CSS vars.
+test("homepage route no longer mounts its own palette style tag", () => {
   const page = src("app/page.tsx");
-  assert.ok(page.includes("getActivePaletteServer"), "page must fetch the active palette server-side");
-  assert.ok(page.includes('id="fm-home-palette"'), "injection style tag id expected");
-  assert.ok(page.includes("buildHomepagePaletteCss"), "CSS must come from the pure builder");
+  assert.ok(!page.includes('id="fm-home-palette"'), "homepage must not inject a second palette tag");
+  assert.ok(!page.includes("buildHomepagePaletteCss"), "homepage must not build palette CSS");
+  assert.ok(!page.includes("getActivePaletteServer"), "homepage must not fetch the palette");
+});
+
+test("root layout injects the single global palette style tag", () => {
+  const layout = src("app/layout.tsx");
+  assert.ok(layout.includes("getActivePaletteServer"), "layout must fetch the active palette server-side");
+  assert.ok(layout.includes('id="fm-global-palette"'), "global injection style tag id expected");
+  assert.ok(layout.includes("buildGlobalPaletteCss"), "CSS must come from the pure builder");
 });
 
 test("cache tag for the palette fetch is registered", () => {

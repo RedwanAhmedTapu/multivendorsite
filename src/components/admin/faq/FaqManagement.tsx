@@ -59,7 +59,7 @@ const LABEL = 'text-[11px] font-semibold uppercase tracking-wide text-[#7A90AB]'
 const FIELD =
   'w-full rounded-[12px] border border-[#E5EAF2] bg-white px-3 py-2.5 text-sm text-[#0D1B2E] outline-none transition placeholder:text-[#9BAABB] focus:border-[#A855F7] focus:ring-4 focus:ring-[#A855F7]/10 disabled:bg-[#FAFBFD] disabled:text-[#9BAABB]';
 const PRIMARY =
-  'inline-flex items-center justify-center gap-1.5 rounded-[11px] bg-gradient-to-br from-[#2563EB] to-[#8B5CF6] px-3.5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#8B5CF6]/25 transition hover:brightness-105 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#8B5CF6]/25 disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex items-center justify-center gap-1.5 rounded-[11px] bg-gradient-to-br from-primary to-[#8B5CF6] px-3.5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#8B5CF6]/25 transition hover:brightness-105 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#8B5CF6]/25 disabled:cursor-not-allowed disabled:opacity-50';
 const GHOST =
   'inline-flex items-center justify-center gap-1.5 rounded-[11px] border border-[#E5EAF2] bg-white px-3 py-2 text-xs font-semibold text-[#3D5068] transition hover:border-[#D5DEEC] hover:bg-[#FAFBFD] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#E5EAF2] disabled:opacity-50';
 
@@ -293,7 +293,7 @@ export default function FaqManagement() {
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-gradient-to-br from-[#2563EB] to-[#8B5CF6] text-white shadow-sm shadow-[#8B5CF6]/25">
+              <span className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-gradient-to-br from-primary to-[#8B5CF6] text-white shadow-sm shadow-[#8B5CF6]/25">
                 <HelpCircle size={16} />
               </span>
               <h1 className="text-[22px] font-semibold leading-tight tracking-tight text-[#0D1B2E]">
@@ -453,7 +453,7 @@ export default function FaqManagement() {
                                     setFormData((prev) => ({ ...prev, category: category.name }));
                                     setIsCreateDialogOpen(true);
                                   }}
-                                  className="shrink-0 rounded-[10px] px-2 py-1 text-[11px] font-semibold text-[#2563EB] opacity-0 transition hover:bg-[#EEF3FB] focus:opacity-100 focus-visible:ring-2 focus-visible:ring-[#8B5CF6]/30 group-hover:opacity-100 sm:opacity-100"
+                                  className="shrink-0 rounded-[10px] px-2 py-1 text-[11px] font-semibold text-primary opacity-0 transition hover:bg-[#EEF3FB] focus:opacity-100 focus-visible:ring-2 focus-visible:ring-[#8B5CF6]/30 group-hover:opacity-100 sm:opacity-100"
                                 >
                                   <span className="inline-flex items-center gap-1">
                                     <Plus size={11} /> Add
@@ -507,7 +507,7 @@ export default function FaqManagement() {
                                                         className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                                                           faq.isActive
                                                             ? 'bg-[#F0F9F0] text-[#16A34A] ring-1 ring-[#BBF7D0]'
-                                                            : 'bg-[#FEF2F2] text-[#DC2626] ring-1 ring-[#FECACA]'
+                                                            : 'bg-[#FEF2F2] text-[#DC5252] ring-1 ring-[#FECACA]'
                                                         }`}
                                                       >
                                                         {faq.isActive ? 'Active' : 'Inactive'}
@@ -532,7 +532,7 @@ export default function FaqManagement() {
                                                             openEditDialog(faq);
                                                           }}
                                                           aria-label="Edit FAQ"
-                                                          className="rounded-[9px] p-1.5 text-[#9BAABB] transition hover:bg-[#EEF3FB] hover:text-[#2563EB] focus-visible:ring-2 focus-visible:ring-[#8B5CF6]/30"
+                                                          className="rounded-[9px] p-1.5 text-[#9BAABB] transition hover:bg-[#EEF3FB] hover:text-primary focus-visible:ring-2 focus-visible:ring-[#8B5CF6]/30"
                                                         >
                                                           <Pencil size={13} />
                                                         </button>
@@ -543,7 +543,7 @@ export default function FaqManagement() {
                                                             openDeleteDialog(faq);
                                                           }}
                                                           aria-label="Delete FAQ"
-                                                          className="rounded-[9px] p-1.5 text-[#9BAABB] transition hover:bg-[#FEF2F2] hover:text-[#DC2626] focus-visible:ring-2 focus-visible:ring-[#DC2626]/20"
+                                                          className="rounded-[9px] p-1.5 text-[#9BAABB] transition hover:bg-[#FEF2F2] hover:text-[#DC5252] focus-visible:ring-2 focus-visible:ring-[#DC5252]/20"
                                                         >
                                                           <Trash2 size={13} />
                                                         </button>
@@ -648,13 +648,13 @@ export default function FaqManagement() {
                       />
                     </div>
                     {!formData.category && (
-                      <p className="mt-1.5 text-[10.5px] font-medium text-[#DC2626]">Category is required.</p>
+                      <p className="mt-1.5 text-[10.5px] font-medium text-[#DC5252]">Category is required.</p>
                     )}
                   </div>
 
                   <label className="block">
                     <span className={LABEL}>
-                      Question <span className="text-[#DC2626]">*</span>
+                      Question <span className="text-[#DC5252]">*</span>
                     </span>
                     <input
                       id="question"
@@ -667,7 +667,7 @@ export default function FaqManagement() {
 
                   <label className="block">
                     <span className={LABEL}>
-                      Answer <span className="text-[#DC2626]">*</span>
+                      Answer <span className="text-[#DC5252]">*</span>
                     </span>
                     <textarea
                       id="answer"
@@ -697,7 +697,7 @@ export default function FaqManagement() {
                       aria-label="Visible on the storefront"
                       onClick={() => setFormData({ ...formData, isActive: !formData.isActive })}
                       className={`relative h-6 w-11 shrink-0 rounded-full transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-[#8B5CF6]/25 ${
-                        formData.isActive ? 'bg-gradient-to-r from-[#2563EB] to-[#8B5CF6]' : 'bg-[#D5DEEC]'
+                        formData.isActive ? 'bg-gradient-to-r from-primary to-[#8B5CF6]' : 'bg-[#D5DEEC]'
                       }`}
                     >
                       <span
@@ -772,7 +772,7 @@ export default function FaqManagement() {
                   type="button"
                   onClick={handleDeleteFaq}
                   disabled={isDeleting}
-                  className="inline-flex items-center gap-1.5 rounded-[11px] bg-[#DC2626] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#B91C1C] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#DC2626]/25 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-[11px] bg-[#DC5252] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#C03B3B] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#DC5252]/25 disabled:opacity-50"
                 >
                   {isDeleting && <Loader2 size={13} className="animate-spin" />}
                   {isDeleting ? 'Deleting…' : 'Delete'}

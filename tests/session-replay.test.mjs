@@ -17,7 +17,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { register, createRequire } from "node:module";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 
 register("./support/tsx-loader.mjs", import.meta.url);
@@ -411,10 +411,17 @@ test("privacy: excluded sections are named only by kind; the test-account hint a
 });
 
 test("privacy: every place the navbar renders the signed-in identity is masked for replay", () => {
-  const src = readFileSync(new URL("../src/components/publicnavbar/Navbar.tsx", import.meta.url), "utf8");
-  const uses = src.split("{getUserDisplayName()}").length - 1;
-  assert.ok(uses >= 2);
-  const masked = [...src.matchAll(/<span data-replay-mask[^>]*>\{getUserDisplayName\(\)\}<\/span>/g)].length;
+  // The navbar split into variants (Phase 1c): scan the shell and every variant.
+  const dir = new URL("../src/components/publicnavbar/", import.meta.url);
+  const files = [
+    "Navbar.tsx",
+    "ConfiguredHeader.tsx",
+    ...readdirSync(new URL("variants/", dir)).filter((f) => f.endsWith(".tsx")).map((f) => `variants/${f}`),
+  ].map((f) => readFileSync(new URL(f, dir), "utf8"));
+  const src = files.join("\n");
+  const uses = (src.match(/\{nav\.getUserDisplayName\(\)\}/g) ?? []).length;
+  assert.ok(uses >= 2, "the navbar variants render the identity");
+  const masked = [...src.matchAll(/<span[^>]*data-replay-mask[^>]*>\{nav\.getUserDisplayName\(\)\}<\/span>/g)].length;
   assert.equal(masked, uses, "each identity span carries data-replay-mask");
   assert.ok(CFG.REPLAY_RECORD_OPTIONS.maskTextSelector.includes("[data-replay-mask]"));
 });

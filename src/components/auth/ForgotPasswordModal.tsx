@@ -176,27 +176,27 @@ export default function ForgotPasswordModal({
       <div className="flex items-center">
         <div className={`flex items-center justify-center w-6 h-6 rounded-full text-xs font-medium ${
           step === "initial" 
-            ? "bg-teal-600 text-white" 
-            : "bg-teal-100 text-teal-600"
+            ? "bg-primary text-white" 
+            : "bg-primary-tint text-primary"
         }`}>
           1
         </div>
         <div className={`w-8 h-0.5 mx-1 ${
-          step !== "initial" ? "bg-teal-600" : "bg-gray-300"
+          step !== "initial" ? "bg-primary" : "bg-gray-300"
         }`} />
         <div className={`flex items-center justify-center w-6 h-6 rounded-full text-xs font-medium ${
           step === "verify" || step === "reset" || step === "success"
-            ? "bg-teal-600 text-white" 
+            ? "bg-primary text-white" 
             : "bg-gray-300 text-gray-500"
         }`}>
           2
         </div>
         <div className={`w-8 h-0.5 mx-1 ${
-          step === "reset" || step === "success" ? "bg-teal-600" : "bg-gray-300"
+          step === "reset" || step === "success" ? "bg-primary" : "bg-gray-300"
         }`} />
         <div className={`flex items-center justify-center w-6 h-6 rounded-full text-xs font-medium ${
           step === "reset" || step === "success"
-            ? "bg-teal-600 text-white" 
+            ? "bg-primary text-white" 
             : "bg-gray-300 text-gray-500"
         }`}>
           3
@@ -255,7 +255,7 @@ export default function ForgotPasswordModal({
                   onClick={() => setUseEmail(true)}
                   className={`flex-1 py-2 px-3 rounded-md text-xs font-medium transition-all ${
                     useEmail
-                      ? "bg-white shadow-sm text-teal-600"
+                      ? "bg-white shadow-sm text-primary"
                       : "text-gray-600 hover:text-gray-900"
                   }`}
                   disabled={isLoading}
@@ -270,7 +270,7 @@ export default function ForgotPasswordModal({
                   onClick={() => setUseEmail(false)}
                   className={`flex-1 py-2 px-3 rounded-md text-xs font-medium transition-all ${
                     !useEmail
-                      ? "bg-white shadow-sm text-teal-600"
+                      ? "bg-white shadow-sm text-primary"
                       : "text-gray-600 hover:text-gray-900"
                   }`}
                   disabled={isLoading}
@@ -294,7 +294,7 @@ export default function ForgotPasswordModal({
                       value={formData.email}
                       onChange={handleInputChange}
                       placeholder="john.doe@example.com"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-colors disabled:opacity-50"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-colors disabled:opacity-50"
                       required
                       disabled={isLoading}
                     />
@@ -316,7 +316,7 @@ export default function ForgotPasswordModal({
                         value={formData.phone}
                         onChange={handleInputChange}
                         placeholder="1XXXXXXXXX"
-                        className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-colors disabled:opacity-50"
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-colors disabled:opacity-50"
                         required
                         disabled={isLoading}
                       />
@@ -327,7 +327,7 @@ export default function ForgotPasswordModal({
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full bg-teal-600 hover:bg-teal-700 text-white font-medium py-2.5 rounded-lg transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="w-full bg-primary hover:bg-primary text-white font-medium py-2.5 rounded-lg transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {isSending ? (
                     <>
@@ -362,7 +362,7 @@ export default function ForgotPasswordModal({
                       value={formData.token}
                       onChange={handleInputChange}
                       placeholder="Enter the token from your email"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-colors disabled:opacity-50"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-colors disabled:opacity-50"
                       required
                       disabled={isLoading}
                     />
@@ -379,7 +379,7 @@ export default function ForgotPasswordModal({
                       onChange={handleInputChange}
                       placeholder="Enter 6-digit OTP"
                       maxLength={6}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none text-center text-lg font-mono tracking-widest disabled:opacity-50"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none text-center text-lg font-mono tracking-widest disabled:opacity-50"
                       required
                       disabled={isLoading}
                     />
@@ -389,7 +389,7 @@ export default function ForgotPasswordModal({
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full bg-teal-600 hover:bg-teal-700 text-white font-medium py-2.5 rounded-lg transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="w-full bg-primary hover:bg-primary text-white font-medium py-2.5 rounded-lg transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {isVerifying ? (
                     <>
@@ -424,7 +424,7 @@ export default function ForgotPasswordModal({
                       value={formData.newPassword}
                       onChange={handleInputChange}
                       placeholder="Enter new password"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-colors disabled:opacity-50"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-colors disabled:opacity-50"
                       required
                       minLength={6}
                       disabled={isLoading}
@@ -441,7 +441,7 @@ export default function ForgotPasswordModal({
                       value={formData.confirmPassword}
                       onChange={handleInputChange}
                       placeholder="Confirm new password"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-colors disabled:opacity-50"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-colors disabled:opacity-50"
                       required
                       minLength={6}
                       disabled={isLoading}
@@ -458,7 +458,7 @@ export default function ForgotPasswordModal({
                         value={mfaCode}
                         onChange={(e) => setMfaCode(e.target.value)}
                         placeholder="6-digit authenticator code or recovery code"
-                        className="w-full px-3 py-2 border border-teal-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-colors disabled:opacity-50"
+                        className="w-full px-3 py-2 border border-border-strong rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-colors disabled:opacity-50"
                         disabled={isLoading}
                       />
                       <p className="text-xs text-gray-500 mt-1">
@@ -472,7 +472,7 @@ export default function ForgotPasswordModal({
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full bg-teal-600 hover:bg-teal-700 text-white font-medium py-2.5 rounded-lg transition-colors disabled:opacity-50 flex items-center justify-center gap-2 mt-6"
+                  className="w-full bg-primary hover:bg-primary text-white font-medium py-2.5 rounded-lg transition-colors disabled:opacity-50 flex items-center justify-center gap-2 mt-6"
                 >
                   {isResetting ? (
                     <>
@@ -501,7 +501,7 @@ export default function ForgotPasswordModal({
               </p>
               <button
                 onClick={handleClose}
-                className="w-full bg-teal-600 hover:bg-teal-700 text-white font-medium py-2.5 rounded-lg transition-colors"
+                className="w-full bg-primary hover:bg-primary text-white font-medium py-2.5 rounded-lg transition-colors"
               >
                 Back to Login
               </button>

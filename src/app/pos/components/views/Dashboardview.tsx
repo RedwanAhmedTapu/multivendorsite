@@ -19,35 +19,35 @@ function StatCard({
   label,
   value,
   delta,
-  tone = "cyan",
+  tone = "violet",
 }: {
   icon: React.ReactNode;
   label: string;
   value: string;
   delta?: number;
-  tone?: "cyan" | "blue" | "amber" | "purple";
+  tone?: "violet" | "blue" | "amber" | "fuchsia";
 }) {
   const toneCls: Record<string, string> = {
-    cyan: "from-cyan-500 to-blue-500",
-    blue: "from-blue-600 to-indigo-500",
+    violet: "from-violet-600 to-cyan-500",
+    blue: "from-blue-600 to-primary",
     amber: "from-amber-500 to-orange-500",
-    purple: "from-purple-500 to-fuchsia-500",
+    fuchsia: "from-fuchsia-500 to-violet-600",
   };
   return (
-    <div className="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm">
-      <div className="flex items-start justify-between mb-3">
-        <div className={`w-9 h-9 rounded-xl bg-gradient-to-br ${toneCls[tone]} flex items-center justify-center text-white shadow-md`}>
+    <div className={`rounded-2xl bg-gradient-to-br ${toneCls[tone]} p-4 text-white shadow-sm`}>
+      <div className="mb-3 flex items-start justify-between">
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/20">
           {icon}
         </div>
         {delta !== undefined && (
-          <span className={`flex items-center gap-0.5 text-[10px] font-bold ${delta >= 0 ? "text-green-600" : "text-red-500"}`}>
+          <span className="flex items-center gap-0.5 rounded-full bg-white/20 px-1.5 py-0.5 text-[10px] font-bold">
             {delta >= 0 ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
             {Math.abs(delta).toFixed(1)}%
           </span>
         )}
       </div>
-      <div className="text-lg font-extrabold text-slate-900 tracking-tight">{value}</div>
-      <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest mt-0.5">{label}</div>
+      <div className="text-lg font-extrabold tracking-tight">{value}</div>
+      <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-widest text-white/70">{label}</div>
     </div>
   );
 }
@@ -75,17 +75,17 @@ export default function DashboardView() {
 
       <div className="p-5 space-y-6">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <StatCard icon={<TrendingUp size={16} />} label="Today's Sales" value={fmt(today.netBilling ?? 0)} tone="cyan" />
+          <StatCard icon={<TrendingUp size={16} />} label="Today's Sales" value={fmt(today.netBilling ?? 0)} tone="violet" />
           <StatCard icon={<Receipt size={16} />} label="Today's Orders" value={String(today.salesCount ?? 0)} tone="blue" />
           <StatCard icon={<Wallet size={16} />} label="Outstanding Due" value={fmt(dueOutstanding)} tone="amber" />
-          <StatCard icon={<Users size={16} />} label="Customers" value={customerCount === null ? "—" : String(customerCount)} tone="purple" />
+          <StatCard icon={<Users size={16} />} label="Customers" value={customerCount === null ? "—" : String(customerCount)} tone="fuchsia" />
         </div>
 
         {(week || month) && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {week && (
-              <div className="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm">
-                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">This Week</div>
+              <div className="rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-cyan-50 p-4">
+                <div className="mb-1 text-[10px] font-bold uppercase tracking-widest text-violet-500">This Week</div>
                 <div className="flex items-baseline gap-2">
                   <span className="text-xl font-extrabold text-slate-900">{fmt(week.netBilling ?? 0)}</span>
                   <span className="text-xs text-slate-400">{week.salesCount ?? 0} orders</span>
@@ -93,8 +93,8 @@ export default function DashboardView() {
               </div>
             )}
             {month && (
-              <div className="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm">
-                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">This Month</div>
+              <div className="rounded-2xl border border-cyan-100 bg-gradient-to-br from-cyan-50 to-violet-50 p-4">
+                <div className="mb-1 text-[10px] font-bold uppercase tracking-widest text-cyan-600">This Month</div>
                 <div className="flex items-baseline gap-2">
                   <span className="text-xl font-extrabold text-slate-900">{fmt(month.netBilling ?? 0)}</span>
                   <span className="text-xs text-slate-400">{month.salesCount ?? 0} orders</span>
@@ -107,7 +107,7 @@ export default function DashboardView() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">
             <div className="text-xs font-bold text-slate-700 mb-4 flex items-center gap-2">
-              <Package size={14} className="text-cyan-500" /> Top Products
+              <Package size={14} className="text-violet-500" /> Top Products
             </div>
             {!topProducts.length ? (
               <EmptyState icon={<span className="text-3xl">📦</span>} text="No product data yet" />
@@ -115,14 +115,14 @@ export default function DashboardView() {
               <div className="space-y-2.5">
                 {topProducts.slice(0, 6).map((p, i) => (
                   <div key={p.name + i} className="flex items-center gap-3">
-                    <div className="w-6 h-6 rounded-lg bg-slate-100 flex items-center justify-center text-[10px] font-bold text-slate-500 shrink-0">
+                    <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-violet-100 to-cyan-100 text-[10px] font-bold text-violet-700">
                       {i + 1}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="text-xs font-bold text-slate-700 truncate">{p.name}</div>
                       <div className="text-[10px] text-slate-400">{p.qty} sold</div>
                     </div>
-                    <div className="text-xs font-bold text-cyan-600">{fmt(p.revenue)}</div>
+                    <div className="text-xs font-bold text-violet-600">{fmt(p.revenue)}</div>
                   </div>
                 ))}
               </div>
@@ -160,10 +160,10 @@ export default function DashboardView() {
           <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">
             <div className="text-xs font-bold text-slate-700 mb-4">Payment Method Breakdown</div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {paymentBreakdown.map((p) => (
-                <div key={p.method} className="bg-slate-50 rounded-xl p-3 border border-slate-100">
-                  <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{p.method}</div>
-                  <div className="text-sm font-extrabold text-slate-800 mt-0.5">{fmt(p.amount)}</div>
+              {paymentBreakdown.map((p, i) => (
+                <div key={p.method} className={`rounded-xl bg-gradient-to-br ${["from-violet-500 to-cyan-500", "from-blue-500 to-primary", "from-fuchsia-500 to-violet-500", "from-cyan-500 to-primary"][i % 4]} p-3 text-white`}>
+                  <div className="text-[10px] font-bold uppercase tracking-widest text-white/70">{p.method}</div>
+                  <div className="mt-0.5 text-sm font-extrabold">{fmt(p.amount)}</div>
                 </div>
               ))}
             </div>

@@ -56,57 +56,87 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  /* ── FinixMart brand utility colors (Professional Blue — matches the
+     admin sidebar palette) ── */
+  --color-brand: #2495E8;
+  --color-brand-hover: #1677C8;
+  --color-navy: #172B45;
+  --color-navy-soft: #1F3B55;
+  --color-navy-line: #2A4A66;
+  --color-page: #F5F8FC;
+  --color-soft-blue: #E9F2FC;
+  --color-sky: #CFE7FA;
+  --color-ink: #172B45;
+  --color-ink-muted: #71839A;
 }
 
 :root {
    --font-ots: 'OTS-derived-font', sans-serif;
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-  /* ── Part 1 theme architecture (additive defaults, unreferenced until
-     components opt in during Part 9). These values ARE the Neutral preset
-     (src/lib/palette/presets.ts) — the parity test keeps them in sync. ── */
-  --primary-hover: oklch(0.269 0 0);
-  --primary-active: oklch(0.32 0 0);
-  --primary-tint: oklch(0.97 0 0);
-  --primary-dark: oklch(0.145 0 0);
-  --border-strong: oklch(0.85 0 0);
+  /* ── FinixMart brand system (visual language from uidesignreferrence.html) ──
+     Cool blue / deep navy SaaS palette on a light mist canvas. These values
+     ARE the Neutral preset (src/lib/palette/presets.ts) — the parity test
+     keeps them in sync. ── */
+  --background: #F5F8FC;
+  --foreground: #172B45;
+  --card: #FFFFFF;
+  --card-foreground: #172B45;
+  --popover: #FFFFFF;
+  --popover-foreground: #172B45;
+  --primary: #2495E8;
+  --primary-foreground: #FFFFFF;
+  --secondary: #E9F2FC;
+  --secondary-foreground: #1677C8;
+  --muted: #EDF2F8;
+  --muted-foreground: #71839A;
+  --accent: #E9F2FC;
+  --accent-foreground: #1677C8;
+  --destructive: #E05252;
+  --border: #E1EAF3;
+  --input: #E1EAF3;
+  --ring: #2495E8;
+  --chart-1: #2495E8;
+  --chart-2: #16A36A;
+  --chart-3: #E9A23B;
+  --chart-4: #7C5CE0;
+  --chart-5: #E05252;
+  --sidebar: #15324B;
+  --sidebar-foreground: #E6F0F7;
+  --sidebar-primary: #2997E8;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #1E415C;
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-border: #24465F;
+  --sidebar-ring: #2997E8;
+  --primary-hover: #1677C8;
+  --primary-active: #1573BD;
+  --primary-tint: #E9F2FC;
+  --primary-dark: #172B45;
+  --border-strong: #C9D6E2;
   --destructive-foreground: #FFFFFF;
-  --success: #16A34A;
+  --success: #16A36A;
   --success-foreground: #FFFFFF;
-  --warning: #D97706;
+  --warning: #E9A23B;
   --warning-foreground: #1E293B;
-  --info: #2563EB;
+  --info: #2495E8;
   --info-foreground: #FFFFFF;
+
+  /* ── Shared chrome accents (navbar, mobile nav, cart, product card).
+     Mirrors FM_CHROME_VARS in src/lib/palette/active.ts so the chrome
+     follows the active palette everywhere; the homepage's published-
+     palette injection still overrides these on ":root" when present. ── */
+  --fm-accent: var(--primary);
+  --fm-accent-hover: var(--primary-hover);
+  --fm-accent-light: var(--primary);
+  --fm-accent-dark: var(--primary-dark);
+  --fm-accent-tint: var(--primary-tint);
+  --fm-accent-tint2: var(--primary-tint);
+  --fm-accent-shadow: color-mix(in oklab, var(--primary) 14%, transparent);
+  --fm-accent-shadow-strong: color-mix(in oklab, var(--primary) 30%, transparent);
+  --fm-danger: var(--destructive);
+  --fm-danger-hover: var(--destructive);
+  --fm-cart: var(--primary);
+  --fm-cart-hover: var(--primary-hover);
 }
 
 .dark {
@@ -151,9 +181,9 @@
   --destructive-foreground: #FFFFFF;
   --success: #16A34A;
   --success-foreground: #FFFFFF;
-  --warning: #D97706;
+  --warning: #E9A23B;
   --warning-foreground: #1E293B;
-  --info: #2563EB;
+  --info: #2495E8;
   --info-foreground: #FFFFFF;
 }
   html {
@@ -168,6 +198,16 @@
     font-weight: 600;
     line-height: 1.3;
   }
+
+/* ── Brand font: Plus Jakarta Sans across the customer storefront ──
+   Same family as the redesigned admin sidebar. Scoped to the homepage
+   ([data-fm-home], set in app/page.tsx) and storefront chrome
+   ([data-fm-chrome] on the navbar / mobile nav) so admin and vendor
+   consoles keep their own stacks. */
+[data-fm-home],
+[data-fm-chrome] {
+  font-family: var(--font-plus-jakarta), system-ui, sans-serif;
+}
 /* Custom line clamp utility */
 .line-clamp-2-fallback {
   display: -webkit-box;
@@ -247,5 +287,157 @@
   }
   body {
     @apply bg-background text-foreground;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    color: var(--primary-dark);
+    letter-spacing: -0.011em;
+  }
+  ::selection {
+    background: var(--sky);
+    color: var(--primary-dark);
   }
 }
+
+/* ── Motion primitives (reference: fadeUp + soft pulse) ───────────────────── */
+@keyframes fmFadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes fmFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes fmPulseDot {
+  0%   { box-shadow: 0 0 0 0 rgba(22, 163, 106, 0.45); }
+  70%  { box-shadow: 0 0 0 7px rgba(22, 163, 106, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(22, 163, 106, 0); }
+}
+@keyframes fmShimmer {
+  100% { transform: translateX(100%); }
+}
+
+.fm-fade-up { animation: fmFadeUp 0.5s cubic-bezier(0.4, 0, 0.2, 1) both; }
+.fm-fade-in { animation: fmFadeIn 0.3s ease both; }
+.fm-stagger > * { animation: fmFadeUp 0.5s cubic-bezier(0.4, 0, 0.2, 1) both; }
+.fm-stagger > *:nth-child(1) { animation-delay: 0.02s; }
+.fm-stagger > *:nth-child(2) { animation-delay: 0.06s; }
+.fm-stagger > *:nth-child(3) { animation-delay: 0.1s; }
+.fm-stagger > *:nth-child(4) { animation-delay: 0.14s; }
+.fm-stagger > *:nth-child(5) { animation-delay: 0.18s; }
+.fm-stagger > *:nth-child(6) { animation-delay: 0.22s; }
+.fm-stagger > *:nth-child(7) { animation-delay: 0.26s; }
+.fm-stagger > *:nth-child(8) { animation-delay: 0.3s; }
+
+.fm-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--success);
+  animation: fmPulseDot 2s infinite;
+}
+
+/* Executive surface card: hairline border, soft elevation, brand hover lift. */
+.fm-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(21, 50, 75, 0.04);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+.fm-card-hover:hover {
+  border-color: var(--sky);
+  box-shadow: 0 12px 32px -12px rgba(21, 50, 75, 0.18);
+  transform: translateY(-2px);
+}
+
+.fm-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.fm-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  animation: fmShimmer 1.6s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── Vendor payout console (source: stitch finixmart_admin_console) ──────────
+   SCOPED: every token below lives on .payout-scope only. Nothing outside the
+   payout area (PayoutShell scope) is restyled by this block. */
+.payout-scope {
+  --p-canvas: #f6f9fc;
+  --p-surface: #ffffff;
+  --p-surface-low: #eef6fe;
+  --p-surface-container: #eaf5ff;
+  --p-surface-high: #d5eafc;
+  --p-on-surface: #172b3a;
+  --p-on-surface-variant: #647789;
+  --p-outline: #8aa0b2;
+  --p-outline-variant: #d5e2ec;
+  --p-primary: #2997e8;
+  --p-primary-container: #1682d4;
+  --p-primary-fixed: #eaf5ff;
+  --p-secondary: #4a6478;
+  --p-secondary-container: #D5EAFC;
+  --p-tertiary: #15324b;
+  --p-tertiary-container: #1e415c;
+  --p-tertiary-fixed: #d5eafc;
+  --p-error: #dc5252;
+  --p-error-container: #ffe4e4;
+  --p-border: #e2eaf1;
+  --p-border-soft: #f1f6fa;
+  --p-radius-sm: 2px;
+  --p-radius: 4px;
+  --p-radius-lg: 8px;
+  --p-radius-xl: 12px;
+
+  font-family: var(--font-hanken), var(--font-inter), system-ui, sans-serif;
+  color: var(--p-on-surface);
+  -webkit-font-smoothing: antialiased;
+}
+
+.payout-scope h1,
+.payout-scope h2,
+.payout-scope h3,
+.payout-scope h4 {
+  font-family: var(--font-hanken), system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* Ledger figures: JetBrains Mono + tabular numerals for strict column alignment. */
+.payout-scope .payout-num,
+.payout-scope table td,
+.payout-scope table th {
+  font-variant-numeric: tabular-nums;
+}
+
+.payout-scope .payout-code {
+  font-family: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Native controls inside the payout console follow the same 4px language. */
+.payout-scope input[type="date"],
+.payout-scope select {
+  color-scheme: light;
+}
+
+.payout-scope ::selection {
+  background: var(--p-primary-fixed);
+  color: var(--p-primary);
+}
+

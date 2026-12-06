@@ -122,7 +122,7 @@ export default function BrandDetailsModal({
                 justifyContent: "center",
               }}
             >
-              <ShieldCheck size={17} color="#1D4ED8" />
+              <ShieldCheck size={17} color="#1682D4" />
             </div>
             <div>
               <div style={{ fontSize: 15, fontWeight: 800, color: "#0D1B2E" }}>{brand.name}</div>
@@ -223,7 +223,7 @@ export default function BrandDetailsModal({
                 href={brand.authenticationDoc}
                 target="_blank"
                 rel="noreferrer"
-                style={{ fontSize: 12.5, color: "#1D4ED8", fontWeight: 600 }}
+                style={{ fontSize: 12.5, color: "#1682D4", fontWeight: 600 }}
               >
                 View uploaded document →
               </a>
@@ -277,7 +277,7 @@ export default function BrandDetailsModal({
                   borderRadius: 9,
                   border: "1.5px solid #FECACA",
                   background: "#FEF2F2",
-                  color: "#DC2626",
+                  color: "#DC5252",
                   fontSize: 13,
                   fontWeight: 700,
                   cursor: isRejecting ? "not-allowed" : "pointer",

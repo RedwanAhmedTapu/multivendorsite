@@ -4,7 +4,7 @@ import { Activity, Loader2, Warehouse, X } from "lucide-react";
 import { useGetVariantStockQuery } from "@/features/stockApi";
 
 const MOVE_COLORS: Record<string, string> = {
-  PURCHASE_RECEIVE: "bg-emerald-100 text-emerald-700",
+  PURCHASE_RECEIVE: "bg-[#E9F8F0] text-[#12805A]",
   ADJUSTMENT: "bg-amber-100 text-amber-700",
   DAMAGE: "bg-rose-100 text-rose-700",
   TRANSFER: "bg-blue-100 text-blue-700",
@@ -48,7 +48,7 @@ export function DetailPanel({ variantId, onClose }: { variantId: string; onClose
               <div className="grid grid-cols-2 gap-2">
                 {[
                   { label: "Total Stock", val: Number(d.variant.totalStock) || 0, accent: "text-blue-700" },
-                  { label: "Available", val: Number(d.variant.availableStock) || 0, accent: "text-emerald-700" },
+                  { label: "Available", val: Number(d.variant.availableStock) || 0, accent: "text-[#12805A]" },
                   { label: "Damaged", val: Number(d.variant.damagedQty) || 0, accent: "text-amber-600" },
                   { label: "Reserved", val: Number(d.variant.reservedQty) || 0, accent: "text-purple-600" },
                 ].map((s) => (
@@ -89,7 +89,7 @@ export function DetailPanel({ variantId, onClose }: { variantId: string; onClose
                       <div className="flex gap-3 text-[10px] text-slate-400">
                         <span>Reserved: <b className="text-slate-600">{reserved}</b></span>
                         <span>Damaged: <b className="text-amber-600">{damaged}</b></span>
-                        <span>Available: <b className="text-emerald-600">{available}</b></span>
+                        <span>Available: <b className="text-[#12805A]">{available}</b></span>
                       </div>
                       <div className="mt-2 h-1.5 bg-slate-200 rounded-full overflow-hidden">
                         <div

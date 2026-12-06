@@ -1193,12 +1193,12 @@ export default function PurchaseEntryForm() {
           </div>
         )}
         {saveSuccess && (
-          <div className="mb-4 flex items-center gap-2.5 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 text-sm text-emerald-700">
+          <div className="mb-4 flex items-center gap-2.5 bg-[#E9F8F0] border border-[#A7E3C7] rounded-xl px-4 py-3 text-sm text-[#12805A]">
             <CheckCircle size={15} className="shrink-0" />
             <span className="flex-1">{saveSuccess}</span>
             <button
               onClick={() => setSaveSuccess("")}
-              className="text-emerald-400 hover:text-emerald-600"
+              className="text-[#4FC293] hover:text-[#12805A]"
             >
               <X size={13} />
             </button>
@@ -1302,7 +1302,7 @@ export default function PurchaseEntryForm() {
                           {Number(supplier.totalDue ?? 0).toFixed(2)}
                         </div>
                       ) : (
-                        <div className="text-xs text-emerald-600 font-semibold mt-1.5 inline-flex items-center gap-1">
+                        <div className="text-xs text-[#12805A] font-semibold mt-1.5 inline-flex items-center gap-1">
                           <CheckCircle size={11} />
                           Clear Account
                         </div>
@@ -1575,7 +1575,7 @@ export default function PurchaseEntryForm() {
                 </div>
                 <div className="flex justify-between text-xs">
                   <span className="text-slate-400">Paid</span>
-                  <span className="font-mono font-semibold text-emerald-600">
+                  <span className="font-mono font-semibold text-[#12805A]">
                     ৳{paidNum.toFixed(2)}
                   </span>
                 </div>
@@ -1583,7 +1583,7 @@ export default function PurchaseEntryForm() {
                   className={`flex justify-between text-sm px-3 py-2 rounded-lg ${
                     dueAmount > 0
                       ? "bg-amber-50 text-amber-700"
-                      : "bg-emerald-50 text-emerald-700"
+                      : "bg-[#E9F8F0] text-[#12805A]"
                   }`}
                 >
                   <span className="font-bold">Due</span>
@@ -1597,7 +1597,7 @@ export default function PurchaseEntryForm() {
             {/* Payment Card */}
             <div className="bg-white rounded-2xl border border-blue-100 shadow-sm shadow-blue-50">
               <div className="px-4 py-3 border-b border-blue-50 flex items-center gap-2">
-                <CreditCard size={14} className="text-emerald-500" />
+                <CreditCard size={14} className="text-[#16A36A]" />
                 <span className="text-sm font-bold text-slate-700">
                   Payment
                 </span>
@@ -1682,7 +1682,7 @@ export default function PurchaseEntryForm() {
                     className={`flex items-center gap-2 rounded-lg px-3 py-2 border ${
                       dueAmount > 0
                         ? "bg-amber-50 border-amber-200"
-                        : "bg-emerald-50 border-emerald-200"
+                        : "bg-[#E9F8F0] border-[#A7E3C7]"
                     }`}
                   >
                     {dueAmount > 0 ? (
@@ -1693,20 +1693,20 @@ export default function PurchaseEntryForm() {
                     ) : (
                       <CheckCircle
                         size={12}
-                        className="text-emerald-500 shrink-0"
+                        className="text-[#16A36A] shrink-0"
                       />
                     )}
                     <div className="flex-1 min-w-0">
                       <div
                         className={`text-[10px] font-bold uppercase tracking-wider ${
-                          dueAmount > 0 ? "text-amber-600" : "text-emerald-600"
+                          dueAmount > 0 ? "text-amber-600" : "text-[#12805A]"
                         }`}
                       >
                         {dueAmount > 0 ? "Due" : "Fully Paid"}
                       </div>
                       <div
                         className={`text-sm font-extrabold font-mono truncate ${
-                          dueAmount > 0 ? "text-amber-800" : "text-emerald-800"
+                          dueAmount > 0 ? "text-amber-800" : "text-[#12805A]"
                         }`}
                       >
                         ৳{dueAmount.toFixed(2)}
@@ -1868,7 +1868,7 @@ export default function PurchaseEntryForm() {
                 <span
                   className={`inline-flex items-center gap-1 text-[11px] font-semibold border rounded-lg px-2.5 py-1.5 ${
                     dueAmount <= 0
-                      ? "bg-emerald-50 text-emerald-600 border-emerald-200"
+                      ? "bg-[#E9F8F0] text-[#12805A] border-[#A7E3C7]"
                       : paidNum > 0
                         ? "bg-amber-50 text-amber-600 border-amber-200"
                         : "bg-slate-50 text-slate-500 border-slate-200"

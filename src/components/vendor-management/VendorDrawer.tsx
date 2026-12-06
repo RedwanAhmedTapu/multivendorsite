@@ -65,8 +65,8 @@ const TABS: { key: DrawerTab; label: string }[] = [
 const DOC_STATUS: Record<string, string> = {
   PENDING: "bg-amber-50 text-amber-700 border-amber-200",
   UNDER_REVIEW: "bg-blue-50 text-blue-700 border-blue-200",
-  APPROVED: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  VERIFIED: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  APPROVED: "bg-[#E9F8F0] text-[#12805A] border-[#A7E3C7]",
+  VERIFIED: "bg-[#E9F8F0] text-[#12805A] border-[#A7E3C7]",
   REJECTED: "bg-rose-50 text-rose-700 border-rose-200",
   EXPIRED: "bg-slate-100 text-slate-600 border-slate-200",
 };
@@ -74,7 +74,7 @@ const DOC_STATUS: Record<string, string> = {
 const KYC_CHIP: Record<string, string> = {
   PENDING: "bg-amber-50 text-amber-700 border-amber-200",
   UNDER_REVIEW: "bg-blue-50 text-blue-700 border-blue-200",
-  VERIFIED: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  VERIFIED: "bg-[#E9F8F0] text-[#12805A] border-[#A7E3C7]",
   REJECTED: "bg-rose-50 text-rose-700 border-rose-200",
   SUSPENDED: "bg-slate-100 text-slate-600 border-slate-200",
 };
@@ -113,7 +113,7 @@ function Section({ title, icon: Icon, action, children }: { title: string; icon:
     <section className="rounded-2xl border border-slate-200 bg-white p-4">
       <div className="mb-3 flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
         <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-900">
-          <Icon size={14} className="text-indigo-600" /> {title}
+          <Icon size={14} className="text-primary" /> {title}
         </h4>
         {action}
       </div>
@@ -205,7 +205,7 @@ export default function VendorDrawer({
         <div className="shrink-0 border-b border-slate-200 bg-white p-5">
           <div className="mb-3 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-indigo-700">
+              <span className="rounded-full border border-border-strong bg-primary-tint px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-primary">
                 Audit Dossier · KYC &amp; Compliance
               </span>
               <Chip tone={KYC_CHIP[kyc] ?? KYC_CHIP.PENDING}>{KYC_STATUS_LABEL[kyc] ?? kyc}</Chip>
@@ -223,7 +223,7 @@ export default function VendorDrawer({
           {profile ? (
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-lg font-bold text-white">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-primary to-violet-600 text-lg font-bold text-white">
                   {vendorInitials(profile.storeName)}
                 </div>
                 <div className="min-w-0">
@@ -249,7 +249,7 @@ export default function VendorDrawer({
                     type="button"
                     onClick={approveKyc}
                     disabled={verifying}
-                    className="inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60"
+                    className="inline-flex items-center gap-1 rounded-xl bg-primary px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-primary disabled:opacity-60"
                   >
                     {verifying ? <Loader2 size={12} className="animate-spin" /> : <ShieldCheck size={12} />} Approve KYC
                   </button>
@@ -267,9 +267,13 @@ export default function VendorDrawer({
                 type="button"
                 role="tab"
                 aria-selected={tab === t.key}
-                onClick={() => setTab(t.key)}
+                onClick={() => {
+                  setTab(t.key);
+                  setRejectOpen(false);
+                  setReason("");
+                }}
                 className={`whitespace-nowrap border-b-2 px-2.5 pb-2 transition-colors ${
-                  tab === t.key ? "border-indigo-600 text-indigo-700" : "border-transparent text-slate-500 hover:text-slate-800"
+                  tab === t.key ? "border-primary text-primary" : "border-transparent text-slate-500 hover:text-slate-800"
                 }`}
               >
                 {t.label}
@@ -336,7 +340,7 @@ export default function VendorDrawer({
               <Section
                 title="Commercial snapshot"
                 icon={Star}
-                action={<Chip tone="bg-indigo-50 text-indigo-700 border-indigo-200">{planLabel(profile.subscription?.planType)} plan</Chip>}
+                action={<Chip tone="bg-primary-tint text-primary border-border-strong">{planLabel(profile.subscription?.planType)} plan</Chip>}
               >
                 <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                   <Info label="Lifetime GMV" value={<span className="font-bold">{formatMoney(profile.performance?.totalSales)}</span>} />
@@ -357,7 +361,7 @@ export default function VendorDrawer({
                   <button
                     type="button"
                     onClick={() => onConfigureCommission(profile)}
-                    className="rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+                    className="rounded-lg border border-border-strong bg-primary-tint px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-primary-tint"
                   >
                     Configure commission
                   </button>
@@ -389,7 +393,7 @@ export default function VendorDrawer({
                       return (
                         <li key={doc.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/50 p-2.5">
                           <div className="flex min-w-0 items-center gap-3">
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-tint text-primary">
                               <FileText size={16} />
                             </div>
                             <div className="min-w-0">
@@ -407,7 +411,7 @@ export default function VendorDrawer({
                               href={href}
                               target="_blank"
                               rel="noreferrer"
-                              className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-600 hover:border-indigo-300 hover:text-indigo-700"
+                              className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-600 hover:border-border-strong hover:text-primary"
                             >
                               Open
                             </a>
@@ -436,7 +440,7 @@ export default function VendorDrawer({
                     <li key={String(label)} className="flex items-center justify-between rounded-lg border border-slate-100 px-2.5 py-1.5">
                       <span className="text-slate-600">{label}</span>
                       {done ? (
-                        <span className="inline-flex items-center gap-1 font-semibold text-emerald-600">
+                        <span className="inline-flex items-center gap-1 font-semibold text-[#12805A]">
                           <CheckCircle2 size={12} /> Complete
                         </span>
                       ) : (
@@ -459,7 +463,7 @@ export default function VendorDrawer({
                 <button
                   type="button"
                   onClick={() => onConfigureCommission(profile)}
-                  className="rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-1 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100"
+                  className="rounded-lg border border-border-strong bg-primary-tint px-2 py-1 text-[11px] font-semibold text-primary hover:bg-primary-tint"
                 >
                   Configure
                 </button>
@@ -521,7 +525,7 @@ export default function VendorDrawer({
                       <li key={p.id} className="flex items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50/50 px-2.5 py-2 text-[11px]">
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
-                            <span className={`h-1.5 w-1.5 rounded-full ${p.status === "PAID" ? "bg-emerald-500" : p.status === "FAILED" ? "bg-rose-500" : "bg-amber-500"}`} />
+                            <span className={`h-1.5 w-1.5 rounded-full ${p.status === "PAID" ? "bg-[#16A36A]" : p.status === "FAILED" ? "bg-rose-500" : "bg-amber-500"}`} />
                             <span className="truncate font-semibold text-slate-800">{p.period || p.note || "Payout"}</span>
                             <span className="rounded bg-white px-1 py-0.5 font-bold uppercase tracking-wide text-slate-500">{p.status}</span>
                           </div>
@@ -544,7 +548,9 @@ export default function VendorDrawer({
           )}
         </div>
 
-        {/* sticky footer */}
+        {/* sticky footer — KYC decisions only make sense on the documents tab,
+            so both actions are hidden on every other section */}
+        {tab === "kyc" && (
         <div className="shrink-0 border-t border-slate-200 bg-slate-50/90 p-4">
           {rejectOpen ? (
             <div className="space-y-2">
@@ -591,7 +597,7 @@ export default function VendorDrawer({
                 Reject KYC
               </button>
               {isVerified ? (
-                <span className="inline-flex w-1/2 items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-700">
+                <span className="inline-flex w-1/2 items-center justify-center gap-1.5 rounded-xl border border-[#A7E3C7] bg-[#E9F8F0] px-4 py-2.5 text-xs font-bold text-[#12805A]">
                   <CheckCircle2 size={14} /> KYC verified
                 </span>
               ) : (
@@ -599,7 +605,7 @@ export default function VendorDrawer({
                   type="button"
                   onClick={approveKyc}
                   disabled={verifying}
-                  className="w-1/2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-indigo-700 disabled:opacity-60"
+                  className="w-1/2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-white transition hover:bg-primary disabled:opacity-60"
                 >
                   {verifying ? "Saving…" : "Save & Update KYC"}
                 </button>
@@ -607,6 +613,7 @@ export default function VendorDrawer({
             </div>
           )}
         </div>
+        )}
       </aside>
     </div>
   );

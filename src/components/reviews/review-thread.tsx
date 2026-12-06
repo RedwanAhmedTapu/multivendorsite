@@ -43,8 +43,8 @@ export function ReviewThread({
 
   const roots = all.filter((c) => !c.parentId);
   const repliesOf = (id: string) => all.filter((c) => c.parentId === id);
-  const accent = variant === "dashboard" ? "text-blue-600" : "text-teal-700";
-  const ring = variant === "dashboard" ? "ring-blue-100" : "ring-teal-100";
+  const accent = variant === "dashboard" ? "text-blue-600" : "text-primary";
+  const ring = variant === "dashboard" ? "ring-blue-100" : "ring-primary-tint";
 
   const canCompose = typeof onSubmit === "function";
 

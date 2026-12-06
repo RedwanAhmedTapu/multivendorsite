@@ -29,7 +29,7 @@ export function PageHeader({ title, subtitle, icon, actions }: { title: string; 
   return (
     <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-center gap-3">
-        {icon && <span className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-[#4f46e5] to-[#9333ea] text-white shadow-[0_8px_20px_rgba(99,52,224,0.3)]">{icon}</span>}
+        {icon && <span className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-primary to-[#9333ea] text-white shadow-[0_8px_20px_rgba(99,52,224,0.3)]">{icon}</span>}
         <div>
           <h1 className="text-xl font-bold text-[#1e1b4b] sm:text-2xl">{title}</h1>
           {subtitle && <p className="text-sm text-[#64748b]">{subtitle}</p>}
@@ -56,10 +56,10 @@ export function Card({ children, className, title, action }: { children: ReactNo
 
 const ACCENTS: Record<string, string> = {
   violet: "from-[#7c3aed] to-[#a855f7]",
-  indigo: "from-[#4f46e5] to-[#6366f1]",
-  blue: "from-[#2563eb] to-[#0ea5e9]",
-  green: "from-[#059669] to-[#10b981]",
-  amber: "from-[#d97706] to-[#f59e0b]",
+  indigo: "from-primary to-primary",
+  blue: "from-primary to-[#0ea5e9]",
+  green: "from-[#12805A] to-[#16A36A]",
+  amber: "from-[#E9A23B] to-[#E9A23B]",
   rose: "from-[#e11d48] to-[#f43f5e]",
 };
 
@@ -79,7 +79,7 @@ export function StatCard({ label, value, hint, icon, accent = "violet" }: { labe
 }
 
 const TONES = {
-  green: "bg-emerald-50 text-emerald-700 ring-emerald-200",
+  green: "bg-[#E9F8F0] text-[#12805A] ring-[#A7E3C7]",
   amber: "bg-amber-50 text-amber-700 ring-amber-200",
   red: "bg-rose-50 text-rose-700 ring-rose-200",
   slate: "bg-slate-100 text-slate-600 ring-slate-200",
@@ -97,7 +97,7 @@ export function Button({
   disabled?: boolean; loading?: boolean; className?: string; size?: "sm" | "md"; title?: string;
 }) {
   const v = {
-    primary: "bg-gradient-to-r from-[#4f46e5] via-[#7c3aed] to-[#9333ea] text-white shadow-[0_6px_16px_rgba(99,52,224,0.28)] hover:brightness-110",
+    primary: "bg-gradient-to-r from-primary via-[#7c3aed] to-[#9333ea] text-white shadow-[0_6px_16px_rgba(99,52,224,0.28)] hover:brightness-110",
     secondary: "border border-[#ddd6fe] bg-white text-[#4c1d95] hover:bg-[#f5f3ff]",
     danger: "border border-rose-200 bg-white text-rose-600 hover:bg-rose-50",
     ghost: "text-[#4c1d95] hover:bg-[#f5f3ff]",
@@ -141,7 +141,7 @@ export function Toggle({ checked, onChange, label, hint }: { checked: boolean; o
 }
 
 export function Notice({ tone = "violet", children }: { tone?: "violet" | "amber" | "red" | "green"; children: ReactNode }) {
-  const t = { violet: "border-violet-200 bg-violet-50 text-violet-800", amber: "border-amber-200 bg-amber-50 text-amber-800", red: "border-rose-200 bg-rose-50 text-rose-700", green: "border-emerald-200 bg-emerald-50 text-emerald-800" }[tone];
+  const t = { violet: "border-violet-200 bg-violet-50 text-violet-800", amber: "border-amber-200 bg-amber-50 text-amber-800", red: "border-rose-200 bg-rose-50 text-rose-700", green: "border-[#A7E3C7] bg-[#E9F8F0] text-[#12805A]" }[tone];
   return <div role={tone === "red" ? "alert" : "status"} className={cx("rounded-xl border px-3 py-2 text-sm", t)}>{children}</div>;
 }
 
@@ -223,7 +223,7 @@ export function SectionNav({ items, active, onChange }: { items: NavItem[]; acti
               aria-current={active === it.key ? "page" : undefined}
               className={cx(
                 "flex w-full items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-medium transition",
-                active === it.key ? "bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white shadow-[0_6px_14px_rgba(99,52,224,0.25)]" : "bg-white text-[#475569] hover:bg-[#f5f3ff] lg:bg-transparent",
+                active === it.key ? "bg-gradient-to-r from-primary to-[#7c3aed] text-white shadow-[0_6px_14px_rgba(99,52,224,0.25)]" : "bg-white text-[#475569] hover:bg-[#f5f3ff] lg:bg-transparent",
               )}
             >
               <span className="[&>svg]:h-4 [&>svg]:w-4">{it.icon}</span>

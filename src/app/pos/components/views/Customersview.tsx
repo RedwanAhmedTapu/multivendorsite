@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Search, Plus, Pencil, Phone, Mail, MapPin, Wallet, CreditCard } from "lucide-react";
+import { Search, Plus, Pencil, Phone, Mail, MapPin, Wallet, CreditCard, Users } from "lucide-react";
 import {
   useGetCustomersQuery,
   type PosCustomer,
@@ -35,16 +35,21 @@ export default function CustomersView({ staff }: { staff: PosStaff }) {
   return (
     <div className="flex flex-col h-full">
       <div className="bg-white px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3 shrink-0 flex-wrap">
-        <div>
-          <div className="text-sm font-bold text-slate-800">Customers</div>
-          <div className="text-[10px] text-slate-400">
-            {customers.length} customers{totalDue > 0 ? ` · ${fmt(totalDue)} total due` : ""}
+        <div className="flex items-center gap-2">
+          <span className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-violet-600 to-cyan-500 text-white">
+            <Users size={14} />
+          </span>
+          <div>
+            <div className="text-sm font-bold text-slate-800">Customers</div>
+            <div className="text-[10px] text-slate-400">
+              {customers.length} customers{totalDue > 0 ? ` · ${fmt(totalDue)} total due` : ""}
+            </div>
           </div>
         </div>
         {canManage && (
           <button
             onClick={() => setEditing(null)}
-            className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold bg-gradient-to-r from-blue-600 to-cyan-500 text-white rounded-xl shadow-md shadow-blue-200 hover:from-blue-700 hover:to-cyan-600 transition-all"
+            className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold bg-gradient-to-r from-violet-600 to-cyan-500 text-white rounded-xl shadow-md shadow-violet-200 hover:brightness-105 transition-all"
           >
             <Plus size={13} /> Add Customer
           </button>
@@ -53,12 +58,12 @@ export default function CustomersView({ staff }: { staff: PosStaff }) {
 
       <div className="p-4 shrink-0">
         <div className="relative max-w-sm">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-cyan-400" />
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-violet-400" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search by name or phone..."
-            className="w-full pl-9 py-2.5 text-sm bg-white border border-cyan-100 rounded-xl focus:outline-none focus:border-cyan-300 transition-all"
+            className="w-full pl-9 py-2.5 text-sm bg-white border border-violet-100 rounded-xl focus:outline-none focus:border-violet-300 transition-all"
           />
         </div>
       </div>
@@ -73,8 +78,8 @@ export default function CustomersView({ staff }: { staff: PosStaff }) {
           </div>
         )}
         {customers.map((c) => (
-          <div key={c.id} className="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm flex items-start gap-3">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-200 to-cyan-200 flex items-center justify-center text-sm font-bold text-blue-700 shrink-0">
+          <div key={c.id} className="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm flex items-start gap-3 transition-all hover:border-violet-200 hover:shadow-md">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-violet-500 to-cyan-500 flex items-center justify-center text-sm font-bold text-white shrink-0">
               {c.name[0]}
             </div>
             <div className="flex-1 min-w-0">

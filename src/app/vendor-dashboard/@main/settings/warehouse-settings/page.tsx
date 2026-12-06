@@ -231,7 +231,7 @@ function ManageRacksModal({
                         onClick={() => handleToggle(rack.id)}
                         className={`px-2 py-1 text-[10px] font-bold rounded-lg transition-colors ${
                           rack.isActive
-                            ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                            ? "bg-[#E9F8F0] text-[#12805A] hover:bg-[#E9F8F0]"
                             : "bg-slate-100 text-slate-500 hover:bg-slate-200"
                         }`}
                       >
@@ -384,7 +384,7 @@ function WarehouseCard({
             <button
               onClick={handleReactivate}
               disabled={isReactivating}
-              className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl hover:bg-emerald-100 transition-colors disabled:opacity-60"
+              className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold text-[#12805A] bg-[#E9F8F0] border border-[#A7E3C7] rounded-xl hover:bg-[#E9F8F0] transition-colors disabled:opacity-60"
             >
               {isReactivating ? <Loader2 size={12} className="animate-spin" /> : <RotateCcw size={12} />}
               Reactivate
@@ -497,7 +497,7 @@ export default function VendorWarehouseSettingsPage() {
             label="Default Hub"
             value={defaultWarehouse ? defaultWarehouse.name || defaultWarehouse.code || "Set" : "Not Set"}
             icon={<Star size={16} />}
-            accent="from-cyan-500 to-emerald-400"
+            accent="from-cyan-500 to-[#4FC293]"
           />
           <StatCard
             label="Pickup Points"

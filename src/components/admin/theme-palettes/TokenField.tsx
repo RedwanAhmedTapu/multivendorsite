@@ -75,12 +75,12 @@ export function TokenField(props: {
             value={value}
             disabled={disabled}
             onChange={(e) => props.onChange(token, e.target.value)}
-            placeholder={props.inheritedValue ?? "e.g. #4f46e5 or oklch(0.55 0.2 260)"}
+            placeholder={props.inheritedValue ?? "e.g. #2997E8 or oklch(0.55 0.2 260)"}
             spellCheck={false}
             autoComplete="off"
             aria-invalid={showInvalid || !!error}
             className={`h-8 w-full min-w-0 flex-1 rounded-md border bg-white px-2 font-mono text-xs text-gray-800 outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500 ${
-              showInvalid || error ? "border-red-300 focus:ring-red-200" : "border-gray-300 focus:border-indigo-400 focus:ring-indigo-100"
+              showInvalid || error ? "border-red-300 focus:ring-red-200" : "border-gray-300 focus:border-[#4FA9EC] focus:ring-primary-tint"
             }`}
           />
           {pickerHex !== null && !disabled && (
@@ -98,7 +98,7 @@ export function TokenField(props: {
         )}
         {error && <p className="mt-1 text-[11px] text-red-600">{error}</p>}
         {!error && !showInvalid && trimmed !== "" && isValidColorValue(trimmed) && (
-          <p className="mt-1 flex items-center gap-1 text-[11px] text-teal-600">
+          <p className="mt-1 flex items-center gap-1 text-[11px] text-primary">
             <Check className="h-3 w-3" aria-hidden="true" /> Valid color
           </p>
         )}

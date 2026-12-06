@@ -2,12 +2,13 @@
 "use client";
 
 import { useState, ReactNode, useMemo, useRef, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import {
   User, Users, Layers, Box, Store, Shield, Tag, Layout, Monitor,
   Settings, PlusCircle, Mail, HelpCircle, Database, CreditCard,
   BarChart2, Home, ShoppingCart, FileText, Star, MapPin, Bell,
-  Calendar, ChevronLeft, ChevronRight, RotateCcw, Megaphone, ShieldCheck, Scale,
-  MessageSquare, Palette, Percent
+  Calendar, RotateCcw, Megaphone, ShieldCheck, Scale,
+  MessageSquare, Palette, Percent, Menu, Sparkles, Calculator
 } from "lucide-react";
 
 import { AdminSidebar } from "./sidebar/AdminSidebar";
@@ -56,6 +57,13 @@ function AdminLayout({ main }: { main: ReactNode }) {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const { can, isLoading: permissionsLoading } = usePermissions();
+  const pathname = usePathname();
+  // Console screens (vendor payouts and the vendor approval directory) are
+  // full-bleed: they keep the admin sidebar but draw their own payout-console
+  // surface and gutters, so the content wrapper drops its padding here.
+  const isConsoleScreen =
+    pathname?.startsWith("/admin-dashboard/payouts") ||
+    pathname === "/admin-dashboard/vendormanage/vendor-approval";
 
   const logo = {
     icon: Layers,
@@ -65,16 +73,17 @@ function AdminLayout({ main }: { main: ReactNode }) {
 
   // Every item below carries a `permissionKey`. Omit it for things every
   // logged-in staff member should see. Use "OWNER_ONLY" for things no
-  // employee checkbox should ever unlock (Vendors, Settings, Locations,
-  // Courier config, financial/content admin) — only ADMIN itself sees
-  // those. Adjust the mapping below to match how your client actually
+  // employee checkbox should ever unlock (Vendors, Locations, Courier
+  // config, financial/content admin) — only ADMIN itself sees those. The
+  // Settings link is visible to all staff; the Hub filters its own cards.
+  // Adjust the mapping below to match how your client actually
   // wants employee checkboxes to map to these sections; this is a
   // reasonable, conservative default (when in doubt, OWNER_ONLY).
   const sections: PermissionAwareSection[] = [
     {
       title: "Overview",
       items: [
-        { title: "Dashboard", href: "/admin-dashboard", icon: Home, color: "text-[#4f46e5]" },
+        { title: "Dashboard", href: "/admin-dashboard", icon: Home, color: "text-primary" },
       ],
     },
     {
@@ -82,7 +91,7 @@ function AdminLayout({ main }: { main: ReactNode }) {
       items: [
         // Self-service account security (MFA, sessions) — every staff member,
         // not OWNER_ONLY: MFA policy can require platform employees to enroll.
-        { title: "Account Security", href: "/admin-dashboard/settings/authsettings", icon: ShieldCheck, color: "text-[#0d9488]" },
+        { title: "Account Security", href: "/admin-dashboard/settings/authsettings", icon: ShieldCheck, color: "text-primary" },
       ],
     },
     {
@@ -99,7 +108,6 @@ function AdminLayout({ main }: { main: ReactNode }) {
             { title: "Vendor Payouts", href: "/admin-dashboard/payouts", icon: CreditCard },
             { title: "Commission", href: "/admin-dashboard/commission", icon: Percent },
             { title: "Performance", href: "/admin-dashboard/vendormanage/performance", icon: BarChart2 },
-            { title: "Promotional Offers", href: "/admin-dashboard/vendormanage/promotions", icon: Tag },
           ],
         },
        
@@ -118,7 +126,7 @@ function AdminLayout({ main }: { main: ReactNode }) {
             { title: "Customer Reviews", href: "/admin-dashboard/customer-manage/customer-review", icon: Star, permissionKey: "customerSupport" },
           ],
         },
-        { title: "Live Chat", href: "/admin-dashboard/chat", icon: MessageSquare, color: "text-[#4f46e5]", permissionKey: "customerSupport" },
+        { title: "Live Chat", href: "/admin-dashboard/chat", icon: MessageSquare, color: "text-primary", permissionKey: "customerSupport" },
 
       ],
     },
@@ -129,7 +137,7 @@ function AdminLayout({ main }: { main: ReactNode }) {
           title: "Employees",
           href: "#",
           icon: Users,
-          color: "text-[#4338ca]",
+          color: "text-primary",
           subItems: [
            
             { title: "My HR", href: "/admin-dashboard/employees/hrm/my-profile", icon: User },
@@ -145,7 +153,7 @@ function AdminLayout({ main }: { main: ReactNode }) {
           title: "Orders",
           href: "#",
           icon: FileText,
-          color: "text-[#4f46e5]",
+          color: "text-primary",
           permissionKey: "orderManagement",
           subItems: [
             { title: "All Orders", href: "/admin-dashboard/order", icon: Database },
@@ -154,6 +162,9 @@ function AdminLayout({ main }: { main: ReactNode }) {
             { title: "Refunds", href: "/admin-dashboard/refunds", icon: RotateCcw },
           ],
         },
+        // Platform books (vouchers, COA, periods, reports). Financial admin —
+        // OWNER_ONLY like payouts/commission; the API is adminOnly regardless.
+        { title: "Accounting", href: "/admin-dashboard/accounting", icon: Calculator, color: "text-primary", permissionKey: "OWNER_ONLY" },
       ],
     },
     {
@@ -176,10 +187,11 @@ function AdminLayout({ main }: { main: ReactNode }) {
           title: "Products",
           href: "#",
           icon: Box,
-          color: "text-[#4338ca]",
+          color: "text-primary",
           permissionKey: "productManagement",
           subItems: [
             { title: "All Products", href: "/admin-dashboard/products", icon: Database },
+            { title: "Product Recommendations", href: "/admin-dashboard/products/recommendations", icon: Sparkles },
           ],
         },
       ],
@@ -195,9 +207,11 @@ function AdminLayout({ main }: { main: ReactNode }) {
           color: "text-[#6d28d9]",
           permissionKey: "OWNER_ONLY",
           subItems: [
-            { title: "Courier Credentials", href: "/admin-dashboard/courier/credentials", icon: Settings },
-            { title: "Courier Provider", href: "/admin-dashboard/courier", icon: Settings },
-            { title: "Create Store", href: "/admin-dashboard/courier/courier-store", icon: Settings },
+            { title: "Providers", href: "/admin-dashboard/courier", icon: Settings },
+            { title: "Credentials", href: "/admin-dashboard/courier/credentials", icon: Settings },
+            { title: "Location Sync", href: "/admin-dashboard/courier/sync", icon: RotateCcw },
+            { title: "Mapping", href: "/admin-dashboard/courier/mapping", icon: MapPin },
+            { title: "Pickup Stores", href: "/admin-dashboard/courier/courier-store", icon: Settings },
           ],
         },
       ],
@@ -209,7 +223,7 @@ function AdminLayout({ main }: { main: ReactNode }) {
           title: "Offers & Coupons",
           href: "#",
           icon: Tag,
-          color: "text-[#4f46e5]",
+          color: "text-primary",
           subItems: [
             { title: "All Offers", href: "/admin-dashboard/offer-manage", icon: Database, permissionKey: "offerManagement" },
             { title: "Add Offer", href: "/admin-dashboard/offer-manage/add-offer", icon: PlusCircle, permissionKey: "offerManagement" },
@@ -223,16 +237,15 @@ function AdminLayout({ main }: { main: ReactNode }) {
           title: "Subscriptions & Memberships",
           href: "#",
           icon: Tag,
-          color: "text-[#4f46e5]",
+          color: "text-primary",
           subItems: [
         // Dynamic plans, features, offers and vendor subscriptions (backend: ADMIN only).
         { title: "Plans & Subscriptions", href: "/admin-dashboard/subscriptions", icon: Star, color: "text-[#7c3aed]", permissionKey: "OWNER_ONLY" },
-        { title: "POS Subscriptions", href: "/admin-dashboard/pos-subscriptions", icon: CreditCard, color: "text-[#0891b2]", permissionKey: "posSubscriptionManagement" },
-           
+
           ],
         },
         // Agent Commission admin area (ADMIN, or admin staff holding agentManagement).
-        { title: "Agents", href: "/admin-dashboard/agents", icon: Users, color: "text-[#0d9488]", permissionKey: "agentManagement" },
+        { title: "Agents", href: "/admin-dashboard/agents", icon: Users, color: "text-primary", permissionKey: "agentManagement" },
       ],
     },
     {
@@ -240,23 +253,24 @@ function AdminLayout({ main }: { main: ReactNode }) {
       items: [
         {
           title: "Settings",
-          href: "#",
+          href: "/admin-dashboard/settings",
           icon: Settings,
           color: "text-[#7c3aed]",
-          permissionKey: "OWNER_ONLY",
-          subItems: [
-            { title: "Themes & Layouts", href: "/admin-dashboard/theme-manage", icon: Layout },
-            { title: "Product Card Design", href: "/admin-dashboard/theme-manage/product-card", icon: Box },
-            // Part 3: palette management — ADMIN, or admin-side staff holding
-            // themeManagement (mirrors the backend gate; vendor staff never qualify).
-            { title: "Color Palettes", href: "/admin-dashboard/themes", icon: Palette, permissionKey: "themeManagement" },
-            { title: "Terms & Conditions", href: "/admin-dashboard/settings/terms", icon: FileText },
-            { title: "Footer Settings", href: "/admin-dashboard/settings/footer", icon: FileText },
-            { title: "Bank Settings", href: "/admin-dashboard/settings/banks", icon: FileText },
-            { title: "Fraud Providers", href: "/admin-dashboard/settings/fraud-providers", icon: FileText },
-            { title: "Payment Providers", href: "/admin-dashboard/settings/payment-providers", icon: FileText },
-          ],
         },
+      ],
+    },
+    {
+      // Theme-related pages only; every other settings page is linked from
+      // the Hub at /admin-dashboard/settings.
+      title: "Appearance",
+      items: [
+        { title: "Themes & Layouts", href: "/admin-dashboard/theme-manage", icon: Layout, permissionKey: "OWNER_ONLY" },
+        { title: "Product Card Design", href: "/admin-dashboard/theme-manage/product-card", icon: Box, permissionKey: "OWNER_ONLY" },
+        // Global Color Palette — the single color surface. ADMIN, or admin-side
+        // staff holding themeManagement (mirrors the backend gate; vendor staff
+        // never qualify). Reached from the Appearance group or from the theme
+        // workspace tabs; it is not duplicated elsewhere.
+        { title: "Global Color Palette", href: "/admin-dashboard/themes", icon: Palette, permissionKey: "themeManagement" },
       ],
     },
     {
@@ -266,7 +280,7 @@ function AdminLayout({ main }: { main: ReactNode }) {
           title: "Content",
           href: "#",
           icon: FileText,
-          color: "text-[#4338ca]",
+          color: "text-primary",
           permissionKey: "OWNER_ONLY",
           subItems: [
             { title: "Banners", href: "/admin-dashboard/banners", icon: Layout },
@@ -286,6 +300,15 @@ function AdminLayout({ main }: { main: ReactNode }) {
   const toggleSidebar = () => setSidebarOpen((prev) => !prev);
   const sidebarWidth = sidebarOpen ? SIDEBAR_EXPANDED_WIDTH : SIDEBAR_COLLAPSED_WIDTH;
 
+  // Tablets get the compact (icons-only) sidebar by default; the user can
+  // still expand it with the toggle. Runs after mount to avoid hydration
+  // mismatch — the server render always starts expanded.
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      setSidebarOpen(false);
+    }
+  }, []);
+
   // While /api/auth/me is loading, don't flash the full unfiltered menu —
   // show nothing (or a skeleton) rather than briefly revealing sections an
   // employee shouldn't see.
@@ -294,28 +317,21 @@ function AdminLayout({ main }: { main: ReactNode }) {
   }
 
   return (
-    <div className="flex h-screen overflow-hidden" style={{ backgroundColor: "#f5f5ff" }}>
-      {/* ── Desktop sidebar (static in flow) ── */}
-      <div className="hidden lg:block relative shrink-0 transition-all duration-300" style={{ width: sidebarWidth }}>
+    <div className="flex h-screen overflow-hidden" style={{ backgroundColor: "#F5F8FC" }}>
+      {/* ── Desktop / tablet sidebar (static in flow) ── */}
+      <div className="hidden md:block relative shrink-0 transition-[width] duration-300 ease-in-out" style={{ width: sidebarWidth }}>
         <AdminSidebar
           logo={logo}
           sections={visibleSections}
           mobileOpen={mobileSidebarOpen}
           onClose={() => setMobileSidebarOpen(false)}
           isCollapsed={!sidebarOpen}
+          onToggle={toggleSidebar}
         />
-
-        <button
-          onClick={toggleSidebar}
-          className="absolute top-4 -right-3 z-50 flex items-center justify-center rounded-full border border-[#c7d2fe] bg-white p-1.5 shadow-[0_2px_8px_rgba(79,70,229,0.15)] transition-all duration-200 hover:scale-110 hover:border-[#4f46e5] hover:shadow-[0_2px_12px_rgba(79,70,229,0.25)]"
-          aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
-        >
-          {sidebarOpen ? <ChevronLeft className="h-4 w-4 text-[#4f46e5]" /> : <ChevronRight className="h-4 w-4 text-[#4f46e5]" />}
-        </button>
       </div>
 
       {/* ── Mobile sidebar ── */}
-      <div className="lg:hidden">
+      <div className="md:hidden">
         <AdminSidebar
           logo={logo}
           sections={visibleSections}
@@ -327,10 +343,26 @@ function AdminLayout({ main }: { main: ReactNode }) {
 
       {/* ── Main content area ── */}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <main className="flex-1 overflow-y-auto" style={{ backgroundColor: "#f5f5ff" }}>
-          <div className="pt-1.5">
-            <div className="p-3 sm:p-4">{main}</div>
-          </div>
+        {/* Mobile top bar — the only way to open the off-canvas drawer */}
+        <div className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-[#F5F8FC] px-4 md:hidden">
+          <button
+            type="button"
+            onClick={() => setMobileSidebarOpen(true)}
+            className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-primary-tint hover:text-foreground"
+            aria-label="Open menu"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+          <span className="font-headline-sm text-headline-sm font-bold text-foreground">FinixMart Admin</span>
+        </div>
+        <main className="flex-1 overflow-y-auto" style={{ backgroundColor: "#F5F8FC" }}>
+          {isConsoleScreen ? (
+            main
+          ) : (
+            <div className="pt-1.5">
+              <div className="p-3 sm:p-4">{main}</div>
+            </div>
+          )}
         </main>
       </div>
     </div>

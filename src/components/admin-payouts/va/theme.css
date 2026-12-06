@@ -1,0 +1,138 @@
+/* Admin payout console — Vendor Management token layer.
+   Scoped to .payout-console.va-proto only. Re-points the Stitch utility classes
+   used by the payout screens at the va-proto slate/indigo palette so markup can
+   stay unchanged while the look matches VendorDirectory. */
+
+.payout-console.va-proto {
+  --va-primary-rgb: 79 70 229;
+  --va-secondary-rgb: 100 116 139;
+}
+
+/* surfaces */
+.payout-console.va-proto .bg-surface { background-color: var(--s-surface); }
+.payout-console.va-proto .bg-surface\/85 { background-color: color-mix(in srgb, var(--s-surface) 85%, transparent); }
+.payout-console.va-proto .bg-surface-dim { background-color: var(--s-surface-dim); }
+.payout-console.va-proto .bg-surface-container-lowest { background-color: var(--s-surface-container-lowest); }
+.payout-console.va-proto .bg-surface-container-lowest\/95 { background-color: color-mix(in srgb, var(--s-surface-container-lowest) 95%, transparent); }
+.payout-console.va-proto .bg-surface-container-low { background-color: var(--s-surface-container-low); }
+.payout-console.va-proto .bg-surface-container-low\/20 { background-color: color-mix(in srgb, var(--s-surface-container-low) 20%, transparent); }
+.payout-console.va-proto .bg-surface-container-low\/40 { background-color: color-mix(in srgb, var(--s-surface-container-low) 40%, transparent); }
+.payout-console.va-proto .bg-surface-container-low\/60 { background-color: color-mix(in srgb, var(--s-surface-container-low) 60%, transparent); }
+.payout-console.va-proto .bg-surface-container-low\/70 { background-color: color-mix(in srgb, var(--s-surface-container-low) 70%, transparent); }
+.payout-console.va-proto .bg-surface-container { background-color: var(--s-surface-container); }
+.payout-console.va-proto .bg-surface-container\/50 { background-color: color-mix(in srgb, var(--s-surface-container) 50%, transparent); }
+.payout-console.va-proto .bg-surface-container-high { background-color: var(--s-surface-container-high); }
+.payout-console.va-proto .bg-surface-container-high\/40 { background-color: color-mix(in srgb, var(--s-surface-container-high) 40%, transparent); }
+.payout-console.va-proto .bg-surface-container-high\/60 { background-color: color-mix(in srgb, var(--s-surface-container-high) 60%, transparent); }
+.payout-console.va-proto .bg-surface-container-highest { background-color: var(--s-surface-container-highest); }
+.payout-console.va-proto .bg-surface-variant { background-color: var(--s-surface-variant); }
+.payout-console.va-proto .bg-inverse-surface { background-color: var(--s-inverse-surface); }
+.payout-console.va-proto .bg-inverse-surface\/40 { background-color: color-mix(in srgb, var(--s-inverse-surface) 40%, transparent); }
+
+/* primary / secondary / tertiary */
+.payout-console.va-proto .bg-primary { background-color: var(--s-primary); }
+.payout-console.va-proto .bg-primary\/5 { background-color: rgb(var(--va-primary-rgb) / 0.05); }
+.payout-console.va-proto .bg-primary\/10 { background-color: rgb(var(--va-primary-rgb) / 0.1); }
+.payout-console.va-proto .bg-primary\/20 { background-color: rgb(var(--va-primary-rgb) / 0.2); }
+.payout-console.va-proto .bg-primary\/75 { background-color: rgb(var(--va-primary-rgb) / 0.75); }
+.payout-console.va-proto .bg-primary-container { background-color: var(--s-primary-container); }
+.payout-console.va-proto .bg-primary-container\/10 { background-color: color-mix(in srgb, var(--s-primary-container) 10%, transparent); }
+.payout-console.va-proto .bg-primary-fixed { background-color: var(--s-primary-fixed); }
+.payout-console.va-proto .bg-primary-fixed\/30 { background-color: color-mix(in srgb, var(--s-primary-fixed) 30%, transparent); }
+.payout-console.va-proto .bg-secondary { background-color: var(--s-secondary); }
+.payout-console.va-proto .bg-secondary-container { background-color: var(--s-secondary-container); }
+.payout-console.va-proto .bg-secondary-container\/50 { background-color: color-mix(in srgb, var(--s-secondary-container) 50%, transparent); }
+.payout-console.va-proto .bg-secondary-container\/60 { background-color: color-mix(in srgb, var(--s-secondary-container) 60%, transparent); }
+.payout-console.va-proto .bg-tertiary { background-color: var(--s-primary-container); }
+.payout-console.va-proto .bg-tertiary-container { background-color: var(--s-primary-fixed); }
+.payout-console.va-proto .bg-tertiary-container\/20 { background-color: color-mix(in srgb, var(--s-primary-fixed) 20%, transparent); }
+.payout-console.va-proto .bg-tertiary-container\/80 { background-color: color-mix(in srgb, var(--s-primary-fixed) 80%, transparent); }
+.payout-console.va-proto .bg-tertiary-fixed { background-color: var(--s-primary-fixed); }
+.payout-console.va-proto .bg-on-primary { background-color: var(--s-on-primary); }
+
+/* error */
+.payout-console.va-proto .bg-error { background-color: var(--s-error); }
+.payout-console.va-proto .bg-error-container { background-color: var(--s-error-container); }
+.payout-console.va-proto .bg-error-container\/5 { background-color: color-mix(in srgb, var(--s-error-container) 5%, transparent); }
+.payout-console.va-proto .bg-error-container\/10 { background-color: color-mix(in srgb, var(--s-error-container) 10%, transparent); }
+.payout-console.va-proto .bg-error-container\/40 { background-color: color-mix(in srgb, var(--s-error-container) 40%, transparent); }
+
+/* text */
+.payout-console.va-proto .text-primary { color: var(--s-primary); }
+.payout-console.va-proto .text-primary-container { color: var(--s-primary-container); }
+.payout-console.va-proto .text-primary-fixed { color: var(--s-on-primary-fixed); }
+.payout-console.va-proto .text-secondary { color: var(--s-secondary); }
+.payout-console.va-proto .text-secondary\/30 { color: color-mix(in srgb, var(--s-secondary) 30%, transparent); }
+.payout-console.va-proto .text-secondary\/40 { color: color-mix(in srgb, var(--s-secondary) 40%, transparent); }
+.payout-console.va-proto .text-secondary\/50 { color: color-mix(in srgb, var(--s-secondary) 50%, transparent); }
+.payout-console.va-proto .text-tertiary { color: var(--s-primary); }
+.payout-console.va-proto .text-tertiary-container { color: var(--s-primary-container); }
+.payout-console.va-proto .text-on-surface { color: var(--s-on-surface); }
+.payout-console.va-proto .text-on-surface-variant { color: var(--s-on-surface-variant); }
+.payout-console.va-proto .text-on-primary { color: var(--s-on-primary); }
+.payout-console.va-proto .text-on-primary-fixed { color: var(--s-on-primary-fixed); }
+.payout-console.va-proto .text-on-secondary-fixed { color: var(--s-on-secondary-fixed); }
+.payout-console.va-proto .text-on-secondary-container { color: var(--s-on-secondary-fixed); }
+.payout-console.va-proto .text-on-tertiary { color: #ffffff; }
+.payout-console.va-proto .text-on-tertiary-fixed { color: var(--s-on-tertiary-fixed); }
+.payout-console.va-proto .text-on-tertiary-fixed-variant { color: var(--s-on-tertiary-fixed); }
+.payout-console.va-proto .text-on-error { color: var(--s-on-error, #ffffff); }
+.payout-console.va-proto .text-on-error-container { color: var(--s-on-error-container); }
+.payout-console.va-proto .text-error { color: var(--s-error); }
+.payout-console.va-proto .text-error\/80 { color: color-mix(in srgb, var(--s-error) 80%, transparent); }
+.payout-console.va-proto .text-inverse-on-surface { color: var(--s-surface); }
+.payout-console.va-proto .text-outline-variant { color: var(--s-outline-variant); }
+.payout-console.va-proto .placeholder\:text-secondary::placeholder { color: var(--s-secondary); }
+
+/* borders / rings / dividers */
+.payout-console.va-proto .border-primary { border-color: var(--s-primary); }
+.payout-console.va-proto .border-primary\/20 { border-color: rgb(var(--va-primary-rgb) / 0.2); }
+.payout-console.va-proto .border-primary\/40 { border-color: rgb(var(--va-primary-rgb) / 0.4); }
+.payout-console.va-proto .border-outline-variant { border-color: var(--s-outline-variant); }
+.payout-console.va-proto .border-surface-container { border-color: var(--s-surface-container); }
+.payout-console.va-proto .border-surface-container\/60 { border-color: color-mix(in srgb, var(--s-surface-container) 60%, transparent); }
+.payout-console.va-proto .border-surface-container\/80 { border-color: color-mix(in srgb, var(--s-surface-container) 80%, transparent); }
+.payout-console.va-proto .border-surface-container-low { border-color: var(--s-surface-container-low); }
+.payout-console.va-proto .border-surface-container-high\/40 { border-color: color-mix(in srgb, var(--s-surface-container-high) 40%, transparent); }
+.payout-console.va-proto .border-secondary-container { border-color: var(--s-secondary-container); }
+.payout-console.va-proto .divide-surface-container > :not([hidden]) ~ :not([hidden]) { border-color: var(--s-surface-container); }
+.payout-console.va-proto .divide-surface-container-high\/40 > :not([hidden]) ~ :not([hidden]) { border-color: color-mix(in srgb, var(--s-surface-container-high) 40%, transparent); }
+.payout-console.va-proto .divide-surface-container-low > :not([hidden]) ~ :not([hidden]) { border-color: var(--s-surface-container-low); }
+.payout-console.va-proto .ring-primary { --tw-ring-color: var(--s-primary); }
+.payout-console.va-proto .focus\:ring-primary:focus { --tw-ring-color: var(--s-primary); }
+.payout-console.va-proto .focus\:ring-primary\/20:focus { --tw-ring-color: rgb(var(--va-primary-rgb) / 0.2); }
+.payout-console.va-proto .peer-checked\:after\:border-surface::after { border-color: var(--s-surface); }
+.payout-console.va-proto .accent-primary { accent-color: var(--s-primary); }
+.payout-console.va-proto .from-primary { --tw-gradient-from: var(--s-primary); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to, transparent); }
+.payout-console.va-proto .to-primary-container { --tw-gradient-to: var(--s-primary-container); }
+
+/* hover / focus states */
+.payout-console.va-proto .hover\:bg-error:hover { background-color: var(--s-error); }
+.payout-console.va-proto .hover\:bg-error-container:hover { background-color: var(--s-error-container); }
+.payout-console.va-proto .hover\:bg-error-container\/10:hover { background-color: color-mix(in srgb, var(--s-error-container) 10%, transparent); }
+.payout-console.va-proto .hover\:bg-error-container\/30:hover { background-color: color-mix(in srgb, var(--s-error-container) 30%, transparent); }
+.payout-console.va-proto .hover\:bg-on-error-container:hover { background-color: var(--s-on-error-container); }
+.payout-console.va-proto .hover\:bg-primary:hover { background-color: var(--s-primary); }
+.payout-console.va-proto .hover\:bg-primary-container:hover { background-color: var(--s-primary-container); }
+.payout-console.va-proto .hover\:bg-primary\/10:hover { background-color: rgb(var(--va-primary-rgb) / 0.1); }
+.payout-console.va-proto .hover\:bg-surface-container:hover { background-color: var(--s-surface-container); }
+.payout-console.va-proto .hover\:bg-surface-container-high:hover { background-color: var(--s-surface-container-high); }
+.payout-console.va-proto .hover\:bg-surface-container-low:hover { background-color: var(--s-surface-container-low); }
+.payout-console.va-proto .hover\:bg-surface-container-low\/40:hover { background-color: color-mix(in srgb, var(--s-surface-container-low) 40%, transparent); }
+.payout-console.va-proto .hover\:bg-surface-container-low\/50:hover { background-color: color-mix(in srgb, var(--s-surface-container-low) 50%, transparent); }
+.payout-console.va-proto .hover\:bg-surface-container-low\/60:hover { background-color: color-mix(in srgb, var(--s-surface-container-low) 60%, transparent); }
+.payout-console.va-proto .hover\:bg-surface-dim:hover { background-color: var(--s-surface-dim); }
+.payout-console.va-proto .hover\:text-error:hover { color: var(--s-error); }
+.payout-console.va-proto .hover\:text-on-error:hover { color: var(--s-on-error, #ffffff); }
+.payout-console.va-proto .hover\:text-on-error-container:hover { color: var(--s-on-error-container); }
+.payout-console.va-proto .hover\:text-on-primary:hover { color: var(--s-on-primary); }
+.payout-console.va-proto .hover\:text-on-surface:hover { color: var(--s-on-surface); }
+.payout-console.va-proto .hover\:text-primary:hover { color: var(--s-primary); }
+.payout-console.va-proto .hover\:text-primary-container:hover { color: var(--s-primary-container); }
+.payout-console.va-proto .focus\:bg-surface-container-lowest:focus { background-color: var(--s-surface-container-lowest); }
+
+/* hide dead "Not enabled" controls without deleting the code paths */
+.payout-console.va-proto [disabled][title*="Not enabled" i],
+.payout-console.va-proto [disabled][title*="not enabled" i] {
+  display: none !important;
+}

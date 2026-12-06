@@ -111,7 +111,7 @@ export default function PostsTab() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <SectionCard
-        icon={<Newspaper size={15} color="#1D4ED8" />}
+        icon={<Newspaper size={15} color="#1682D4" />}
         title="Blog Posts"
         subtitle="Create, edit, publish, or schedule articles"
         right={
@@ -291,7 +291,7 @@ function PostForm({ postId, categories, onDone }: { postId: string | null; categ
         </button>
       </div>
 
-      <SectionCard icon={<FileText size={15} color={errors.title ? COLORS.danger : "#1D4ED8"} />} title="Title & Summary" badge="required" error={errors.title}>
+      <SectionCard icon={<FileText size={15} color={errors.title ? COLORS.danger : "#1682D4"} />} title="Title & Summary" badge="required" error={errors.title}>
         <FieldLabel required hint="At least 3 characters — this becomes the URL slug">Title</FieldLabel>
         <TextInput value={form.title} onChange={(e) => { setForm((f) => ({ ...f, title: e.target.value })); setErrors((er) => ({ ...er, title: false })); }} error={errors.title} placeholder="How to Choose the Right Air Fryer" />
         {errors.title && <FieldError message="Title is required (min 3 characters)" />}
@@ -328,7 +328,7 @@ function PostForm({ postId, categories, onDone }: { postId: string | null; categ
       </SectionCard>
 
       <SectionCard
-        icon={<LinkIcon size={15} color="#D97706" />}
+        icon={<LinkIcon size={15} color="#E9A23B" />}
         title="Compare & Sources"
         subtitle="Price comparisons or links to other sites, rendered as cards on the post"
         badge="optional"

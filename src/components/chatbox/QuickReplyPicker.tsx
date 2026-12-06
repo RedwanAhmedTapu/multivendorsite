@@ -64,7 +64,7 @@ export function QuickReplyPicker({ onPick, onClose }: { onPick: (content: string
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 12px", borderBottom: "1px solid #f1f5f9" }}>
-        <Zap size={15} color="#4f46e5" aria-hidden />
+        <Zap size={15} color="#2997E8" aria-hidden />
         <span style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", flex: 1 }}>Quick replies</span>
         <Link href="/vendor-dashboard/chat/quick-reply" aria-label="Manage quick replies" title="Manage quick replies" style={{ color: "#64748b", display: "flex", padding: 4, borderRadius: 6 }}>
           <Settings size={15} aria-hidden />
@@ -86,9 +86,9 @@ export function QuickReplyPicker({ onPick, onClose }: { onPick: (content: string
       </div>
       <div style={{ maxHeight: 260, overflowY: "auto", padding: "0 6px 8px" }} aria-busy={isFetching}>
         {isError ? (
-          <div role="alert" style={{ padding: "16px 12px", fontSize: 12, color: "#b91c1c", display: "flex", justifyContent: "space-between", gap: 8 }}>
+          <div role="alert" style={{ padding: "16px 12px", fontSize: 12, color: "#C03B3B", display: "flex", justifyContent: "space-between", gap: 8 }}>
             <span>Couldn&apos;t load quick replies.</span>
-            <button type="button" onClick={() => refetch()} style={{ border: "none", background: "transparent", color: "#b91c1c", fontWeight: 700, cursor: "pointer", fontSize: 12 }}>
+            <button type="button" onClick={() => refetch()} style={{ border: "none", background: "transparent", color: "#C03B3B", fontWeight: 700, cursor: "pointer", fontSize: 12 }}>
               Retry
             </button>
           </div>
@@ -99,7 +99,7 @@ export function QuickReplyPicker({ onPick, onClose }: { onPick: (content: string
         ) : items.length === 0 ? (
           <div style={{ padding: "16px 12px", fontSize: 12, color: "#64748b", lineHeight: 1.5 }}>
             {debounced ? "No quick replies match your search." : "No quick replies yet."}{" "}
-            <Link href="/vendor-dashboard/chat/quick-reply" style={{ color: "#4f46e5", fontWeight: 600 }}>
+            <Link href="/vendor-dashboard/chat/quick-reply" style={{ color: "#2997E8", fontWeight: 600 }}>
               Create one
             </Link>
           </div>
@@ -117,7 +117,7 @@ export function QuickReplyPicker({ onPick, onClose }: { onPick: (content: string
                     <span style={{ fontSize: 13, fontWeight: 600, color: "#0f172a" }}>{q.name}</span>
                     {q.shortcut ? <code style={{ fontSize: 10, color: "#64748b", background: "#f1f5f9", borderRadius: 4, padding: "1px 4px" }}>/{q.shortcut}</code> : null}
                     {quickReplySource(q) === "platform" ? (
-                      <span style={{ marginLeft: "auto", fontSize: 10, fontWeight: 700, color: "#4f46e5", background: "#eef2ff", borderRadius: 999, padding: "1px 7px" }}>FinixMart</span>
+                      <span style={{ marginLeft: "auto", fontSize: 10, fontWeight: 700, color: "#2997E8", background: "#EAF5FF", borderRadius: 999, padding: "1px 7px" }}>FinixMart</span>
                     ) : null}
                   </span>
                   <span style={{ display: "block", fontSize: 12, color: "#64748b", marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{q.content}</span>

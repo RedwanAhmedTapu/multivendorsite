@@ -15,12 +15,8 @@ import {
   useGetVendorsQuery,
   type Vendor,
 } from "@/features/vendorManageApi";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { Search, Settings, RefreshCw, RotateCcw, MoreHorizontal } from "lucide-react";
+import { Search, Settings, RefreshCw, RotateCcw, MoreHorizontal, Store, ShieldCheck, Zap, Clock, Users } from "lucide-react";
 import { toast } from "sonner";
 import {
   DropdownMenu,
@@ -30,6 +26,19 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { EditVendorPermissionDialog } from "./edit-vendor-permission-dialog";
 import { BulkEditPermissionsDialog } from "./bulk-edit-permissions-dialog";
+import { cn } from "@/lib/utils";
+import { formatTaka } from "@/lib/offers/offer-view";
+import {
+  OfferEmptyState,
+  OfferSearchInput,
+  OfferSectionHeading,
+  OfferStatCard,
+  OfferTableSkeleton,
+  offerAccentBar,
+  offerCard,
+  offerPrimaryButton,
+  offerSecondaryButton,
+} from "@/components/offers/shared/offer-ui";
 
 export function VendorPermissionsManagement() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -164,136 +173,134 @@ export function VendorPermissionsManagement() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-8">
-        <div className="text-muted-foreground">Loading vendor permissions...</div>
+      <div className="space-y-4" aria-busy="true" aria-label="Loading vendor permissions">
+        <div className={cn(offerCard, "overflow-hidden")}>
+          <div aria-hidden className={offerAccentBar} />
+          <div className="space-y-2.5 p-5">
+            <div className="h-6 w-56 animate-pulse rounded bg-slate-100" />
+            <div className="h-3.5 w-80 max-w-full animate-pulse rounded bg-slate-100" />
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="h-[104px] animate-pulse rounded-2xl border border-[#E5EAF2] bg-slate-50" />
+          ))}
+        </div>
+        <div className={cn(offerCard, "overflow-hidden")}>
+          <div aria-hidden className={offerAccentBar} />
+          <OfferTableSkeleton rows={6} cols={6} />
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Vendor Permissions</h1>
-          <p className="text-muted-foreground">
-            Manage vendor permissions for creating offers and discounts
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          {selectedVendors.length > 0 && (
-            <Button
-              variant="outline"
-              onClick={() => setIsBulkEditDialogOpen(true)}
-            >
-              <Settings className="w-4 h-4 mr-2" />
-              Bulk Edit ({selectedVendors.length})
-            </Button>
-          )}
-          <Button onClick={() => refetch()}>
-            <RefreshCw className="w-4 h-4 mr-2" />
-            Refresh
-          </Button>
-        </div>
-      </div>
-
-      {/* Stats Overview */}
-      {stats && (
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <Card>
-            <CardContent className="p-4">
-              <div className="text-2xl font-bold">{stats.totalVendors || vendors.length}</div>
-              <div className="text-sm text-muted-foreground">Total Vendors</div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4">
-              <div className="text-2xl font-bold">{stats.vendorsWithPermissions || permissions.length}</div>
-              <div className="text-sm text-muted-foreground">With Permissions</div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4">
-              <div className="text-2xl font-bold">{stats.canCreateFlashSale || 0}</div>
-              <div className="text-sm text-muted-foreground">Can Create Flash Sales</div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4">
-              <div className="text-2xl font-bold">{stats.requiresApproval || 0}</div>
-              <div className="text-sm text-muted-foreground">Require Approval</div>
-            </CardContent>
-          </Card>
-        </div>
-      )}
-
-      {/* Permissions Table */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle>Vendor Permissions</CardTitle>
-              <CardDescription>
-                Manage individual vendor permissions and restrictions
-              </CardDescription>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="relative">
-                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search vendors..."
-                  className="pl-8 w-64"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                />
-              </div>
+      <section className={cn(offerCard, "relative overflow-hidden")}>
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-primary-tint/90 via-white to-violet-50/80" />
+        <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-gradient-to-br from-border-strong/35 via-violet-300/25 to-fuchsia-300/20 blur-3xl" />
+        <div className={cn(offerAccentBar, "absolute inset-x-0 top-0")} />
+        <div className="relative flex flex-col gap-3 px-4 pb-4 pt-5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <div className="flex min-w-0 items-start gap-3">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-primary via-violet-600 to-fuchsia-500 text-white shadow-lg shadow-primary/25 ring-1 ring-white/50">
+              <Users className="h-5 w-5" aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <h2 className="text-xl font-extrabold tracking-tight text-[#0D1B2E]">Vendor permissions</h2>
+              <p className="mt-0.5 text-sm text-[#5B6B82]">
+                Choose which offer types each vendor may create, and the limits they work within.
+              </p>
             </div>
           </div>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-12">
-                  <input
-                    type="checkbox"
-                    className="rounded border-gray-300"
-                    checked={selectedVendors.length === filteredVendors.length && filteredVendors.length > 0}
-                    onChange={selectAllVendors}
-                  />
-                </TableHead>
-                <TableHead>Vendor</TableHead>
-                <TableHead>Active Offers</TableHead>
-                <TableHead>Permissions</TableHead>
-                <TableHead>Discount Limits</TableHead>
-                <TableHead>Approval</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredVendors.map((vendor) => (
-                <VendorPermissionRow
-                  key={vendor.vendorId}
-                  permission={vendor}
-                  isSelected={selectedVendors.includes(vendor.vendorId)}
-                  onSelect={() => toggleVendorSelection(vendor.vendorId)}
-                  onEdit={() => {
-                    setSelectedVendor(vendor);
-                    setIsEditDialogOpen(true);
-                  }}
-                  onReset={() => handleResetPermissions(vendor.vendorId)}
-                />
-              ))}
-            </TableBody>
-          </Table>
+          <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+            {selectedVendors.length > 0 && (
+              <Button variant="outline" className={cn("h-9", offerSecondaryButton)} onClick={() => setIsBulkEditDialogOpen(true)}>
+                <Settings className="mr-1.5 h-4 w-4" />
+                Bulk edit ({selectedVendors.length})
+              </Button>
+            )}
+            <Button className={cn("h-9", offerPrimaryButton)} onClick={() => refetch()}>
+              <RefreshCw className="mr-1.5 h-4 w-4" />
+              Refresh
+            </Button>
+          </div>
+        </div>
+      </section>
 
-          {filteredVendors.length === 0 && (
-            <div className="text-center py-8 text-muted-foreground">
-              {searchTerm ? "No vendors match your search" : "No vendors found"}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+      {/* Stats overview */}
+      <section aria-label="Permission summary" className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
+        <OfferStatCard label="Total vendors" icon={Store} tone="indigo" value={stats?.totalVendors ?? vendors.length} hint="Active vendors in the catalogue" />
+        <OfferStatCard label="With permissions" icon={ShieldCheck} tone="emerald" value={stats?.vendorsWithPermissions ?? permissions.length} hint="Have a saved permission profile" />
+        <OfferStatCard label="Flash sale enabled" icon={Zap} tone="amber" value={stats?.canCreateFlashSale ?? 0} hint="Can run flash sales" />
+        <OfferStatCard label="Need approval" icon={Clock} tone="violet" value={stats?.requiresApproval ?? 0} hint="Offers wait for admin review" />
+      </section>
+
+      {/* Permissions table */}
+      <section className={cn(offerCard, "overflow-hidden")} aria-label="Vendor permission profiles">
+        <div aria-hidden className={offerAccentBar} />
+        <OfferSectionHeading
+          icon={ShieldCheck}
+          title="Permission profiles"
+          description="Search a vendor, then edit limits or reset to defaults"
+          count={filteredVendors.length}
+        />
+        <div className="border-b border-[#EEF2F7] bg-[#FCFDFF] p-3 sm:p-4">
+          <OfferSearchInput
+            label="Search vendors"
+            value={searchTerm}
+            onChange={setSearchTerm}
+            placeholder="Search by store, owner or email"
+          />
+        </div>
+
+        {filteredVendors.length === 0 ? (
+          <OfferEmptyState
+            icon={Search}
+            title={searchTerm ? "No vendors match your search" : "No vendors found"}
+            description={searchTerm ? "Try a different store name, owner or email." : "Active vendors will appear here once they are registered."}
+          />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[940px] text-sm">
+              <thead>
+                <tr className="border-b border-[#EEF2F7] bg-gradient-to-r from-[#F4F7FF] to-[#FAF8FF] text-left text-[10px] font-bold uppercase tracking-[0.08em] text-[#7A90AB]">
+                  <th scope="col" className="w-12 px-4 py-2.5">
+                    <input
+                      type="checkbox"
+                      aria-label="Select all vendors"
+                      className="h-4 w-4 rounded border-slate-300 accent-primary"
+                      checked={selectedVendors.length === filteredVendors.length && filteredVendors.length > 0}
+                      onChange={selectAllVendors}
+                    />
+                  </th>
+                  <th scope="col" className="px-3 py-2.5">Vendor</th>
+                  <th scope="col" className="px-3 py-2.5">Active offers</th>
+                  <th scope="col" className="px-3 py-2.5">Permissions</th>
+                  <th scope="col" className="px-3 py-2.5">Discount limits</th>
+                  <th scope="col" className="px-3 py-2.5">Approval</th>
+                  <th scope="col" className="px-4 py-2.5 text-right"><span className="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#EEF2F7]">
+                {filteredVendors.map((vendor) => (
+                  <VendorPermissionRow
+                    key={vendor.vendorId}
+                    permission={vendor}
+                    isSelected={selectedVendors.includes(vendor.vendorId)}
+                    onSelect={() => toggleVendorSelection(vendor.vendorId)}
+                    onEdit={() => {
+                      setSelectedVendor(vendor);
+                      setIsEditDialogOpen(true);
+                    }}
+                    onReset={() => handleResetPermissions(vendor.vendorId)}
+                  />
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
       {/* Edit Permission Dialog */}
       {selectedVendor && (
@@ -352,138 +359,118 @@ function VendorPermissionRow({
       permission.canCreateLoyaltyReward,
       permission.canCreateReferralBonus,
     ];
-    
+
     const enabledCount = permissions.filter(Boolean).length;
     const totalPermissions = permissions.length;
-    
-    if (enabledCount === 0) return { text: "No Permissions", variant: "outline" as const };
-    if (enabledCount <= totalPermissions * 0.3) return { text: "Limited", variant: "secondary" as const };
-    if (enabledCount <= totalPermissions * 0.6) return { text: "Moderate", variant: "default" as const };
-    if (enabledCount <= totalPermissions * 0.9) return { text: "Good", variant: "default" as const };
-    return { text: "Full Access", variant: "default" as const };
+
+    if (enabledCount === 0) return { text: "No permissions", cls: "bg-slate-100 text-slate-600 ring-slate-200" };
+    if (enabledCount <= totalPermissions * 0.3) return { text: "Limited", cls: "bg-amber-50 text-amber-700 ring-amber-200" };
+    if (enabledCount <= totalPermissions * 0.6) return { text: "Moderate", cls: "bg-sky-50 text-sky-700 ring-sky-200" };
+    if (enabledCount <= totalPermissions * 0.9) return { text: "Good", cls: "bg-[#E9F8F0] text-[#12805A] ring-[#A7E3C7]" };
+    return { text: "Full access", cls: "bg-gradient-to-r from-primary to-violet-600 text-white ring-primary/40" };
   };
+
+  const permissionChips = [
+    { on: permission.canCreateRegular, label: "Regular", cls: "bg-primary-tint text-primary ring-border-strong" },
+    { on: permission.canCreateVoucher, label: "Voucher", cls: "bg-violet-50 text-violet-700 ring-violet-200" },
+    { on: permission.canCreateCountdown, label: "Countdown", cls: "bg-cyan-50 text-cyan-700 ring-cyan-200" },
+    { on: permission.canCreateFlashSale, label: "Flash sale", cls: "bg-orange-50 text-orange-700 ring-orange-200" },
+    { on: permission.canCreateBuyXGetY, label: "Buy X get Y", cls: "bg-[#E9F8F0] text-[#12805A] ring-[#A7E3C7]" },
+    { on: permission.canCreateBundleDeal, label: "Bundle", cls: "bg-amber-50 text-amber-700 ring-amber-200" },
+    { on: permission.canCreateSeasonalSale, label: "Seasonal", cls: "bg-pink-50 text-pink-700 ring-pink-200" },
+    { on: permission.canCreateFreeShipping, label: "Free shipping", cls: "bg-sky-50 text-sky-700 ring-sky-200" },
+    { on: permission.canCreateLoyaltyReward, label: "Loyalty", cls: "bg-yellow-50 text-yellow-700 ring-yellow-200" },
+    { on: permission.canCreateReferralBonus, label: "Referral", cls: "bg-blue-50 text-blue-700 ring-blue-200" },
+  ];
+  const enabledChips = permissionChips.filter((c) => c.on);
+  const shownChips = enabledChips.slice(0, 4);
+  const hiddenChips = enabledChips.length - shownChips.length;
 
   const permissionStatus = getPermissionStatus();
   const activeOffersCount = vendor._count?.offers || 0;
+  const initials = (vendor.storeName || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 
   return (
-    <TableRow>
-      <TableCell>
+    <tr className={cn("group align-top transition-colors", isSelected ? "bg-primary-tint/60" : "hover:bg-primary-tint/40")}>
+      <td className="px-4 py-3">
         <input
           type="checkbox"
-          className="rounded border-gray-300"
+          aria-label={`Select ${vendor.storeName || "vendor"}`}
+          className="h-4 w-4 rounded border-slate-300 accent-primary"
           checked={isSelected}
           onChange={onSelect}
         />
-      </TableCell>
-      <TableCell>
-        <div className="flex flex-col">
-          <span className="font-medium">{vendor.storeName || "N/A"}</span>
-          <span className="text-sm text-muted-foreground">{vendor.user?.email || "N/A"}</span>
-          <span className="text-xs text-muted-foreground">ID: {vendor.id}</span>
+      </td>
+      <td className="px-3 py-3">
+        <div className="flex items-center gap-2.5">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary to-violet-600 text-[11px] font-bold text-white shadow-sm ring-1 ring-white/50">
+            {initials || "?"}
+          </span>
+          <div className="min-w-0">
+            <p className="truncate font-semibold text-[#0D1B2E] transition-colors group-hover:text-primary">{vendor.storeName || "N/A"}</p>
+            <p className="truncate text-xs text-[#7A90AB]">{vendor.user?.email || "—"}</p>
+            <p className="truncate font-mono text-[10px] text-[#9AABC1]">ID: {vendor.id}</p>
+          </div>
         </div>
-      </TableCell>
-      <TableCell>
-        <Badge variant="outline">
+      </td>
+      <td className="px-3 py-3">
+        <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-700 ring-1 ring-sky-200">
           {activeOffersCount} active
-        </Badge>
-      </TableCell>
-      <TableCell>
-        <div className="space-y-2">
-          <div className="flex flex-wrap gap-1 max-w-[200px]">
-            {permission.canCreateRegular && (
-              <Badge variant="secondary" className="text-xs">
-                Regular
-              </Badge>
-            )}
-            {permission.canCreateVoucher && (
-              <Badge variant="secondary" className="text-xs">
-                Vouchers
-              </Badge>
-            )}
-            {permission.canCreateCountdown && (
-              <Badge variant="secondary" className="text-xs">
-                Countdown
-              </Badge>
-            )}
-            {permission.canCreateFlashSale && (
-              <Badge variant="secondary" className="text-xs">
-                Flash Sales
-              </Badge>
-            )}
-            {permission.canCreateBuyXGetY && (
-              <Badge variant="secondary" className="text-xs">
-                Buy X Get Y
-              </Badge>
-            )}
-            {permission.canCreateBundleDeal && (
-              <Badge variant="secondary" className="text-xs">
-                Bundle
-              </Badge>
-            )}
-            {permission.canCreateSeasonalSale && (
-              <Badge variant="secondary" className="text-xs">
-                Seasonal
-              </Badge>
-            )}
-            {/* Show +X more if there are more permissions */}
-            {(permission.canCreateFreeShipping || permission.canCreateLoyaltyReward || permission.canCreateReferralBonus) && (
-              <Badge variant="outline" className="text-xs">
-                +3 more
-              </Badge>
-            )}
+        </span>
+      </td>
+      <td className="px-3 py-3">
+        <div className="max-w-[16rem] space-y-1.5">
+          <div className="flex flex-wrap gap-1">
+            {shownChips.map((c) => (
+              <span key={c.label} className={cn("rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset", c.cls)}>{c.label}</span>
+            ))}
+            {hiddenChips > 0 && <span className="rounded-md bg-white px-1.5 py-0.5 text-[11px] font-medium text-[#7A90AB] ring-1 ring-inset ring-[#E5EAF2]">+{hiddenChips} more</span>}
+            {enabledChips.length === 0 && <span className="text-[11px] text-slate-500">No offer types</span>}
           </div>
-          <Badge variant={permissionStatus.variant} className="text-xs">
+          <span className={cn("inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ring-1 ring-inset", permissionStatus.cls)}>
             {permissionStatus.text}
-          </Badge>
+          </span>
         </div>
-      </TableCell>
-      <TableCell>
-        <div className="flex flex-col text-sm space-y-1">
-          <div className="flex items-center gap-1">
-            <span className="font-medium">Max %:</span>
-            <span>{permission.maxDiscountPercent}%</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <span className="font-medium">Max ₹:</span>
-            <span>₹{permission.maxDiscountAmount}</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <span className="font-medium">Active:</span>
-            <span>{permission.maxActiveOffers}</span>
-          </div>
-        </div>
-      </TableCell>
-      <TableCell>
-        <Badge
-          variant={permission.requiresApproval ? "destructive" : "default"}
-          className={permission.requiresApproval ? "bg-orange-100 text-orange-800 hover:bg-orange-100" : "bg-green-100 text-green-800 hover:bg-green-100"}
+      </td>
+      <td className="px-3 py-3">
+        <ul className="space-y-0.5 text-xs text-[#3D5068]">
+          <li>Up to <b className="text-[#0D1B2E] tabular-nums">{permission.maxDiscountPercent}%</b> off</li>
+          <li>Cap <b className="text-[#0D1B2E] tabular-nums">{formatTaka(permission.maxDiscountAmount)}</b></li>
+          <li><b className="text-[#0D1B2E] tabular-nums">{permission.maxActiveOffers}</b> active offers</li>
+        </ul>
+      </td>
+      <td className="px-3 py-3">
+        <span
+          className={cn(
+            "inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset",
+            permission.requiresApproval ? "bg-amber-50 text-amber-700 ring-amber-200" : "bg-[#E9F8F0] text-[#12805A] ring-[#A7E3C7]",
+          )}
         >
-          {permission.requiresApproval ? "Approval Required" : "Auto-Approved"}
-        </Badge>
-      </TableCell>
-      <TableCell className="text-right">
+          {permission.requiresApproval ? "Approval required" : "Auto-approved"}
+        </span>
+      </td>
+      <td className="px-4 py-2.5 text-right">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-              <span className="sr-only">Open menu</span>
+            <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-[#3D5068] hover:bg-[#EEF3FB]" aria-label={`Actions for ${vendor.storeName || "vendor"}`}>
               <MoreHorizontal className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
+          <DropdownMenuContent align="end" className="w-48 rounded-xl">
             <DropdownMenuItem onClick={onEdit} className="cursor-pointer">
-              <span>Edit Permissions</span>
+              <Settings className="mr-2 h-4 w-4" />
+              Edit permissions
             </DropdownMenuItem>
-            <DropdownMenuItem 
-              onClick={onReset} 
+            <DropdownMenuItem
+              onClick={onReset}
               className="cursor-pointer text-orange-600 focus:text-orange-600"
             >
-              <RotateCcw className="w-4 h-4 mr-2" />
-              Reset to Defaults
+              <RotateCcw className="mr-2 h-4 w-4" />
+              Reset to defaults
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-      </TableCell>
-    </TableRow>
+      </td>
+    </tr>
   );
 }

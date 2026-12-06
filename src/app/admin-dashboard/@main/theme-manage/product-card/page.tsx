@@ -9,6 +9,7 @@
 import { ShieldAlert } from "lucide-react";
 import { usePermissions } from "@/hooks/usePermissions";
 import { ProductCardEditor } from "@/components/admin/product-card-editor/ProductCardEditor";
+import { ThemeWorkspaceShell } from "@/components/admin/theme-manager/ThemeWorkspaceShell";
 import { FormSkeleton, HeaderSkeleton, PageSkeleton } from "@/components/admin/ui/AdminSkeletons";
 
 export default function ProductCardDesignPage() {
@@ -36,5 +37,15 @@ export default function ProductCardDesignPage() {
       </div>
     );
   }
-  return <ProductCardEditor />;
+  return (
+    <ThemeWorkspaceShell
+      activeTab="product-card"
+      title="Product Card Design"
+      description="Customize the storefront product card density, image ratio, badges, and interactive actions globally across layouts."
+    >
+      <div className="pt-4">
+        <ProductCardEditor />
+      </div>
+    </ThemeWorkspaceShell>
+  );
 }

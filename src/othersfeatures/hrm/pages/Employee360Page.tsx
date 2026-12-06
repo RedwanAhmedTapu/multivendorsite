@@ -213,7 +213,7 @@ export default function Employee360Page({
 
   if (isError || !profile) {
     return (
-      <SectionCard icon={<User size={16} className="text-indigo-600" />} title="Employee not found">
+      <SectionCard icon={<User size={16} className="text-primary" />} title="Employee not found">
         <p className="text-sm text-gray-500">
           This employee doesn't exist or belongs to another {scope === "admin" ? "platform" : "vendor"} account.
         </p>
@@ -228,7 +228,7 @@ export default function Employee360Page({
     <div className="emp360-page space-y-5">
       {/* ── Header card ── */}
       <SectionCard
-        icon={<User size={16} className="text-indigo-600" />}
+        icon={<User size={16} className="text-primary" />}
         title={`${profile.code} · ${profile.designation?.name ?? "—"}`}
         subtitle={[profile.department?.name, profile.branch?.name].filter(Boolean).join(" · ") || undefined}
         actions={
@@ -275,7 +275,7 @@ export default function Employee360Page({
               <img src={photo} alt={profile.fullName} className="h-20 w-20 rounded-full object-cover" style={{ border: "1.5px solid #E5EAF2" }} />
             ) : (
               <div
-                className="flex h-20 w-20 items-center justify-center rounded-full text-xl font-bold text-indigo-600"
+                className="flex h-20 w-20 items-center justify-center rounded-full text-xl font-bold text-primary"
                 style={{ background: "#EEF3FB" }}
               >
                 {profile.fullName.slice(0, 1).toUpperCase()}
@@ -283,7 +283,7 @@ export default function Employee360Page({
             )}
             {isOwner && can("hrEmployeeEdit") && (
               <label
-                className="absolute -bottom-1 -right-1 cursor-pointer rounded-full bg-white px-1.5 py-0.5 text-[10px] font-semibold text-indigo-600 shadow"
+                className="absolute -bottom-1 -right-1 cursor-pointer rounded-full bg-white px-1.5 py-0.5 text-[10px] font-semibold text-primary shadow"
                 style={{ border: "1px solid #E5EAF2" }}
                 title="Upload photo"
               >
@@ -329,7 +329,7 @@ export default function Employee360Page({
             key={t.key}
             onClick={() => setTab(t.key)}
             className={`px-3.5 py-2 text-sm font-medium ${
-              tab === t.key ? "border-b-2 border-indigo-600 text-indigo-600" : "text-gray-500 hover:text-gray-700"
+              tab === t.key ? "border-b-2 border-primary text-primary" : "text-gray-500 hover:text-gray-700"
             }`}
           >
             {t.label}
@@ -340,13 +340,13 @@ export default function Employee360Page({
       {/* ── Tab content ── */}
       {tab === "overview" && (
         <div className="space-y-5">
-          <SectionCard icon={<LayoutGrid size={16} className="text-indigo-600" />} title="Overview" subtitle="Key information at a glance">
+          <SectionCard icon={<LayoutGrid size={16} className="text-primary" />} title="Overview" subtitle="Key information at a glance">
             <ProfileFieldGrid fields={overviewFields} />
           </SectionCard>
 
           {!profile.salaryHidden && (
             <SectionCard
-              icon={<Banknote size={16} className="text-indigo-600" />}
+              icon={<Banknote size={16} className="text-primary" />}
               title="Current salary structure"
               subtitle="Drives payroll for this employee"
               actions={
@@ -396,13 +396,13 @@ export default function Employee360Page({
       )}
 
       {tab === "personal" && (
-        <SectionCard icon={<User size={16} className="text-indigo-600" />} title="Personal information" subtitle="Edit via the Edit Profile drawer">
+        <SectionCard icon={<User size={16} className="text-primary" />} title="Personal information" subtitle="Edit via the Edit Profile drawer">
           <ProfileFieldGrid fields={personalFields} />
         </SectionCard>
       )}
 
       {tab === "employment" && (
-        <SectionCard icon={<Briefcase size={16} className="text-indigo-600" />} title="Employment information" subtitle="Org placement and job details">
+        <SectionCard icon={<Briefcase size={16} className="text-primary" />} title="Employment information" subtitle="Org placement and job details">
           <ProfileFieldGrid fields={employmentFields} />
         </SectionCard>
       )}
@@ -410,7 +410,7 @@ export default function Employee360Page({
       {tab === "family" && (
         <CollectionSection
           title="Family"
-          icon={<Users size={16} className="text-indigo-600" />}
+          icon={<Users size={16} className="text-primary" />}
           subtitle="Family members and dependents"
           badge="optional"
           items={profile.familyMembers}
@@ -440,7 +440,7 @@ export default function Employee360Page({
       {tab === "education" && (
         <CollectionSection
           title="Education"
-          icon={<GraduationCap size={16} className="text-indigo-600" />}
+          icon={<GraduationCap size={16} className="text-primary" />}
           subtitle="Academic record"
           badge="optional"
           items={profile.education}
@@ -468,7 +468,7 @@ export default function Employee360Page({
       {tab === "previous" && (
         <CollectionSection
           title="Previous Employment"
-          icon={<BriefcaseBusiness size={16} className="text-indigo-600" />}
+          icon={<BriefcaseBusiness size={16} className="text-primary" />}
           subtitle="Work history before joining"
           badge="optional"
           items={profile.previousEmployments}

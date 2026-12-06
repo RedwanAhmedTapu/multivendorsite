@@ -153,7 +153,7 @@ export default function VendorBrandsPage() {
               padding: "9px 18px",
               borderRadius: 9,
               border: "none",
-              background: "linear-gradient(135deg,#1D4ED8,#0891B2)",
+              background: "linear-gradient(135deg,#1682D4,#0891B2)",
               color: "#fff",
               fontSize: 13,
               fontWeight: 700,
@@ -202,7 +202,7 @@ export default function VendorBrandsPage() {
                     "#FEE2E2";
                   (e.currentTarget as HTMLButtonElement).style.borderColor =
                     "#FECACA";
-                  (e.currentTarget as HTMLButtonElement).style.color = "#DC2626";
+                  (e.currentTarget as HTMLButtonElement).style.color = "#DC5252";
                 }}
                 onMouseLeave={(e) => {
                   (e.currentTarget as HTMLButtonElement).style.background =
@@ -274,11 +274,11 @@ export default function VendorBrandsPage() {
                   padding: "7px 14px",
                   borderRadius: 8,
                   border: `1.5px solid ${
-                    statusTab === tab.value ? "#1D4ED8" : "#E5EAF2"
+                    statusTab === tab.value ? "#1682D4" : "#E5EAF2"
                   }`,
                   background:
-                    statusTab === tab.value ? "#EFF6FF" : "#fff",
-                  color: statusTab === tab.value ? "#1D4ED8" : "#64748B",
+                    statusTab === tab.value ? "#EAF5FF" : "#fff",
+                  color: statusTab === tab.value ? "#1682D4" : "#64748B",
                   fontSize: 12,
                   fontWeight: 700,
                   cursor: "pointer",
@@ -332,7 +332,7 @@ export default function VendorBrandsPage() {
           >
             <Loader2
               size={22}
-              color="#1D4ED8"
+              color="#1682D4"
               style={{ animation: "spin 1s linear infinite" }}
             />
           </div>
@@ -414,7 +414,7 @@ export default function VendorBrandsPage() {
                       flexShrink: 0,
                     }}
                   >
-                    <ShieldCheck size={18} color="#1D4ED8" />
+                    <ShieldCheck size={18} color="#1682D4" />
                   </div>
                   <div style={{ minWidth: 0 }}>
                     <div
@@ -476,9 +476,9 @@ export default function VendorBrandsPage() {
                     }}
                     onMouseEnter={(e) => {
                       const btn = e.currentTarget as HTMLButtonElement;
-                      btn.style.borderColor = "#1D4ED8";
-                      btn.style.color = "#1D4ED8";
-                      btn.style.background = "#EFF6FF";
+                      btn.style.borderColor = "#1682D4";
+                      btn.style.color = "#1682D4";
+                      btn.style.background = "#EAF5FF";
                     }}
                     onMouseLeave={(e) => {
                       const btn = e.currentTarget as HTMLButtonElement;
@@ -500,7 +500,7 @@ export default function VendorBrandsPage() {
                       borderRadius: 8,
                       border: "1.5px solid #FECACA",
                       background: "#FEF2F2",
-                      color: "#DC2626",
+                      color: "#DC5252",
                       fontSize: 12,
                       fontWeight: 600,
                       cursor: isDeleting ? "not-allowed" : "pointer",

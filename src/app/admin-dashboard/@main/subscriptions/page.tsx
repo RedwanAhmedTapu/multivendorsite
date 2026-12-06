@@ -7,9 +7,8 @@
 
 import { Suspense, useCallback } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { BarChart3, CreditCard, Gift, LayoutDashboard, Layers, Puzzle, Receipt, Repeat, Settings, Sparkles, Store } from "lucide-react";
+import { BarChart3, Gift, LayoutDashboard, Layers, Puzzle, Receipt, Repeat, Settings, Sparkles, Store } from "lucide-react";
 import { useGetMeQuery } from "@/features/authApi";
-import { useSubsOverviewQuery } from "@/features/billingApi";
 import { Card } from "@/components/billing/ui";
 import { PanelSkeleton, Sk } from "@/components/admin/ui/AdminSkeletons";
 import { OverviewSection, ReportsSection, SettingsSection } from "@/components/admin-subscriptions/OverviewSections";
@@ -28,7 +27,7 @@ function SubscriptionsSkeleton() {
     <div className={PAGE}>
       <div aria-busy="true" aria-label="Loading subscriptions">
         <div className="mb-3 flex flex-wrap items-center gap-3">
-          <Sk className="h-9 w-9 rounded-xl bg-indigo-200/70" />
+          <Sk className="h-9 w-9 rounded-xl bg-border-strong/70" />
           <div className="space-y-1.5">
             <Sk className="h-4 w-40" />
             <Sk soft className="h-2.5 w-64 max-w-full" />
@@ -49,7 +48,7 @@ function SubscriptionsSkeleton() {
                     <Sk soft className="h-2.5 w-20" />
                     <Sk className="h-5 w-16" />
                   </div>
-                  <Sk className="h-8 w-8 rounded-md bg-indigo-100" />
+                  <Sk className="h-8 w-8 rounded-md bg-primary-tint" />
                 </div>
                 <Sk soft className="mt-2.5 h-2.5 w-24" />
               </div>
@@ -75,8 +74,6 @@ function AdminSubscriptions() {
   const raw = params.get("tab") as Section | null;
   const tab: Section = raw && SECTIONS.includes(raw) ? raw : "overview";
   const go = useCallback((t: string) => router.replace(`${pathname}?tab=${t}`, { scroll: false }), [router, pathname]);
-  const { data: overview } = useSubsOverviewQuery(undefined, { skip: !isAdmin });
-  const pending = overview?.data.totals.pendingPayments ?? 0;
 
   if (isLoading) return <SubscriptionsSkeleton />;
   if (!isAdmin) return <div className={PAGE}><Card><p className="text-sm text-slate-600">Subscription management is available to FinixMart administrators only.</p></Card></div>;
@@ -88,26 +85,20 @@ function AdminSubscriptions() {
     { key: "cycles", label: "Cycles", icon: <Repeat /> },
     { key: "vendors", label: "Vendors", icon: <Store /> },
     { key: "offers", label: "Offers", icon: <Gift /> },
-    { key: "transactions", label: "Transactions", icon: <Receipt />, badge: pending },
+    { key: "transactions", label: "Transactions", icon: <Receipt /> },
     { key: "reports", label: "Reports", icon: <BarChart3 /> },
     { key: "settings", label: "Settings", icon: <Settings /> },
   ];
   return (
     <div className={PAGE}>
       <header className="mb-3 flex flex-wrap items-center gap-3">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#4338CA] to-[#7c3aed] text-white shadow-[0_4px_12px_rgba(67,56,202,0.28)]">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary to-[#7c3aed] text-white shadow-[0_4px_12px_rgba(67,56,202,0.28)]">
           <Sparkles className="h-4 w-4" />
         </span>
         <div className="min-w-0">
           <h1 className="text-base font-extrabold tracking-tight text-slate-900">Subscriptions</h1>
           <p className="text-[11px] text-slate-500">Plans, features and pricing for FinixMart vendors</p>
         </div>
-        <a
-          href="/admin-dashboard/pos-subscriptions"
-          className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 text-[11px] font-bold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-[#4338CA]"
-        >
-          <CreditCard className="h-3.5 w-3.5" />POS subscriptions
-        </a>
       </header>
 
       <nav aria-label="Subscription sections" className="-mx-3 mb-4 overflow-x-auto px-3 sm:mx-0 sm:px-0">
@@ -126,11 +117,6 @@ function AdminSubscriptions() {
               >
                 <span className="[&>svg]:h-3.5 [&>svg]:w-3.5">{it.icon}</span>
                 {it.label}
-                {!!it.badge && (
-                  <span className={cx("rounded-full px-1.5 text-[10px] tabular-nums", on ? "bg-white/20 text-white" : "bg-amber-100 text-amber-700")}>
-                    {it.badge}
-                  </span>
-                )}
               </button>
             );
           })}
@@ -138,7 +124,7 @@ function AdminSubscriptions() {
       </nav>
 
       <main className="min-w-0">
-        {tab === "overview" && <OverviewSection go={go} />}
+        {tab === "overview" && <OverviewSection />}
         {tab === "plans" && <PlansSection />}
         {tab === "features" && <FeaturesSection />}
         {tab === "cycles" && <CyclesSection />}

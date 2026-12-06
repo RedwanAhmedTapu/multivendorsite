@@ -23,6 +23,11 @@ export type CartLine = CartItem & {
 /** "৳ 1,250" — the cart pages' existing format (en-BD grouping, up to 2 decimals). */
 export const formatBDT = (n: number) => "৳ " + (Number.isFinite(n) ? n : 0).toLocaleString("en-BD", { maximumFractionDigits: 2 });
 
+/** Mirrors the backend's CHECKOUT_PLATFORM_FEE (order.service.ts) — flat per
+ *  order, added to every checkout quote. Display-only here; the server quote
+ *  remains the charged amount. */
+export const CHECKOUT_PLATFORM_FEE = 5;
+
 /** Variant options as "Color: Black"; falls back to the variant's own name. */
 export function variantLabels(item: CartLine): string[] {
   const attrs = (item.product_variants?.attributes ?? []).map((a) => `${a.attributeValue.attribute.name}: ${a.attributeValue.value}`);

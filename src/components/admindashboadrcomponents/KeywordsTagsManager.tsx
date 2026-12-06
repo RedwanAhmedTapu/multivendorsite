@@ -98,13 +98,13 @@ const saveChanges = async (currentKeywords: string[], currentTags: string[]) => 
       <CardHeader className="bg-gray-50 border-b border-gray-200">
         <div className="flex items-center justify-between">
           <CardTitle className="text-gray-900 flex items-center gap-2">
-            <Tag className="h-5 w-5 text-teal-500" />
+            <Tag className="h-5 w-5 text-primary" />
             Manage Keywords & Tags for {selectedChildCategory?.name || "Category"}
             {isSaving && (
-              <Loader2 className="h-4 w-4 animate-spin text-teal-600" />
+              <Loader2 className="h-4 w-4 animate-spin text-primary" />
             )}
           </CardTitle>
-          <div className="flex items-center gap-2 bg-teal-100 text-teal-800 px-3 py-1.5 rounded-md">
+          <div className="flex items-center gap-2 bg-primary-tint text-primary-hover px-3 py-1.5 rounded-md">
             <Key className="h-4 w-4" />
             <span className="text-sm font-medium">SEO & Organization</span>
           </div>

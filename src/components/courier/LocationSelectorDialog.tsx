@@ -163,7 +163,7 @@ export function LocationSelectorDialog({
       case "DISTRICT":
         return "bg-violet-100 text-violet-700 dark:bg-violet-900 dark:text-violet-300";
       case "DIVISION":
-        return "bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-300";
+        return "bg-primary-tint text-primary dark:bg-primary-hover dark:text-[#C9DEF2]";
       default:
         return "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300";
     }
@@ -174,7 +174,7 @@ export function LocationSelectorDialog({
       <DialogContent className="max-w-lg sm:max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border-[#E5EAF2]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-[#0D1B2E]">
-            <MapPin className="w-5 h-5 text-indigo-600" />
+            <MapPin className="w-5 h-5 text-primary" />
             Map Courier Area to Platform Location
           </DialogTitle>
           <DialogDescription className="text-sm">
@@ -184,8 +184,8 @@ export function LocationSelectorDialog({
 
         <div className="space-y-3 py-2">
           {/* Courier Area Info */}
-          <div className="p-3 bg-indigo-50 rounded-xl border border-indigo-200">
-            <Label className="text-[11px] font-bold text-indigo-600 uppercase tracking-wide">
+          <div className="p-3 bg-primary-tint rounded-xl border border-border-strong">
+            <Label className="text-[11px] font-bold text-primary uppercase tracking-wide">
               Courier Area Information
             </Label>
             <div className="space-y-1.5 mt-2">
@@ -245,7 +245,7 @@ export function LocationSelectorDialog({
           <ScrollArea className="h-[260px] border border-[#E5EAF2] rounded-xl p-2">
             {isLoading ? (
               <div className="flex items-center justify-center h-full">
-                <Loader2 className="w-6 h-6 animate-spin text-indigo-600 mr-2" />
+                <Loader2 className="w-6 h-6 animate-spin text-primary mr-2" />
                 <p className="text-sm text-muted-foreground">Loading locations...</p>
               </div>
             ) : filteredLocations.length === 0 ? (
@@ -262,8 +262,8 @@ export function LocationSelectorDialog({
                     onClick={() => setSelectedLocation(location)}
                     className={`w-full p-2.5 rounded-xl border-2 transition-all text-left ${
                       selectedLocation?.id === location.id
-                        ? "border-indigo-500 bg-indigo-50"
-                        : "border-[#E5EAF2] hover:border-indigo-300 hover:bg-slate-50"
+                        ? "border-primary bg-primary-tint"
+                        : "border-[#E5EAF2] hover:border-border-strong hover:bg-slate-50"
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -287,7 +287,7 @@ export function LocationSelectorDialog({
                         </div>
                       </div>
                       {selectedLocation?.id === location.id && (
-                        <CheckCircle className="w-5 h-5 text-indigo-600 shrink-0" />
+                        <CheckCircle className="w-5 h-5 text-primary shrink-0" />
                       )}
                     </div>
                   </button>
@@ -322,7 +322,7 @@ export function LocationSelectorDialog({
           <Button
             onClick={handleMapLocation}
             disabled={!selectedLocation || isSyncing}
-            className="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white border-0"
+            className="bg-gradient-to-r from-primary to-violet-600 hover:from-primary-hover hover:to-violet-700 text-white border-0"
           >
             {isSyncing ? (
               <>

@@ -253,8 +253,8 @@ export default function BulkCommissionManager() {
                     <div>
                       <FormLabel className="text-sm font-medium">Category *</FormLabel>
                       {selectedCategory ? (
-                        <div className="flex items-center justify-between p-2 border rounded bg-teal-50 border-teal-200">
-                          <span className="text-sm font-medium text-teal-800 truncate">
+                        <div className="flex items-center justify-between p-2 border rounded bg-primary-tint border-border-strong">
+                          <span className="text-sm font-medium text-primary-hover truncate">
                             {selectedCategory.name}
                           </span>
                           <Button type="button" variant="ghost" size="sm" onClick={handleRemoveCategory} className="h-6 w-6 p-0">

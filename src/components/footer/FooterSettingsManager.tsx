@@ -9,8 +9,8 @@
 // Design tokens copied from the vendor Product Form (ProductForm.tsx):
 //   border #E5EAF2 · section header #FAFBFD · inset #EEF3FB / #F0F4FA
 //   text #0D1B2E / #3D5068 / #7A90AB / #9BAABB
-//   accent gradient linear-gradient(135deg, #2563EB, #8B5CF6)
-//   success #F0F9F0/#16A34A · danger #FEF2F2/#DC2626 · radius 9–14px
+//   accent gradient linear-gradient(135deg, #2997E8, #8B5CF6)
+//   success #F0F9F0/#16A34A · danger #FEF2F2/#DC5252 · radius 9–14px
 //
 // No component-library primitives are used on this page.
 
@@ -53,9 +53,11 @@ import {
   Image as ImageIcon,
   Loader2,
 } from "lucide-react";
+import FooterDesignTab from "./FooterDesignTab";
 
 interface CompanyFormState {
   companyName: string;
+  tagline: string;
   address: string;
   email: string;
   phone1: string;
@@ -97,16 +99,17 @@ const LABEL = "text-[11px] font-semibold uppercase tracking-wide text-[#7A90AB]"
 const FIELD =
   "w-full rounded-[12px] border border-[#E5EAF2] bg-white px-3 py-2.5 text-[13px] text-[#0D1B2E] outline-none transition placeholder:text-[#9BAABB] focus:border-[#A855F7] focus:ring-4 focus:ring-[#A855F7]/10 disabled:bg-[#FAFBFD] disabled:text-[#9BAABB]";
 const PRIMARY =
-  "inline-flex items-center justify-center gap-1.5 rounded-[11px] bg-gradient-to-br from-[#2563EB] to-[#8B5CF6] px-3.5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#8B5CF6]/25 transition hover:brightness-105 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#8B5CF6]/25 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-1.5 rounded-[11px] bg-gradient-to-br from-primary to-[#8B5CF6] px-3.5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#8B5CF6]/25 transition hover:brightness-105 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#8B5CF6]/25 disabled:cursor-not-allowed disabled:opacity-50";
 const GHOST =
   "inline-flex items-center justify-center gap-1.5 rounded-[11px] border border-[#E5EAF2] bg-white px-3 py-2 text-xs font-semibold text-[#3D5068] transition hover:border-[#D5DEEC] hover:bg-[#FAFBFD] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#E5EAF2] disabled:opacity-50";
 const DANGER =
-  "inline-flex items-center justify-center gap-1.5 rounded-[11px] border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs font-semibold text-[#DC2626] transition hover:bg-[#FEE2E2] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#DC2626]/20 disabled:opacity-50";
+  "inline-flex items-center justify-center gap-1.5 rounded-[11px] border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs font-semibold text-[#DC5252] transition hover:bg-[#FEE2E2] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#DC5252]/20 disabled:opacity-50";
 const ICON_BTN =
   "rounded-[9px] p-1.5 text-[#9BAABB] transition hover:bg-[#EEF3FB] hover:text-[#3D5068] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6]/30";
 
 const TABS = [
   { key: "view", label: "Overview" },
+  { key: "design", label: "Design" },
   { key: "create", label: "Create" },
   { key: "edit", label: "Company info" },
   { key: "columns", label: "Columns & links" },
@@ -142,6 +145,7 @@ export default function FooterSettingsManager() {
 
   const [companyForm, setCompanyForm] = useState<CompanyFormState>({
     companyName: "",
+    tagline: "",
     address: "",
     email: "",
     phone1: "",
@@ -179,6 +183,7 @@ export default function FooterSettingsManager() {
     if (footerSettings) {
       setCompanyForm({
         companyName: footerSettings.companyName,
+        tagline: footerSettings.tagline || "",
         address: footerSettings.address,
         email: footerSettings.email,
         phone1: footerSettings.phone1,
@@ -206,6 +211,7 @@ export default function FooterSettingsManager() {
       if (isEditing && footerSettings) {
         await updateFooterSettings({
           companyName: companyForm.companyName,
+          tagline: companyForm.tagline || null,
           address: companyForm.address,
           email: companyForm.email,
           phone1: companyForm.phone1,
@@ -227,6 +233,7 @@ export default function FooterSettingsManager() {
       } else {
         await createFooterSettings({
           companyName: companyForm.companyName,
+          tagline: companyForm.tagline || null,
           address: companyForm.address,
           email: companyForm.email,
           phone1: companyForm.phone1,
@@ -441,6 +448,7 @@ export default function FooterSettingsManager() {
 
   const tabDisabled: Record<string, boolean> = {
     view: false,
+    design: !footerSettings,
     create: !!footerSettings,
     edit: !footerSettings,
     columns: !footerSettings,
@@ -453,7 +461,7 @@ export default function FooterSettingsManager() {
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-gradient-to-br from-[#2563EB] to-[#8B5CF6] text-white shadow-sm shadow-[#8B5CF6]/25">
+              <span className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-gradient-to-br from-primary to-[#8B5CF6] text-white shadow-sm shadow-[#8B5CF6]/25">
                 <Settings size={16} />
               </span>
               <h1 className="text-[22px] font-semibold leading-tight tracking-tight text-[#0D1B2E]">
@@ -495,7 +503,7 @@ export default function FooterSettingsManager() {
                 aria-pressed={active}
                 className={`whitespace-nowrap rounded-[9px] px-3 py-1.5 text-[12px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-35 ${
                   active
-                    ? "bg-gradient-to-br from-[#2563EB] to-[#8B5CF6] text-white shadow-sm shadow-[#8B5CF6]/25"
+                    ? "bg-gradient-to-br from-primary to-[#8B5CF6] text-white shadow-sm shadow-[#8B5CF6]/25"
                     : "text-[#3D5068] hover:bg-[#FAFBFD]"
                 }`}
               >
@@ -504,6 +512,11 @@ export default function FooterSettingsManager() {
             );
           })}
         </div>
+
+        {/* ── design: per-layout footer design, logo, section toggles ───────── */}
+        {activeTab === "design" && footerSettings && (
+          <FooterDesignTab footerSettings={footerSettings} onSaved={refetch} />
+        )}
 
         {/* ── overview ─────────────────────────────────────────────────────── */}
         {activeTab === "view" && (
@@ -518,7 +531,7 @@ export default function FooterSettingsManager() {
               </div>
             ) : error ? (
               <div className={`${CARD} flex flex-col items-center gap-2 px-6 py-10 text-center`}>
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FEF2F2] text-[#DC2626]">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FEF2F2] text-[#DC5252]">
                   <AlertCircle size={17} />
                 </span>
                 <p className="text-sm font-semibold text-[#0D1B2E]">Could not load footer settings</p>
@@ -737,6 +750,9 @@ export default function FooterSettingsManager() {
                 <FormSection title="Company information" hint="Contact details and registration numbers.">
                   <div className="grid gap-3 sm:grid-cols-2">
                     <TextField id="companyName" name="companyName" label="Company name" required value={companyForm.companyName} onChange={handleCompanyInputChange} placeholder="e.g., Finix Mart" />
+                    <div className="sm:col-span-2">
+                      <TextAreaField id="tagline" name="tagline" label="Brand tagline" hint="Shown under the wordmark in every footer design." rows={2} value={companyForm.tagline} onChange={handleCompanyInputChange} placeholder="e.g., Everything you need, from trusted sellers." />
+                    </div>
                     <TextField id="email" name="email" type="email" label="Email" required value={companyForm.email} onChange={handleCompanyInputChange} placeholder="e.g., support@finixmart.com.bd" />
                     <TextField id="phone1" name="phone1" label="Primary phone" required value={companyForm.phone1} onChange={handleCompanyInputChange} placeholder="e.g., +880 9647-415199" />
                     <TextField id="phone2" name="phone2" label="Secondary phone" value={companyForm.phone2} onChange={handleCompanyInputChange} placeholder="e.g., +880 1911-802804" />
@@ -861,7 +877,7 @@ export default function FooterSettingsManager() {
                             type="button"
                             onClick={() => handleDeleteColumn(column.id)}
                             aria-label="Delete column"
-                            className={`${ICON_BTN} hover:bg-[#FEF2F2] hover:text-[#DC2626]`}
+                            className={`${ICON_BTN} hover:bg-[#FEF2F2] hover:text-[#DC5252]`}
                           >
                             <Trash2 size={13} />
                           </button>
@@ -920,7 +936,7 @@ export default function FooterSettingsManager() {
                                       type="button"
                                       onClick={() => handleDeleteElement(element.id)}
                                       aria-label="Delete link"
-                                      className={`${ICON_BTN} hover:bg-[#FEF2F2] hover:text-[#DC2626]`}
+                                      className={`${ICON_BTN} hover:bg-[#FEF2F2] hover:text-[#DC5252]`}
                                     >
                                       <Trash2 size={12} />
                                     </button>
@@ -962,7 +978,7 @@ export default function FooterSettingsManager() {
         >
           <label className="block">
             <span className={LABEL}>
-              Column title <span className="text-[#DC2626]">*</span>
+              Column title <span className="text-[#DC5252]">*</span>
             </span>
             <input
               id="column-title"
@@ -1006,7 +1022,7 @@ export default function FooterSettingsManager() {
         >
           <label className="block">
             <span className={LABEL}>
-              Label <span className="text-[#DC2626]">*</span>
+              Label <span className="text-[#DC5252]">*</span>
             </span>
             <input
               id="element-label"
@@ -1019,7 +1035,7 @@ export default function FooterSettingsManager() {
 
           <label className="block">
             <span className={LABEL}>
-              URL <span className="text-[#DC2626]">*</span>
+              URL <span className="text-[#DC5252]">*</span>
             </span>
             <input
               id="element-url"
@@ -1135,7 +1151,7 @@ function TextField({
   return (
     <label className="block" htmlFor={id}>
       <span className={LABEL}>
-        {label} {required && <span className="text-[#DC2626]">*</span>}
+        {label} {required && <span className="text-[#DC5252]">*</span>}
       </span>
       <input
         id={id}
@@ -1159,6 +1175,7 @@ function TextAreaField({
   placeholder,
   rows = 3,
   required = false,
+  hint,
 }: {
   id: string;
   name: string;
@@ -1168,12 +1185,14 @@ function TextAreaField({
   placeholder?: string;
   rows?: number;
   required?: boolean;
+  hint?: string;
 }) {
   return (
     <label className="block" htmlFor={id}>
       <span className={LABEL}>
-        {label} {required && <span className="text-[#DC2626]">*</span>}
+        {label} {required && <span className="text-[#DC5252]">*</span>}
       </span>
+      {hint ? <span className="mt-0.5 block text-[11px] text-[#7A90AB]">{hint}</span> : null}
       <textarea
         id={id}
         name={name}
@@ -1214,7 +1233,7 @@ function ToggleRow({
         aria-label={label}
         onClick={() => onChange(!checked)}
         className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-[#8B5CF6]/25 ${
-          checked ? "bg-gradient-to-r from-[#2563EB] to-[#8B5CF6]" : "bg-[#D5DEEC]"
+          checked ? "bg-gradient-to-r from-primary to-[#8B5CF6]" : "bg-[#D5DEEC]"
         }`}
       >
         <span

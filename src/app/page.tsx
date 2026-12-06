@@ -2,37 +2,33 @@ import { Suspense } from "react";
 
 import LayoutProvider from "@/components/layout/LayoutProvider";
 import { getCategoriesServer } from "@/lib/api-utils";
-import { getActivePaletteServer, buildHomepagePaletteCss } from "@/lib/palette/active";
 import { getActiveLayoutType, getPublishedHomepageConfig } from "@/lib/theme-utils";
+import { getPublishedStorefrontTheme } from "@/lib/storefront-theme/active";
 
+// The global color palette is injected once by app/layout.tsx (`:root`, every
+// route), so this page no longer mounts a palette <style> of its own — a
+// homepage-only tag would be removed on client navigation and the rest of the
+// app would fall back to the default palette.
 export default async function Home() {
-  const [layoutType, categoriesData, homepageConfig, palette] = await Promise.all([
+  const [layoutType, categoriesData, homepageConfig, storefrontTheme] = await Promise.all([
     getActiveLayoutType(),
     getCategoriesServer(),
     getPublishedHomepageConfig(),
-    getActivePaletteServer(),
+    getPublishedStorefrontTheme(),
   ]);
 
   const categories = categoriesData || [];
-  // SSR'd inline <style> applying the published palette to :root. Empty for
-  // Neutral (globals.css already carries those values); mounted only by this
-  // page, so client-side navigation away removes it — dashboards and other
-  // routes never see the overrides. No flash: the CSS ships in the first
-  // HTML payload, and server/client render the identical tag.
-  const paletteCss = buildHomepagePaletteCss(palette);
 
   return (
     <Suspense>
-      {paletteCss ? (
-        <style id="fm-home-palette" dangerouslySetInnerHTML={{ __html: paletteCss }} />
-      ) : null}
       {/* data-fm-home scopes homepage-only styling */}
-      <main className="min-h-screen" data-fm-home="">
+      <main className="min-h-screen pb-24 md:pb-0" data-fm-home="">
         {/* product card design comes from the root layout's ProductCardConfigProvider */}
         <LayoutProvider
           layoutType={layoutType}
           categories={categories}
           config={homepageConfig}
+          storefrontTheme={storefrontTheme}
         />
       </main>
     </Suspense>

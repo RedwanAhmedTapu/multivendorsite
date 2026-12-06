@@ -29,6 +29,8 @@ import { useState } from "react";
 import { useSelector } from "react-redux";
 import { RootState } from "@/store/store";
 import { Loader2, Store as StoreIcon, AlertTriangle } from "lucide-react";
+import { Container } from "@/components/Container";
+import type { ContainerWidth } from "@/lib/storefront-theme/model";
 import { useGetStorefrontQuery } from "@/features/storeEditorApi";
 import UnifiedChat from "@/components/chatbox/UnifiedChat"; // ⚠️ adjust path if it lives elsewhere
 import { VendorProductsTab } from "./VendorProductsTab";
@@ -87,9 +89,13 @@ interface StorefrontClientProps {
   // hardcoded "Store" placeholder the moment we have a real vendor
   // endpoint wired in here (see the TODO further down).
   initialVendor?: { storeName?: string; logo?: string } | null;
+  // Resolved server-side in page.tsx with the same rule the navbar uses
+  // (published theme layout container, else "standard") so store content
+  // shares the header's left/right edges.
+  containerWidth?: ContainerWidth;
 }
 
-export default function StorefrontClient({ vendorId, initialVendor }: StorefrontClientProps) {
+export default function StorefrontClient({ vendorId, initialVendor, containerWidth = "standard" }: StorefrontClientProps) {
   const viewMode = useViewport();
   const accessToken = useSelector((s: RootState) => s.auth.accessToken as string) ?? "";
 
@@ -159,19 +165,32 @@ export default function StorefrontClient({ vendorId, initialVendor }: Storefront
               activeTab={activeTab}
               onTabChange={setActiveTab}
               onChatClick={() => setChatOpen(true)}
+              containerWidth={containerWidth}
             />
           );
         }
 
         if (activeTab !== "store") return null;
 
-        if (meta.type === "voucher") {
-          return <Comp key={c.id} formData={extractVoucherFormData(formData)} viewMode={viewMode} />;
-        }
-        return <Comp key={c.id} formData={formData} viewMode={viewMode} />;
+        // Every content component is constrained to the navbar's container
+        // (same <Container width> the header uses) so store sections align
+        // with the header's left/right edges instead of stretching edge-to-edge.
+        return (
+          <Container key={c.id} width={containerWidth} bare>
+            {meta.type === "voucher" ? (
+              <Comp formData={extractVoucherFormData(formData)} viewMode={viewMode} />
+            ) : (
+              <Comp formData={formData} viewMode={viewMode} />
+            )}
+          </Container>
+        );
       })}
 
-      {activeTab === "products" && <VendorProductsTab vendorId={vendorId} />}
+      {activeTab === "products" && (
+        <Container width={containerWidth} bare>
+          <VendorProductsTab vendorId={vendorId} />
+        </Container>
+      )}
 
       {/* Chat modal — imports the same UnifiedChat used everywhere else
          (product page popup, dashboard fullscreen inbox, etc.), just

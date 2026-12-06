@@ -122,7 +122,7 @@ const AccountTypeStep: React.FC<AccountTypeStepProps> = ({
             className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
             style={{
               background: selected
-                ? 'linear-gradient(135deg,#2563eb,#7c3aed)'
+                ? 'linear-gradient(135deg,#2997E8,#7c3aed)'
                 : '#cbd5e1',
             }}
           >
@@ -158,7 +158,7 @@ const AccountTypeStep: React.FC<AccountTypeStepProps> = ({
         <p className="text-slate-500 mt-1 text-sm">Choose your account type for verification</p>
 
         {isUpdatingServer && (
-          <div className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-blue-100" style={{ backgroundColor: '#eef2ff' }}>
+          <div className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-blue-100" style={{ backgroundColor: '#EAF5FF' }}>
             <SpinnerIcon className="h-4 w-4 text-blue-600" />
             <span className="text-blue-700 text-xs font-semibold">Saving account type...</span>
           </div>
@@ -186,7 +186,7 @@ const AccountTypeStep: React.FC<AccountTypeStepProps> = ({
       {/* Requirements card */}
       <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
         <div className="flex items-center gap-3 px-6 py-4 border-b border-slate-100" style={{ backgroundColor: '#f2f3ff' }}>
-          <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'linear-gradient(135deg,#2563eb,#7c3aed)' }}>
+          <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'linear-gradient(135deg,#2997E8,#7c3aed)' }}>
             <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>

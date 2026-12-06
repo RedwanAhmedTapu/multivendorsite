@@ -11,22 +11,22 @@ import type { HrHistoryEvent } from "../../../../features/hrmApi";
 
 const EVENT_COLORS: Record<string, string> = {
   JOINED: "#16A34A",
-  PROMOTION: "#4F46E5",
+  PROMOTION: "#2997E8",
   TRANSFER: "#0EA5E9",
   SALARY_REVISION: "#7C3AED",
   STATUS_CHANGE: "#B45309",
   LEAVE: "#64748B",
-  RESIGNATION: "#DC2626",
+  RESIGNATION: "#DC5252",
   LETTER: "#0EA5E9",
-  WARNING: "#DC2626",
-  EXIT: "#DC2626",
-  REVIEW: "#4F46E5",
+  WARNING: "#DC5252",
+  EXIT: "#DC5252",
+  REVIEW: "#2997E8",
 };
 
 export function HistoryTimeline({ events }: { events: HrHistoryEvent[] | undefined }) {
   return (
     <SectionCard
-      icon={<History size={16} className="text-indigo-600" />}
+      icon={<History size={16} className="text-primary" />}
       title="History"
       subtitle="Career timeline — newest first"
     >

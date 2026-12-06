@@ -80,7 +80,7 @@ export function placementText(id: AdPlacementId, categoryName?: string) {
 }
 
 export function SummaryCards({ items }: { items: { label: string; value: number; hint?: string; tone?: "default" | "amber" | "blue" | "red" | "green" }[] }) {
-  const tone = { default: "text-[#0D1B2E]", amber: "text-amber-700", blue: "text-blue-700", red: "text-red-700", green: "text-emerald-700" };
+  const tone = { default: "text-[#0D1B2E]", amber: "text-amber-700", blue: "text-blue-700", red: "text-red-700", green: "text-[#12805A]" };
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {items.map((it) => (

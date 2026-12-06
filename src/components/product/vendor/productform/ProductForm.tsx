@@ -79,7 +79,7 @@ if (typeof document !== "undefined" && !document.getElementById("fm-error-glow-s
       }
       50% {
         box-shadow: 0 0 0 4px rgba(239,68,68,0.28), 0 0 20px 2px rgba(168,85,247,0.18);
-        border-color: #EF4444 !important;
+        border-color: #DC5252 !important;
       }
     }
     .${ERROR_GLOW_CLASS} {
@@ -176,7 +176,7 @@ function SectionCard({
               padding: "2px 9px",
               borderRadius: 20,
               background: badge === "required" ? "#FEF2F2" : "#F0F9F0",
-              color: badge === "required" ? "#DC2626" : "#16A34A",
+              color: badge === "required" ? "#DC5252" : "#16A34A",
               border: `1px solid ${
                 badge === "required" ? "#FECACA" : "#BBF7D0"
               }`,
@@ -217,7 +217,7 @@ function FieldLabel({
       >
         {children}
         {required && (
-          <span style={{ color: "#DC2626", fontWeight: 800 }}>*</span>
+          <span style={{ color: "#DC5252", fontWeight: 800 }}>*</span>
         )}
       </label>
       {hint && (
@@ -241,7 +241,7 @@ function FieldError({ message }: { message?: string }) {
         gap: 5,
         marginTop: 5,
         fontSize: 11.5,
-        color: "#DC2626",
+        color: "#DC5252",
       }}
     >
       <AlertCircle size={12} />
@@ -278,8 +278,8 @@ function SubmitProductButton({
         borderRadius: 11,
         border: "none",
         background: isHovered
-          ? "linear-gradient(135deg,#2563EB,#8B5CF6)"
-          : "linear-gradient(135deg,#1D4ED8,#7C3AED)",
+          ? "linear-gradient(135deg,#2997E8,#8B5CF6)"
+          : "linear-gradient(135deg,#1682D4,#7C3AED)",
         color: "#fff",
         fontSize: 13.5,
         fontWeight: 700,
@@ -905,7 +905,7 @@ function AddProductFormContent() {
               <FileText
                 size={15}
                 color={
-                  validationErrors.productName ? "#DC2626" : "#1D4ED8"
+                  validationErrors.productName ? "#DC5252" : "#1682D4"
                 }
               />
             }
@@ -937,7 +937,7 @@ function AddProductFormContent() {
                         fontSize: 10,
                         fontWeight: 500,
                         color:
-                          name.length < 10 ? "#DC2626" : "#64748B",
+                          name.length < 10 ? "#DC5252" : "#64748B",
                       }}
                     >
                       {name.length}/255
@@ -982,7 +982,7 @@ function AddProductFormContent() {
                   {name.length >= 10 && !nameValidationError && (
                     <Check
                       size={14}
-                      color="#10B981"
+                      color="#16A36A"
                       style={{
                         position: "absolute",
                         right: 10,
@@ -1002,7 +1002,7 @@ function AddProductFormContent() {
                   <p
                     style={{
                       fontSize: 11,
-                      color: "#10B981",
+                      color: "#16A36A",
                       marginTop: 4,
                       display: "flex",
                       alignItems: "center",
@@ -1162,7 +1162,7 @@ function AddProductFormContent() {
                   >
                     <Percent
                       size={13}
-                      color={vatError ? "#DC2626" : "#64748B"}
+                      color={vatError ? "#DC5252" : "#64748B"}
                     />
                   </div>
                   <Input
@@ -1186,7 +1186,7 @@ function AddProductFormContent() {
                   {vatPercentage !== "" && !vatError && (
                     <Check
                       size={14}
-                      color="#10B981"
+                      color="#16A36A"
                       style={{
                         position: "absolute",
                         right: 10,
@@ -1212,7 +1212,7 @@ function AddProductFormContent() {
                   <p
                     style={{
                       fontSize: 11,
-                      color: "#10B981",
+                      color: "#16A36A",
                       marginTop: 4,
                       display: "flex",
                       alignItems: "center",
@@ -1255,7 +1255,7 @@ function AddProductFormContent() {
                 size={15}
                 color={
                   validationErrors.categorySelector
-                    ? "#DC2626"
+                    ? "#DC5252"
                     : "#7C3AED"
                 }
               />
@@ -1336,7 +1336,7 @@ function AddProductFormContent() {
               <Image
                 size={15}
                 color={
-                  validationErrors.productImages ? "#DC2626" : "#0891B2"
+                  validationErrors.productImages ? "#DC5252" : "#0891B2"
                 }
               />
             }
@@ -1362,7 +1362,7 @@ function AddProductFormContent() {
           {isLeafCategory && (
             <SectionCard
               id="attributesSection"
-              icon={<Layers size={15} color="#D97706" />}
+              icon={<Layers size={15} color="#E9A23B" />}
               title="Specifications, Brand & Attributes"
               subtitle="Select brand and define product properties"
               badge="required"
@@ -1398,7 +1398,7 @@ function AddProductFormContent() {
                   size={15}
                   color={
                     validationErrors.variantsSection
-                      ? "#DC2626"
+                      ? "#DC5252"
                       : "#16A34A"
                   }
                 />
@@ -1429,7 +1429,7 @@ function AddProductFormContent() {
                 size={15}
                 color={
                   validationErrors.productDescriptionSection
-                    ? "#DC2626"
+                    ? "#DC5252"
                     : "#64748B"
                 }
               />
@@ -1456,7 +1456,7 @@ function AddProductFormContent() {
                 size={15}
                 color={
                   validationErrors.shippingWarrantySection
-                    ? "#DC2626"
+                    ? "#DC5252"
                     : "#0891B2"
                 }
               />

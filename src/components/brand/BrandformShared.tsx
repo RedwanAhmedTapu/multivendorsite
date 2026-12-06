@@ -90,7 +90,7 @@ export function SectionCard({
               padding: "2px 9px",
               borderRadius: 20,
               background: badge === "required" ? "#FEF2F2" : "#F0F9F0",
-              color: badge === "required" ? "#DC2626" : "#16A34A",
+              color: badge === "required" ? "#DC5252" : "#16A34A",
               border: `1px solid ${badge === "required" ? "#FECACA" : "#BBF7D0"}`,
             }}
           >
@@ -130,7 +130,7 @@ export function FieldLabel({
         }}
       >
         {children}
-        {required && <span style={{ color: "#DC2626", fontWeight: 800 }}>*</span>}
+        {required && <span style={{ color: "#DC5252", fontWeight: 800 }}>*</span>}
         {info && (
           <span title={info} style={{ display: "inline-flex", cursor: "help" }}>
             <Info size={12} color="#9BAABB" />
@@ -154,7 +154,7 @@ export function FieldError({ message }: { message?: string }) {
         gap: 5,
         marginTop: 5,
         fontSize: 11.5,
-        color: "#DC2626",
+        color: "#DC5252",
       }}
     >
       <AlertCircle size={12} />
@@ -193,7 +193,7 @@ export function Toggle({
         background: disabled
           ? "#E5EAF2"
           : checked
-          ? "linear-gradient(135deg,#1D4ED8,#0891B2)"
+          ? "linear-gradient(135deg,#1682D4,#0891B2)"
           : "#CBD5E1",
         cursor: disabled ? "not-allowed" : "pointer",
         transition: "background 0.2s",
@@ -235,8 +235,8 @@ export function RadioOption({
         gap: 8,
         padding: "8px 14px",
         borderRadius: 9,
-        border: `1.5px solid ${selected ? "#1D4ED8" : "#E5EAF2"}`,
-        background: selected ? "#EFF6FF" : "#fff",
+        border: `1.5px solid ${selected ? "#1682D4" : "#E5EAF2"}`,
+        background: selected ? "#EAF5FF" : "#fff",
         cursor: "pointer",
         fontFamily: "inherit",
         transition: "all 0.15s",
@@ -247,7 +247,7 @@ export function RadioOption({
           width: 16,
           height: 16,
           borderRadius: "50%",
-          border: `2px solid ${selected ? "#1D4ED8" : "#CBD5E1"}`,
+          border: `2px solid ${selected ? "#1682D4" : "#CBD5E1"}`,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -260,7 +260,7 @@ export function RadioOption({
               width: 8,
               height: 8,
               borderRadius: "50%",
-              background: "#1D4ED8",
+              background: "#1682D4",
             }}
           />
         )}
@@ -269,7 +269,7 @@ export function RadioOption({
         style={{
           fontSize: 12.5,
           fontWeight: selected ? 700 : 600,
-          color: selected ? "#1D4ED8" : "#3D5068",
+          color: selected ? "#1682D4" : "#3D5068",
         }}
       >
         {label}
@@ -284,7 +284,7 @@ export function StatusBadge({ status }: { status: "PENDING" | "APPROVED" | "REJE
   const map = {
     PENDING: { bg: "#FFFBEB", border: "#FDE68A", color: "#92400E", label: "Pending" },
     APPROVED: { bg: "#F0FDF4", border: "#BBF7D0", color: "#15803D", label: "Approved" },
-    REJECTED: { bg: "#FEF2F2", border: "#FECACA", color: "#DC2626", label: "Rejected" },
+    REJECTED: { bg: "#FEF2F2", border: "#FECACA", color: "#DC5252", label: "Rejected" },
   } as const;
   const s = map[status];
   return (

@@ -90,7 +90,7 @@ export function VendorPerformanceDrawer({
         side="right"
         className="flex w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl"
       >
-        <SheetHeader className="space-y-1 border-b bg-gradient-to-r from-indigo-50 via-white to-violet-50 px-5 py-4 pr-12 dark:from-indigo-950/40 dark:via-slate-900 dark:to-violet-950/30">
+        <SheetHeader className="space-y-1 border-b bg-gradient-to-r from-primary-tint via-white to-violet-50 px-5 py-4 pr-12 dark:from-indigo-950/40 dark:via-slate-900 dark:to-violet-950/30">
           <div className="flex flex-wrap items-center gap-2">
             <SheetTitle className="text-lg leading-tight">{item.vendor.storeName}</SheetTitle>
             <Chip tone={item.vendor.status === "ACTIVE" ? "emerald" : "slate"}>
@@ -124,34 +124,34 @@ export function VendorPerformanceDrawer({
           <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
             <TabsContent value="overview" className="mt-0 space-y-4">
               <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-                <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-600 to-violet-700 p-4 text-white shadow-lg shadow-indigo-500/25">
+                <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary via-primary to-violet-700 p-4 text-white shadow-lg shadow-primary/25">
                   <span
                     aria-hidden
                     className="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-white/15 blur-2xl"
                   />
                   <div className="relative">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-indigo-100">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#EAF5FF]">
                       Overall score
                     </p>
                     <div className="mt-1 flex items-baseline gap-2">
                       <span className="text-4xl font-extrabold tabular-nums">
                         {scoreText(snapshot.score.overallScore)}
                       </span>
-                      <span className="text-sm text-indigo-200">/ 100</span>
+                      <span className="text-sm text-[#C9DEF2]">/ 100</span>
                     </div>
                     <div className="mt-2 flex flex-wrap items-center gap-2">
                       <GradeBadge grade={snapshot.score.grade} />
                       {trend.direction === "none" ? (
-                        <span className="text-[11px] text-indigo-200">No previous snapshot</span>
+                        <span className="text-[11px] text-[#C9DEF2]">No previous snapshot</span>
                       ) : (
                         <span
                           className={cn(
                             "rounded-md bg-white/15 px-1.5 py-0.5 text-[11px] font-semibold",
                             trend.direction === "up"
-                              ? "text-emerald-100"
+                              ? "text-[#E9F8F0]"
                               : trend.direction === "down"
                                 ? "text-rose-100"
-                                : "text-indigo-100",
+                                : "text-[#EAF5FF]",
                           )}
                         >
                           {trend.label}
@@ -159,7 +159,7 @@ export function VendorPerformanceDrawer({
                       )}
                     </div>
                     <div className="mt-3">
-                      <div className="flex items-center justify-between text-[11px] text-indigo-100">
+                      <div className="flex items-center justify-between text-[11px] text-[#EAF5FF]">
                         <span>Metric coverage</span>
                         <span className="tabular-nums">
                           {percentText(snapshot.score.coveragePct)}
@@ -252,7 +252,7 @@ export function VendorPerformanceDrawer({
               </section>
 
               <section className="overflow-hidden rounded-2xl border">
-                <header className="flex items-center justify-between border-b border-emerald-100 bg-gradient-to-r from-emerald-50 via-white to-teal-50 px-3 py-2 dark:border-emerald-900/50 dark:from-emerald-950/40 dark:via-slate-900 dark:to-teal-950/30">
+                <header className="flex items-center justify-between border-b border-[#E9F8F0] bg-gradient-to-r from-[#E9F8F0] via-white to-primary-tint px-3 py-2 dark:border-[#12805A]/50 dark:from-emerald-950/40 dark:via-slate-900 dark:to-teal-950/30">
                   <h4 className="text-sm font-semibold">What to improve</h4>
                   <span className="text-[11px] text-muted-foreground">Ranked by score at stake</span>
                 </header>
@@ -260,7 +260,7 @@ export function VendorPerformanceDrawer({
                   <ol className="divide-y">
                     {snapshot.checklist.map((action, index) => (
                       <li key={action.code} className="flex items-start gap-3 px-3 py-2">
-                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-[11px] font-bold text-white shadow-sm">
+                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#16A36A] to-primary text-[11px] font-bold text-white shadow-sm">
                           {index + 1}
                         </span>
                         <p className="flex-1 text-sm leading-snug">{checklistText(action, "en")}</p>
@@ -447,9 +447,9 @@ function HistorySection({ vendorId, config }: { vendorId: string; config: ScoreC
   return (
     <div className="space-y-3">
       <div className="overflow-hidden rounded-2xl border">
-        <div className="flex items-center justify-between border-b border-indigo-100 bg-gradient-to-r from-indigo-50 via-white to-violet-50 px-3 py-2 dark:border-indigo-900/50 dark:from-indigo-950/40 dark:via-slate-900 dark:to-violet-950/30">
+        <div className="flex items-center justify-between border-b border-primary-tint bg-gradient-to-r from-primary-tint via-white to-violet-50 px-3 py-2 dark:border-primary-hover/50 dark:from-indigo-950/40 dark:via-slate-900 dark:to-violet-950/30">
           <h4 className="flex items-center gap-1.5 text-sm font-semibold">
-            <span className="grid h-6 w-6 place-items-center rounded-lg bg-indigo-100 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300">
+            <span className="grid h-6 w-6 place-items-center rounded-lg bg-primary-tint text-primary dark:bg-primary/15 dark:text-[#C9DEF2]">
               <HistoryIcon className="h-3.5 w-3.5" />
             </span>
             Score &amp; coverage trend
@@ -490,7 +490,7 @@ function HistorySection({ vendorId, config }: { vendorId: string; config: ScoreC
                   type="monotone"
                   dataKey="score"
                   name="Score"
-                  stroke="#4338CA"
+                  stroke="#1682D4"
                   strokeWidth={2}
                   dot={false}
                   connectNulls={false}
@@ -524,7 +524,7 @@ function HistorySection({ vendorId, config }: { vendorId: string; config: ScoreC
       <div className="overflow-x-auto rounded-2xl border">
         <table className="w-full min-w-[640px] text-sm">
           <thead>
-            <tr className="border-b bg-gradient-to-r from-indigo-50/80 via-white to-violet-50/60 text-left text-[11px] uppercase tracking-wide text-slate-600 dark:from-indigo-950/40 dark:via-slate-900 dark:to-violet-950/30 dark:text-slate-300">
+            <tr className="border-b bg-gradient-to-r from-primary-tint/80 via-white to-violet-50/60 text-left text-[11px] uppercase tracking-wide text-slate-600 dark:from-indigo-950/40 dark:via-slate-900 dark:to-violet-950/30 dark:text-slate-300">
               <th className="px-3 py-2 font-medium">Day</th>
               <th className="px-3 py-2 font-medium">Score</th>
               <th className="px-3 py-2 font-medium">Grade</th>

@@ -85,11 +85,11 @@ export function VendorOrderStatsBar() {
         isLoading={isLoading}
       />
       <StatCard
-        icon={<TrendingUp className="w-4 h-4 text-teal-600" />}
+        icon={<TrendingUp className="w-4 h-4 text-primary" />}
         label="Revenue"
         value={isLoading ? "—" : fmt(totalRevenue)}
         sub="Your earnings"
-        accentColor="bg-teal-500"
+        accentColor="bg-primary"
         isLoading={isLoading}
       />
       <StatCard
@@ -101,10 +101,10 @@ export function VendorOrderStatsBar() {
         isLoading={isLoading}
       />
       <StatCard
-        icon={<Package className="w-4 h-4 text-indigo-600" />}
+        icon={<Package className="w-4 h-4 text-primary" />}
         label="Processing"
         value={num(processing)}
-        accentColor="bg-indigo-500"
+        accentColor="bg-primary"
         isLoading={isLoading}
       />
       <StatCard
@@ -116,10 +116,10 @@ export function VendorOrderStatsBar() {
         isLoading={isLoading}
       />
       <StatCard
-        icon={<CheckCircle2 className="w-4 h-4 text-emerald-600" />}
+        icon={<CheckCircle2 className="w-4 h-4 text-[#12805A]" />}
         label="Delivered"
         value={num(delivered)}
-        accentColor="bg-emerald-500"
+        accentColor="bg-[#16A36A]"
         isLoading={isLoading}
       />
     </div>

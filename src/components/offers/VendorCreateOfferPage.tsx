@@ -200,7 +200,7 @@ const OFFER_TYPE_CONFIG: Record<OfferType, OfferConfig> = {
     showBuyXGetYConfig: false,
     showStackRules: true,
     icon: <TruckIcon className="h-4 w-4" />,
-    color: "bg-indigo-500",
+    color: "bg-primary",
   },
   BUNDLE_DEAL: {
     discountTypes: ["PERCENTAGE", "FIXED_AMOUNT"],
@@ -601,7 +601,8 @@ export const VendorCreateOfferPage: React.FC = () => {
         subtitle="Set up a discount for your store's products"
         onBack={handleCancel}
         badge={
-          <Badge variant="outline" className={cn("gap-1.5 rounded-full px-3 py-1 text-xs", currentConfig.color)}>
+          <Badge variant="outline" className="gap-2 rounded-full border-white/70 bg-white/85 px-3 py-1 text-xs font-semibold text-[#0D1B2E] shadow-sm backdrop-blur">
+            <span className={cn("h-2 w-2 rounded-full", currentConfig.color)} aria-hidden />
             {currentConfig.icon}
             {offerData.type.replace(/_/g, " ")}
           </Badge>
@@ -1930,7 +1931,7 @@ export const VendorCreateOfferPage: React.FC = () => {
                       {OFFER_WIZARD_STEPS.map((step) => (
                         <li key={step} className="flex items-center gap-2 text-sm">
                           {wizard.complete[step] ? (
-                            <Check className="h-4 w-4 text-emerald-600" />
+                            <Check className="h-4 w-4 text-[#12805A]" />
                           ) : (
                             <X className="h-4 w-4 text-rose-500" />
                           )}

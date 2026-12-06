@@ -134,7 +134,7 @@ function SettingHistory() {
             <p className="mt-1 text-xs text-slate-500">
               <span className="font-mono text-red-600 line-through decoration-red-300">{a.oldValue ? JSON.stringify((a.oldValue as { value: unknown }).value) : "not set"}</span>
               {" → "}
-              <span className="font-mono text-emerald-700">{JSON.stringify((a.newValue as { value: unknown } | null)?.value)}</span>
+              <span className="font-mono text-[#12805A]">{JSON.stringify((a.newValue as { value: unknown } | null)?.value)}</span>
             </p>
             <p className="mt-0.5 text-[11px] text-slate-400">by {a.actorName ?? a.actorUserId}</p>
           </li>

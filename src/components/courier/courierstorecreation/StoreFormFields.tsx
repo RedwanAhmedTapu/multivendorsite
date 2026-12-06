@@ -13,7 +13,7 @@ export function AutoFilledBadge() {
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
-          <span className="inline-flex items-center gap-1 text-[10px] text-indigo-600 bg-indigo-50 border border-indigo-200 px-1.5 py-0.5 rounded-full cursor-default select-none leading-none">
+          <span className="inline-flex items-center gap-1 text-[10px] text-primary bg-primary-tint border border-border-strong px-1.5 py-0.5 rounded-full cursor-default select-none leading-none">
             <Sparkles className="w-2.5 h-2.5" />
             Auto-filled
           </span>
@@ -68,7 +68,7 @@ export function inputCls(isAutoFilled: boolean, hasError = false, extra = "") {
     hasError
       ? "border-red-300 focus:border-red-500 focus:ring-red-200"
       : isAutoFilled
-      ? "border-indigo-300 bg-indigo-50/50 focus:border-indigo-500 focus:ring-indigo-200"
+      ? "border-border-strong bg-primary-tint/50 focus:border-primary focus:ring-border-strong"
       : "border-[#E5EAF2]"
   }`;
 }
@@ -184,7 +184,7 @@ export function StoreFormFields({
               err("address")
                 ? "border-red-300 focus:ring-red-200"
                 : autoFilledFields.has("address")
-                ? "border-indigo-300 bg-indigo-50/50 focus:ring-indigo-200"
+                ? "border-border-strong bg-primary-tint/50 focus:ring-border-strong"
                 : "border-[#E5EAF2]"
             }`}
             placeholder="Full street address..."
@@ -204,7 +204,7 @@ export function StoreFormFields({
 
       {/* Auto-fill hint */}
       {autoFilledFields.size > 0 && (
-        <div className="flex items-start gap-2 px-2.5 py-2 bg-indigo-50 rounded-lg border border-indigo-200 text-[11px] text-indigo-700">
+        <div className="flex items-start gap-2 px-2.5 py-2 bg-primary-tint rounded-lg border border-border-strong text-[11px] text-primary">
           <Info className="w-3 h-3 mt-0.5 flex-shrink-0" />
           <span>
             {autoFilledFields.size} field{autoFilledFields.size > 1 ? "s" : ""} pre-filled from

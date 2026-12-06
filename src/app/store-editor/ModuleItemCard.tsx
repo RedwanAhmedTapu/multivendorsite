@@ -32,16 +32,16 @@ item: ModuleItem;
         item.disabled 
           ? 'bg-gray-50 opacity-60 cursor-not-allowed' 
           : isSelected 
-            ? 'bg-teal-50 border-teal-300 shadow-sm'
-            : 'bg-white hover:shadow-sm hover:border-teal-200 cursor-move'
+            ? 'bg-primary-tint border-border-strong shadow-sm'
+            : 'bg-white hover:shadow-sm hover:border-border-strong cursor-move'
       }`}
     >
       
       <img src={item.icon} alt={item.name} className="w-5 h-5 mx-auto mb-1" />
-      <div className="text-[10px] font-medium text-teal-800 font-bold leading-tight mb-0.5 line-clamp-2">
+      <div className="text-[10px] font-medium text-primary-hover font-bold leading-tight mb-0.5 line-clamp-2">
         {item.name}
       </div>
-      <div className="text-[8px] text-teal-600">
+      <div className="text-[8px] text-primary">
         {item.count}
       </div>
     </div>

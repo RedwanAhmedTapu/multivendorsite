@@ -35,11 +35,34 @@ export type CommissionVendorRow = {
   email: string | null;
   status: string;
   effectiveRate: number;
+  /** Rate after the badge discount, before the vendor-wide relative adjustment. */
+  baseRate: number;
   source: CommissionSource;
   adjustment: { mode: "DELTA_POINTS" | "DELTA_PERCENT"; value: number } | null;
   overrideCount: number;
   hasVendorWideOverride: boolean;
-  badge: { id: string; name: string } | null;
+  badge: { id: string; name: string; discountType: BadgeDiscountType; discountValue: number } | null;
+};
+
+export type BadgeDiscountType = "FIXED_POINTS" | "PERCENT";
+
+export type AppliedBadgeDiscount = {
+  type: BadgeDiscountType;
+  /** Configured value: percentage points (FIXED_POINTS) or percent (PERCENT). */
+  value: number;
+  /** Percentage points actually subtracted from the base. */
+  points: number;
+  scope: "BADGE" | "BADGE_CATEGORY";
+};
+
+export type CommissionBreakdown = {
+  categoryRate: number | null;
+  baseRate: number;
+  baseSource: "CATEGORY" | "GLOBAL_DEFAULT";
+  badgeDiscount: AppliedBadgeDiscount | null;
+  afterBadge: number;
+  vendorOverride: { kind: "VENDOR_CATEGORY" | "VENDOR"; rate: number } | null;
+  adjustment: { mode: "DELTA_POINTS" | "DELTA_PERCENT"; value: number } | null;
 };
 
 export type CommissionVendorList = {
@@ -56,6 +79,7 @@ export type CommissionVendorDetail = {
   effectiveRate: number;
   source: CommissionSource;
   adjustment: { mode: "DELTA_POINTS" | "DELTA_PERCENT"; value: number; note: string | null } | null;
+  breakdown: CommissionBreakdown | null;
   badge: { id: string; name: string } | null;
   overrides: { id: string; categoryId: string | null; categoryPath: string; rate: number; note: string | null; updatedAt: string }[];
   history: HistoryRow[];
@@ -107,11 +131,13 @@ export type BadgeRow = {
   rule: {
     id: string;
     mode: "AUTOMATIC" | "MANUAL";
-    baseRate: number;
+    discountType: BadgeDiscountType;
+    discountValue: number;
     priority: number;
     conditions: { all?: BadgeCondition[]; any?: BadgeCondition[] } | null;
     isActive: boolean;
-    overrides: { id: string; categoryId: string; categoryPath: string; rate: number }[];
+    lastRecalculatedAt: string | null;
+    overrides: { id: string; categoryId: string; categoryPath: string; discountType: BadgeDiscountType; discountValue: number }[];
   } | null;
 };
 
@@ -119,6 +145,126 @@ export type BadgeCondition = {
   metric: "completedOrders" | "sales" | "avgRating";
   op: ">=" | "<=" | ">" | "<";
   value: number;
+};
+
+export type BadgeEligibilityRow = {
+  vendorId: string;
+  storeName: string;
+  completedOrders: number;
+  sales: number;
+  avgRating: number;
+  reviewCount: number;
+  eligible: boolean;
+  assigned: boolean;
+  assignmentMode: "MANUAL" | "AUTO" | null;
+  validTo: string | null;
+};
+
+export type BadgeEligibility = {
+  rule: {
+    discountType: BadgeDiscountType;
+    discountValue: number;
+    conditions: { all?: BadgeCondition[]; any?: BadgeCondition[] } | null;
+    mode: string;
+    lastRecalculatedAt: string | null;
+  } | null;
+  assignedCount: number;
+  eligibleCount: number;
+  total: number;
+  page: number;
+  limit: number;
+  pages: number;
+  truncated: boolean;
+  rows: BadgeEligibilityRow[];
+};
+
+export type RateCheck = {
+  vendor: { id: string; storeName: string };
+  category: { id: string; path: string } | null;
+  source: CommissionSource;
+  effectiveRate: number;
+  amountOn10000: number;
+  adjustment: { mode: "DELTA_POINTS" | "DELTA_PERCENT"; value: number } | null;
+  breakdown: CommissionBreakdown | null;
+};
+
+export type RateCheckChainKind = "VENDOR_CATEGORY" | "VENDOR" | "BADGE" | "BASE";
+export type RateCheckChainState = "WON" | "BEATEN" | "INPUT";
+
+export type RateCheckChainEntry = {
+  kind: RateCheckChainKind;
+  label: string;
+  /** Percent this step produced (WON/INPUT) or would have produced (BEATEN). */
+  rate: number;
+  state: RateCheckChainState;
+};
+
+export type RateCheckPayBy = "VENDOR_WIDE" | "VENDOR_SPECIFIC" | "BADGE" | "STANDARD";
+export type RateCheckRuleFilter = CommissionSource;
+export type RateCheckChangeFilter = "lower" | "higher" | "same";
+export type RateCheckAdjustment = { mode: "DELTA_POINTS" | "DELTA_PERCENT"; value: number };
+
+export type RateCheckFilterParams = {
+  search?: string;
+  onlyDifferent?: boolean;
+  rule?: RateCheckRuleFilter;
+  change?: RateCheckChangeFilter;
+  page?: number;
+  limit?: number;
+};
+
+export type RateCheckSummary = {
+  payBy: RateCheckPayBy;
+  badgeName: string | null;
+  detail: string;
+  lower: number;
+  higher: number;
+  same: number;
+  adjustment: RateCheckAdjustment | null;
+};
+
+export type VendorRateCheckRow = {
+  categoryId: string;
+  categoryPath: string;
+  standardRate: number;
+  finalRate: number;
+  delta: number;
+  adjustmentNote: string | null;
+  winner: CommissionSource;
+  chain: RateCheckChainEntry[];
+};
+
+export type VendorRateCheck = {
+  vendor: { id: string; name: string };
+  summary: RateCheckSummary;
+  rows: VendorRateCheckRow[];
+  page: number;
+  limit: number;
+  total: number;
+  pages: number;
+};
+
+export type BadgeRateCheck = {
+  badge: {
+    id: string;
+    name: string;
+    isActive: boolean;
+    hasRule: boolean;
+    discountType: BadgeDiscountType | null;
+    discountValue: number | null;
+  };
+  rule: {
+    id: string;
+    isActive: boolean;
+    discountType: BadgeDiscountType;
+    discountValue: number;
+  } | null;
+  summary: RateCheckSummary;
+  rows: VendorRateCheckRow[];
+  page: number;
+  limit: number;
+  total: number;
+  pages: number;
 };
 
 type BulkInput = {
@@ -233,15 +379,15 @@ export const commissionApi = createApi({
       transformResponse: (res: any) => res.data,
       invalidatesTags: ["CommissionBadge"],
     }),
-    setBadgeRule: builder.mutation<any, { badgeId: string; baseRate: number; mode?: "AUTOMATIC" | "MANUAL"; priority?: number; conditions?: any; isActive?: boolean }>({
+    setBadgeRule: builder.mutation<any, { badgeId: string; discountType: BadgeDiscountType; discountValue: number; mode?: "AUTOMATIC" | "MANUAL"; priority?: number; conditions?: any; isActive?: boolean }>({
       query: ({ badgeId, ...body }) => ({ url: `/admin/commission/badges/${badgeId}/rule`, method: "PUT", body }),
       transformResponse: (res: any) => res.data,
-      invalidatesTags: ["CommissionBadge", "CommissionHistory"],
+      invalidatesTags: ["CommissionBadge", "CommissionHistory", "CommissionVendor"],
     }),
-    setBadgeOverride: builder.mutation<any, { badgeId: string; categoryId: string; rate: number }>({
+    setBadgeOverride: builder.mutation<any, { badgeId: string; categoryId: string; discountType: BadgeDiscountType; discountValue: number }>({
       query: ({ badgeId, ...body }) => ({ url: `/admin/commission/badges/${badgeId}/overrides`, method: "PUT", body }),
       transformResponse: (res: any) => res.data,
-      invalidatesTags: ["CommissionBadge", "CommissionHistory"],
+      invalidatesTags: ["CommissionBadge", "CommissionHistory", "CommissionVendor"],
     }),
     deleteBadgeOverride: builder.mutation<any, { badgeId: string; categoryId: string }>({
       query: ({ badgeId, categoryId }) => ({
@@ -251,18 +397,27 @@ export const commissionApi = createApi({
       transformResponse: (res: any) => res.data,
       invalidatesTags: ["CommissionBadge", "CommissionHistory"],
     }),
-    assignBadge: builder.mutation<any, { badgeId: string; vendorIds: string[]; mode?: "MANUAL" | "AUTO" }>({
+    assignBadge: builder.mutation<any, { badgeId: string; vendorIds: string[]; mode?: "MANUAL" | "AUTO"; validTo?: string | null }>({
       query: ({ badgeId, ...body }) => ({ url: `/admin/commission/badges/${badgeId}/assign`, method: "POST", body }),
       transformResponse: (res: any) => res.data,
       invalidatesTags: ["CommissionBadge", "CommissionVendor"],
+    }),
+    setBadgeAssignmentExpiry: builder.mutation<any, { badgeId: string; vendorId: string; validTo: string | null }>({
+      query: ({ badgeId, vendorId, validTo }) => ({
+        url: `/admin/commission/badges/${badgeId}/assign/${vendorId}`,
+        method: "PUT",
+        body: { validTo },
+      }),
+      transformResponse: (res: any) => res.data,
+      invalidatesTags: ["CommissionBadge"],
     }),
     unassignBadge: builder.mutation<any, { badgeId: string; vendorId: string }>({
       query: ({ badgeId, vendorId }) => ({ url: `/admin/commission/badges/${badgeId}/assign/${vendorId}`, method: "DELETE" }),
       transformResponse: (res: any) => res.data,
       invalidatesTags: ["CommissionBadge", "CommissionVendor"],
     }),
-    badgeEligibility: builder.query<any, string>({
-      query: (badgeId) => `/admin/commission/badges/${badgeId}/eligibility`,
+    badgeEligibility: builder.query<BadgeEligibility, { badgeId: string; page?: number; limit?: number; search?: string }>({
+      query: ({ badgeId, ...params }) => ({ url: `/admin/commission/badges/${badgeId}/eligibility`, params }),
       transformResponse: (res: any) => res.data,
       providesTags: ["CommissionBadge"],
     }),
@@ -270,6 +425,30 @@ export const commissionApi = createApi({
       query: (badgeId) => ({ url: `/admin/commission/badges/${badgeId}/recalculate`, method: "POST" }),
       transformResponse: (res: any) => res.data,
       invalidatesTags: ["CommissionBadge", "CommissionVendor"],
+    }),
+    getRateCheck: builder.query<RateCheck, { vendorId: string; categoryId?: string | null }>({
+      query: ({ vendorId, categoryId }) => ({
+        url: "/admin/commission/rate-check",
+        params: { vendorId, ...(categoryId ? { categoryId } : {}) },
+      }),
+      transformResponse: (res: any) => res.data,
+      providesTags: ["CommissionVendor", "CommissionBadge", "CommissionCategory"],
+    }),
+    getVendorRateCheck: builder.query<
+      VendorRateCheck,
+      { vendorId: string } & RateCheckFilterParams
+    >({
+      query: ({ vendorId, ...params }) => ({ url: `/admin/commission/vendors/${vendorId}/rate-check`, params }),
+      transformResponse: (res: any) => res.data,
+      providesTags: ["CommissionVendor", "CommissionBadge", "CommissionCategory", "CommissionSettings"],
+    }),
+    getBadgeRateCheck: builder.query<
+      BadgeRateCheck,
+      { badgeId: string } & RateCheckFilterParams
+    >({
+      query: ({ badgeId, ...params }) => ({ url: `/admin/commission/badges/${badgeId}/rate-check`, params }),
+      transformResponse: (res: any) => res.data,
+      providesTags: ["CommissionBadge", "CommissionCategory", "CommissionSettings"],
     }),
   }),
 });
@@ -301,6 +480,14 @@ export const {
   useDeleteBadgeOverrideMutation,
   useAssignBadgeMutation,
   useUnassignBadgeMutation,
+  useSetBadgeAssignmentExpiryMutation,
   useBadgeEligibilityQuery,
+  useLazyBadgeEligibilityQuery,
   useRecalculateBadgeMutation,
+  useGetRateCheckQuery,
+  useLazyGetRateCheckQuery,
+  useGetVendorRateCheckQuery,
+  useLazyGetVendorRateCheckQuery,
+  useGetBadgeRateCheckQuery,
+  useLazyGetBadgeRateCheckQuery,
 } = commissionApi;

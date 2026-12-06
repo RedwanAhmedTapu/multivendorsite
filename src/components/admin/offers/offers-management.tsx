@@ -2,7 +2,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Clock, ShieldCheck } from "lucide-react";
+import { Clock, Gift, ShieldCheck } from "lucide-react";
 import {
   useGetAllOffersQuery,
   useGetAllOfferAnalyticsQuery,
@@ -26,8 +26,10 @@ import {
   OfferBanner,
   OfferPagination,
   OfferSearchInput,
+  OfferSectionHeading,
   OfferSelect,
   OfferStatusTabs,
+  offerAccentBar,
   offerCard,
   offerErrorMessage,
   useDebouncedValue,
@@ -136,7 +138,14 @@ export function OffersManagement() {
           />
 
           <section className={cn(offerCard, "overflow-hidden")} aria-label="All offers">
-            <div className="flex flex-col gap-3 border-b border-[#EEF2F7] p-3 sm:p-4 xl:flex-row xl:items-center xl:justify-between">
+            <div aria-hidden className={offerAccentBar} />
+            <OfferSectionHeading
+              icon={Gift}
+              title="All offers"
+              description="Every platform, vendor and system offer in one list"
+              count={rows.length}
+            />
+            <div className="flex flex-col gap-3 border-b border-[#EEF2F7] bg-[#FCFDFF] p-3 sm:p-4 xl:flex-row xl:items-center xl:justify-between">
               <OfferStatusTabs label="Filter offers by status" value={tab} onChange={(t) => { setTab(t); reset(); }} tabs={OFFER_STATUS_TABS} />
               <div className="flex w-full flex-col gap-2 sm:flex-row xl:w-auto xl:min-w-[34rem]">
                 <OfferSearchInput label="Search offers on this page" value={search} onChange={setSearch} placeholder="Search title, code or store" />

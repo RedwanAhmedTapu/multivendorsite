@@ -72,7 +72,7 @@ export function ProductCardWrapper({ product }: { product: any }) {
         {/* Discount Badge */}
         {discount && (
           <div className="absolute top-2 right-2 z-10">
-            <span className="bg-pink-50 text-pink-600 px-2 py-0.5 text-xs font-bold border border-pink-200 rounded">
+            <span className="bg-amber-50 text-amber-700 px-2 py-0.5 text-xs font-bold border border-amber-200 rounded">
               -{discount}%
             </span>
           </div>
@@ -86,7 +86,7 @@ export function ProductCardWrapper({ product }: { product: any }) {
       <div className="flex flex-col px-4 py-1 flex-grow">
         {/* Product Name */}
         <h3
-          className="text-sm font-medium text-gray-800 mb-2 leading-tight hover:text-teal-700 transition-colors line-clamp-2"
+          className="text-sm font-medium text-gray-800 mb-2 leading-tight hover:text-primary-hover transition-colors line-clamp-2"
           title={product.name}
         >
           {product.name}
@@ -98,13 +98,13 @@ export function ProductCardWrapper({ product }: { product: any }) {
             <div className="flex flex-col">
               <div className="flex items-center justify-between mb-1">
                 <div className="flex items-center gap-1">
-                  <TakaIcon className="text-teal-600 text-lg" />
-                  <span className="text-xl font-bold text-teal-600">
+                  <TakaIcon className="text-primary-hover text-lg" />
+                  <span className="text-xl font-bold text-primary-hover">
                     {specialPrice.toLocaleString()}
                   </span>
                 </div>
                 {discount && (
-                  <span className="bg-pink-50 text-teal-600 px-2 py-0.5 text-xs font-bold border border-teal-200 rounded">
+                  <span className="bg-primary-tint text-primary-hover px-2 py-0.5 text-xs font-bold border border-border-strong rounded">
                     -{discount}%
                   </span>
                 )}

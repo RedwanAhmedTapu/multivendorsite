@@ -5,28 +5,88 @@ import {
   AreaChart, Area, LineChart, Line, PieChart, Pie, Cell,
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from "recharts";
+import { Inbox } from "lucide-react";
 import type {
   AdminDashboardSummary,
 } from "@/features/adminDashboardApi";
 
-// ── palette ──────────────────────────────────────────────────────────────────
+// ── palette (FinixMart Professional Blue — matches the admin sidebar) ────────
 export const CHART_COLORS = [
-  "#4f46e5", "#7c3aed", "#06b6d4", "#f59e0b", "#f43f5e", "#10b981",
-  "#8b5cf6", "#64748b",
+  "#2495E8", "#1677C8", "#E9A23B", "#16A36A",
+  "#E05252", "#71839A", "#172B45", "#8FC1F5",
 ];
 
 export const STATUS_COLORS: Record<string, string> = {
-  DELIVERED: "#10b981",
-  PENDING: "#f59e0b",
-  CONFIRMED: "#4f46e5",
-  PROCESSING: "#6366f1",
-  PACKAGING: "#8b5cf6",
-  SHIPPED: "#06b6d4",
-  CANCELLED: "#f43f5e",
-  RETURNED: "#f97316",
-  REFUNDED: "#e11d48",
-  FAILED_TO_DELIVER: "#64748b",
+  DELIVERED: "#16A36A",
+  PENDING: "#E9A23B",
+  CONFIRMED: "#2495E8",
+  PROCESSING: "#1677C8",
+  PACKAGING: "#71839A",
+  SHIPPED: "#2495E8",
+  CANCELLED: "#E05252",
+  RETURNED: "#E9A23B",
+  REFUNDED: "#E05252",
+  FAILED_TO_DELIVER: "#71839A",
 };
+
+const cx = (...parts: Array<string | false | null | undefined>) => parts.filter(Boolean).join(" ");
+
+export type ChipTone = "green" | "amber" | "red" | "slate" | "violet" | "blue" | "teal";
+
+const TONE_CLASSES: Record<ChipTone, string> = {
+  green: "border-[#BFE8D4] bg-[#E8F7F0] text-[#16A36A]",
+  amber: "border-[#F3DFC0] bg-[#FDF3E0] text-[#9A6A0F]",
+  red: "border-[#F2B8B8] bg-[#FDECEC] text-[#E05252]",
+  slate: "border-border bg-[#EDF2F8] text-muted-foreground",
+  violet: "border-border-strong bg-primary-tint text-primary",
+  blue: "border-border-strong bg-primary-tint text-primary",
+  teal: "border-border-strong bg-primary-tint text-primary",
+};
+
+export function Badge({ tone = "slate", children }: { tone?: ChipTone; children: React.ReactNode }) {
+  return (
+    <span className={cx("inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-1.5 py-0.5 text-[10px] font-semibold leading-4", TONE_CLASSES[tone])}>
+      {children}
+    </span>
+  );
+}
+
+export function Card({ children, className = "", title, subtitle, action }: {
+  children: React.ReactNode; className?: string; title?: React.ReactNode; subtitle?: React.ReactNode; action?: React.ReactNode;
+}) {
+  return (
+    <section className={cx("rounded-lg border border-border bg-white shadow-[0_1px_2px_rgba(23,43,69,0.04)]", className)}>
+      {(title || action) && (
+        <div className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-b border-[#EDF2F8] px-4 py-2">
+          <div className="min-w-0">
+            {title && <h2 className="text-[13px] font-semibold text-foreground">{title}</h2>}
+            {subtitle && <p className="mt-0.5 text-[11px] leading-4 text-muted-foreground">{subtitle}</p>}
+          </div>
+          {action}
+        </div>
+      )}
+      <div className="p-4">{children}</div>
+    </section>
+  );
+}
+
+export function EmptyState({ label = "No data for this period" }: { label?: string }) {
+  return (
+    <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-border bg-[#F5F8FC]/60 px-4 py-8 text-center">
+      <Inbox className="mb-1.5 h-4 w-4 text-[#A7B6C6]" aria-hidden />
+      <p className="text-[12px] font-medium text-muted-foreground">{label}</p>
+    </div>
+  );
+}
+
+function Avatar({ name }: { name: string }) {
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
+  return (
+    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-border bg-primary-tint text-[10px] font-bold text-primary">
+      {initials}
+    </span>
+  );
+}
 
 const prettyStatus = (s: string) =>
   s.replace(/_/g, " ").toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
@@ -49,26 +109,9 @@ export function ChartCard({
   action?: React.ReactNode;
 }) {
   return (
-    <div
-      className={`rounded-2xl border border-slate-200/70 bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.05)] transition-shadow hover:shadow-[0_4px_16px_-4px_rgba(79,70,229,0.12)] ${className}`}
-    >
-      <div className="mb-3 flex items-start justify-between gap-3">
-        <div>
-          <h3 className="text-[14px] font-bold text-slate-800">{title}</h3>
-          {subtitle && <p className="mt-0.5 text-[11px] text-slate-400">{subtitle}</p>}
-        </div>
-        {action}
-      </div>
+    <Card title={title} subtitle={subtitle} action={action} className={className}>
       {children}
-    </div>
-  );
-}
-
-export function EmptyState({ label = "No data for this period" }: { label?: string }) {
-  return (
-    <div className="flex h-full min-h-[140px] items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/50">
-      <p className="text-xs text-slate-400">{label}</p>
-    </div>
+    </Card>
   );
 }
 
@@ -78,7 +121,7 @@ export function Sparkline({ values, color }: { values: number[]; color: string }
   const id = `spark-${color.replace("#", "")}`;
   if (!data.length) data.push({ i: 0, v: 0 });
   return (
-    <div className="h-12 w-24 shrink-0">
+    <div className="h-10 w-20 shrink-0">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data} margin={{ top: 2, right: 0, left: 0, bottom: 0 }}>
           <defs>
@@ -101,17 +144,17 @@ export function RadialGauge({ pct, color, label }: { pct: number; color: string;
     { name: "rest", value: 100 - clamped },
   ];
   return (
-    <div className="relative h-14 w-14 shrink-0">
+    <div className="relative h-12 w-12 shrink-0">
       <ResponsiveContainer width="100%" height="100%">
         <PieChart>
-          <Pie data={data} dataKey="value" innerRadius={20} outerRadius={27} startAngle={90} endAngle={-270} strokeWidth={0} cornerRadius={4} isAnimationActive={false}>
+          <Pie data={data} dataKey="value" innerRadius={16} outerRadius={22} startAngle={90} endAngle={-270} strokeWidth={0} cornerRadius={3} isAnimationActive={false}>
             <Cell fill={color} />
-            <Cell fill="#e8eaf6" />
+            <Cell fill="#E9F2FC" />
           </Pie>
         </PieChart>
       </ResponsiveContainer>
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-        <span className="text-[10px] font-black" style={{ color }}>{label}</span>
+        <span className="text-[9px] font-bold" style={{ color }}>{label}</span>
       </div>
     </div>
   );
@@ -121,7 +164,7 @@ export function MiniBars({ values, color }: { values: number[]; color: string })
   const data = values.map((v, i) => ({ i, v }));
   if (!data.length) data.push({ i: 0, v: 0 });
   return (
-    <div className="h-12 w-24 shrink-0">
+    <div className="h-10 w-20 shrink-0">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 2, right: 0, left: 0, bottom: 0 }} barCategoryGap="25%">
           <Bar dataKey="v" radius={[3, 3, 0, 0]} isAnimationActive={false}>
@@ -139,8 +182,8 @@ export function MiniBars({ values, color }: { values: number[]; color: string })
 function MoneyTooltip({ active, payload, label }: any) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-xl border border-slate-100 bg-white px-3 py-2 text-xs shadow-lg">
-      <p className="mb-1 font-semibold text-slate-700">{label}</p>
+    <div className="rounded-lg border border-border bg-white px-2.5 py-1.5 text-[11px] shadow-sm">
+      <p className="mb-1 font-semibold text-foreground">{label}</p>
       {payload.map((p: any) => (
         <p key={p.dataKey} style={{ color: p.color || p.fill }} className="font-medium">
           {p.name}: {p.dataKey === "revenue" || p.name === "Revenue" ? fmtMoney(p.value) : p.value}
@@ -158,32 +201,32 @@ export function RevenueTrendChart({ data }: { data: AdminDashboardSummary["reven
     label: new Date(d.date).toLocaleDateString("en-GB", { day: "numeric", month: "short" }),
   }));
   return (
-    <ResponsiveContainer width="100%" height={260}>
+    <ResponsiveContainer width="100%" height={240}>
       <AreaChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
         <defs>
           <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#4f46e5" stopOpacity={0.28} />
-            <stop offset="100%" stopColor="#4f46e5" stopOpacity={0.02} />
+            <stop offset="0%" stopColor="#2495E8" stopOpacity={0.24} />
+            <stop offset="100%" stopColor="#2495E8" stopOpacity={0.02} />
           </linearGradient>
           <linearGradient id="ordGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#06b6d4" stopOpacity={0.20} />
-            <stop offset="100%" stopColor="#06b6d4" stopOpacity={0.02} />
+            <stop offset="0%" stopColor="#1677C8" stopOpacity={0.18} />
+            <stop offset="100%" stopColor="#1677C8" stopOpacity={0.02} />
           </linearGradient>
         </defs>
-        <CartesianGrid strokeDasharray="3 3" stroke="#eef0fb" vertical={false} />
-        <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#94a3b8" }} tickLine={false} axisLine={false} minTickGap={24} />
+        <CartesianGrid strokeDasharray="3 3" stroke="#E1EAF3" vertical={false} />
+        <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#71839A" }} tickLine={false} axisLine={false} minTickGap={24} />
         <YAxis
           yAxisId="rev"
-          tick={{ fontSize: 11, fill: "#94a3b8" }}
+          tick={{ fontSize: 11, fill: "#71839A" }}
           tickLine={false}
           axisLine={false}
           width={60}
           tickFormatter={(v: number) => (v >= 1000 ? `৳${(v / 1000).toFixed(0)}k` : `৳${v}`)}
         />
-        <YAxis yAxisId="ord" orientation="right" tick={{ fontSize: 11, fill: "#94a3b8" }} tickLine={false} axisLine={false} width={32} allowDecimals={false} />
+        <YAxis yAxisId="ord" orientation="right" tick={{ fontSize: 11, fill: "#71839A" }} tickLine={false} axisLine={false} width={32} allowDecimals={false} />
         <Tooltip content={<MoneyTooltip />} />
-        <Area yAxisId="rev" type="monotone" dataKey="revenue" name="Revenue" stroke="#4f46e5" strokeWidth={2.5} fill="url(#revGrad)" />
-        <Area yAxisId="ord" type="monotone" dataKey="orders" name="Orders" stroke="#06b6d4" strokeWidth={2} fill="url(#ordGrad)" />
+        <Area yAxisId="rev" type="monotone" dataKey="revenue" name="Revenue" stroke="#2495E8" strokeWidth={2.5} fill="url(#revGrad)" />
+        <Area yAxisId="ord" type="monotone" dataKey="orders" name="Orders" stroke="#1677C8" strokeWidth={2} fill="url(#ordGrad)" />
       </AreaChart>
     </ResponsiveContainer>
   );
@@ -196,28 +239,28 @@ export function StatusDonut({ data }: { data: AdminDashboardSummary["ordersBySta
   const total = rows.reduce((a, r) => a + r.count, 0);
   return (
     <div className="flex flex-col items-center gap-3 sm:flex-row">
-      <div className="relative h-[170px] w-[170px] shrink-0">
+      <div className="relative h-[150px] w-[150px] shrink-0">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
-            <Pie data={rows} dataKey="count" nameKey="status" innerRadius={52} outerRadius={78} paddingAngle={3} strokeWidth={0}>
+            <Pie data={rows} dataKey="count" nameKey="status" innerRadius={46} outerRadius={68} paddingAngle={3} strokeWidth={0}>
               {rows.map((r) => (
-                <Cell key={r.status} fill={STATUS_COLORS[r.status] ?? "#94a3b8"} />
+                <Cell key={r.status} fill={STATUS_COLORS[r.status] ?? "#A7B6C6"} />
               ))}
             </Pie>
             <Tooltip content={<MoneyTooltip />} />
           </PieChart>
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-xl font-black text-slate-800">{total}</span>
-          <span className="text-[9px] font-semibold uppercase tracking-wider text-slate-400">orders</span>
+          <span className="text-xl font-bold text-foreground tabular-nums">{total}</span>
+          <span className="text-[9px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">orders</span>
         </div>
       </div>
       <ul className="w-full space-y-1.5">
         {rows.map((r) => (
           <li key={r.status} className="flex items-center gap-2 text-xs">
-            <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: STATUS_COLORS[r.status] ?? "#94a3b8" }} />
-            <span className="flex-1 font-medium text-slate-600">{prettyStatus(r.status)}</span>
-            <span className="font-bold text-slate-800">{r.count}</span>
+            <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: STATUS_COLORS[r.status] ?? "#A7B6C6" }} />
+            <span className="flex-1 font-medium text-foreground">{prettyStatus(r.status)}</span>
+            <span className="font-semibold text-foreground tabular-nums">{r.count}</span>
           </li>
         ))}
       </ul>
@@ -231,10 +274,10 @@ export function PaymentDonut({ data }: { data: AdminDashboardSummary["paymentsBy
   const total = rows.reduce((a, r) => a + r.count, 0);
   return (
     <div className="flex flex-col items-center gap-3 sm:flex-row">
-      <div className="relative h-[170px] w-[170px] shrink-0">
+      <div className="relative h-[150px] w-[150px] shrink-0">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
-            <Pie data={rows} dataKey="count" nameKey="method" innerRadius={52} outerRadius={78} paddingAngle={3} strokeWidth={0}>
+            <Pie data={rows} dataKey="count" nameKey="method" innerRadius={46} outerRadius={68} paddingAngle={3} strokeWidth={0}>
               {rows.map((r, i) => (
                 <Cell key={r.method} fill={CHART_COLORS[i % CHART_COLORS.length]} />
               ))}
@@ -243,17 +286,17 @@ export function PaymentDonut({ data }: { data: AdminDashboardSummary["paymentsBy
           </PieChart>
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-xl font-black text-slate-800">{total}</span>
-          <span className="text-[9px] font-semibold uppercase tracking-wider text-slate-400">orders</span>
+          <span className="text-xl font-bold text-foreground tabular-nums">{total}</span>
+          <span className="text-[9px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">orders</span>
         </div>
       </div>
       <ul className="w-full space-y-1.5">
         {rows.map((r, i) => (
           <li key={r.method} className="flex items-center gap-2 text-xs">
             <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: CHART_COLORS[i % CHART_COLORS.length] }} />
-            <span className="flex-1 font-medium text-slate-600">{r.method}</span>
-            <span className="font-bold text-slate-800">{r.count}</span>
-            <span className="font-semibold text-slate-400">{fmtMoney(r.amount)}</span>
+            <span className="flex-1 font-medium text-foreground">{r.method}</span>
+            <span className="font-semibold text-foreground tabular-nums">{r.count}</span>
+            <span className="font-medium text-muted-foreground tabular-nums">{fmtMoney(r.amount)}</span>
           </li>
         ))}
       </ul>
@@ -268,18 +311,18 @@ export function CategoryBars({ data }: { data: AdminDashboardSummary["salesByCat
   return (
     <ResponsiveContainer width="100%" height={Math.max(190, rows.length * 42)}>
       <BarChart data={rows} layout="vertical" margin={{ top: 0, right: 16, left: 0, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#eef0fb" horizontal={false} />
+        <CartesianGrid strokeDasharray="3 3" stroke="#E1EAF3" horizontal={false} />
         <XAxis type="number" hide />
         <YAxis
           type="category"
           dataKey="name"
-          tick={{ fontSize: 11, fill: "#475569", fontWeight: 600 }}
+          tick={{ fontSize: 11, fill: "#172B45", fontWeight: 600 }}
           tickLine={false}
           axisLine={false}
           width={110}
         />
         <Tooltip content={<MoneyTooltip />} />
-        <Bar dataKey="revenue" name="Revenue" radius={[0, 8, 8, 0]} barSize={16}>
+        <Bar dataKey="revenue" name="Revenue" radius={[0, 4, 4, 0]} barSize={16}>
           {rows.map((_, i) => (
             <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
           ))}
@@ -297,13 +340,13 @@ export function CustomerGrowthChart({ data }: { data: AdminDashboardSummary["cus
     label: new Date(d.date).toLocaleDateString("en-GB", { day: "numeric", month: "short" }),
   }));
   return (
-    <ResponsiveContainer width="100%" height={200}>
+    <ResponsiveContainer width="100%" height={180}>
       <LineChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#eef0fb" vertical={false} />
-        <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#94a3b8" }} tickLine={false} axisLine={false} minTickGap={24} />
-        <YAxis tick={{ fontSize: 11, fill: "#94a3b8" }} tickLine={false} axisLine={false} width={32} allowDecimals={false} />
+        <CartesianGrid strokeDasharray="3 3" stroke="#E1EAF3" vertical={false} />
+        <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#71839A" }} tickLine={false} axisLine={false} minTickGap={24} />
+        <YAxis tick={{ fontSize: 11, fill: "#71839A" }} tickLine={false} axisLine={false} width={32} allowDecimals={false} />
         <Tooltip content={<MoneyTooltip />} />
-        <Line type="monotone" dataKey="count" name="New customers" stroke="#7c3aed" strokeWidth={2.5} dot={false} />
+        <Line type="monotone" dataKey="count" name="New customers" stroke="#2495E8" strokeWidth={2.5} dot={false} />
       </LineChart>
     </ResponsiveContainer>
   );
@@ -318,22 +361,22 @@ export function TopVendorsList({ data }: { data: AdminDashboardSummary["topVendo
       {data.map((v, i) => (
         <li key={v.vendorId}>
           <div className="mb-1 flex items-center justify-between text-xs">
-            <span className="font-semibold text-slate-700">
-              <span className="mr-2 text-slate-400">{String(i + 1).padStart(2, "0")}</span>
+            <span className="font-semibold text-foreground">
+              <span className="mr-2 tabular-nums text-[#A7B6C6]">{String(i + 1).padStart(2, "0")}</span>
               {v.storeName}
             </span>
-            <span className="font-bold text-slate-800">{fmtMoney(v.revenue)}</span>
+            <span className="font-semibold text-foreground tabular-nums">{fmtMoney(v.revenue)}</span>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+          <div className="h-1.5 overflow-hidden rounded-full bg-primary-tint">
             <div
               className="h-full rounded-full transition-all duration-500"
               style={{
                 width: `${Math.round((v.revenue / max) * 100)}%`,
-                background: `linear-gradient(90deg, ${CHART_COLORS[i % CHART_COLORS.length]}, ${CHART_COLORS[(i + 1) % CHART_COLORS.length]})`,
+                background: CHART_COLORS[i % CHART_COLORS.length],
               }}
             />
           </div>
-          <p className="mt-0.5 text-[11px] text-slate-400">{v.orders} delivered consignments</p>
+          <p className="mt-0.5 text-[11px] text-muted-foreground">{v.orders} delivered consignments</p>
         </li>
       ))}
     </ul>
@@ -348,22 +391,22 @@ export function TopProductsList({ data }: { data: AdminDashboardSummary["topProd
       {data.map((p, i) => (
         <li key={p.productId}>
           <div className="mb-1 flex items-center justify-between gap-2 text-xs">
-            <span className="truncate font-semibold text-slate-700">
-              <span className="mr-2 text-slate-400">{String(i + 1).padStart(2, "0")}</span>
+            <span className="truncate font-semibold text-foreground">
+              <span className="mr-2 tabular-nums text-[#A7B6C6]">{String(i + 1).padStart(2, "0")}</span>
               {p.name}
             </span>
-            <span className="shrink-0 font-bold text-slate-800">{p.units} sold</span>
+            <span className="shrink-0 font-semibold text-foreground tabular-nums">{p.units} sold</span>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+          <div className="h-1.5 overflow-hidden rounded-full bg-primary-tint">
             <div
               className="h-full rounded-full transition-all duration-500"
               style={{
                 width: `${Math.round((p.units / max) * 100)}%`,
-                background: `linear-gradient(90deg, ${CHART_COLORS[i % CHART_COLORS.length]}, ${CHART_COLORS[(i + 1) % CHART_COLORS.length]})`,
+                background: CHART_COLORS[i % CHART_COLORS.length],
               }}
             />
           </div>
-          <p className="mt-0.5 text-[11px] text-slate-400">{fmtMoney(p.revenue)} revenue</p>
+          <p className="mt-0.5 text-[11px] text-muted-foreground">{fmtMoney(p.revenue)} revenue</p>
         </li>
       ))}
     </ul>
@@ -379,41 +422,46 @@ function ListTable({
   children: React.ReactNode;
 }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200/80">
-      <div className="grid grid-cols-[1fr_auto_auto] items-center gap-3 border-b border-slate-200/80 bg-gradient-to-r from-slate-50 to-indigo-50/40 px-3 py-2">
+    <div className="overflow-x-auto rounded-lg border border-border">
+      <div className="grid grid-cols-[1fr_auto_auto] items-center gap-3 border-b border-border bg-[#F5F8FC] px-3 py-2">
         {head.map((h, i) => (
           <span
             key={i}
-            className={`text-[10px] font-black uppercase tracking-[0.12em] text-slate-400 ${i === 2 ? "text-right" : i === 1 ? "text-center" : ""}`}
+            className={`text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground ${i === 2 ? "text-right" : i === 1 ? "text-center" : ""}`}
           >
             {h}
           </span>
         ))}
       </div>
-      <div className="divide-y divide-slate-100">{children}</div>
+      <div className="divide-y divide-[#EDF2F8]">{children}</div>
     </div>
   );
 }
 
-function RowLink({ href, children, hoverClass = "hover:bg-indigo-50/60" }: { href: string; children: React.ReactNode; hoverClass?: string }) {
+function RowLink({ href, children, hoverClass = "hover:bg-primary-tint" }: { href: string; children: React.ReactNode; hoverClass?: string }) {
   return (
-    <Link href={href} className={`grid grid-cols-[1fr_auto_auto] items-center gap-3 px-3 py-2.5 transition-colors ${hoverClass}`}>
+    <Link href={href} className={`grid grid-cols-[1fr_auto_auto] items-center gap-3 px-3 py-2 transition-colors ${hoverClass}`}>
       {children}
     </Link>
   );
 }
 
-const statusPill = (status: string) => {
-  const color = STATUS_COLORS[status] ?? "#64748b";
-  return (
-    <span
-      className="inline-flex items-center justify-center rounded-full border px-2 py-0.5 text-[10px] font-bold"
-      style={{ backgroundColor: `${color}14`, color, borderColor: `${color}33` }}
-    >
-      {prettyStatus(status)}
-    </span>
-  );
+const STATUS_TONE: Record<string, ChipTone> = {
+  DELIVERED: "green",
+  PENDING: "amber",
+  CONFIRMED: "violet",
+  PROCESSING: "violet",
+  PACKAGING: "violet",
+  SHIPPED: "blue",
+  CANCELLED: "red",
+  RETURNED: "amber",
+  REFUNDED: "red",
+  FAILED_TO_DELIVER: "slate",
 };
+
+const statusPill = (status: string) => (
+  <Badge tone={STATUS_TONE[status] ?? "slate"}>{prettyStatus(status)}</Badge>
+);
 
 export function RecentOrdersList({ data }: { data: AdminDashboardSummary["lists"]["recentOrders"] }) {
   if (!data.length) return <EmptyState label="No orders yet" />;
@@ -422,13 +470,13 @@ export function RecentOrdersList({ data }: { data: AdminDashboardSummary["lists"
       {data.map((o) => (
         <RowLink key={o.id} href="/admin-dashboard/order">
           <div className="min-w-0">
-            <p className="truncate text-[13px] font-semibold text-slate-700">#{o.orderNumber}</p>
-            <p className="truncate text-[11px] text-slate-400">
+            <p className="truncate text-[13px] font-semibold text-foreground">#{o.orderNumber}</p>
+            <p className="truncate text-[11px] text-muted-foreground">
               {o.customer} · {new Date(o.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
             </p>
           </div>
           {statusPill(o.status)}
-          <span className="w-20 text-right text-[13px] font-bold text-slate-800">{fmtMoney(o.totalAmount)}</span>
+          <span className="w-20 text-right text-[13px] font-semibold tabular-nums text-foreground">{fmtMoney(o.totalAmount)}</span>
         </RowLink>
       ))}
     </ListTable>
@@ -440,15 +488,15 @@ export function PendingOrdersList({ data }: { data: AdminDashboardSummary["lists
   return (
     <ListTable head={["Order", "Placed", "Total"]}>
       {data.map((o) => (
-        <RowLink key={o.id} href="/admin-dashboard/order" hoverClass="hover:bg-amber-50/70">
+        <RowLink key={o.id} href="/admin-dashboard/order" hoverClass="hover:bg-[#FDF3E0]">
           <div className="min-w-0">
-            <p className="truncate text-[13px] font-semibold text-slate-700">#{o.orderNumber}</p>
-            <p className="truncate text-[11px] text-slate-400">{o.customer}</p>
+            <p className="truncate text-[13px] font-semibold text-foreground">#{o.orderNumber}</p>
+            <p className="truncate text-[11px] text-muted-foreground">{o.customer}</p>
           </div>
-          <span className="text-[11px] font-medium text-slate-400">
+          <span className="text-[11px] font-medium text-muted-foreground">
             {new Date(o.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
           </span>
-          <span className="w-20 text-right text-[13px] font-bold text-slate-800">{fmtMoney(o.totalAmount)}</span>
+          <span className="w-20 text-right text-[13px] font-semibold tabular-nums text-foreground">{fmtMoney(o.totalAmount)}</span>
         </RowLink>
       ))}
     </ListTable>
@@ -460,19 +508,13 @@ export function LowStockList({ data }: { data: AdminDashboardSummary["lists"]["l
   return (
     <ListTable head={["Product", "Variant", "Available"]}>
       {data.map((s) => (
-        <RowLink key={s.variantId} href="/admin-dashboard/products" hoverClass="hover:bg-rose-50/60">
+        <RowLink key={s.variantId} href="/admin-dashboard/products" hoverClass="hover:bg-[#FDECEC]">
           <div className="min-w-0">
-            <p className="truncate text-[13px] font-semibold text-slate-700">{s.productName}</p>
+            <p className="truncate text-[13px] font-semibold text-foreground">{s.productName}</p>
           </div>
-          <span className="text-[11px] font-medium text-slate-400">…{s.variantId.slice(-6)}</span>
-          <span
-            className={`inline-flex w-20 items-center justify-center justify-self-end rounded-full border px-2 py-0.5 text-[10px] font-bold ${
-              s.available <= 0
-                ? "border-rose-200 bg-rose-50 text-rose-600"
-                : "border-amber-200 bg-amber-50 text-amber-600"
-            }`}
-          >
-            {s.available <= 0 ? "Out" : `${s.available} left`}
+          <span className="text-[11px] font-medium text-muted-foreground">…{s.variantId.slice(-6)}</span>
+          <span className="inline-flex w-20 justify-self-end">
+            <Badge tone={s.available <= 0 ? "red" : "amber"}>{s.available <= 0 ? "Out" : `${s.available} left`}</Badge>
           </span>
         </RowLink>
       ))}
@@ -485,17 +527,15 @@ export function RecentPaymentsList({ data }: { data: AdminDashboardSummary["list
   return (
     <ListTable head={["Order", "Method", "Amount"]}>
       {data.map((p) => (
-        <div key={p.id} className="grid grid-cols-[1fr_auto_auto] items-center gap-3 px-3 py-2.5 transition-colors hover:bg-emerald-50/50">
+        <div key={p.id} className="grid grid-cols-[1fr_auto_auto] items-center gap-3 px-3 py-2 transition-colors hover:bg-[#E8F7F0]">
           <div className="min-w-0">
-            <p className="truncate text-[13px] font-semibold text-slate-700">#{p.orderNumber}</p>
-            <p className="truncate text-[11px] text-slate-400">
+            <p className="truncate text-[13px] font-semibold text-foreground">#{p.orderNumber}</p>
+            <p className="truncate text-[11px] text-muted-foreground">
               {p.paidAt ? new Date(p.paidAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "—"}
             </p>
           </div>
-          <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-bold text-slate-500">
-            {p.method}
-          </span>
-          <span className="w-20 text-right text-[13px] font-bold text-emerald-600">{fmtMoney(p.amount)}</span>
+          <Badge tone="slate">{p.method}</Badge>
+          <span className="w-20 text-right text-[13px] font-semibold tabular-nums text-[#16A36A]">{fmtMoney(p.amount)}</span>
         </div>
       ))}
     </ListTable>
@@ -509,13 +549,11 @@ export function NewCustomersList({ data }: { data: AdminDashboardSummary["lists"
       {data.map((u) => (
         <RowLink key={u.id} href="/admin-dashboard/customer-manage/accountmanage">
           <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#4f46e5] to-[#7c3aed] text-[11px] font-bold text-white shadow-sm">
-              {(u.name ?? u.email ?? "?").charAt(0).toUpperCase()}
-            </div>
-            <p className="truncate text-[13px] font-semibold text-slate-700">{u.name ?? "Unnamed"}</p>
+            <Avatar name={u.name ?? u.email ?? "?"} />
+            <p className="truncate text-[13px] font-semibold text-foreground">{u.name ?? "Unnamed"}</p>
           </div>
-          <span className="max-w-[120px] truncate text-[11px] font-medium text-slate-400">{u.email ?? "—"}</span>
-          <span className="w-16 text-right text-[11px] font-medium text-slate-400">
+          <span className="max-w-[120px] truncate text-[11px] font-medium text-muted-foreground">{u.email ?? "—"}</span>
+          <span className="w-16 text-right text-[11px] font-medium text-muted-foreground">
             {new Date(u.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
           </span>
         </RowLink>

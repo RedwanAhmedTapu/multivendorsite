@@ -71,7 +71,7 @@ export const OFFER_KIND_LABEL: Record<string, string> = {
   PRICE_OVERRIDE: "Custom price", PERCENT_DISCOUNT: "% discount", FIXED_DISCOUNT: "Fixed discount", FREE_PLAN: "Free plan access", FREE_FEATURE: "Free feature",
 };
 export const AFTER_EXPIRY_LABEL: Record<string, string> = {
-  NORMAL_PRICE: "Back to normal price", PREVIOUS_SUBSCRIPTION: "Continue previous subscription", SWITCH_PLAN: "Open a request for another plan (not charged)",
+  NORMAL_PRICE: "Back to normal price", PREVIOUS_SUBSCRIPTION: "Continue previous subscription", SWITCH_PLAN: "Invite the vendor to another plan (not charged)",
   DISABLE_FEATURE: "Disable the free feature", MANUAL_RENEWAL: "Vendor renews manually",
 };
 export const SOURCE_LABEL: Record<string, string> = { TRIAL: "Trial", PAID: "Paid", COMPLIMENTARY: "Complimentary", OFFER: "Offer", ADMIN: "Admin" };
@@ -92,4 +92,31 @@ export function offerValueText(kind: string, value: string | null): string {
 export function newIdempotencyKey(prefix = "pay"): string {
   const rnd = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
   return `${prefix}-${rnd}`;
+}
+
+/** Paginated admin list payload. Batches answer `rows`, items/transactions answer `items`. */
+export interface PagedRows<T> { rows: T[]; total: number; page: number; pageSize: number }
+
+/**
+ * Single adapter for paginated list responses. A list view must never call
+ * array methods on the envelope, and a shape change must be handled here only.
+ */
+export function pageRows<T>(result: { data?: unknown } | undefined): { rows: T[]; total: number } {
+  const d = result?.data;
+  if (Array.isArray(d)) return { rows: d as T[], total: d.length };
+  const p = (d ?? {}) as { rows?: unknown; items?: unknown; total?: unknown };
+  const rows = Array.isArray(p.rows) ? (p.rows as T[]) : Array.isArray(p.items) ? (p.items as T[]) : [];
+  return { rows, total: typeof p.total === "number" ? p.total : rows.length };
+}
+
+/** Hands a server-produced file to the browser's download flow. */
+export function downloadBlob(blob: Blob, fileName: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

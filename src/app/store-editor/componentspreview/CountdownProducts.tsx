@@ -127,7 +127,7 @@ export const CountdownProducts = ({
 
   // Live values — fall back to sensible defaults so the preview always looks good
   const title   = formData.countdownTitle           ?? 'Flash Sale';
-  const bgColor = formData.countdownBackgroundColor ?? '#0d9488';
+  const bgColor = formData.countdownBackgroundColor ?? '#2997E8';
   const showD   = formData.showDays    !== false;
   const showH   = formData.showHours   !== false;
   const showM   = formData.showMinutes !== false;
@@ -181,7 +181,7 @@ export const CountdownProducts = ({
               <span style={{ background:'rgba(255,255,255,0.2)', borderRadius:99, padding:'2px 12px', fontSize:11, fontWeight:700, color:'#fff', border:'1px solid rgba(255,255,255,0.3)' }}>
                 ⚡ FLASH SALE
               </span>
-              <span style={{ background:'#ef4444', borderRadius:99, padding:'2px 10px', fontSize:10, fontWeight:700, color:'#fff' }}>
+              <span style={{ background:'#DC5252', borderRadius:99, padding:'2px 10px', fontSize:10, fontWeight:700, color:'#fff' }}>
                 LIVE NOW
               </span>
             </div>
@@ -269,7 +269,7 @@ export const CountdownProducts = ({
         </div>
 
         {showRating && !mobile && item.rating !== undefined && (
-          <div style={{ fontSize:12, color:'#f59e0b', marginBottom:6 }}>
+          <div style={{ fontSize:12, color:'#E9A23B', marginBottom:6 }}>
             {'★'.repeat(Math.round(item.rating))}{'☆'.repeat(5 - Math.round(item.rating))}{' '}
             <span style={{ color:'#9ca3af', fontWeight:400 }}>({item.reviews ?? 0})</span>
           </div>
@@ -277,7 +277,7 @@ export const CountdownProducts = ({
 
         {showPrice && (item.price || !hasRealProducts) && (
           <div style={{ display:'flex', alignItems:'baseline', gap:6 }}>
-            <span style={{ fontSize: mobile ? 15 : 17, fontWeight:700, color:'#dc2626' }}>{item.price ?? '৳344'}</span>
+            <span style={{ fontSize: mobile ? 15 : 17, fontWeight:700, color:'#DC5252' }}>{item.price ?? '৳344'}</span>
             {item.originalPrice && (
               <span style={{ fontSize:11, color:'#9ca3af', textDecoration:'line-through' }}>{item.originalPrice}</span>
             )}

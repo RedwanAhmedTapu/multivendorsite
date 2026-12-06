@@ -41,7 +41,7 @@ export function ReviewFilters({
   const dashboard = variant === "dashboard";
   const activeChip = dashboard
     ? "border-blue-600 bg-blue-600 text-white"
-    : "border-teal-800 bg-teal-800 text-white";
+    : "border-primary-hover bg-primary-hover text-white";
   const idleChip = "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50";
 
   return (
@@ -99,7 +99,7 @@ export function ReviewFilters({
           disabled={disabled}
           onChange={(e) => onSort(e.target.value as ReviewSortBy)}
           className={`rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[11px] font-medium text-slate-700 outline-none transition focus:border-slate-300 focus:ring-2 disabled:opacity-50 ${
-            dashboard ? "focus:ring-blue-100" : "focus:ring-teal-100"
+            dashboard ? "focus:ring-blue-100" : "focus:ring-primary-tint"
           }`}
         >
           {SORTS.map((s) => (

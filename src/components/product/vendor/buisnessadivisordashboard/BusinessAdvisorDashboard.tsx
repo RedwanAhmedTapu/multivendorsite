@@ -41,7 +41,7 @@ import { AdvisorJourneys } from "./AdvisorJourneys";
 import { RecordedSessionsPanel } from "./SessionRecordings";
 import { AdvisorTabBar, AdvisorTabPanel, type AdvisorTabId } from "./AdvisorTabs";
 
-const CONTROL = "rounded-lg border border-[#E5EAF2] bg-white px-2.5 py-1.5 text-xs text-slate-700 focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-100";
+const CONTROL = "rounded-lg border border-[#E5EAF2] bg-white px-2.5 py-1.5 text-xs text-slate-700 focus:border-border-strong focus:outline-none focus:ring-2 focus:ring-primary-tint";
 
 export default function BusinessAdvisorDashboard({ mode = "vendor" }: { mode?: "vendor" | "admin" }) {
   const dispatch = useDispatch();
@@ -113,11 +113,11 @@ export default function BusinessAdvisorDashboard({ mode = "vendor" }: { mode?: "
             <span className="hidden text-[11px] text-[#7A90AB] md:inline" aria-live="polite">
               {isFetching ? "Updating…" : data ? `${data.range.from} → ${data.range.to} · Asia/Dhaka` : ""}
             </span>
-            <button type="button" onClick={refresh} aria-label="Refresh data" className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5EAF2] bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+            <button type="button" onClick={refresh} aria-label="Refresh data" className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5EAF2] bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               {isFetching ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <RefreshCw className="h-3.5 w-3.5" aria-hidden />}
               Refresh
             </button>
-            <button type="button" onClick={reset} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-1" style={{ background: BRAND_GRADIENT }}>
+            <button type="button" onClick={reset} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1" style={{ background: BRAND_GRADIENT }}>
               <RotateCcw className="h-3.5 w-3.5" aria-hidden /> Reset
             </button>
           </div>
@@ -131,7 +131,7 @@ export default function BusinessAdvisorDashboard({ mode = "vendor" }: { mode?: "
                 type="button"
                 aria-pressed={preset === p.id}
                 onClick={() => choosePreset(p.id)}
-                className={`shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${preset === p.id ? "bg-indigo-600 text-white" : "bg-white text-slate-600 ring-1 ring-[#E5EAF2] hover:text-slate-900"}`}
+                className={`shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${preset === p.id ? "bg-primary text-white" : "bg-white text-slate-600 ring-1 ring-[#E5EAF2] hover:text-slate-900"}`}
               >
                 {p.label}
               </button>
@@ -148,14 +148,14 @@ export default function BusinessAdvisorDashboard({ mode = "vendor" }: { mode?: "
             <input type="date" value={custom.from} max={dhakaToday()} onChange={(e) => setCustom((c) => ({ ...c, from: e.target.value }))} aria-label="From date" className={CONTROL} />
             <span className="text-xs text-[#7A90AB]">to</span>
             <input type="date" value={custom.to} max={dhakaToday()} onChange={(e) => setCustom((c) => ({ ...c, to: e.target.value }))} aria-label="To date" className={CONTROL} />
-            <button type="submit" className="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+            <button type="submit" className="rounded-lg border border-border-strong bg-primary-tint px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               Apply
             </button>
             {mode === "admin" ? (
               <span className="flex items-center gap-1.5">
                 <Store className="h-4 w-4 text-[#7A90AB]" aria-hidden />
                 <input value={vendorInput} onChange={(e) => setVendorInput(e.target.value)} placeholder="All vendors (or vendor ID)" aria-label="Vendor ID (optional)" className={`${CONTROL} w-44`} />
-                <button type="button" onClick={() => setVendorId(vendorInput.trim() || undefined)} className="rounded-lg border border-[#E5EAF2] bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                <button type="button" onClick={() => setVendorId(vendorInput.trim() || undefined)} className="rounded-lg border border-[#E5EAF2] bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                   Scope
                 </button>
               </span>
@@ -166,9 +166,9 @@ export default function BusinessAdvisorDashboard({ mode = "vendor" }: { mode?: "
 
       {rangeError ? <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">{rangeError}</p> : null}
       {focus ? (
-        <p className="flex flex-wrap items-center gap-2 rounded-xl border border-indigo-100 bg-indigo-50/60 px-3 py-1.5 text-xs text-slate-700">
+        <p className="flex flex-wrap items-center gap-2 rounded-xl border border-primary-tint bg-primary-tint/60 px-3 py-1.5 text-xs text-slate-700">
           Showing <strong className="font-semibold text-slate-900">{focus.name}</strong> only.
-          <button type="button" onClick={() => setFocus(null)} className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 font-semibold text-indigo-700 ring-1 ring-indigo-200 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+          <button type="button" onClick={() => setFocus(null)} className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 font-semibold text-primary ring-1 ring-border-strong hover:bg-primary-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             <X className="h-3 w-3" aria-hidden /> Clear product filter
           </button>
         </p>
@@ -197,7 +197,7 @@ export default function BusinessAdvisorDashboard({ mode = "vendor" }: { mode?: "
             </Notice>
           ) : data?.trackingStartedAt ? (
             <p className="flex items-start gap-2 px-1 text-[11.5px] leading-relaxed text-[#64748B]">
-              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-indigo-500" aria-hidden />
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
               <span>
                 Tracking started {new Date(data.trackingStartedAt).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "Asia/Dhaka" })}. {data.definitions.history} Comparison period: {data.comparison.from} → {data.comparison.to}.
               </span>
@@ -261,7 +261,7 @@ export default function BusinessAdvisorDashboard({ mode = "vendor" }: { mode?: "
 }
 
 function Notice({ icon, tone, title, children, action }: { icon: React.ReactNode; tone: "info" | "warning" | "danger"; title: string; children: React.ReactNode; action?: React.ReactNode }) {
-  const styles = { info: "border-indigo-100 bg-indigo-50/70 text-indigo-900", warning: "border-amber-200 bg-amber-50 text-amber-900", danger: "border-rose-200 bg-rose-50 text-rose-900" }[tone];
+  const styles = { info: "border-primary-tint bg-primary-tint/70 text-primary-hover", warning: "border-amber-200 bg-amber-50 text-amber-900", danger: "border-rose-200 bg-rose-50 text-rose-900" }[tone];
   return (
     <div role={tone === "danger" ? "alert" : "status"} className={`flex flex-col gap-2.5 rounded-[14px] border px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${styles}`}>
       <div className="flex items-start gap-3">

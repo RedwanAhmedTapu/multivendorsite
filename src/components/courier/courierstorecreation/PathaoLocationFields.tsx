@@ -253,23 +253,23 @@ export function PathaoLocationFields({
 
       {/* Breadcrumb summary */}
       {location.cityId && (
-        <div className="flex items-center gap-1.5 flex-wrap px-2.5 py-2 bg-indigo-50 rounded-lg border border-indigo-200">
-          <MapPin className="w-3.5 h-3.5 text-indigo-600 flex-shrink-0" />
-          <Badge className="bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs py-0 border-0">
+        <div className="flex items-center gap-1.5 flex-wrap px-2.5 py-2 bg-primary-tint rounded-lg border border-border-strong">
+          <MapPin className="w-3.5 h-3.5 text-primary flex-shrink-0" />
+          <Badge className="bg-gradient-to-r from-primary to-violet-600 text-white text-xs py-0 border-0">
             {location.cityName}
           </Badge>
           {location.zoneName && (
             <>
-              <ChevronRight className="w-3 h-3 text-indigo-400" />
-              <Badge variant="outline" className="border-indigo-300 text-indigo-700 text-xs py-0">
+              <ChevronRight className="w-3 h-3 text-[#4FA9EC]" />
+              <Badge variant="outline" className="border-border-strong text-primary text-xs py-0">
                 {location.zoneName}
               </Badge>
             </>
           )}
           {location.areaName && (
             <>
-              <ChevronRight className="w-3 h-3 text-indigo-400" />
-              <Badge variant="outline" className="border-indigo-300 text-indigo-700 text-xs py-0">
+              <ChevronRight className="w-3 h-3 text-[#4FA9EC]" />
+              <Badge variant="outline" className="border-border-strong text-primary text-xs py-0">
                 {location.areaName}
               </Badge>
             </>

@@ -87,9 +87,9 @@ function CopyButton({ value }: { value: string }) {
         setCopied(true);
         setTimeout(() => setCopied(false), 1500);
       }}
-      className="-m-3 inline-flex size-11 items-center justify-center rounded-md text-slate-400 transition-colors hover:text-teal-600 sm:-m-2 sm:size-7"
+      className="-m-3 inline-flex size-11 items-center justify-center rounded-md text-slate-400 transition-colors hover:text-primary sm:-m-2 sm:size-7"
     >
-      {copied ? <Check className="w-3 h-3 text-teal-500" /> : <Copy className="w-3 h-3" />}
+      {copied ? <Check className="w-3 h-3 text-primary" /> : <Copy className="w-3 h-3" />}
     </button>
   );
 }
@@ -196,7 +196,7 @@ function printShippingLabel(params: {
 
 // Simple status-only transitions (no extra data needed)
 const SIMPLE_PIPELINE: Record<string, { to: VendorAllowedStatus; label: string; color: string }> = {
-  CONFIRMED: { to: "PROCESSING", label: "Start Processing", color: "bg-indigo-600 hover:bg-indigo-700" },
+  CONFIRMED: { to: "PROCESSING", label: "Start Processing", color: "bg-primary hover:bg-primary" },
   PROCESSING: { to: "PACKAGING", label: "Mark as Packaging", color: "bg-violet-600 hover:bg-violet-700" },
 };
 
@@ -379,7 +379,7 @@ function ConfirmReturnDialog({
           <div className="flex gap-2">
             <Button
               variant={sellable === true ? "default" : "outline"}
-              className={sellable === true ? "bg-emerald-600 hover:bg-emerald-700 flex-1" : "flex-1"}
+              className={sellable === true ? "bg-[#16A36A] hover:bg-[#12805A] flex-1" : "flex-1"}
               onClick={() => setSellable(true)}
             >
               Sellable
@@ -568,13 +568,13 @@ export function VendorOrderDetailDrawer({ vendorOrderId, onClose }: Props) {
       <Sheet open={!!vendorOrderId} onOpenChange={(v) => !v && onClose()}>
         <SheetContent side="right" className="w-full sm:max-w-xl flex flex-col gap-0 p-0 overflow-hidden [&>button:last-child]:top-2 [&>button:last-child]:right-2 [&>button:last-child]:flex [&>button:last-child]:size-11 [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:rounded-lg [&>button:last-child]:text-white [&>button:last-child>svg]:size-5">
           {/* Header */}
-          <SheetHeader className="pl-6 pr-14 py-4 bg-gradient-to-br from-teal-800 to-teal-900 flex-shrink-0">
+          <SheetHeader className="pl-6 pr-14 py-4 bg-gradient-to-br from-primary-hover to-primary-hover flex-shrink-0">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <SheetTitle className="text-white font-bold text-lg font-mono">
                   #{order?.order.orderNumber || (vendorOrderId?.slice(-8).toUpperCase() ?? "—")}
                 </SheetTitle>
-                <p className="text-teal-300 text-xs mt-0.5">{order ? fmtDate(order.createdAt) : "Loading…"}</p>
+                <p className="text-[#C9DEF2] text-xs mt-0.5">{order ? fmtDate(order.createdAt) : "Loading…"}</p>
               </div>
               {order && (
                 <div className="flex min-w-0 flex-col items-end gap-1.5">
@@ -589,7 +589,7 @@ export function VendorOrderDetailDrawer({ vendorOrderId, onClose }: Props) {
 
             {/* Action zone */}
             {order && (
-              <div className="mt-3 pt-3 border-t border-teal-700 space-y-2">
+              <div className="mt-3 pt-3 border-t border-primary-hover space-y-2">
                 {notes.map((n) => (
                   <div key={n} role="note" className="rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2">
                     <p className="text-amber-300 text-[11px] uppercase tracking-wide font-semibold">{VENDOR_NOTE_COPY[n].title}</p>
@@ -614,7 +614,7 @@ export function VendorOrderDetailDrawer({ vendorOrderId, onClose }: Props) {
 
                 {simpleStep && (
                   <>
-                    <p className="text-teal-400 text-[11px] uppercase tracking-wide font-semibold">Next Step</p>
+                    <p className="text-[#4FA9EC] text-[11px] uppercase tracking-wide font-semibold">Next Step</p>
                     <Button
                       className={`w-full h-11 sm:h-9 text-sm font-semibold text-white gap-2 ${simpleStep.color}`}
                       onClick={handleSimpleUpdate}
@@ -628,7 +628,7 @@ export function VendorOrderDetailDrawer({ vendorOrderId, onClose }: Props) {
 
                 {needsShipping && (
                   <>
-                    <p className="text-teal-400 text-[11px] uppercase tracking-wide font-semibold">Next Step</p>
+                    <p className="text-[#4FA9EC] text-[11px] uppercase tracking-wide font-semibold">Next Step</p>
                     <Button
                       className="w-full h-11 sm:h-9 text-sm font-semibold text-white gap-2 bg-sky-600 hover:bg-sky-700"
                       onClick={() => setShipDialogOpen(true)}
@@ -668,7 +668,7 @@ export function VendorOrderDetailDrawer({ vendorOrderId, onClose }: Props) {
 
                 {!simpleStep && !needsShipping && !needsCodOverride && notes.length === 0 && !needsReturnConfirm && !canViewLabel &&
                   ["SHIPPED", "DELIVERED", "CANCELLED", "RETURNED"].includes(order.status) && (
-                    <div className="flex items-center gap-2 text-teal-400 text-xs">
+                    <div className="flex items-center gap-2 text-[#4FA9EC] text-xs">
                       <Info className="w-3.5 h-3.5 flex-shrink-0" />
                       {order.status === "SHIPPED"
                         ? "Order handed to courier. Awaiting delivery."
@@ -754,7 +754,7 @@ export function VendorOrderDetailDrawer({ vendorOrderId, onClose }: Props) {
                   <div className="mt-3 space-y-2">
                     {order.order.user && (
                       <div className="flex items-center gap-3 p-3 bg-slate-50 rounded-xl">
-                        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-500 to-teal-700 text-white flex items-center justify-center text-sm font-bold flex-shrink-0">
+                        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-primary-hover text-white flex items-center justify-center text-sm font-bold flex-shrink-0">
                           {order.order.user.name?.[0]?.toUpperCase() || "G"}
                         </div>
                         <div className="min-w-0 flex-1">
@@ -883,7 +883,7 @@ export function VendorOrderDetailDrawer({ vendorOrderId, onClose }: Props) {
                         { label: "Delivered", date: order.deliveredAt, done: order.status === "DELIVERED" },
                       ].map(({ label, date, done }) => (
                         <div key={label} className="flex items-center gap-3 relative">
-                          <div className={`w-3.5 h-3.5 rounded-full border-2 flex-shrink-0 z-10 ${done ? "bg-teal-500 border-teal-500" : "bg-white border-slate-300"}`} />
+                          <div className={`w-3.5 h-3.5 rounded-full border-2 flex-shrink-0 z-10 ${done ? "bg-primary border-primary" : "bg-white border-slate-300"}`} />
                           <span className={`text-xs flex-1 ${done ? "text-slate-700 font-medium" : "text-slate-400"}`}>{label}</span>
                           {date && <span className="text-[10px] text-slate-400 font-mono">{fmtDate(date)}</span>}
                         </div>
@@ -908,7 +908,7 @@ export function VendorOrderDetailDrawer({ vendorOrderId, onClose }: Props) {
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-mono text-slate-700">…{vr.id.slice(-12)}</span>
                     <div className="flex items-center gap-1.5">
-                      <span className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[11px] font-medium ${vr.condition === "SELLABLE" ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-red-50 text-red-700 border-red-200"}`}>
+                      <span className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[11px] font-medium ${vr.condition === "SELLABLE" ? "bg-[#E9F8F0] text-[#12805A] border-[#A7E3C7]" : "bg-red-50 text-red-700 border-red-200"}`}>
                         {vr.condition === "SELLABLE" ? "Sellable" : "Damaged"}
                       </span>
                       <span className="text-[11px] text-slate-500">{vr.status}</span>
@@ -921,7 +921,7 @@ export function VendorOrderDetailDrawer({ vendorOrderId, onClose }: Props) {
                   {vr.refund ? (
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-slate-500">Refund</span>
-                      <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
+                      <span className="inline-flex items-center gap-1 text-[#12805A] font-medium">
                         <CheckCircle2 className="w-3 h-3" /> linked — {vr.refund.status}
                       </span>
                     </div>

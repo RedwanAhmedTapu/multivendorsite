@@ -31,9 +31,9 @@ import {
   useRevokeMfaSessionMutation,
 } from "@/features/mfaApi";
 
-const ACCENT = "#0D9488";
-const ACCENT_BG = "#F0FDFA";
-const ACCENT_BORDER = "#99F6E4";
+const ACCENT = "#2997E8";
+const ACCENT_BG = "#EAF5FF";
+const ACCENT_BORDER = "#A9D4F5";
 
 const inputStyle: React.CSSProperties = {
   width: "100%",
@@ -56,7 +56,7 @@ const primaryBtn = (disabled: boolean): React.CSSProperties => ({
   padding: "8px 18px",
   borderRadius: 8,
   border: "none",
-  background: disabled ? "#CBD5E1" : `linear-gradient(135deg,${ACCENT},#14B8A6)`,
+  background: disabled ? "#CBD5E1" : `linear-gradient(135deg,${ACCENT},#1682D4)`,
   color: "#fff",
   fontSize: 12.5,
   fontWeight: 700,
@@ -269,7 +269,7 @@ export default function MfaSettingsSection() {
             textTransform: "uppercase",
             padding: "2px 7px",
             borderRadius: 20,
-            color: status?.enrolled ? "#059669" : "#B45309",
+            color: status?.enrolled ? "#12805A" : "#B45309",
             background: status?.enrolled ? "#D1FAE5" : "#FEF3C7",
             border: `0.5px solid ${status?.enrolled ? "#6EE7B7" : "#FDE68A"}`,
           }}
@@ -300,7 +300,7 @@ export default function MfaSettingsSection() {
                 </button>
                 <button
                   onClick={() => setStep("disable")}
-                  style={{ ...ghostBtn, color: "#DC2626", borderColor: "#FECACA" }}
+                  style={{ ...ghostBtn, color: "#DC5252", borderColor: "#FECACA" }}
                 >
                   Disable 2FA
                 </button>
@@ -548,7 +548,7 @@ function SessionsCard() {
                     borderRadius: 7,
                     border: "1px solid #FECACA",
                     background: "#FEF2F2",
-                    color: "#DC2626",
+                    color: "#DC5252",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",

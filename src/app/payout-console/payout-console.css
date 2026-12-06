@@ -1,0 +1,368 @@
+/* Stitch "FinixMart Admin Console" fidelity layer.
+   Everything is scoped to .payout-console; the rest of the site is untouched.
+   Token values come from stitch_web_page_ui_design/.../finixmart_admin_console/DESIGN.md
+   and the Tailwind config embedded in each code.html. */
+
+.payout-console {
+  --s-surface: #f8f9ff;
+  --s-surface-dim: #cbdbf5;
+  --s-surface-bright: #f8f9ff;
+  --s-surface-container-lowest: #ffffff;
+  --s-surface-container-low: #eff4ff;
+  --s-surface-container: #e5eeff;
+  --s-surface-container-high: #dce9ff;
+  --s-surface-container-highest: #d3e4fe;
+  --s-surface-variant: #d3e4fe;
+  --s-on-surface: #0b1c30;
+  --s-on-surface-variant: #464554;
+  --s-inverse-surface: #213145;
+  --s-inverse-on-surface: #eaf1ff;
+  --s-outline: #777586;
+  --s-outline-variant: #c7c4d7;
+  --s-surface-tint: #5148d7;
+  --s-primary: #2a14b4;
+  --s-on-primary: #ffffff;
+  --s-primary-container: #1682D4;
+  --s-on-primary-container: #c1beff;
+  --s-primary-fixed: #e3dfff;
+  --s-primary-fixed-dim: #c3c0ff;
+  --s-on-primary-fixed: #100069;
+  --s-on-primary-fixed-variant: #372abf;
+  --s-secondary: #565e74;
+  --s-on-secondary: #ffffff;
+  --s-secondary-container: #dae2fd;
+  --s-on-secondary-container: #5c647a;
+  --s-secondary-fixed: #dae2fd;
+  --s-on-secondary-fixed: #131b2e;
+  --s-tertiary: #003e61;
+  --s-on-tertiary: #ffffff;
+  --s-tertiary-container: #005684;
+  --s-on-tertiary-container: #8fcbff;
+  --s-tertiary-fixed: #cce5ff;
+  --s-tertiary-fixed-dim: #93ccff;
+  --s-on-tertiary-fixed: #001d31;
+  --s-error: #ba1a1a;
+  --s-on-error: #ffffff;
+  --s-error-container: #ffdad6;
+  --s-on-error-container: #93000a;
+
+  background: var(--s-surface);
+  color: var(--s-on-surface);
+  font-family: var(--font-hanken), "Hanken Grotesk", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+.payout-console ::selection { background: var(--s-primary); color: var(--s-on-primary); }
+.payout-console ::-webkit-scrollbar { display: none; }
+/* The blanket hide above also removed the only cue that a legacy table
+   scrolls horizontally. Restore a thin bar, but only on the scroll
+   containers that actually overflow, so the chrome stays out of the way. */
+.payout-console .overflow-x-auto::-webkit-scrollbar,
+.payout-console .overflow-y-auto::-webkit-scrollbar { display: block; width: 8px; height: 8px; }
+.payout-console .overflow-x-auto::-webkit-scrollbar-thumb,
+.payout-console .overflow-y-auto::-webkit-scrollbar-thumb { background: var(--s-outline-variant); border-radius: 9999px; }
+.payout-console .overflow-x-auto::-webkit-scrollbar-track,
+.payout-console .overflow-y-auto::-webkit-scrollbar-track { background: transparent; }
+
+/* ── icon font (same Material Symbols Outlined the Stitch head loads) ── */
+.payout-console .material-symbols-outlined {
+  font-family: "Material Symbols Outlined";
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  font-feature-settings: "liga";
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none;
+  user-select: none;
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+}
+
+/* ── typography utilities (size + line-height + weight, as in the Stitch config) ── */
+.payout-console .font-display { font-family: var(--font-hanken), "Hanken Grotesk", sans-serif; }
+.payout-console .text-display { font-size: 36px; line-height: 44px; letter-spacing: -0.02em; font-weight: 700; }
+.payout-console .font-headline-lg { font-family: var(--font-hanken), "Hanken Grotesk", sans-serif; }
+.payout-console .text-headline-lg { font-size: 30px; line-height: 38px; letter-spacing: -0.02em; font-weight: 700; }
+.payout-console .font-headline-lg-mobile { font-family: var(--font-hanken), "Hanken Grotesk", sans-serif; }
+.payout-console .text-headline-lg-mobile { font-size: 24px; line-height: 32px; letter-spacing: -0.01em; font-weight: 700; }
+.payout-console .font-headline-md { font-family: var(--font-hanken), "Hanken Grotesk", sans-serif; }
+.payout-console .text-headline-md { font-size: 22px; line-height: 28px; letter-spacing: -0.01em; font-weight: 600; }
+.payout-console .font-headline-sm { font-family: var(--font-hanken), "Hanken Grotesk", sans-serif; }
+.payout-console .text-headline-sm { font-size: 18px; line-height: 24px; letter-spacing: -0.005em; font-weight: 600; }
+.payout-console .font-body-lg { font-family: var(--font-hanken), "Hanken Grotesk", sans-serif; }
+.payout-console .text-body-lg { font-size: 16px; line-height: 24px; font-weight: 400; }
+.payout-console .font-body-md { font-family: var(--font-hanken), "Hanken Grotesk", sans-serif; }
+.payout-console .text-body-md { font-size: 14px; line-height: 20px; font-weight: 400; }
+.payout-console .font-body-sm { font-family: var(--font-hanken), "Hanken Grotesk", sans-serif; }
+.payout-console .text-body-sm { font-size: 12px; line-height: 16px; font-weight: 400; }
+.payout-console .font-label-lg { font-family: var(--font-hanken), "Hanken Grotesk", sans-serif; }
+.payout-console .text-label-lg { font-size: 14px; line-height: 20px; font-weight: 600; }
+.payout-console .font-label-md { font-family: var(--font-hanken), "Hanken Grotesk", sans-serif; }
+.payout-console .text-label-md { font-size: 12px; line-height: 16px; font-weight: 500; }
+.payout-console .font-label-sm { font-family: var(--font-hanken), "Hanken Grotesk", sans-serif; }
+.payout-console .text-label-sm { font-size: 11px; line-height: 14px; font-weight: 500; }
+.payout-console .font-code-md { font-family: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace; }
+.payout-console .text-code-md { font-size: 12px; line-height: 16px; font-weight: 500; }
+.payout-console .font-code-sm { font-family: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace; }
+.payout-console .text-code-sm { font-size: 11px; line-height: 14px; font-weight: 400; }
+
+/* ── radii (Stitch overrides Tailwind's scale) ── */
+.payout-console .rounded { border-radius: 2px; }
+.payout-console .rounded-lg { border-radius: 4px; }
+.payout-console .rounded-xl { border-radius: 8px; }
+.payout-console .rounded-full { border-radius: 12px; }
+.payout-console .rounded-t { border-top-left-radius: 2px; border-top-right-radius: 2px; }
+.payout-console .rounded-t-lg { border-top-left-radius: 4px; border-top-right-radius: 4px; }
+.payout-console .rounded-md { border-radius: 6px; }
+
+/* ── v3 shadows used by the mock ── */
+.payout-console .shadow-sm { box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05); }
+.payout-console .shadow { box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1); }
+.payout-console .shadow-md { box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1); }
+.payout-console .shadow-xs { box-shadow: none; }
+
+/* ── spacing-scale utilities (Stitch tokens) ── */
+.payout-console .p-space-lg { padding: 20px; }
+.payout-console .p-space-md { padding: 12px; }
+.payout-console .p-space-sm { padding: 8px; }
+.payout-console .p-space-xs { padding: 4px; }
+.payout-console .px-space-lg { padding-left: 20px; padding-right: 20px; }
+.payout-console .px-space-md { padding-left: 12px; padding-right: 12px; }
+.payout-console .px-space-sm { padding-left: 8px; padding-right: 8px; }
+.payout-console .px-space-xs { padding-left: 4px; padding-right: 4px; }
+.payout-console .py-space-lg { padding-top: 20px; padding-bottom: 20px; }
+.payout-console .py-space-md { padding-top: 12px; padding-bottom: 12px; }
+.payout-console .py-space-sm { padding-top: 8px; padding-bottom: 8px; }
+.payout-console .py-space-xs { padding-top: 4px; padding-bottom: 4px; }
+.payout-console .pt-space-md { padding-top: 12px; }
+.payout-console .pt-space-sm { padding-top: 8px; }
+.payout-console .pt-space-xs { padding-top: 4px; }
+.payout-console .pb-space-md { padding-bottom: 12px; }
+.payout-console .pb-space-sm { padding-bottom: 8px; }
+.payout-console .pb-space-xs { padding-bottom: 4px; }
+.payout-console .pb-space-xl { padding-bottom: 32px; }
+.payout-console .pl-space-lg { padding-left: 20px; }
+.payout-console .pl-space-md { padding-left: 12px; }
+.payout-console .pr-space-xs { padding-right: 4px; }
+.payout-console .mt-space-sm { margin-top: 8px; }
+.payout-console .mt-space-md { margin-top: 12px; }
+.payout-console .mt-space-lg { margin-top: 20px; }
+.payout-console .mb-space-xs { margin-bottom: 4px; }
+.payout-console .mb-space-sm { margin-bottom: 8px; }
+.payout-console .mb-space-md { margin-bottom: 12px; }
+.payout-console .mb-space-lg { margin-bottom: 20px; }
+.payout-console .gap-space-xs { gap: 4px; }
+.payout-console .gap-space-sm { gap: 8px; }
+.payout-console .gap-space-md { gap: 12px; }
+.payout-console .gap-space-lg { gap: 20px; }
+.payout-console .px-gutter { padding-left: 16px; padding-right: 16px; }
+.payout-console .px-gutter-desktop { padding-left: 24px; padding-right: 24px; }
+.payout-console .gap-gutter { gap: 16px; }
+.payout-console .gap-gutter-desktop { gap: 24px; }
+.payout-console .space-y-space-xs > :not([hidden]) ~ :not([hidden]) { margin-top: 4px; }
+.payout-console .space-y-space-sm > :not([hidden]) ~ :not([hidden]) { margin-top: 8px; }
+.payout-console .space-y-space-md > :not([hidden]) ~ :not([hidden]) { margin-top: 12px; }
+.payout-console .space-y-space-lg > :not([hidden]) ~ :not([hidden]) { margin-top: 20px; }
+
+/* ── colours ── */
+.payout-console .bg-surface { background-color: var(--s-surface); }
+.payout-console .bg-surface\/85 { background-color: rgb(248 249 255 / 0.85); }
+.payout-console .bg-surface-dim { background-color: var(--s-surface-dim); }
+.payout-console .bg-surface-container-lowest { background-color: var(--s-surface-container-lowest); }
+.payout-console .bg-surface-container-low { background-color: var(--s-surface-container-low); }
+.payout-console .bg-surface-container-low\/70 { background-color: rgb(239 244 255 / 0.7); }
+.payout-console .bg-surface-container-low\/60 { background-color: rgb(239 244 255 / 0.6); }
+.payout-console .bg-surface-container-low\/40 { background-color: rgb(239 244 255 / 0.4); }
+.payout-console .bg-surface-container-low\/20 { background-color: rgb(239 244 255 / 0.2); }
+.payout-console .bg-surface-container { background-color: var(--s-surface-container); }
+.payout-console .bg-surface-container-high { background-color: var(--s-surface-container-high); }
+.payout-console .bg-surface-container-high\/60 { background-color: rgb(220 233 255 / 0.6); }
+.payout-console .bg-surface-variant { background-color: var(--s-surface-variant); }
+.payout-console .bg-primary { background-color: var(--s-primary); }
+.payout-console .bg-primary\/5 { background-color: rgb(42 20 180 / 0.05); }
+.payout-console .bg-primary\/10 { background-color: rgb(42 20 180 / 0.1); }
+.payout-console .bg-primary\/20 { background-color: rgb(42 20 180 / 0.2); }
+.payout-console .bg-primary\/75 { background-color: rgb(42 20 180 / 0.75); }
+.payout-console .bg-primary-container { background-color: var(--s-primary-container); }
+.payout-console .bg-primary-fixed { background-color: var(--s-primary-fixed); }
+.payout-console .bg-primary-fixed\/30 { background-color: rgb(227 223 255 / 0.3); }
+.payout-console .bg-secondary { background-color: var(--s-secondary); }
+.payout-console .bg-secondary-container { background-color: var(--s-secondary-container); }
+.payout-console .bg-secondary-container\/60 { background-color: rgb(218 226 253 / 0.6); }
+.payout-console .bg-tertiary { background-color: var(--s-tertiary); }
+.payout-console .bg-tertiary-container { background-color: var(--s-tertiary-container); }
+.payout-console .bg-tertiary-container\/20 { background-color: rgb(0 86 132 / 0.2); }
+.payout-console .bg-tertiary-fixed { background-color: var(--s-tertiary-fixed); }
+.payout-console .bg-error { background-color: var(--s-error); }
+.payout-console .bg-error-container { background-color: var(--s-error-container); }
+.payout-console .bg-error-container\/40 { background-color: rgb(255 218 214 / 0.4); }
+.payout-console .bg-on-primary { background-color: var(--s-on-primary); }
+.payout-console .bg-emerald-50 { background-color: #ecfdf5; }
+.payout-console .bg-emerald-100 { background-color: #d1fae5; }
+.payout-console .bg-emerald-500 { background-color: #16A36A; }
+.payout-console .bg-emerald-600 { background-color: #12805A; }
+
+.payout-console .text-primary { color: var(--s-primary); }
+.payout-console .text-secondary { color: var(--s-secondary); }
+.payout-console .text-tertiary { color: var(--s-tertiary); }
+.payout-console .text-tertiary-container { color: var(--s-tertiary-container); }
+.payout-console .text-on-surface { color: var(--s-on-surface); }
+.payout-console .text-on-surface-variant { color: var(--s-on-surface-variant); }
+.payout-console .text-on-primary { color: var(--s-on-primary); }
+.payout-console .text-on-primary-fixed { color: var(--s-on-primary-fixed); }
+.payout-console .text-on-secondary-fixed { color: var(--s-on-secondary-fixed); }
+.payout-console .text-on-tertiary { color: var(--s-on-tertiary); }
+.payout-console .text-on-tertiary-fixed { color: var(--s-on-tertiary-fixed); }
+.payout-console .text-on-error { color: var(--s-on-error); }
+.payout-console .text-on-error-container { color: var(--s-on-error-container); }
+.payout-console .text-error { color: var(--s-error); }
+.payout-console .text-emerald-600 { color: #12805A; }
+.payout-console .text-emerald-700 { color: #047857; }
+.payout-console .text-emerald-800 { color: #065f46; }
+.payout-console .placeholder\:text-secondary::placeholder { color: var(--s-secondary); }
+
+.payout-console .border-primary { border-color: var(--s-primary); }
+.payout-console .border-primary\/40 { border-color: rgb(42 20 180 / 0.4); }
+.payout-console .border-outline-variant { border-color: var(--s-outline-variant); }
+.payout-console .border-surface-container-low { border-color: var(--s-surface-container-low); }
+.payout-console .divide-surface-container-low > :not([hidden]) ~ :not([hidden]) { border-color: var(--s-surface-container-low); }
+.payout-console .ring-primary { --tw-ring-color: var(--s-primary); }
+.payout-console .focus\:ring-primary:focus { --tw-ring-color: var(--s-primary); }
+.payout-console .hover\:bg-surface-container-high:hover { background-color: var(--s-surface-container-high); }
+.payout-console .hover\:bg-surface-container:hover { background-color: var(--s-surface-container); }
+.payout-console .hover\:bg-surface-dim:hover { background-color: var(--s-surface-dim); }
+.payout-console .hover\:bg-primary-container:hover { background-color: var(--s-primary-container); }
+.payout-console .hover\:text-on-surface:hover { color: var(--s-on-surface); }
+.payout-console .hover\:text-primary-container:hover { color: var(--s-primary-container); }
+.payout-console .hover\:text-on-error-container:hover { color: var(--s-on-error-container); }
+.payout-console .hover\:underline:hover { text-decoration-line: underline; }
+.payout-console .hover\:shadow-md:hover { box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1); }
+.payout-console .hover\:shadow-lg:hover { box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); }
+.payout-console .active\:scale-95:active { transform: scale(0.95); }
+
+/* the shell must not inherit the site's boxed max-width */
+.payout-console .shell-fixed { position: fixed; }
+
+/* === generated: stitch colour utilities (do not edit by hand) === */
+.payout-console .after\:bg-surface-container-lowest::after { background-color: #ffffff; }
+.payout-console .bg-error { background-color: #ba1a1a; }
+.payout-console .bg-error-container { background-color: #ffdad6; }
+.payout-console .bg-error-container\/10 { background-color: rgb(255 218 214 / 0.1); }
+.payout-console .bg-error-container\/40 { background-color: rgb(255 218 214 / 0.4); }
+.payout-console .bg-error-container\/5 { background-color: rgb(255 218 214 / 0.05); }
+.payout-console .bg-inverse-surface { background-color: #213145; }
+.payout-console .bg-inverse-surface\/40 { background-color: rgb(33 49 69 / 0.4); }
+.payout-console .bg-outline-variant\/60 { background-color: rgb(199 196 215 / 0.6); }
+.payout-console .bg-primary { background-color: #2a14b4; }
+.payout-console .bg-primary-container { background-color: #1682D4; }
+.payout-console .bg-primary-container\/10 { background-color: rgb(67 56 202 / 0.1); }
+.payout-console .bg-primary-fixed { background-color: #e3dfff; }
+.payout-console .bg-primary-fixed\/30 { background-color: rgb(227 223 255 / 0.3); }
+.payout-console .bg-primary\/10 { background-color: rgb(42 20 180 / 0.1); }
+.payout-console .bg-primary\/20 { background-color: rgb(42 20 180 / 0.2); }
+.payout-console .bg-primary\/5 { background-color: rgb(42 20 180 / 0.05); }
+.payout-console .bg-primary\/75 { background-color: rgb(42 20 180 / 0.75); }
+.payout-console .bg-secondary { background-color: #565e74; }
+.payout-console .bg-secondary-container { background-color: #dae2fd; }
+.payout-console .bg-secondary-container\/50 { background-color: rgb(218 226 253 / 0.5); }
+.payout-console .bg-secondary-container\/60 { background-color: rgb(218 226 253 / 0.6); }
+.payout-console .bg-surface { background-color: #f8f9ff; }
+.payout-console .bg-surface-container { background-color: #e5eeff; }
+.payout-console .bg-surface-container-high { background-color: #dce9ff; }
+.payout-console .bg-surface-container-high\/40 { background-color: rgb(220 233 255 / 0.4); }
+.payout-console .bg-surface-container-high\/60 { background-color: rgb(220 233 255 / 0.6); }
+.payout-console .bg-surface-container-highest { background-color: #d3e4fe; }
+.payout-console .bg-surface-container-low { background-color: #eff4ff; }
+.payout-console .bg-surface-container-low\/20 { background-color: rgb(239 244 255 / 0.2); }
+.payout-console .bg-surface-container-low\/60 { background-color: rgb(239 244 255 / 0.6); }
+.payout-console .bg-surface-container-low\/70 { background-color: rgb(239 244 255 / 0.7); }
+.payout-console .bg-surface-container-lowest { background-color: #ffffff; }
+.payout-console .bg-surface-container-lowest\/95 { background-color: rgb(255 255 255 / 0.95); }
+.payout-console .bg-surface-container\/50 { background-color: rgb(229 238 255 / 0.5); }
+.payout-console .bg-surface-dim { background-color: #cbdbf5; }
+.payout-console .bg-surface-variant { background-color: #d3e4fe; }
+.payout-console .bg-surface\/85 { background-color: rgb(248 249 255 / 0.85); }
+.payout-console .bg-tertiary { background-color: #003e61; }
+.payout-console .bg-tertiary-container { background-color: #005684; }
+.payout-console .bg-tertiary-container\/20 { background-color: rgb(0 86 132 / 0.2); }
+.payout-console .bg-tertiary-container\/80 { background-color: rgb(0 86 132 / 0.8); }
+.payout-console .bg-tertiary-fixed { background-color: #cce5ff; }
+.payout-console .border-primary\/20 { border-color: rgb(42 20 180 / 0.2); }
+.payout-console .border-primary\/40 { border-color: rgb(42 20 180 / 0.4); }
+.payout-console .border-secondary-container { border-color: #dae2fd; }
+.payout-console .border-surface-container { border-color: #e5eeff; }
+.payout-console .border-surface-container-high\/40 { border-color: rgb(220 233 255 / 0.4); }
+.payout-console .border-surface-container-low { border-color: #eff4ff; }
+.payout-console .border-surface-container\/60 { border-color: rgb(229 238 255 / 0.6); }
+.payout-console .border-surface-container\/80 { border-color: rgb(229 238 255 / 0.8); }
+.payout-console .focus\:bg-surface-container-lowest:focus { background-color: #ffffff; }
+.payout-console .focus\:ring-primary:focus { --tw-ring-color: #2a14b4; }
+.payout-console .focus\:ring-primary\/20:focus { --tw-ring-color: rgb(42 20 180 / 0.2); }
+.payout-console .from-primary { --tw-gradient-from: #2a14b4; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to, transparent); }
+.payout-console .hover\:bg-error:hover { background-color: #ba1a1a; }
+.payout-console .hover\:bg-error-container:hover { background-color: #ffdad6; }
+.payout-console .hover\:bg-error-container\/10:hover { background-color: rgb(255 218 214 / 0.1); }
+.payout-console .hover\:bg-error-container\/30:hover { background-color: rgb(255 218 214 / 0.3); }
+.payout-console .hover\:bg-on-error-container:hover { background-color: #93000a; }
+.payout-console .hover\:bg-primary:hover { background-color: #2a14b4; }
+.payout-console .hover\:bg-primary-container:hover { background-color: #1682D4; }
+.payout-console .hover\:bg-primary\/10:hover { background-color: rgb(42 20 180 / 0.1); }
+.payout-console .hover\:bg-surface-container:hover { background-color: #e5eeff; }
+.payout-console .hover\:bg-surface-container-high:hover { background-color: #dce9ff; }
+.payout-console .hover\:bg-surface-container-low:hover { background-color: #eff4ff; }
+.payout-console .hover\:bg-surface-container-low\/40:hover { background-color: rgb(239 244 255 / 0.4); }
+.payout-console .hover\:bg-surface-container-low\/50:hover { background-color: rgb(239 244 255 / 0.5); }
+.payout-console .hover\:bg-surface-container-low\/60:hover { background-color: rgb(239 244 255 / 0.6); }
+.payout-console .hover\:bg-surface-dim:hover { background-color: #cbdbf5; }
+.payout-console .hover\:text-error:hover { color: #ba1a1a; }
+.payout-console .hover\:text-on-error:hover { color: #ffffff; }
+.payout-console .hover\:text-on-error-container:hover { color: #93000a; }
+.payout-console .hover\:text-on-primary:hover { color: #ffffff; }
+.payout-console .hover\:text-on-surface:hover { color: #0b1c30; }
+.payout-console .hover\:text-primary:hover { color: #2a14b4; }
+.payout-console .hover\:text-primary-container:hover { color: #1682D4; }
+.payout-console .peer-checked\:after\:border-surface::after { border-color: #f8f9ff; }
+.payout-console .placeholder\:text-secondary::placeholder { color: #565e74; }
+.payout-console .ring-primary { --tw-ring-color: #2a14b4; }
+.payout-console .text-error { color: #ba1a1a; }
+.payout-console .text-error\/80 { color: rgb(186 26 26 / 0.8); }
+.payout-console .text-inverse-on-surface { color: #eaf1ff; }
+.payout-console .text-on-error { color: #ffffff; }
+.payout-console .text-on-error-container { color: #93000a; }
+.payout-console .text-on-primary { color: #ffffff; }
+.payout-console .text-on-primary-fixed { color: #100069; }
+.payout-console .text-on-secondary-container { color: #5c647a; }
+.payout-console .text-on-secondary-fixed { color: #131b2e; }
+.payout-console .text-on-surface { color: #0b1c30; }
+.payout-console .text-on-surface-variant { color: #464554; }
+.payout-console .text-on-tertiary { color: #ffffff; }
+.payout-console .text-on-tertiary-fixed { color: #001d31; }
+.payout-console .text-on-tertiary-fixed-variant { color: #004b73; }
+.payout-console .text-outline-variant { color: #c7c4d7; }
+.payout-console .text-primary { color: #2a14b4; }
+.payout-console .text-primary-container { color: #1682D4; }
+.payout-console .text-primary-fixed { color: #e3dfff; }
+.payout-console .text-secondary { color: #565e74; }
+.payout-console .text-secondary\/30 { color: rgb(86 94 116 / 0.3); }
+.payout-console .text-secondary\/40 { color: rgb(86 94 116 / 0.4); }
+.payout-console .text-secondary\/50 { color: rgb(86 94 116 / 0.5); }
+.payout-console .text-tertiary { color: #003e61; }
+.payout-console .text-tertiary-container { color: #005684; }
+.payout-console .to-primary-container { --tw-gradient-to: #1682D4; }
+.payout-console .divide-surface-container > :not([hidden]) ~ :not([hidden]) { border-color: #e5eeff; }
+.payout-console .divide-surface-container-high\/40 > :not([hidden]) ~ :not([hidden]) { border-color: rgb(220 233 255 / 0.4); }
+.payout-console .divide-surface-container-low > :not([hidden]) ~ :not([hidden]) { border-color: #eff4ff; }
+.payout-console .accent-primary { accent-color: var(--s-primary); }
+/* v3 could not resolve these spacing steps; keep them collapsed like the Stitch render */
+.payout-console .h-18, .payout-console .h-22, .payout-console .h-26, .payout-console .h-34, .payout-console .h-46 { height: 0; }
+.payout-console .py-0\.2 { padding-top: 0; padding-bottom: 0; }
+/* === end generated === */

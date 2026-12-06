@@ -44,10 +44,12 @@ const darkVars = cssBlockVars(globalsCss, /^\.dark\s*\{([^}]*)\}/m);
 
 // ── presets ─────────────────────────────────────────────────────────────────
 
-test("all three presets exist, validate, and resolve to a complete token map", () => {
+test("every preset exists, validates, and resolves to a complete token map", () => {
+  // Part 4 expanded the catalog from 3 to 7 palettes (brief §2). The order is
+  // the admin selector's display order.
   assert.deepEqual(
     PALETTE_PRESETS.map((p) => p.id),
-    ["neutral", "emerald", "orange"],
+    ["neutral", "emerald", "purple", "ocean", "orange", "neutralGray", "dark"],
   );
   for (const preset of PALETTE_PRESETS) {
     const resolved = resolve(preset.tokens);
@@ -75,11 +77,14 @@ test("preset spec values are exact (Neutral anchor + Emerald/Orange brief values
   assert.equal(ORANGE_PRESET.tokens.background, "#FFF7F2");
   assert.equal(ORANGE_PRESET.tokens.card, "#FFFFFF");
   assert.equal(ORANGE_PRESET.tokens.text, "#1E293B");
-  assert.equal(ORANGE_PRESET.tokens.success, "#16A34A");
+  // Status colors are platform-shared (architecture §2.1), so Orange carries
+  // the FinixMart status group rather than a palette-specific green.
+  assert.equal(ORANGE_PRESET.tokens.success, "#16A36A");
   assert.equal(ORANGE_PRESET.tokens.border, "#E5E7EB");
-  // Neutral anchor values (shadcn production):
-  assert.equal(NEUTRAL_PRESET.tokens.primary, "oklch(0.205 0 0)");
-  assert.equal(NEUTRAL_PRESET.tokens.background, "oklch(1 0 0)");
+  // Neutral anchor values (FinixMart production brand — Professional Blue,
+  // aligned with the admin sidebar palette):
+  assert.equal(NEUTRAL_PRESET.tokens.primary, "#2495E8");
+  assert.equal(NEUTRAL_PRESET.tokens.background, "#F5F8FC");
 });
 
 // ── validation ──────────────────────────────────────────────────────────────
@@ -156,8 +161,8 @@ test("companion derivation is deterministic and documented", () => {
   assert.equal(emerald.primaryHover, "#059669");
   const orange = resolve(ORANGE_PRESET.tokens);
   assert.equal(orange.accent, "#FFDEC6", "documented sRGB mix value");
-  assert.equal(orange.primaryActive, "#E06B17");
-  assert.equal(orange.primaryDark, "#8C430E");
+  assert.equal(orange.primaryActive, "#DE6512", "primary → black 10%");
+  assert.equal(orange.primaryDark, "#8C430E", "primary → black 45%");
 });
 
 // ── CSS mapping ─────────────────────────────────────────────────────────────

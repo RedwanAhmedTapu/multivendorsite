@@ -43,6 +43,41 @@ export function scopeLabel(scope: string): string {
   )[scope] ?? scope;
 }
 
+/** Human label for the winning resolution source in the vendor list/drawer. */
+export function rateSourceLabel(source: string): string {
+  return (
+    {
+      VENDOR_CATEGORY: "Vendor × Category",
+      VENDOR: "Vendor-wide",
+      BADGE: "Badge",
+      BADGE_CATEGORY: "Badge",
+      CATEGORY: "Category",
+      GLOBAL_DEFAULT: "Global default",
+    } as Record<string, string>
+  )[source] ?? source.replace(/_/g, " ").toLowerCase();
+}
+
+/**
+ * Vendor-wide adjustment as "+2% of base (= +0.2 pt)".
+ * `baseRate` is the rate the adjustment was applied to (after the badge
+ * discount) and is only needed to expand DELTA_PERCENT into points.
+ */
+export function fmtAdjustment(
+  adjustment: { mode: "DELTA_POINTS" | "DELTA_PERCENT"; value: number } | null | undefined,
+  baseRate?: number | null,
+): string {
+  if (!adjustment) return "—";
+  const value = Number(adjustment.value);
+  if (!Number.isFinite(value)) return "—";
+  const sign = value > 0 ? "+" : value < 0 ? "−" : "";
+  if (adjustment.mode === "DELTA_POINTS") return `${sign}${Math.abs(value)} pt`;
+  const base = Number(baseRate);
+  if (!Number.isFinite(base)) return `${sign}${Math.abs(value)}% of base`;
+  const points = Number(((base * value) / 100).toFixed(2));
+  const pointSign = points > 0 ? "+" : points < 0 ? "−" : "";
+  return `${sign}${Math.abs(value)}% of base (= ${pointSign}${Math.abs(points)} pt)`;
+}
+
 export type ExcelUploadRow = { path: string; rate: unknown };
 
 /**

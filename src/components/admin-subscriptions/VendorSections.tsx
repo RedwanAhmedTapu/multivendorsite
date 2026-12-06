@@ -1,14 +1,14 @@
 "use client";
 
 // Admin › Subscriptions: Vendor Subscriptions, Special Vendor Offers and
-// Transactions. Every action asks for a reason or a payment reference and is
-// re-checked by the server. Nothing here charges a vendor.
+// Transactions. Plans activate themselves once the payment gateway confirms the
+// money, so nothing here approves a vendor's request. Every action asks for a
+// reason and is re-checked by the server. Nothing here charges a vendor.
 
 import { useEffect, useMemo, useState } from "react";
 import { BadgeCheck, CalendarPlus, Ban, Gift, Pause, Play, Receipt, RotateCcw, Search, Store, X, XCircle } from "lucide-react";
 import {
   apiError,
-  useSubsConfirmPaymentMutation,
   useSubsCreateOfferMutation,
   useSubsCyclesQuery,
   useSubsFeaturesQuery,
@@ -146,7 +146,7 @@ function VendorDetailModal({ vendorId, onClose }: { vendorId: string; onClose: (
     <Modal open wide title={d ? d.vendor.storeName : "Vendor subscription"} onClose={onClose}>
       {isLoading || !d ? <Skeleton rows={5} /> : (
         <div className="space-y-3">
-          <div className="flex flex-col gap-3 rounded-2xl bg-gradient-to-r from-[#4f46e5] to-[#9333ea] p-4 text-white sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-2xl bg-gradient-to-r from-primary to-[#9333ea] p-4 text-white sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-xs uppercase tracking-wide text-white/70">Current plan</p>
               <p className="text-xl font-bold">{d.package?.name ?? "No plan"}</p>
@@ -159,14 +159,14 @@ function VendorDetailModal({ vendorId, onClose }: { vendorId: string; onClose: (
             </div>
           </div>
           {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
-          {d.subscription?.status && (
-            <div className="flex flex-wrap gap-2">
-              {st !== "CANCELLED" && d.evaluation.expiresAt && <Button size="sm" variant="secondary" onClick={() => setAction("extend")}><CalendarPlus className="h-3.5 w-3.5" />Extend</Button>}
-              {st !== "SUSPENDED" && st !== "CANCELLED" && <Button size="sm" variant="secondary" onClick={() => setAction("suspend")}><Pause className="h-3.5 w-3.5" />Suspend</Button>}
-              {st === "SUSPENDED" && <Button size="sm" variant="secondary" onClick={() => setAction("restore")}><Play className="h-3.5 w-3.5" />Restore</Button>}
-              {st !== "CANCELLED" && <Button size="sm" variant="danger" onClick={() => setAction("cancel")}><Ban className="h-3.5 w-3.5" />Cancel</Button>}
-            </div>
-          )}
+          <div className="flex flex-wrap gap-2">
+            {st !== "CANCELLED" && (
+              <Button size="sm" variant="secondary" onClick={() => setAction("extend")}><CalendarPlus className="h-3.5 w-3.5" />{st === "NONE" ? "Give trial / extend" : "Extend"}</Button>
+            )}
+            {d.subscription?.status && st !== "SUSPENDED" && st !== "CANCELLED" && <Button size="sm" variant="secondary" onClick={() => setAction("suspend")}><Pause className="h-3.5 w-3.5" />Suspend</Button>}
+            {d.subscription?.status && st === "SUSPENDED" && <Button size="sm" variant="secondary" onClick={() => setAction("restore")}><Play className="h-3.5 w-3.5" />Restore</Button>}
+            {d.subscription?.status && st !== "CANCELLED" && <Button size="sm" variant="danger" onClick={() => setAction("cancel")}><Ban className="h-3.5 w-3.5" />Cancel</Button>}
+          </div>
           <div className="grid gap-4 lg:grid-cols-2">
             <div>
               <h3 className="mb-2 text-sm font-semibold text-[#1e1b4b]">Features</h3>
@@ -200,7 +200,7 @@ function VendorDetailModal({ vendorId, onClose }: { vendorId: string; onClose: (
       {d && action === "payments" && <RecordPaymentModal vendorId={vendorId} busy={busy} onClose={() => setAction(null)} onSubmit={(b) => doAction("payments", b, "Payment recorded and plan updated.")} />}
       {d && action === "activate" && <ActivateModal busy={busy} onClose={() => setAction(null)} onSubmit={(b) => doAction("activate", b, "Plan activated.")} />}
       {d && action === "offer" && <OfferModal vendor={d.vendor} onClose={() => setAction(null)} onDone={(t) => { setAction(null); setMsg({ tone: "green", text: t }); }} />}
-      {action === "extend" && <ExtendModal busy={busy} onClose={() => setAction(null)} onSubmit={(days, reason) => doAction("extend", { days, reason }, `Subscription extended by ${days} day${days === 1 ? "" : "s"}.`)} />}
+      {action === "extend" && <ExtendModal busy={busy} state={st} onClose={() => setAction(null)} onSubmit={(body) => doAction("extend", body, `${st === "NONE" ? "Trial started" : "Subscription extended"} — ${body.days} day${body.days === 1 ? "" : "s"}.`)} />}
       <ReasonDialog open={action === "suspend"} title="Suspend subscription" body="Plan features stop working until you restore it. No charge or refund happens." loading={busy} danger onClose={() => setAction(null)} confirmLabel="Suspend" onConfirm={(reason) => doAction("suspend", { reason }, "Subscription suspended.")} />
       <ReasonDialog open={action === "restore"} title="Restore subscription" loading={busy} onClose={() => setAction(null)} confirmLabel="Restore" onConfirm={(reason) => doAction("restore", { reason }, "Subscription restored.")} />
       <ReasonDialog open={action === "cancel"} title="Cancel subscription" body="Plan features stop now. Payments are not refunded automatically (mark a payment refunded under Transactions if you refund it)." loading={busy} danger onClose={() => setAction(null)} confirmLabel="Cancel subscription" onConfirm={(reason) => doAction("cancel", { reason }, "Subscription cancelled.")} />
@@ -208,14 +208,33 @@ function VendorDetailModal({ vendorId, onClose }: { vendorId: string; onClose: (
   );
 }
 
-function ExtendModal({ busy, onClose, onSubmit }: { busy: boolean; onClose: () => void; onSubmit: (days: number, reason: string) => void }) {
+function ExtendModal({ busy, state, onClose, onSubmit }: {
+  busy: boolean; state: string; onClose: () => void; onSubmit: (body: { days: number; reason: string; packageId?: string }) => void;
+}) {
   const [days, setDays] = useState(30);
   const [reason, setReason] = useState("");
+  const [packageId, setPackageId] = useState("");
+  const { data } = useSubsPlansQuery({ status: "PUBLISHED" });
+  const plans = data?.data ?? [];
+  const needsPlan = state === "NONE";
   const valid = Number.isInteger(days) && days >= 1 && days <= 3650 && reason.trim().length >= 3;
+  const hint = needsPlan
+    ? "Starts a free trial on the plan you pick. Set a default trial plan under Settings so this can be left blank."
+    : state === "EXPIRED"
+      ? "Starts again from today because the plan already ended. No charge."
+      : "Added to the current end date (or to today if it already passed). No charge.";
   return (
-    <Modal open title="Extend subscription" onClose={onClose} footer={<><Button variant="secondary" onClick={onClose}>Back</Button><Button loading={busy} disabled={!valid} onClick={() => onSubmit(days, reason.trim())}>Extend</Button></>}>
+    <Modal open title={needsPlan ? "Give trial access" : "Extend subscription"} onClose={onClose} footer={<><Button variant="secondary" onClick={onClose}>Back</Button><Button loading={busy} disabled={!valid} onClick={() => onSubmit({ days, reason: reason.trim(), ...(needsPlan && packageId ? { packageId } : {}) })}>{needsPlan ? "Start trial" : "Extend"}</Button></>}>
       <div className="space-y-3">
-        <Field label="Days to add" hint="Added to the current end date (or to today if it already passed). No charge."><input type="number" min={1} max={3650} className={inputCls} value={days} onChange={(e) => setDays(Number(e.target.value))} /></Field>
+        {needsPlan && (
+          <Field label="Trial plan" hint="Only published plans can be used.">
+            <select className={inputCls} value={packageId} onChange={(e) => setPackageId(e.target.value)}>
+              <option value="">Use the plan from Subscription settings</option>
+              {plans.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </select>
+          </Field>
+        )}
+        <Field label="Days to add" hint={hint}><input type="number" min={1} max={3650} className={inputCls} value={days} onChange={(e) => setDays(Number(e.target.value))} /></Field>
         <Field label="Reason" hint="Kept in the audit log."><textarea className={textareaCls} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} /></Field>
       </div>
     </Modal>
@@ -324,7 +343,7 @@ export function OffersSection() {
   const offers = data?.data ?? [];
   return (
     <Card title="Special vendor offers" action={<Button size="sm" onClick={() => setCreating(true)}><Gift className="h-4 w-4" />New offer</Button>}>
-      <p className="mb-4 text-sm text-[#64748b]">Custom prices, discounts, temporary free plans or free features for one vendor. Free access never becomes a charge: when an offer ends, the vendor is notified and nothing is billed without a confirmed payment.</p>
+      <p className="mb-4 text-sm text-[#64748b]">Custom prices, discounts, temporary free plans or free features for one vendor. Free access never becomes a charge: when an offer ends, the vendor is notified and nothing is billed or activated until the payment gateway verifies a payment.</p>
       <div className="mb-3 flex flex-wrap gap-1">
         {["", "ACTIVE", "PAUSED", "EXPIRED", "REVOKED"].map((s) => <button key={s} onClick={() => setStatus(s)} className={cx("rounded-lg px-3 py-1.5 text-sm font-medium", status === s ? "bg-[#ede9fe] text-[#5b21b6]" : "text-[#64748b] hover:bg-[#f5f3ff]")}>{s ? s.toLowerCase() : "all"}</button>)}
       </div>
@@ -416,7 +435,7 @@ function OfferModal({ vendor, onClose, onDone }: { vendor?: { id: string; storeN
             {Object.entries(AFTER_EXPIRY_LABEL).filter(([k]) => (isFeature ? k === "DISABLE_FEATURE" || k === "MANUAL_RENEWAL" : k !== "DISABLE_FEATURE")).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select>
         </Field>
-        {f.afterExpiry === "SWITCH_PLAN" && <Field label="Plan to offer afterwards" hint="Opens a pending request; nothing is charged."><select className={inputCls} value={f.afterExpiryPackageId} onChange={(e) => setF({ ...f, afterExpiryPackageId: e.target.value })}><option value="">Choose a plan</option>{published.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>}
+        {f.afterExpiry === "SWITCH_PLAN" && <Field label="Plan to offer afterwards" hint="The vendor is invited to switch to this plan and pays for it if they accept."><select className={inputCls} value={f.afterExpiryPackageId} onChange={(e) => setF({ ...f, afterExpiryPackageId: e.target.value })}><option value="">Choose a plan</option>{published.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>}
         <div className="sm:col-span-2"><Field label="Internal note"><textarea className={textareaCls} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></Field></div>
       </div>
       {err && <div className="mt-4"><Notice tone="red">{err}</Notice></div>}
@@ -447,10 +466,7 @@ export function TransactionsSection() {
 }
 
 function PaymentsTable({ payments, compact }: { payments: SubPayment[]; compact?: boolean }) {
-  const [confirm, { isLoading: confirming }] = useSubsConfirmPaymentMutation();
   const [setStatus, { isLoading: updating }] = useSubsPaymentStatusMutation();
-  const [confirmFor, setConfirmFor] = useState<SubPayment | null>(null);
-  const [ref, setRef] = useState("");
   const [statusFor, setStatusFor] = useState<{ p: SubPayment; status: "CANCELLED" | "REFUNDED" } | null>(null);
   const [err, setErr] = useState<string | null>(null);
   if (!payments.length) return compact ? <p className="text-sm text-[#64748b]">No payments yet.</p> : null;
@@ -472,7 +488,7 @@ function PaymentsTable({ payments, compact }: { payments: SubPayment[]; compact?
                 <td className={`${tdCls} text-xs`}>{p.periodStart ? `${dateText(p.periodStart)} – ${dateText(p.periodEnd)}` : "—"}</td>
                 <td className={tdCls}><Badge tone={STATE_TONE[p.status]}>{p.status.toLowerCase()}</Badge></td>
                 <td className={`${tdCls} whitespace-nowrap text-right`}>
-                  {p.status === "PENDING" && <><Button size="sm" variant="secondary" onClick={() => { setRef(p.reference ?? ""); setConfirmFor(p); }}>Confirm</Button><Button size="sm" variant="ghost" onClick={() => setStatusFor({ p, status: "CANCELLED" })}><X className="h-3.5 w-3.5" /></Button></>}
+                  {p.status === "PENDING" && <Button size="sm" variant="ghost" onClick={() => setStatusFor({ p, status: "CANCELLED" })} title="Cancel this unfinished payment"><X className="h-3.5 w-3.5" /></Button>}
                   {p.status === "PAID" && <Button size="sm" variant="ghost" onClick={() => setStatusFor({ p, status: "REFUNDED" })} title="Mark refunded"><RotateCcw className="h-3.5 w-3.5" /></Button>}
                 </td>
               </tr>
@@ -480,14 +496,9 @@ function PaymentsTable({ payments, compact }: { payments: SubPayment[]; compact?
           </tbody>
         </table>
       </div>
-      <Modal open={!!confirmFor} title="Confirm payment received" onClose={() => setConfirmFor(null)} footer={<><Button variant="secondary" onClick={() => setConfirmFor(null)}>Back</Button>
-        <Button loading={confirming} disabled={ref.trim().length < 3} onClick={async () => { setErr(null); try { await confirm({ id: confirmFor!.id, reference: ref.trim() }).unwrap(); setConfirmFor(null); } catch (e) { setErr(apiError(e)); setConfirmFor(null); } }}>Confirm and activate</Button></>}>
-        {confirmFor && <p className="mb-3 text-sm text-[#475569]">{confirmFor.vendor?.storeName ?? "The vendor"} asked for {confirmFor.package?.name} ({confirmFor.cycle?.name}) at <b>{taka(confirmFor.amount)}</b>. Confirm only after the money has arrived.</p>}
-        <Field label="Transaction reference"><input className={inputCls} value={ref} onChange={(e) => setRef(e.target.value)} /></Field>
-      </Modal>
-      <ReasonDialog open={!!statusFor} title={statusFor?.status === "REFUNDED" ? "Mark payment refunded" : "Cancel payment request"} danger loading={updating}
-        body={statusFor?.status === "REFUNDED" ? "This only records the refund you made. The subscription is not changed: suspend or cancel it separately if needed." : "The vendor's request is closed. Nothing was charged."}
-        onClose={() => setStatusFor(null)} confirmLabel={statusFor?.status === "REFUNDED" ? "Mark refunded" : "Cancel request"}
+      <ReasonDialog open={!!statusFor} title={statusFor?.status === "REFUNDED" ? "Mark payment refunded" : "Cancel pending payment"} danger loading={updating}
+        body={statusFor?.status === "REFUNDED" ? "This only records the refund you made. The subscription is not changed: suspend or cancel it separately if needed." : "Only closes this unfinished attempt; nothing was charged. The vendor can start a new payment from their Subscription page."}
+        onClose={() => setStatusFor(null)} confirmLabel={statusFor?.status === "REFUNDED" ? "Mark refunded" : "Cancel payment"}
         onConfirm={async (reason) => { setErr(null); try { await setStatus({ id: statusFor!.p.id, status: statusFor!.status, reason }).unwrap(); setStatusFor(null); } catch (e) { setErr(apiError(e)); setStatusFor(null); } }} />
     </div>
   );

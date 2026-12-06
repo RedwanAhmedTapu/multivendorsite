@@ -85,7 +85,7 @@ export const SeoPagination: React.FC<SeoPaginationProps> = ({
                   href={buildUrl(page)}
                   className={`px-4 py-2 rounded-lg border transition-colors ${
                     page === currentPage
-                      ? "bg-teal-600 text-white border-teal-600"
+                      ? "bg-primary text-white border-primary"
                       : "border-gray-300 hover:bg-gray-50"
                   }`}
                   aria-current={page === currentPage ? "page" : undefined}

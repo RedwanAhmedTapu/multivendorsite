@@ -8,7 +8,7 @@ import { ChevronRight, Home } from "lucide-react";
 
 export function PageBreadcrumb({ current, note, action }: { current: string; note?: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-stone-200 pb-4">
+    <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pb-3">
       <nav aria-label="Breadcrumb" className="min-w-0">
         <ol className="flex min-w-0 items-center gap-1.5">
           <li className="shrink-0">
@@ -16,7 +16,7 @@ export function PageBreadcrumb({ current, note, action }: { current: string; not
               href="/"
               aria-label="Home"
               title="Home"
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-stone-200 bg-white text-teal-700 transition-colors hover:border-teal-700 hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+              className="flex h-7 w-7 items-center justify-center text-primary transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-hover"
             >
               <Home className="h-4 w-4" aria-hidden="true" />
             </Link>

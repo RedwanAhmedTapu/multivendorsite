@@ -68,7 +68,7 @@ test("plans, prices and features come only from the API (nothing hardcoded)", ()
   assert.match(vendorSub, /useVendorPlansQuery\(\)/);
   assert.match(vendorSub, /useVendorCurrentQuery\(\)/);
   assert.match(vendorSub, /useVendorSubPaymentsQuery\(\)/);
-  for (const url of ["/vendor/subscription/plans", "/vendor/subscription/current", "/vendor/subscription/payments", "/vendor/subscription/requests", "/admin/subscriptions/plans", "/admin/subscriptions/features", "/admin/subscriptions/cycles", "/admin/subscriptions/offers", "/admin/subscriptions/transactions", "/admin/payouts/batches", "/vendor/payouts/summary"])
+  for (const url of ["/vendor/subscription/plans", "/vendor/subscription/current", "/vendor/subscription/payments", "/vendor/subscription/checkout", "/admin/subscriptions/plans", "/admin/subscriptions/features", "/admin/subscriptions/cycles", "/admin/subscriptions/offers", "/admin/subscriptions/transactions", "/admin/payouts/batches", "/vendor/payouts/summary"])
     assert.ok(api.includes(url), url);
   assert.match(api, /apiSlice\.enhanceEndpoints\(\{ addTagTypes:/, "injected into the existing slice: no new store wiring");
 });
@@ -76,21 +76,31 @@ test("plans, prices and features come only from the API (nothing hardcoded)", ()
 test("admin pages are ADMIN-only; vendor pages are the owner's; sidebar links mirror the backend gates", () => {
   assert.match(adminSubs, /const isAdmin = me\?\.data\?\.role === "ADMIN"/);
   assert.match(adminPayouts, /me\?\.data\?\.role !== "ADMIN"/);
-  assert.match(vendorSub, /Only the store owner can open this page/);
+  // Both vendor pages read owner-only APIs; a staff 403 shows a refusal, not data.
+  assert.match(vendorSub, /useVendorCurrentQuery\(\)/, "subscription data comes from the owner-only vendor API");
+  assert.match(vendorSub, /Could not load your subscription/, "staff see a refusal instead of plan data");
   assert.match(vendorPayouts, /Only the store owner can open this page/);
   const adminNav = read("app/admin-dashboard/layout.tsx");
   assert.match(adminNav, /title: "Plans & Subscriptions", href: "\/admin-dashboard\/subscriptions", icon: Star, color: "text-\[#7c3aed\]", permissionKey: "OWNER_ONLY"/);
   assert.match(adminNav, /title: "Vendor Payouts", href: "\/admin-dashboard\/payouts"/);
-  assert.match(adminNav, /title: "POS Subscriptions", href: "\/admin-dashboard\/pos-subscriptions"/, "POS page untouched");
   const vendorNav = read("app/vendor-dashboard/layout.tsx");
   assert.match(vendorNav, /title: "Subscription Plan", href: "\/vendor-dashboard\/subscription", icon: Crown, color: "text-\[#7c3aed\]", permissionKey: "OWNER_ONLY"/);
-  assert.match(vendorNav, /title: "Payouts", href: "\/vendor-dashboard\/payouts", icon: Wallet, color: "text-\[#4f46e5\]", permissionKey: "OWNER_ONLY"/);
-  assert.match(vendorNav, /title: "POS Subscription", href: "\/vendor-dashboard\/pos-billing"/);
+  // Nav item colors are palette tokens now (brief §7): the brand items follow
+  // the global palette, so they must not pin a hardcoded brand hex.
+  assert.match(vendorNav, /title: "Payouts", href: "\/vendor-dashboard\/payouts", icon: Wallet, color: "text-primary", permissionKey: "OWNER_ONLY"/);
+  // POS is its own dashboard section now (posAccess, not owner-only); the POS billing pages still exist.
+  assert.match(vendorNav, /title: "POS Terminal", href: "\/vendor-dashboard\/pos"[^}]*permissionKey: "posAccess"/);
+  assert.ok(read("app/admin-dashboard/@main/pos-subscriptions/page.tsx").length > 0, "admin POS subscriptions page exists");
+  assert.ok(read("app/vendor-dashboard/@main/pos-billing/page.tsx").length > 0, "vendor POS billing page exists");
 });
 
-test("no silent charges: vendor requests are confirmed by FinixMart; admin payments are idempotent and amount-checked", () => {
-  assert.match(vendorSub, /Nothing is charged here/);
-  assert.ok(!/checkout|sslcommerz|gateway/i.test(vendorSub), "no online checkout in v1");
+test("no silent charges: vendors pay plan prices through the verified gateway; admin records match the amount", () => {
+  // v2: the vendor picks a plan and pays through the gateway the admin activated.
+  assert.match(vendorSub, /useVendorCheckoutPlanMutation/);
+  assert.match(vendorSub, /safeGatewayUrl/, "only a gateway URL is opened");
+  assert.match(vendorSub, /Your plan starts the moment the gateway confirms the payment/, "activation waits for the verified payment");
+  assert.match(vendorSub, /payment is being confirmed by the gateway/);
+  assert.ok(!/subscription\/requests/.test(api), "no admin-approved request flow remains");
   assert.match(vendorSections, /const idempotencyKey = useMemo\(\(\) => newIdempotencyKey\("subpay"\), \[\]\)/);
   assert.match(vendorSections, /mismatch && overrideReason\.trim\(\)\.length < 3/);
   assert.match(vendorSections, /Only record money you have already received/);
@@ -98,11 +108,13 @@ test("no silent charges: vendor requests are confirmed by FinixMart; admin payme
 
 test("payouts: manual approval, reference + confirmation before mark paid, holds keep the reason internal, flows never mix", () => {
   assert.match(payoutSections, /FinixMart doesn&apos;t send money automatically/);
-  assert.match(payoutSections, /disabled=\{reference\.trim\(\)\.length < 3 \|\| !sure\}/);
+  assert.match(payoutSections, /const canSubmit = reference\.trim\(\)\.length >= 3 && sure/);
+  assert.match(payoutSections, /disabled=\{!canSubmit\}/);
   assert.match(payoutSections, /onChange=\{\(\) => setP\(\{ \.\.\.p, requireApproval: true \}\)\}/, "manual approval can't be switched off in v1");
   assert.ok(!/holdReason|heldReason/.test(vendorPayouts), "vendors never see admin hold notes");
   assert.ok(!/subscription/i.test(vendorPayouts.replace(/subscription payments are a separate page/i, "")), "the payout page doesn't show billing");
-  assert.ok(!/payout/i.test(vendorSub), "the billing page doesn't show earnings");
+  // The shared PayoutShell/payouts UI kit is just the page frame; no payout data is read here.
+  assert.ok(!/useVendorPayout|payoutSummary/i.test(vendorSub), "the billing page doesn't show earnings");
 });
 
 test("mobile: section navigation scrolls on phones, tables scroll inside their card, dialogs become bottom sheets", () => {

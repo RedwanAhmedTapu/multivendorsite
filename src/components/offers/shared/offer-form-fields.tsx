@@ -60,7 +60,7 @@ export function OfferFormSection({ title, description, children }: { title: stri
   );
 }
 
-export const offerInputClass = "h-9 rounded-lg border-[#E5EAF2] bg-white focus-visible:border-indigo-300 focus-visible:ring-indigo-100";
+export const offerInputClass = "h-9 rounded-lg border-[#E5EAF2] bg-white focus-visible:border-border-strong focus-visible:ring-primary-tint";
 
 export function OfferDateField({
   value,
@@ -92,7 +92,7 @@ export function OfferDateField({
           aria-invalid={invalid || undefined}
           className={cn("h-9 w-full justify-start rounded-lg border-[#E5EAF2] bg-white text-left font-normal", !valid && "text-[#9AABC1]", invalid && "border-rose-300")}
         >
-          <CalendarIcon className="mr-2 h-4 w-4 text-indigo-500" />
+          <CalendarIcon className="mr-2 h-4 w-4 text-primary" />
           {valid ? format(date, "dd MMM yyyy") : placeholder}
         </Button>
       </PopoverTrigger>

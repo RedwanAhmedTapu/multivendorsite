@@ -54,7 +54,7 @@ export function SimpleFormDialog({
   }, [initial]);
 
   const inputCls =
-    "w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-indigo-500";
+    "w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:ring-primary";
 
   const isVisible = (f: FormFieldDef) =>
     !f.visibleWhen || f.visibleWhen.in.includes(String(values[f.visibleWhen.field] ?? ""));
@@ -141,7 +141,7 @@ export function SimpleFormDialog({
             <button
               type="submit"
               disabled={loading}
-              className="rounded-md bg-indigo-600 px-4 py-2 text-sm text-white disabled:opacity-50"
+              className="rounded-md bg-primary px-4 py-2 text-sm text-white disabled:opacity-50"
             >
               {loading ? "Saving…" : submitLabel}
             </button>

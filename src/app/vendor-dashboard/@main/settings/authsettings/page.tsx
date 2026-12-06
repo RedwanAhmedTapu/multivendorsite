@@ -43,8 +43,8 @@ function SectionCard({
   icon,
   title,
   subtitle,
-  accent = "#1D4ED8",
-  accentBg = "#EFF6FF",
+  accent = "#1682D4",
+  accentBg = "#EAF5FF",
   accentBorder = "#BFDBFE",
   children,
   headerRight,
@@ -154,7 +154,7 @@ function FieldLabel({
       >
         {children}
         {required && (
-          <span style={{ color: "#DC2626", fontWeight: 800 }}>*</span>
+          <span style={{ color: "#DC5252", fontWeight: 800 }}>*</span>
         )}
       </label>
       {hint && (
@@ -176,7 +176,7 @@ function FieldError({ message }: { message?: string }) {
         gap: 5,
         marginTop: 4,
         fontSize: 11,
-        color: "#DC2626",
+        color: "#DC5252",
       }}
     >
       <AlertCircle size={12} />
@@ -221,7 +221,7 @@ function PasswordInput({
         }}
         onFocus={(e) => {
           if (!error && !success) {
-            e.currentTarget.style.borderColor = "#1D4ED8";
+            e.currentTarget.style.borderColor = "#1682D4";
             e.currentTarget.style.boxShadow = "0 0 0 3px rgba(29,78,216,0.1)";
           }
         }}
@@ -256,8 +256,8 @@ function PasswordInput({
 
 function Pill({
   text,
-  color = "#1D4ED8",
-  bg = "#EFF6FF",
+  color = "#1682D4",
+  bg = "#EAF5FF",
   border = "#BFDBFE",
 }: {
   text: string;
@@ -326,11 +326,11 @@ function ProfileUpdateSection() {
 
   return (
     <SectionCard
-      icon={<User size={14} color="#1D4ED8" />}
+      icon={<User size={14} color="#1682D4" />}
       title="Update Profile"
       subtitle="Change your name, email, or phone number"
-      accent="#1D4ED8"
-      accentBg="#EFF6FF"
+      accent="#1682D4"
+      accentBg="#EAF5FF"
       accentBorder="#BFDBFE"
     >
       <div
@@ -367,7 +367,7 @@ function ProfileUpdateSection() {
             {name && (
               <Check
                 size={13}
-                color="#10B981"
+                color="#16A36A"
                 style={{
                   position: "absolute",
                   right: 9,
@@ -409,7 +409,7 @@ function ProfileUpdateSection() {
             {email && (
               <Check
                 size={13}
-                color="#10B981"
+                color="#16A36A"
                 style={{
                   position: "absolute",
                   right: 9,
@@ -451,7 +451,7 @@ function ProfileUpdateSection() {
             {phone && (
               <Check
                 size={13}
-                color="#10B981"
+                color="#16A36A"
                 style={{
                   position: "absolute",
                   right: 9,
@@ -478,7 +478,7 @@ function ProfileUpdateSection() {
             background:
               saving || !name.trim()
                 ? "#CBD5E1"
-                : "linear-gradient(135deg,#1D4ED8,#2563EB)",
+                : "linear-gradient(135deg,#1682D4,#2997E8)",
             color: "#fff",
             fontSize: 12.5,
             fontWeight: 700,
@@ -570,10 +570,10 @@ function PasswordChangeSection() {
 
   return (
     <SectionCard
-      icon={<Lock size={14} color="#DC2626" />}
+      icon={<Lock size={14} color="#DC5252" />}
       title="Change Password"
       subtitle="Update your account password"
-      accent="#DC2626"
+      accent="#DC5252"
       accentBg="#FEF2F2"
       accentBorder="#FECACA"
     >
@@ -616,7 +616,7 @@ function PasswordChangeSection() {
                     fontWeight: 700,
                     padding: "2px 7px",
                     borderRadius: 20,
-                    color: r.ok ? "#059669" : "#94A3B8",
+                    color: r.ok ? "#12805A" : "#94A3B8",
                     background: r.ok ? "#D1FAE5" : "#F1F5F9",
                     border: `0.5px solid ${r.ok ? "#6EE7B7" : "#E2E8F0"}`,
                     transition: "all 0.2s",
@@ -647,7 +647,7 @@ function PasswordChangeSection() {
               border: "none",
               background: isLoading
                 ? "#CBD5E1"
-                : "linear-gradient(135deg,#DC2626,#EF4444)",
+                : "linear-gradient(135deg,#DC5252,#DC5252)",
               color: "#fff",
               fontSize: 12.5,
               fontWeight: 700,
@@ -1098,7 +1098,7 @@ function WebAuthnSection() {
                       borderRadius: 7,
                       border: "1px solid #FECACA",
                       background: "#FEF2F2",
-                      color: removingId === cred.id ? "#CBD5E1" : "#DC2626",
+                      color: removingId === cred.id ? "#CBD5E1" : "#DC5252",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
@@ -1177,10 +1177,10 @@ function SecurityOverviewSection() {
 
   return (
     <SectionCard
-      icon={<ShieldCheck size={14} color="#059669" />}
+      icon={<ShieldCheck size={14} color="#12805A" />}
       title="Security Overview"
       subtitle="Your account security status at a glance"
-      accent="#059669"
+      accent="#12805A"
       accentBg="#F0FDF4"
       accentBorder="#BBF7D0"
     >
@@ -1215,7 +1215,7 @@ function SecurityOverviewSection() {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  color: item.ok ? "#059669" : "#B45309",
+                  color: item.ok ? "#12805A" : "#B45309",
                   flexShrink: 0,
                 }}
               >
@@ -1237,7 +1237,7 @@ function SecurityOverviewSection() {
                   style={{
                     fontSize: 13,
                     fontWeight: 700,
-                    color: item.ok ? "#059669" : "#B45309",
+                    color: item.ok ? "#12805A" : "#B45309",
                   }}
                 >
                   {item.status}

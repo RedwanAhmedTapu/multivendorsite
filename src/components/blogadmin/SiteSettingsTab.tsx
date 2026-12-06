@@ -7,25 +7,12 @@ import { useGetBlogSiteSettingsQuery, useUpdateBlogSiteSettingsMutation } from "
 import { SectionCard, FieldLabel, TextInput, PrimaryButton, SuccessNote, COLORS } from "./ui";
 import { BlogImageUploader } from "./BlogImageUploader";
 
-const HEX_RE = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
-
-function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
-  const valid = HEX_RE.test(value);
-  return (
-    <div>
-      <FieldLabel hint="Hex color, e.g. #0F766E">{label}</FieldLabel>
-      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <input
-          type="color"
-          value={valid ? value : "#000000"}
-          onChange={(e) => onChange(e.target.value)}
-          style={{ width: 38, height: 38, borderRadius: 8, border: `1px solid ${COLORS.cardBorder}`, padding: 2, cursor: "pointer" }}
-        />
-        <TextInput value={value} onChange={(e) => onChange(e.target.value)} error={!valid} placeholder="#0F766E" />
-      </div>
-    </div>
-  );
-}
+// Brand colours are NOT edited here any more. The single source of truth for
+// every colour in the application — storefront, dashboards and this blog —
+// is the Global Color Palette (Admin → Themes). This tab only surfaces a link
+// so operators know where to change it, and keeps the stored values on save
+// so nothing that already reads them breaks.
+const GLOBAL_PALETTE_HREF = "/admin-dashboard/themes";
 
 export default function SiteSettingsTab() {
   const { data, isLoading: isFetching } = useGetBlogSiteSettingsQuery();
@@ -35,7 +22,7 @@ export default function SiteSettingsTab() {
   const [tagline, setTagline] = useState("");
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [faviconUrl, setFaviconUrl] = useState<string | null>(null);
-  const [primaryColorHex, setPrimaryColorHex] = useState("#0F766E");
+  const [primaryColorHex, setPrimaryColorHex] = useState("#1682D4");
   const [backgroundHex, setBackgroundHex] = useState("#FAF7F2");
   const [textColorHex, setTextColorHex] = useState("#374151");
   const [googleAnalyticsId, setGoogleAnalyticsId] = useState("");
@@ -47,19 +34,15 @@ export default function SiteSettingsTab() {
     setTagline(s.tagline || "");
     setLogoUrl(s.logoUrl || null);
     setFaviconUrl(s.faviconUrl || null);
-    setPrimaryColorHex(s.primaryColorHex || "#0F766E");
+    setPrimaryColorHex(s.primaryColorHex || "#1682D4");
     setBackgroundHex(s.backgroundHex || "#FAF7F2");
     setTextColorHex(s.textColorHex || "#374151");
     setGoogleAnalyticsId(s.googleAnalyticsId || "");
   }, [data]);
 
-  const colorsValid = HEX_RE.test(primaryColorHex) && HEX_RE.test(backgroundHex) && HEX_RE.test(textColorHex);
-
+  // Colours are read-only here (global palette owns them), so there is nothing
+  // to validate. The stored values round-trip untouched on save.
   async function handleSave() {
-    if (!colorsValid) {
-      toast.error("Please enter valid hex colors before saving");
-      return;
-    }
     try {
       await updateSettings({
         siteName,
@@ -124,35 +107,37 @@ export default function SiteSettingsTab() {
         </div>
       </SectionCard>
 
-      <SectionCard icon={<Palette size={15} color="#0891B2" />} title="Brand Colors" subtitle="Applied site-wide on blog.finixmart.com.bd" badge="optional">
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 14 }}>
-          <ColorField label="Primary (accent)" value={primaryColorHex} onChange={setPrimaryColorHex} />
-          <ColorField label="Background" value={backgroundHex} onChange={setBackgroundHex} />
-          <ColorField label="Text" value={textColorHex} onChange={setTextColorHex} />
-        </div>
+      <SectionCard icon={<Palette size={15} color="#0891B2" />} title="Brand Colors" subtitle="Governed by the Global Color Palette" badge="optional">
+        <p style={{ fontSize: 12.5, color: COLORS.hint, lineHeight: 1.6, margin: 0 }}>
+          Colours are no longer configured per surface. Pick a palette once in{" "}
+          <a href={GLOBAL_PALETTE_HREF} style={{ color: "#1682D4", fontWeight: 700, textDecoration: "underline" }}>
+            Admin → Themes → Global Color Palette
+          </a>{" "}
+          and it applies to the storefront, every dashboard and this blog together.
+        </p>
         <div style={{ marginTop: 14, borderRadius: 10, overflow: "hidden", border: `1px solid ${COLORS.cardBorder}` }}>
-          <div style={{ padding: 16, background: colorsValid ? backgroundHex : "#fff" }}>
-            <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: colorsValid ? textColorHex : COLORS.hint, marginBottom: 6 }}>
+          <div style={{ padding: 16, background: "var(--background)" }}>
+            <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--muted-foreground)", marginBottom: 6 }}>
               Live preview
             </p>
-            <p style={{ fontSize: 15, fontWeight: 800, color: colorsValid ? textColorHex : COLORS.title }}>
+            <p style={{ fontSize: 15, fontWeight: 800, color: "var(--foreground)" }}>
               How to Choose the Right Air Fryer
             </p>
             <span
               style={{
                 display: "inline-block", marginTop: 8, padding: "4px 12px", borderRadius: 999,
-                fontSize: 11, fontWeight: 700, color: "#fff",
-                background: colorsValid ? primaryColorHex : COLORS.hint,
+                fontSize: 11, fontWeight: 700, color: "var(--primary-foreground)",
+                background: "var(--primary)",
               }}
             >
               Electronics
             </span>
           </div>
         </div>
-        {colorsValid && <SuccessNote>Colors are valid hex values</SuccessNote>}
+        <SuccessNote>Following the active global palette</SuccessNote>
       </SectionCard>
 
-      <SectionCard icon={<Palette size={15} color="#D97706" />} title="Analytics" subtitle="Optional Google Analytics measurement ID" badge="optional">
+      <SectionCard icon={<Palette size={15} color="#E9A23B" />} title="Analytics" subtitle="Optional Google Analytics measurement ID" badge="optional">
         <FieldLabel hint="e.g. G-XXXXXXXXXX">Google Analytics ID</FieldLabel>
         <TextInput value={googleAnalyticsId} onChange={(e) => setGoogleAnalyticsId(e.target.value)} placeholder="G-XXXXXXXXXX" />
       </SectionCard>

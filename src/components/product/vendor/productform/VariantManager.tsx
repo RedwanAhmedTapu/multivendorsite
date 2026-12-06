@@ -38,7 +38,7 @@ function Th({ children, minW = 120 }: { children: React.ReactNode; minW?: number
         fontSize: 11.5,
         fontWeight: 700,
         color: "#3D5068",
-        background: "#EFF6FF",
+        background: "#EAF5FF",
         borderBottom: "0.5px solid #BFDBFE",
         borderRight: "0.5px solid #E2E8F0",
         minWidth: minW,
@@ -126,8 +126,8 @@ function FieldHint({ text }: { text: string }) {
           height: 16,
           borderRadius: "50%",
           cursor: "help",
-          color: "#1D4ED8",
-          background: "#DBEAFE",
+          color: "#1682D4",
+          background: "#D5EAFC",
           transition: "all 0.15s",
         }}
       >
@@ -146,7 +146,7 @@ function FieldHint({ text }: { text: string }) {
             maxWidth: "70vw",
             padding: "12px 14px",
             borderRadius: 12,
-            background: "linear-gradient(135deg,#1D4ED8 0%,#0891B2 55%,#059669 100%)",
+            background: "linear-gradient(135deg,#1682D4 0%,#0891B2 55%,#12805A 100%)",
             color: "#FFFFFF",
             fontSize: 11.5,
             fontWeight: 500,
@@ -279,7 +279,7 @@ function SourceToggle({
               borderRadius: 7,
               border: "none",
               background: isActive ? "#FFFFFF" : "transparent",
-              color: isActive ? "#1D4ED8" : "#64748B",
+              color: isActive ? "#1682D4" : "#64748B",
               fontSize: 11.5,
               fontWeight: 700,
               cursor: "pointer",
@@ -502,7 +502,7 @@ export default function VariantManager({
             width: "100%",
             padding: "9px 14px",
             textAlign: "left",
-            background: exists ? "#EFF6FF" : "none",
+            background: exists ? "#EAF5FF" : "none",
             border: "none",
             borderBottom: "0.5px solid #F0F4FA",
             cursor: "pointer",
@@ -513,15 +513,15 @@ export default function VariantManager({
             transition: "background 0.12s",
           }}
           onMouseEnter={(e) => { if (!exists) e.currentTarget.style.background = "#F8FAFC"; }}
-          onMouseLeave={(e) => { e.currentTarget.style.background = exists ? "#EFF6FF" : "none"; }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = exists ? "#EAF5FF" : "none"; }}
         >
           <div
             style={{
               width: 18,
               height: 18,
               borderRadius: 5,
-              border: `1.5px solid ${exists ? "#1D4ED8" : "#CBD5E1"}`,
-              background: exists ? "#1D4ED8" : "#FFFFFF",
+              border: `1.5px solid ${exists ? "#1682D4" : "#CBD5E1"}`,
+              background: exists ? "#1682D4" : "#FFFFFF",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -531,7 +531,7 @@ export default function VariantManager({
           >
             {exists && <Check size={10} color="#FFFFFF" />}
           </div>
-          <span style={{ fontSize: 13, color: exists ? "#1D4ED8" : "#0F172A", fontWeight: exists ? 600 : 400 }}>
+          <span style={{ fontSize: 13, color: exists ? "#1682D4" : "#0F172A", fontWeight: exists ? 600 : 400 }}>
             {item.value}
           </span>
         </button>
@@ -546,8 +546,8 @@ export default function VariantManager({
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-            <div style={{ width: 28, height: 28, borderRadius: 8, background: "#DBEAFE", border: "0.5px solid #93C5FD", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-              <Package size={14} color="#1D4ED8" />
+            <div style={{ width: 28, height: 28, borderRadius: 8, background: "#D5EAFC", border: "0.5px solid #A9D4F5", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+              <Package size={14} color="#1682D4" />
             </div>
             <span style={{ fontSize: 13.5, fontWeight: 700, color: "#0D1B2E", letterSpacing: "-0.2px" }}>
               Product variants
@@ -600,7 +600,7 @@ export default function VariantManager({
               border: "none",
               background: availableAttributes.length === 0
                 ? "#CBD5E1"
-                : "linear-gradient(135deg,#1D4ED8,#0891B2)",
+                : "linear-gradient(135deg,#1682D4,#0891B2)",
               color: "#FFFFFF",
               fontSize: 13,
               fontWeight: 600,
@@ -630,7 +630,7 @@ export default function VariantManager({
                 overflow: "hidden",
               }}
             >
-              <div style={{ padding: "7px 12px", background: "#EFF6FF", borderBottom: "0.5px solid #BFDBFE", fontSize: 10.5, fontWeight: 700, color: "#1D4ED8", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+              <div style={{ padding: "7px 12px", background: "#EAF5FF", borderBottom: "0.5px solid #BFDBFE", fontSize: 10.5, fontWeight: 700, color: "#1682D4", textTransform: "uppercase", letterSpacing: "0.06em" }}>
                 Choose attribute
               </div>
               {availableAttributes.map((attr) => (
@@ -652,11 +652,11 @@ export default function VariantManager({
                     gap: 8,
                     transition: "background 0.12s",
                   }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = "#EFF6FF")}
+                  onMouseEnter={(e) => (e.currentTarget.style.background = "#EAF5FF")}
                   onMouseLeave={(e) => (e.currentTarget.style.background = "none")}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <Check size={12} color="#10B981" />
+                    <Check size={12} color="#16A36A" />
                     <span style={{ fontSize: 13, fontWeight: 500, color: "#0F172A" }}>{attr.name}</span>
                   </div>
                   <ChevronDown size={12} color="#94A3B8" style={{ transform: "rotate(-90deg)" }} />
@@ -681,8 +681,8 @@ export default function VariantManager({
                 overflow: "hidden",
               }}
             >
-              <div style={{ padding: "8px 12px", background: "#EFF6FF", borderBottom: "0.5px solid #BFDBFE", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                <span style={{ fontSize: 12, fontWeight: 700, color: "#1D4ED8" }}>
+              <div style={{ padding: "8px 12px", background: "#EAF5FF", borderBottom: "0.5px solid #BFDBFE", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <span style={{ fontSize: 12, fontWeight: 700, color: "#1682D4" }}>
                   {availableAttributes.find((a) => a.id === selectedAttributeId)?.name}
                 </span>
                 <button
@@ -717,7 +717,7 @@ export default function VariantManager({
                 <Th minW={140}>Value</Th>
                 <Th minW={190}>
                   <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
-                    SKU <span style={{ color: "#DC2626" }}>*</span>
+                    SKU <span style={{ color: "#DC5252" }}>*</span>
                     <FieldHint text={SKU_HINT} />
                   </div>
                 </Th>
@@ -779,8 +779,8 @@ export default function VariantManager({
                                   padding: "10px 12px",
                                   fontSize: 12.5,
                                   fontWeight: 600,
-                                  color: "#1D4ED8",
-                                  background: "#EFF6FF",
+                                  color: "#1682D4",
+                                  background: "#EAF5FF",
                                   borderBottom: "0.5px solid #BFDBFE",
                                   borderRight: "0.5px solid #BFDBFE",
                                   verticalAlign: "middle",
@@ -850,9 +850,9 @@ export default function VariantManager({
                                     flexShrink: 0,
                                     fontSize: 11,
                                     fontWeight: 600,
-                                    color: "#1D4ED8",
-                                    background: "#DBEAFE",
-                                    border: "0.5px solid #93C5FD",
+                                    color: "#1682D4",
+                                    background: "#D5EAFC",
+                                    border: "0.5px solid #A9D4F5",
                                     borderRadius: 6,
                                     cursor: "pointer",
                                     fontFamily: "inherit",
@@ -893,9 +893,9 @@ export default function VariantManager({
                                     flexShrink: 0,
                                     fontSize: 11,
                                     fontWeight: 600,
-                                    color: "#1D4ED8",
-                                    background: "#DBEAFE",
-                                    border: "0.5px solid #93C5FD",
+                                    color: "#1682D4",
+                                    background: "#D5EAFC",
+                                    border: "0.5px solid #A9D4F5",
                                     borderRadius: 6,
                                     cursor: "pointer",
                                     fontFamily: "inherit",
@@ -920,7 +920,7 @@ export default function VariantManager({
                                     width: 40,
                                     height: 22,
                                     borderRadius: 11,
-                                    background: variant.availability !== false ? "#1D4ED8" : "#CBD5E1",
+                                    background: variant.availability !== false ? "#1682D4" : "#CBD5E1",
                                     position: "relative",
                                     transition: "background 0.2s",
                                   }}
@@ -953,12 +953,12 @@ export default function VariantManager({
                                     height: 28,
                                     borderRadius: 7,
                                     border: "0.5px solid #BFDBFE",
-                                    background: showImageUploaders[variant.id!] ? "#EFF6FF" : "#F8FAFC",
+                                    background: showImageUploaders[variant.id!] ? "#EAF5FF" : "#F8FAFC",
                                     cursor: "pointer",
                                     display: "flex",
                                     alignItems: "center",
                                     justifyContent: "center",
-                                    color: "#1D4ED8",
+                                    color: "#1682D4",
                                     transition: "all 0.12s",
                                   }}
                                 >
@@ -997,7 +997,7 @@ export default function VariantManager({
                                     display: "flex",
                                     alignItems: "center",
                                     justifyContent: "center",
-                                    color: variants.length <= 1 ? "#CBD5E1" : "#DC2626",
+                                    color: variants.length <= 1 ? "#CBD5E1" : "#DC5252",
                                     transition: "all 0.12s",
                                     opacity: variants.length <= 1 ? 0.4 : 1,
                                   }}
@@ -1015,13 +1015,13 @@ export default function VariantManager({
                                 colSpan={8}
                                 style={{
                                   padding: "14px 16px",
-                                  background: "#EFF6FF",
+                                  background: "#EAF5FF",
                                   borderBottom: "0.5px solid #BFDBFE",
                                 }}
                               >
                                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, flexWrap: "wrap", gap: 8 }}>
                                   <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                                    <span style={{ fontSize: 12, fontWeight: 600, color: "#1D4ED8" }}>
+                                    <span style={{ fontSize: 12, fontWeight: 600, color: "#1682D4" }}>
                                       Variant images
                                       {variant.images && variant.images.length > 0 && (
                                         <span style={{ fontSize: 10.5, color: "#64748B", marginLeft: 6 }}>
@@ -1059,7 +1059,7 @@ export default function VariantManager({
                                       justifyContent: "center",
                                       gap: 10,
                                       padding: "26px 16px",
-                                      border: "1.5px dashed #93C5FD",
+                                      border: "1.5px dashed #A9D4F5",
                                       borderRadius: 10,
                                       background: "#FFFFFF",
                                       textAlign: "center",
@@ -1070,14 +1070,14 @@ export default function VariantManager({
                                         width: 40,
                                         height: 40,
                                         borderRadius: 10,
-                                        background: "#EFF6FF",
+                                        background: "#EAF5FF",
                                         border: "0.5px solid #BFDBFE",
                                         display: "flex",
                                         alignItems: "center",
                                         justifyContent: "center",
                                       }}
                                     >
-                                      <FolderOpen size={18} color="#1D4ED8" />
+                                      <FolderOpen size={18} color="#1682D4" />
                                     </div>
                                     <p style={{ fontSize: 12.5, fontWeight: 600, color: "#0F172A", margin: 0 }}>
                                       Reuse images already in your Media Center
@@ -1096,7 +1096,7 @@ export default function VariantManager({
                                         padding: "7px 16px",
                                         borderRadius: 8,
                                         border: "none",
-                                        background: "linear-gradient(135deg,#1D4ED8,#0891B2)",
+                                        background: "linear-gradient(135deg,#1682D4,#0891B2)",
                                         color: "#FFFFFF",
                                         fontSize: 12,
                                         fontWeight: 700,
@@ -1151,14 +1151,14 @@ export default function VariantManager({
                                         width: 44,
                                         height: 44,
                                         borderRadius: 7,
-                                        background: "#EFF6FF",
+                                        background: "#EAF5FF",
                                         border: "0.5px solid #BFDBFE",
                                         display: "flex",
                                         alignItems: "center",
                                         justifyContent: "center",
                                         fontSize: 11,
                                         fontWeight: 600,
-                                        color: "#1D4ED8",
+                                        color: "#1682D4",
                                       }}
                                     >
                                       +{variant.images.length - 6}

@@ -82,9 +82,9 @@ const C = {
   panelBg: "#FAFBFD",
   pageBg: "#F0F4FA",
   iconBg: "#EEF3FB",
-  primary: "#1D4ED8",
+  primary: "#1682D4",
   primarySoft: "#EEF3FB",
-  danger: "#DC2626",
+  danger: "#DC5252",
   dangerBg: "#FEF2F2",
   dangerBorder: "#FECACA",
   success: "#16A34A",
@@ -94,7 +94,7 @@ const C = {
   warnBg: "#FEF3C7",
   purple: "#7C3AED",
 };
-const GRADIENT = "linear-gradient(135deg,#1D4ED8,#7C3AED)";
+const GRADIENT = "linear-gradient(135deg,#1682D4,#7C3AED)";
 
 const STATUS_META: Record<CampaignPage["status"], { label: string; bg: string; fg: string }> = {
   PUBLISHED: { label: "Live", bg: C.successBg, fg: C.success },

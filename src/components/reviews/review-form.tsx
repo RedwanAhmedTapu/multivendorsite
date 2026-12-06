@@ -163,7 +163,7 @@ export function ReviewForm({
             rows={4}
             placeholder="What did you like or dislike? Was the quality what you expected?"
             className={`mt-1 w-full resize-none rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-slate-300 focus:ring-2 disabled:bg-slate-50 ${
-              dashboard ? "focus:ring-blue-100" : "focus:ring-teal-100"
+              dashboard ? "focus:ring-blue-100" : "focus:ring-primary-tint"
             }`}
           />
           <div className="mt-1 flex items-center justify-between">
@@ -249,7 +249,7 @@ export function ReviewForm({
             className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-40 ${
               dashboard
                 ? "bg-gradient-to-r from-blue-600 to-cyan-500 hover:brightness-105"
-                : "bg-teal-800 hover:bg-teal-900"
+                : "bg-primary-hover hover:bg-primary-hover"
             }`}
           >
             {submitting && <Loader2 size={12} className="animate-spin" />}

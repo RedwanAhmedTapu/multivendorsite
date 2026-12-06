@@ -259,19 +259,19 @@ export const QuickView: React.FC<QuickViewProps> = ({
             className="absolute top-3 right-3 z-50 glass-effect rounded-full p-2 shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-200 group border border-gray-200"
             aria-label="Close"
           >
-            <X className="w-4 h-4 text-gray-600 group-hover:text-teal-600 transition-colors" />
+            <X className="w-4 h-4 text-gray-600 group-hover:text-primary transition-colors" />
           </button>
 
           {/* Main Grid Container */}
           <div className="grid grid-cols-1 lg:grid-cols-2 w-full h-full">
             {/* Left Section - Image Gallery */}
-            <div className="relative bg-gradient-to-br from-gray-50 to-teal-50/20 flex flex-col items-center justify-center p-6 lg:p-8 overflow-hidden border-b lg:border-b-0 lg:border-r border-gray-200">
+            <div className="relative bg-gradient-to-br from-gray-50 to-primary-tint/20 flex flex-col items-center justify-center p-6 lg:p-8 overflow-hidden border-b lg:border-b-0 lg:border-r border-gray-200">
               {/* Discount Badge */}
               {discount && (
                 <div className="absolute top-4 left-4 z-20 scale-in">
                   <div className="relative">
-                    <div className="absolute inset-0 bg-teal-500 blur-md opacity-30 rounded-lg" />
-                    <div className="relative bg-gradient-to-r from-teal-600 to-teal-500 text-white px-3 py-1.5 rounded-lg shadow-lg flex items-center gap-1.5 font-semibold text-xs">
+                    <div className="absolute inset-0 bg-primary blur-md opacity-30 rounded-lg" />
+                    <div className="relative bg-gradient-to-r from-primary to-primary text-white px-3 py-1.5 rounded-lg shadow-lg flex items-center gap-1.5 font-semibold text-xs">
                       <Sparkles className="w-3 h-3" />
                       <span>-{discount}%</span>
                     </div>
@@ -307,14 +307,14 @@ export const QuickView: React.FC<QuickViewProps> = ({
                     className="absolute left-3 top-1/2 -translate-y-1/2 glass-effect rounded-full p-2 shadow-md hover:shadow-lg hover:scale-105 transition-all duration-200 z-10 border border-gray-200 group"
                     aria-label="Previous image"
                   >
-                    <ChevronLeft className="w-4 h-4 text-gray-600 group-hover:text-teal-600 transition-colors" />
+                    <ChevronLeft className="w-4 h-4 text-gray-600 group-hover:text-primary transition-colors" />
                   </button>
                   <button
                     onClick={handleNextImage}
                     className="absolute right-3 top-1/2 -translate-y-1/2 glass-effect rounded-full p-2 shadow-md hover:shadow-lg hover:scale-105 transition-all duration-200 z-10 border border-gray-200 group"
                     aria-label="Next image"
                   >
-                    <ChevronRight className="w-4 h-4 text-gray-600 group-hover:text-teal-600 transition-colors" />
+                    <ChevronRight className="w-4 h-4 text-gray-600 group-hover:text-primary transition-colors" />
                   </button>
                 </>
               )}
@@ -331,7 +331,7 @@ export const QuickView: React.FC<QuickViewProps> = ({
                       }}
                       className={`transition-all duration-300 rounded-full ${
                         index === currentImageIndex
-                          ? "bg-teal-600 w-8 h-2 shadow-md"
+                          ? "bg-primary w-8 h-2 shadow-md"
                           : "bg-gray-300 w-2 h-2 hover:bg-gray-400"
                       }`}
                       aria-label={`Go to image ${index + 1}`}
@@ -354,7 +354,7 @@ export const QuickView: React.FC<QuickViewProps> = ({
 
                   {/* Category & Rating Row */}
                   <div className="flex items-center gap-3 flex-wrap">
-                    <Badge className="bg-teal-50 text-teal-700 border border-teal-200 px-2.5 py-1 text-[10px] font-medium rounded-md">
+                    <Badge className="bg-primary-tint text-primary border border-border-strong px-2.5 py-1 text-[10px] font-medium rounded-md">
                       {product.category?.name || "General"}
                     </Badge>
 
@@ -379,11 +379,11 @@ export const QuickView: React.FC<QuickViewProps> = ({
                 </div>
 
                 {/* Price Section */}
-                <div className="mb-5 p-4 bg-gradient-to-br from-teal-50 to-teal-50/50 rounded-xl border border-teal-100">
+                <div className="mb-5 p-4 bg-gradient-to-br from-primary-tint to-primary-tint/50 rounded-xl border border-primary-tint">
                   <div className="flex items-baseline gap-2 mb-2">
                     <div className="flex items-center gap-1">
-                      <TakaIcon className="text-teal-600 w-5 h-5 lg:w-6 lg:h-6" />
-                      <span className="text-2xl lg:text-3xl font-bold text-teal-700 quick-view-title">
+                      <TakaIcon className="text-primary w-5 h-5 lg:w-6 lg:h-6" />
+                      <span className="text-2xl lg:text-3xl font-bold text-primary quick-view-title">
                         {specialPrice
                           ? specialPrice.toLocaleString()
                           : price.toLocaleString()}
@@ -391,7 +391,7 @@ export const QuickView: React.FC<QuickViewProps> = ({
                     </div>
                     
                     {discount && (
-                      <div className="bg-teal-600 text-white px-2 py-0.5 rounded text-[10px] font-semibold">
+                      <div className="bg-primary text-white px-2 py-0.5 rounded text-[10px] font-semibold">
                         Save ৳{(price - (specialPrice || price)).toLocaleString()}
                       </div>
                     )}
@@ -410,8 +410,8 @@ export const QuickView: React.FC<QuickViewProps> = ({
                   <div className="flex items-center gap-1.5">
                     {stock > 0 ? (
                       <>
-                        <div className="w-1.5 h-1.5 bg-teal-500 rounded-full animate-pulse" />
-                        <span className="text-xs text-teal-700 font-medium">
+                        <div className="w-1.5 h-1.5 bg-primary rounded-full animate-pulse" />
+                        <span className="text-xs text-primary font-medium">
                           {stock} items in stock
                         </span>
                       </>
@@ -435,9 +435,9 @@ export const QuickView: React.FC<QuickViewProps> = ({
                     <button
                       onClick={decreaseQuantity}
                       disabled={quantity <= 1}
-                      className="px-3 py-2 hover:bg-teal-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed border-r border-gray-300"
+                      className="px-3 py-2 hover:bg-primary-tint transition-colors disabled:opacity-40 disabled:cursor-not-allowed border-r border-gray-300"
                     >
-                      <span className="text-base font-semibold text-teal-600">−</span>
+                      <span className="text-base font-semibold text-primary">−</span>
                     </button>
                     <span className="px-6 py-2 text-sm font-semibold text-gray-900 min-w-[60px] text-center">
                       {quantity}
@@ -445,9 +445,9 @@ export const QuickView: React.FC<QuickViewProps> = ({
                     <button
                       onClick={increaseQuantity}
                       disabled={quantity >= stock}
-                      className="px-3 py-2 hover:bg-teal-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed border-l border-gray-300"
+                      className="px-3 py-2 hover:bg-primary-tint transition-colors disabled:opacity-40 disabled:cursor-not-allowed border-l border-gray-300"
                     >
-                      <span className="text-base font-semibold text-teal-600">+</span>
+                      <span className="text-base font-semibold text-primary">+</span>
                     </button>
                   </div>
                 </div>
@@ -457,7 +457,7 @@ export const QuickView: React.FC<QuickViewProps> = ({
                   <button
                     onClick={handleAddToCart}
                     disabled={stock === 0}
-                    className="relative overflow-hidden bg-teal-600 hover:bg-teal-700 text-white py-2.5 px-4 rounded-lg font-semibold text-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg hover:scale-[1.02] flex items-center justify-center gap-1.5 group"
+                    className="relative overflow-hidden bg-primary hover:bg-primary text-white py-2.5 px-4 rounded-lg font-semibold text-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg hover:scale-[1.02] flex items-center justify-center gap-1.5 group"
                   >
                     <div className="absolute inset-0 bg-white/10 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
                     <ShoppingCart className="w-4 h-4 relative z-10" />
@@ -467,7 +467,7 @@ export const QuickView: React.FC<QuickViewProps> = ({
                   <button
                     onClick={handleBuyNow}
                     disabled={stock === 0}
-                    className="bg-white border border-teal-600 text-teal-700 hover:bg-teal-50 py-2.5 px-4 rounded-lg font-semibold text-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg hover:scale-[1.02]"
+                    className="bg-white border border-primary text-primary hover:bg-primary-tint py-2.5 px-4 rounded-lg font-semibold text-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg hover:scale-[1.02]"
                   >
                     Buy Now
                   </button>
@@ -476,7 +476,7 @@ export const QuickView: React.FC<QuickViewProps> = ({
                 {/* Description */}
                 <div className="mb-5 p-4 bg-white rounded-lg border border-gray-200">
                   <h3 className="text-xs font-semibold text-gray-900 mb-2 flex items-center gap-1.5">
-                    <div className="w-0.5 h-4 bg-teal-600 rounded-full" />
+                    <div className="w-0.5 h-4 bg-primary rounded-full" />
                     Product Description
                   </h3>
                   <p className="text-xs text-gray-600 leading-relaxed">
@@ -486,20 +486,20 @@ export const QuickView: React.FC<QuickViewProps> = ({
                 </div>
 
                 {/* Vendor Info */}
-                <div className="p-4 bg-gradient-to-br from-gray-50 to-teal-50/20 rounded-lg border border-gray-200">
+                <div className="p-4 bg-gradient-to-br from-gray-50 to-primary-tint/20 rounded-lg border border-gray-200">
                   <div className="flex items-center justify-between mb-2.5">
                     <h3 className="text-xs font-semibold text-gray-900">Sold by</h3>
                     {isVerified && (
-                      <div className="flex items-center gap-1 bg-teal-100 px-2 py-0.5 rounded-full">
-                        <Shield className="w-3 h-3 text-teal-600" />
-                        <span className="text-[10px] text-teal-700 font-semibold">Verified</span>
+                      <div className="flex items-center gap-1 bg-primary-tint px-2 py-0.5 rounded-full">
+                        <Shield className="w-3 h-3 text-primary" />
+                        <span className="text-[10px] text-primary font-semibold">Verified</span>
                       </div>
                     )}
                   </div>
                   
                   <div className="flex items-center gap-2.5">
                     {product.vendor?.avatar && (
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-teal-400 to-teal-500 p-0.5 flex-shrink-0">
+                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#4FA9EC] to-primary p-0.5 flex-shrink-0">
                         <div className="w-full h-full rounded-full bg-white overflow-hidden">
                           <ProductImage
                             src={product.vendor.avatar}

@@ -33,13 +33,13 @@ export const ACCENT = {
   cart: { label: "Cart", color: "#eb6834", tint: "#FDF1EB", ink: "#7A2E10", ring: "#F6D2C1", icon: ShoppingCart },
   checkout: { label: "Checkout", color: "#1baf7a", tint: "#E9F7F1", ink: "#085041", ring: "#BFE8D7", icon: CreditCard },
   sales: { label: "Sales", color: "#6250d6", tint: "#F1EFFC", ink: "#3C3489", ring: "#D6D1F5", icon: BadgeDollarSign },
-  orders: { label: "Orders and payments", color: "#4f46e5", tint: "#EEF0FD", ink: "#312E81", ring: "#D2D4F7", icon: Receipt },
-  funnel: { label: "Funnel", color: "#4f46e5", tint: "#EEF0FD", ink: "#312E81", ring: "#D2D4F7", icon: Filter },
-  products: { label: "Products", color: "#2563eb", tint: "#EEF4FE", ink: "#1E3A8A", ring: "#CFDDFB", icon: Package },
+  orders: { label: "Orders and payments", color: "#2997E8", tint: "#EEF0FD", ink: "#312E81", ring: "#D2D4F7", icon: Receipt },
+  funnel: { label: "Funnel", color: "#2997E8", tint: "#EEF0FD", ink: "#312E81", ring: "#D2D4F7", icon: Filter },
+  products: { label: "Products", color: "#2997E8", tint: "#EEF4FE", ink: "#1E3A8A", ring: "#CFDDFB", icon: Package },
   journeys: { label: "Journeys", color: "#c2417a", tint: "#FCEEF4", ink: "#72243E", ring: "#F2C9DA", icon: Route },
-  friction: { label: "Checkout insights", color: "#d97706", tint: "#FEF5E7", ink: "#7C3F06", ring: "#F7DDB0", icon: ShieldAlert },
+  friction: { label: "Checkout insights", color: "#E9A23B", tint: "#FEF5E7", ink: "#7C3F06", ring: "#F7DDB0", icon: ShieldAlert },
   insights: { label: "Insights", color: "#16a34a", tint: "#ECF8F0", ink: "#14532D", ring: "#C5EBD2", icon: Lightbulb },
-  overview: { label: "Overview", color: "#4f46e5", tint: "#EEF0FD", ink: "#312E81", ring: "#D2D4F7", icon: LayoutDashboard },
+  overview: { label: "Overview", color: "#2997E8", tint: "#EEF0FD", ink: "#312E81", ring: "#D2D4F7", icon: LayoutDashboard },
   trends: { label: "Trends", color: "#2a78d6", tint: "#EEF5FD", ink: "#0C447C", ring: "#C9DDF5", icon: Activity },
   definitions: { label: "Definitions", color: "#475569", tint: "#F4F6F9", ink: "#1E293B", ring: "#DDE3EA", icon: BookOpen },
 } as const;
@@ -57,7 +57,7 @@ export const SERIES = {
 export type SeriesKey = keyof typeof SERIES;
 
 /** Soft accent for the page header icon and the primary control (never a full-page gradient). */
-export const BRAND_GRADIENT = "linear-gradient(135deg,#2563EB,#8B5CF6)";
+export const BRAND_GRADIENT = "linear-gradient(135deg,#2997E8,#8B5CF6)";
 
 export const CARD = "rounded-[14px] border border-[#E5EAF2] bg-white";
 const pctChange = (cur: number, prev: number) => (prev > 0 ? Math.round(((cur - prev) / prev) * 1000) / 10 : null);
@@ -129,7 +129,7 @@ export function InfoTip({ label, text }: { label: string; text: string }) {
         aria-controls={id}
         onClick={() => setOpen((v) => !v)}
         onBlur={() => setOpen(false)}
-        className="rounded-full p-0.5 text-slate-400 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        className="rounded-full p-0.5 text-slate-400 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         <Info className="h-3.5 w-3.5" aria-hidden />
       </button>
@@ -149,8 +149,8 @@ export function Skeleton({ className = "" }: { className?: string }) {
 /** Compact empty / low-activity state — a small icon, one line, an optional hint. Never a tall blank panel. */
 export function CompactEmpty({ icon: Icon = Info, title, hint, tone = "neutral" }: { icon?: React.ElementType; title: string; hint?: string; tone?: "neutral" | "positive" }) {
   return (
-    <div role="status" className={`flex items-start gap-2.5 rounded-xl px-3 py-2.5 ${tone === "positive" ? "bg-emerald-50 text-emerald-800" : "bg-[#FAFBFD] text-slate-600"}`}>
-      <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${tone === "positive" ? "text-emerald-600" : "text-slate-400"}`} aria-hidden />
+    <div role="status" className={`flex items-start gap-2.5 rounded-xl px-3 py-2.5 ${tone === "positive" ? "bg-[#E9F8F0] text-[#12805A]" : "bg-[#FAFBFD] text-slate-600"}`}>
+      <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${tone === "positive" ? "text-[#12805A]" : "text-slate-400"}`} aria-hidden />
       <div className="min-w-0">
         <p className="text-xs font-semibold">{title}</p>
         {hint ? <p className="mt-0.5 text-[11px] text-[#64748B]">{hint}</p> : null}
@@ -170,7 +170,7 @@ export function SourceBadge({ source, accent }: { source: "tracked" | "records";
 function ChangeChip({ kpi, change }: { kpi?: AdvisorKpi; change?: number | null }) {
   const badge = kpi ? changeBadge(kpi) : typeof change === "number" ? changeBadge({ change, pointsChange: null }) : null;
   if (!badge) return <span className="text-[11px] text-[#7A90AB]">No comparison available</span>;
-  const cls = badge.direction === "up" ? "bg-emerald-50 text-emerald-700" : badge.direction === "down" ? "bg-rose-50 text-rose-700" : "bg-slate-100 text-slate-600";
+  const cls = badge.direction === "up" ? "bg-[#E9F8F0] text-[#12805A]" : badge.direction === "down" ? "bg-rose-50 text-rose-700" : "bg-slate-100 text-slate-600";
   const Icon = badge.direction === "up" ? TrendingUp : badge.direction === "down" ? TrendingDown : Minus;
   return (
     <span className="inline-flex items-center gap-1 text-[11px] text-[#64748B]">
@@ -401,7 +401,7 @@ export function FunnelPathToggle({ path, onChange }: { path: FunnelPath; onChang
   return (
     <div role="group" aria-label="Funnel path" className="flex rounded-lg bg-white p-0.5 text-xs font-semibold ring-1 ring-[#E5EAF2]">
       {(["all", "buyNow"] as const).map((p) => (
-        <button key={p} type="button" aria-pressed={path === p} onClick={() => onChange(p)} className={`rounded-md px-2.5 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${path === p ? "bg-indigo-600 text-white" : "text-[#64748B] hover:text-slate-800"}`}>
+        <button key={p} type="button" aria-pressed={path === p} onClick={() => onChange(p)} className={`rounded-md px-2.5 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${path === p ? "bg-primary text-white" : "text-[#64748B] hover:text-slate-800"}`}>
           {p === "all" ? "All journeys" : "Buy Now path"}
         </button>
       ))}
@@ -416,7 +416,7 @@ function RateCell({ label, kpi }: { label: string; kpi?: AdvisorKpi }) {
       <dt className="truncate text-[10.5px] text-[#7A90AB]">{label}</dt>
       <dd className="flex flex-wrap items-baseline gap-x-1.5">
         <span className="text-sm font-bold tabular-nums text-slate-900">{formatPct(kpi?.value)}</span>
-        {badge ? <span className={`text-[10.5px] font-semibold ${badge.direction === "up" ? "text-emerald-700" : badge.direction === "down" ? "text-rose-700" : "text-slate-500"}`}>{badge.text}</span> : null}
+        {badge ? <span className={`text-[10.5px] font-semibold ${badge.direction === "up" ? "text-[#12805A]" : badge.direction === "down" ? "text-rose-700" : "text-slate-500"}`}>{badge.text}</span> : null}
       </dd>
     </div>
   );
@@ -437,7 +437,7 @@ export function FunnelPanel({ data, loading, path, onPathChange, compact, onOpen
         <div className="flex items-center gap-2">
           <FunnelPathToggle path={path} onChange={onPathChange} />
           {onOpen ? (
-            <button type="button" onClick={onOpen} className="rounded-lg px-2 py-1 text-xs font-semibold text-indigo-700 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+            <button type="button" onClick={onOpen} className="rounded-lg px-2 py-1 text-xs font-semibold text-primary hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               Details →
             </button>
           ) : null}
@@ -485,7 +485,7 @@ export function TrendPanel({ data, loading, keys, title, subtitle, accent, summa
       accent={accent}
       actions={
         empty ? null : (
-          <button type="button" onClick={() => setAsTable((v) => !v)} aria-pressed={asTable} aria-label={`${asTable ? "Show charts" : "Show table"} for ${summaryLabel}`} className="inline-flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-slate-600 ring-1 ring-[#E5EAF2] hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+          <button type="button" onClick={() => setAsTable((v) => !v)} aria-pressed={asTable} aria-label={`${asTable ? "Show charts" : "Show table"} for ${summaryLabel}`} className="inline-flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-slate-600 ring-1 ring-[#E5EAF2] hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             {asTable ? <LineIcon className="h-3.5 w-3.5" aria-hidden /> : <Table2 className="h-3.5 w-3.5" aria-hidden />}
             {asTable ? "Show charts" : "Show table"}
           </button>
@@ -595,7 +595,7 @@ export function OrdersPaymentsPanel({ data, loading, compact, onOpen }: { data?:
       dense={compact}
       actions={
         onOpen ? (
-          <button type="button" onClick={onOpen} className="rounded-lg px-2 py-1 text-xs font-semibold text-indigo-700 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+          <button type="button" onClick={onOpen} className="rounded-lg px-2 py-1 text-xs font-semibold text-primary hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             Details →
           </button>
         ) : null
@@ -609,7 +609,7 @@ export function OrdersPaymentsPanel({ data, loading, compact, onOpen }: { data?:
                 <dt className="truncate text-[10.5px] font-medium text-[#64748B]">{i.label}</dt>
                 <dd className="flex flex-wrap items-baseline gap-x-1.5">
                   <span className="truncate text-[14px] font-bold tabular-nums text-slate-900">{i.value}</span>
-                  {i.change !== null ? <span className={`text-[10.5px] font-semibold ${i.change >= 0 ? "text-emerald-700" : "text-rose-700"}`}>{i.change > 0 ? "+" : ""}{i.change}%</span> : null}
+                  {i.change !== null ? <span className={`text-[10.5px] font-semibold ${i.change >= 0 ? "text-[#12805A]" : "text-rose-700"}`}>{i.change > 0 ? "+" : ""}{i.change}%</span> : null}
                 </dd>
               </div>
             ))}
@@ -712,7 +712,7 @@ export function InsightsPanel({ insights, limit, compact, onOpen }: { insights: 
       dense={compact}
       actions={
         onOpen && insights.length > shown.length ? (
-          <button type="button" onClick={onOpen} className="rounded-lg px-2 py-1 text-xs font-semibold text-emerald-800 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+          <button type="button" onClick={onOpen} className="rounded-lg px-2 py-1 text-xs font-semibold text-[#12805A] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             All {insights.length} →
           </button>
         ) : null
@@ -723,9 +723,9 @@ export function InsightsPanel({ insights, limit, compact, onOpen }: { insights: 
       ) : (
         <ul className={`grid gap-2 ${compact ? "" : "md:grid-cols-2"}`}>
           {shown.map((i) => (
-            <li key={i.id} className={`rounded-xl px-3 py-2 text-[13px] ring-1 ring-inset ${i.tone === "positive" ? "bg-emerald-50/60 ring-emerald-100" : "bg-amber-50/60 ring-amber-100"}`}>
+            <li key={i.id} className={`rounded-xl px-3 py-2 text-[13px] ring-1 ring-inset ${i.tone === "positive" ? "bg-[#E9F8F0]/60 ring-[#E9F8F0]" : "bg-amber-50/60 ring-amber-100"}`}>
               <p className="flex items-start gap-2 font-medium text-slate-800">
-                {i.tone === "positive" ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden /> : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden />}
+                {i.tone === "positive" ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#12805A]" aria-hidden /> : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden />}
                 <span>
                   <span className="sr-only">Observed: </span>
                   {i.fact}

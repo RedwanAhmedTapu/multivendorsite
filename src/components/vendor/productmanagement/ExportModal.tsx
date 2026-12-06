@@ -64,14 +64,14 @@ const ExportModal: React.FC<ExportModalProps> = ({
     switch (color) {
       case "emerald":
         return {
-          bg: "bg-emerald-50",
-          hoverBg: "hover:bg-emerald-100",
-          border: "border-emerald-200",
-          hoverBorder: "hover:border-emerald-400",
-          text: "text-emerald-700",
-          iconBg: "bg-emerald-100",
-          iconHover: "group-hover:bg-emerald-200",
-          iconColor: "text-emerald-600"
+          bg: "bg-[#E9F8F0]",
+          hoverBg: "hover:bg-[#E9F8F0]",
+          border: "border-[#A7E3C7]",
+          hoverBorder: "hover:border-[#4FC293]",
+          text: "text-[#12805A]",
+          iconBg: "bg-[#E9F8F0]",
+          iconHover: "group-hover:bg-[#A7E3C7]",
+          iconColor: "text-[#12805A]"
         };
       case "blue":
         return {
@@ -86,14 +86,14 @@ const ExportModal: React.FC<ExportModalProps> = ({
         };
       default:
         return {
-          bg: "bg-teal-50",
-          hoverBg: "hover:bg-teal-100",
-          border: "border-teal-200",
-          hoverBorder: "hover:border-teal-400",
-          text: "text-teal-700",
-          iconBg: "bg-teal-100",
-          iconHover: "group-hover:bg-teal-200",
-          iconColor: "text-teal-600"
+          bg: "bg-primary-tint",
+          hoverBg: "hover:bg-primary-tint",
+          border: "border-border-strong",
+          hoverBorder: "hover:border-[#4FA9EC]",
+          text: "text-primary",
+          iconBg: "bg-primary-tint",
+          iconHover: "group-hover:bg-border-strong",
+          iconColor: "text-primary"
         };
     }
   };
@@ -112,10 +112,10 @@ const ExportModal: React.FC<ExportModalProps> = ({
         </DialogHeader>
 
         {/* Export Summary */}
-        <div className="bg-teal-50 rounded-lg p-4 border border-teal-100">
+        <div className="bg-primary-tint rounded-lg p-4 border border-primary-tint">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-teal-900">
+              <p className="text-sm font-medium text-primary-hover">
                 {selectedCount > 0 ? (
                   <>
                     Exporting <span className="font-bold">{selectedCount}</span>{" "}
@@ -128,14 +128,14 @@ const ExportModal: React.FC<ExportModalProps> = ({
                   </>
                 )}
               </p>
-              <p className="text-xs text-teal-600 mt-1">
+              <p className="text-xs text-primary mt-1">
                 {selectedCount > 0 
                   ? "Only selected products will be exported"
                   : "All products matching your filters will be exported"
                 }
               </p>
             </div>
-            <Badge variant="outline" className="bg-white text-teal-700 border-teal-200">
+            <Badge variant="outline" className="bg-white text-primary border-border-strong">
               <Download className="w-3 h-3 mr-1" />
               Export Ready
             </Badge>
@@ -163,7 +163,7 @@ const ExportModal: React.FC<ExportModalProps> = ({
                         </div>
                         {option.recommended && (
                           <div className="absolute -top-1 -right-1">
-                            <Badge className="bg-emerald-500 text-white text-xs px-1 py-0">
+                            <Badge className="bg-[#16A36A] text-white text-xs px-1 py-0">
                               Best
                             </Badge>
                           </div>
@@ -210,7 +210,7 @@ const ExportModal: React.FC<ExportModalProps> = ({
         <div className="text-center">
           <p className="text-xs text-gray-500">
             Estimated file size: {selectedCount > 0 ? selectedCount : totalCount} products ≈{" "}
-            <span className="font-medium text-teal-600">
+            <span className="font-medium text-primary">
               {Math.round((selectedCount > 0 ? selectedCount : totalCount) * 2)}KB
             </span>
           </p>
@@ -223,21 +223,21 @@ const ExportModal: React.FC<ExportModalProps> = ({
           <Button
             variant="outline"
             onClick={onClose}
-            className="flex-1 border-teal-200 text-teal-700 hover:bg-teal-50"
+            className="flex-1 border-border-strong text-primary hover:bg-primary-tint"
           >
             Cancel
           </Button>
           <Button
             variant="outline"
             onClick={() => onExport("excel")}
-            className="flex-1 border-emerald-200 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
+            className="flex-1 border-[#A7E3C7] text-[#12805A] hover:bg-[#E9F8F0] hover:text-[#12805A]"
           >
             <FileSpreadsheet className="w-4 h-4 mr-2" />
             Excel
           </Button>
           <Button
             onClick={() => onExport("csv")}
-            className="flex-1 bg-teal-600 hover:bg-teal-700"
+            className="flex-1 bg-primary hover:bg-primary"
           >
             <FileText className="w-4 h-4 mr-2" />
             Export CSV

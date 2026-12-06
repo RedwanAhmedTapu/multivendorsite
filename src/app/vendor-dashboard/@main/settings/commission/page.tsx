@@ -182,7 +182,7 @@ export default function VendorCommissionPage() {
             value={`${stats.highestRate}%`}
             sub="Maximum applicable"
             icon={<TrendingUp size={16} />}
-            accent="from-cyan-500 to-emerald-400"
+            accent="from-cyan-500 to-[#4FC293]"
           />
           <StatCard
             label="Total Categories"
@@ -282,7 +282,7 @@ export default function VendorCommissionPage() {
                       </div>
                       <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full mt-1 ${
                         isActive 
-                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200" 
+                          ? "bg-[#E9F8F0] text-[#12805A] border border-[#A7E3C7]" 
                           : "bg-slate-100 text-slate-500 border border-slate-200"
                       }`}>
                         {isActive ? "Active" : "Inactive"}

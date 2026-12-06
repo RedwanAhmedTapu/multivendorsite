@@ -12,10 +12,10 @@ export const COLORS = {
   subtitle: "#7A90AB",
   label: "#3D5068",
   hint: "#9BAABB",
-  danger: "#DC2626",
+  danger: "#DC5252",
   dangerBorder: "#FCA5A5",
   dangerBg: "#FEF2F2",
-  success: "#10B981",
+  success: "#16A36A",
   successBg: "#F0F9F0",
   successBorder: "#BBF7D0",
   successBorderStrong: "#6EE7B7",
@@ -34,7 +34,7 @@ export function useInjectErrorGlowStyle() {
     s.textContent = `
       @keyframes fm-blogadmin-error-pulse {
         0%, 100% { box-shadow: 0 0 0 2px rgba(168,85,247,0.35), 0 0 10px 0 rgba(239,68,68,0.12); border-color: #A855F7 !important; }
-        50% { box-shadow: 0 0 0 4px rgba(239,68,68,0.28), 0 0 20px 2px rgba(168,85,247,0.18); border-color: #EF4444 !important; }
+        50% { box-shadow: 0 0 0 4px rgba(239,68,68,0.28), 0 0 20px 2px rgba(168,85,247,0.18); border-color: #DC5252 !important; }
       }
       .${ERROR_GLOW_CLASS} { animation: fm-blogadmin-error-pulse 0.9s ease-in-out 4 !important; }
       @keyframes fm-blogadmin-spin { to { transform: rotate(360deg); } }
@@ -238,7 +238,7 @@ export function PrimaryButton({
         padding: "10px 22px",
         borderRadius: 11,
         border: "none",
-        background: isDisabled ? "#C7D2E5" : isHovered ? "linear-gradient(135deg,#2563EB,#8B5CF6)" : "linear-gradient(135deg,#1D4ED8,#7C3AED)",
+        background: isDisabled ? "#C7D2E5" : isHovered ? "linear-gradient(135deg,#2997E8,#8B5CF6)" : "linear-gradient(135deg,#1682D4,#7C3AED)",
         color: "#fff",
         fontSize: 13,
         fontWeight: 700,
@@ -322,7 +322,7 @@ export function StatusBadge({ status }: { status: "DRAFT" | "PUBLISHED" | "SCHED
   const map: Record<string, { bg: string; color: string; border: string }> = {
     DRAFT: { bg: "#F1F5F9", color: "#475569", border: "#E2E8F0" },
     PUBLISHED: { bg: COLORS.successBg, color: "#16A34A", border: COLORS.successBorder },
-    SCHEDULED: { bg: "#EFF6FF", color: "#2563EB", border: "#BFDBFE" },
+    SCHEDULED: { bg: "#EAF5FF", color: "#2997E8", border: "#BFDBFE" },
     ARCHIVED: { bg: COLORS.dangerBg, color: COLORS.danger, border: "#FECACA" },
   };
   const c = map[status] ?? map.DRAFT;

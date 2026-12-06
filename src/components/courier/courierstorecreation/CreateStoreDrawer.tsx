@@ -188,7 +188,7 @@ export function CreateStoreDrawer({ open, vendor, environment, onClose, onSucces
   };
 
   const providerColor = isPathao
-    ? { bg: "bg-indigo-50", text: "text-indigo-700", border: "border-indigo-200" }
+    ? { bg: "bg-primary-tint", text: "text-primary", border: "border-border-strong" }
     : isRedx
     ? { bg: "bg-rose-50", text: "text-rose-700", border: "border-rose-200" }
     : { bg: "bg-slate-50", text: "text-slate-700", border: "border-slate-200" };
@@ -204,7 +204,7 @@ export function CreateStoreDrawer({ open, vendor, environment, onClose, onSucces
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <SheetTitle className="text-base font-bold text-[#0D1B2E] flex items-center gap-2">
-                <div className="p-1.5 rounded-lg bg-gradient-to-br from-indigo-600 to-violet-600 text-white shrink-0">
+                <div className="p-1.5 rounded-lg bg-gradient-to-br from-primary to-violet-600 text-white shrink-0">
                   <Store className="w-4 h-4" />
                 </div>
                 Create Pickup Store
@@ -253,8 +253,8 @@ export function CreateStoreDrawer({ open, vendor, environment, onClose, onSucces
                   const color = slug === "PATHAO" ? "indigo" : slug === "REDX" ? "rose" : "slate";
                   const colorCls = {
                     indigo: isSelected
-                      ? "border-indigo-500 bg-indigo-50 ring-2 ring-indigo-200"
-                      : "border-[#E5EAF2] hover:border-indigo-300",
+                      ? "border-primary bg-primary-tint ring-2 ring-border-strong"
+                      : "border-[#E5EAF2] hover:border-border-strong",
                     rose: isSelected
                       ? "border-rose-500 bg-rose-50 ring-2 ring-rose-200"
                       : "border-[#E5EAF2] hover:border-rose-300",
@@ -271,7 +271,7 @@ export function CreateStoreDrawer({ open, vendor, environment, onClose, onSucces
                       className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl border-2 transition-all duration-150 text-left ${colorCls}`}
                     >
                       <div className={`p-1.5 rounded-lg flex-shrink-0 ${
-                        color === "indigo" ? "bg-indigo-100 text-indigo-700"
+                        color === "indigo" ? "bg-primary-tint text-primary"
                         : color === "rose" ? "bg-rose-100 text-rose-700"
                         : "bg-slate-100 text-slate-600"
                       }`}>
@@ -289,7 +289,7 @@ export function CreateStoreDrawer({ open, vendor, environment, onClose, onSucces
                         </Badge>
                         {isSelected && (
                           <div className={`w-5 h-5 rounded-full flex items-center justify-center ${
-                            color === "indigo" ? "bg-indigo-600" : color === "rose" ? "bg-rose-600" : "bg-slate-600"
+                            color === "indigo" ? "bg-primary" : color === "rose" ? "bg-rose-600" : "bg-slate-600"
                           }`}>
                             <Check className="w-3 h-3 text-white" />
                           </div>
@@ -418,7 +418,7 @@ export function CreateStoreDrawer({ open, vendor, environment, onClose, onSucces
             size="sm"
             className={`gap-2 min-w-32 text-white border-0 ${
               isPathao
-                ? "bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700"
+                ? "bg-gradient-to-r from-primary to-violet-600 hover:from-primary-hover hover:to-violet-700"
                 : isRedx
                 ? "bg-rose-600 hover:bg-rose-700"
                 : "bg-slate-700 hover:bg-slate-800"

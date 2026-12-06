@@ -9,15 +9,21 @@
 // payout flow, restyled to the FinixMart admin console design language.
 
 import { useEffect, useMemo, useState } from "react";
-import { CalendarClock, CheckCircle2, Clock, FileText, Hand, Lock, Pause, Play, Plus, ShieldAlert, Unlock, Wallet, XCircle } from "lucide-react";
+import { CalendarClock, CheckCircle2, Clock, Download, ExternalLink, FileText, Hand, Lock, Pause, Play, Plus, RotateCcw, ShieldAlert, Unlock, Wallet, XCircle } from "lucide-react";
 import {
   apiError,
+  useLazyPayoutProofUrlQuery,
+  usePayoutAddProofMutation,
   usePayoutAuditQuery,
   usePayoutBatchActionMutation,
   usePayoutBatchQuery,
   usePayoutBatchesQuery,
   usePayoutCreateBatchMutation,
+  usePayoutExportBatchMutation,
   usePayoutItemActionMutation,
+  usePayoutItemConfirmReversalMutation,
+  usePayoutItemFailMutation,
+  usePayoutItemProofsQuery,
   usePayoutItemsQuery,
   usePayoutOverviewQuery,
   usePayoutPolicyQuery,
@@ -26,16 +32,19 @@ import {
   usePayoutSetPolicyMutation,
   usePayoutSetRuleMutation,
   usePayoutVendorStateMutation,
+  type PayoutBatch,
   type PayoutItem,
   type PayoutPolicy,
   type PayoutRule,
   type PreviewRow,
 } from "@/features/billingApi";
-import { CYCLE_LABEL, REASON_LABEL, STATE_TONE, WEEKDAYS, dateText, dateTimeText, taka } from "@/lib/billing/format";
+import { CYCLE_LABEL, REASON_LABEL, WEEKDAYS, dateText, dateTimeText, downloadBlob, pageRows, taka } from "@/lib/billing/format";
 import {
-  Avatar, Badge, Button, Card, EmptyState, Field, Modal, MonthlyBars, Notice, Pager, PillTabs,
-  ReasonDialog, SearchBox, Skeleton, StatCard, Toggle, cx, inputCls, tableCls, tdCls, thCls,
+  Avatar, Badge, Button, Card, Drawer, EmptyState, Field, FilterBar, KeyValue, MethodIcon, Modal, MonthlyBars, Notice, Pager, PillTabs,
+  ReasonDialog, SearchBox, Skeleton, StatCard, StatusChip, Toggle, codeCls, cx, inputCls, tableCls, tdCls, thCls,
 } from "@/components/payouts/ui";
+import { INSTRUMENT_LABEL, LIVE_ITEM_STATUSES, isOpenBatch, prettyStatus, statusMeta } from "@/components/payouts/status";
+import { canApproveBatch, usePayoutPermissions } from "@/components/payouts/permissions";
 import { VendorPicker } from "@/components/admin-subscriptions/VendorSections";
 
 export function scheduleText(p: Pick<PayoutPolicy, "cycle" | "weekday" | "monthDays" | "customIntervalDays">): string {
@@ -50,8 +59,8 @@ export function scheduleText(p: Pick<PayoutPolicy, "cycle" | "weekday" | "monthD
 
 const pretty = (s: string) => s.replace(/_/g, " ").toLowerCase();
 
-function StateBadge({ status }: { status: string }) {
-  return <Badge tone={STATE_TONE[status] ?? "slate"} dot>{pretty(status)}</Badge>;
+function StateBadge({ status, kind = "batch" }: { status: string; kind?: "batch" | "item" }) {
+  return <StatusChip kind={kind} status={status} dot />;
 }
 
 /** Table that bleeds to the card's side padding, so the slate header spans the panel. */
@@ -93,7 +102,7 @@ export function PayoutOverviewSection({ go }: { go: (t: string) => void }) {
           </dl>
           <div className="mt-3.5">
             <div className="flex items-center justify-between text-[11px] text-slate-500"><span>Available share of balance</span><span className="font-semibold text-slate-700 tabular-nums">{pct}%</span></div>
-            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100"><span className="block h-full rounded-full bg-[#4338CA]" style={{ width: `${pct}%` }} /></div>
+            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100"><span className="block h-full rounded-full bg-primary" style={{ width: `${pct}%` }} /></div>
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
             <Button size="sm" onClick={() => go("pending")}>Review pending payouts</Button>
@@ -183,7 +192,7 @@ export function PendingSection({ earnings = false }: { earnings?: boolean }) {
   const visible = useMemo(() => { const s = q.trim().toLowerCase(); return s ? rows.filter((r) => r.storeName.toLowerCase().includes(s)) : rows; }, [rows, q]);
   const payable = rows.filter((r) => r.eligibility.payable);
   const total = payable.filter((r) => selected.has(r.vendorId)).reduce((s, r) => s + Number(r.eligibility.amount), 0);
-  useEffect(() => { setSelected(new Set(payable.map((r) => r.vendorId))); }, [data]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Nothing is selected by default: an admin must opt in to every vendor.
   const draft = async () => {
     setMsg(null);
     try {
@@ -223,7 +232,15 @@ export function PendingSection({ earnings = false }: { earnings?: boolean }) {
         {msg && <div className="mb-3"><Notice tone={msg.tone}>{msg.text}</Notice></div>}
         <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <SearchBox value={q} onChange={setQ} placeholder="Search vendor" className="w-full sm:max-w-xs" />
-          <p className="text-[11px] text-slate-500">{visible.length} of {rows.length} vendor(s){!earnings && <> · <b className="text-slate-700">{selected.size}</b> selected</>}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            {!earnings && payable.length > 0 && (
+              <>
+                <Button size="sm" variant="secondary" onClick={() => setSelected(new Set(payable.map((r) => r.vendorId)))}>Select all payable</Button>
+                {selected.size > 0 && <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>Clear</Button>}
+              </>
+            )}
+            <p className="text-[11px] text-[#64748B]">{visible.length} of {rows.length} vendor(s){!earnings && <> · <b className="text-[#334155]">{selected.size}</b> selected</>}</p>
+          </div>
         </div>
         {isLoading ? <Skeleton rows={5} /> : !visible.length ? (
           <EmptyState
@@ -237,7 +254,7 @@ export function PendingSection({ earnings = false }: { earnings?: boolean }) {
               <table className={tableCls}>
                 <thead>
                   <tr>
-                    {!earnings && <th className={cx(thCls, "w-8 pr-0")}><input type="checkbox" aria-label="Select every payable vendor" checked={allChecked} onChange={toggleAll} className="h-3.5 w-3.5 accent-[#4338CA]" /></th>}
+                    {!earnings && <th className={cx(thCls, "w-8 pr-0")}><input type="checkbox" aria-label="Select every payable vendor" checked={allChecked} onChange={toggleAll} className="h-3.5 w-3.5 accent-primary" /></th>}
                     <th className={thCls}>Vendor</th>
                     <th className={`${thCls} text-right`}>Balance</th>
                     <th className={`${thCls} text-right`}>In window</th>
@@ -249,8 +266,8 @@ export function PendingSection({ earnings = false }: { earnings?: boolean }) {
                 </thead>
                 <tbody>
                   {visible.map((r) => (
-                    <tr key={r.vendorId} className={cx("hover:bg-slate-50/70", !earnings && selected.has(r.vendorId) && "bg-indigo-50/30")}>
-                      {!earnings && <td className={cx(tdCls, "pr-0")}><input type="checkbox" aria-label={`Include ${r.storeName}`} disabled={!r.eligibility.payable} checked={selected.has(r.vendorId)} onChange={(e) => { const n = new Set(selected); if (e.target.checked) n.add(r.vendorId); else n.delete(r.vendorId); setSelected(n); }} className="h-3.5 w-3.5 accent-[#4338CA]" /></td>}
+                    <tr key={r.vendorId} className={cx("hover:bg-slate-50/70", !earnings && selected.has(r.vendorId) && "bg-primary-tint/30")}>
+                      {!earnings && <td className={cx(tdCls, "pr-0")}><input type="checkbox" aria-label={`Include ${r.storeName}`} disabled={!r.eligibility.payable} checked={selected.has(r.vendorId)} onChange={(e) => { const n = new Set(selected); if (e.target.checked) n.add(r.vendorId); else n.delete(r.vendorId); setSelected(n); }} className="h-3.5 w-3.5 accent-primary" /></td>}
                       <td className={tdCls}>
                         <span className="flex items-center gap-2.5">
                           <Avatar name={r.storeName} />
@@ -294,28 +311,27 @@ export function BatchesSection({ go }: { go: (t: string) => void }) {
   const [q, setQ] = useState("");
   const { data, isLoading } = usePayoutBatchesQuery(status ? { status } : undefined);
   const [open, setOpen] = useState<string | null>(null);
-  const all = data?.data ?? [];
+  const { rows: all, total } = pageRows<PayoutBatch>(data);
   const batches = useMemo(() => { const s = q.trim().toLowerCase(); return s ? all.filter((b) => b.batchNumber.toLowerCase().includes(s)) : all; }, [all, q]);
-  const drafts = all.filter((b) => b.status === "DRAFT").length;
-  const openCount = all.filter((b) => ["DRAFT", "APPROVED", "PARTIALLY_PAID"].includes(b.status)).length;
+  const awaitingApproval = all.filter((b) => b.status === "DRAFT" || b.status === "PENDING_APPROVAL").length;
+  const openCount = all.filter((b) => isOpenBatch(b.status)).length;
   const value = all.reduce((s, b) => s + Number(b.totalAmount), 0);
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <StatCard label="Batches" value={data ? all.length : "—"} hint={status ? `Filtered to ${pretty(status)}` : "Every batch on record"} icon={<FileText />} accent="indigo" />
-        <StatCard label="Open" value={data ? openCount : "—"} hint="Draft, approved or partially paid" icon={<Clock />} accent="amber" />
-        <StatCard label="Awaiting approval" value={data ? drafts : "—"} hint="Draft batches not yet approved" icon={<ShieldAlert />} accent="slate" />
+        <StatCard label="Batches" value={data ? total : "—"} hint={status ? `Filtered to ${statusMeta("batch", status).label}` : "Every batch on record"} icon={<FileText />} accent="indigo" />
+        <StatCard label="Open" value={data ? openCount : "—"} hint="Draft through partially paid" icon={<Clock />} accent="amber" />
+        <StatCard label="Awaiting approval" value={data ? awaitingApproval : "—"} hint="Draft or waiting for a second admin" icon={<ShieldAlert />} accent="slate" />
         <StatCard label="Value in view" value={data ? taka(value) : "—"} hint="Sum of the batches currently listed" icon={<Wallet />} accent="green" />
       </div>
       <Card title="Payout batches" subtitle="Batches group each vendor's payable amount for one payout day" action={<Button size="sm" variant="secondary" onClick={() => go("pending")}><Plus className="h-3.5 w-3.5" />New draft</Button>}>
-        <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <FilterBar right={<SearchBox value={q} onChange={setQ} placeholder="Search batch number" className="w-full sm:w-[220px]" />}>
           <PillTabs
             value={status}
             onChange={setStatus}
-            options={[{ key: "", label: "All" }, ...["DRAFT", "APPROVED", "PARTIALLY_PAID", "PAID", "CANCELLED"].map((s) => ({ key: s, label: pretty(s) }))]}
+            options={[{ key: "", label: "All" }, ...["DRAFT", "PENDING_APPROVAL", "APPROVED", "EXPORTED", "PARTIALLY_PAID", "PAID", "FAILED", "CANCELLED"].map((s) => ({ key: s, label: statusMeta("batch", s).label }))]}
           />
-          <SearchBox value={q} onChange={setQ} placeholder="Search batch number" className="w-full sm:max-w-[220px]" />
-        </div>
+        </FilterBar>
         {isLoading ? <Skeleton rows={4} /> : !batches.length ? (
           <EmptyState icon={<FileText />} title={q ? "No batch matches that search" : "No batches"} body={q ? "Clear the search to list every batch." : "Draft one from Pending payouts."} action={!q ? <Button size="sm" onClick={() => go("pending")}>Open pending payouts</Button> : undefined} />
         ) : (
@@ -325,7 +341,10 @@ export function BatchesSection({ go }: { go: (t: string) => void }) {
               <tbody>
                 {batches.map((b) => (
                   <tr key={b.id} className="hover:bg-slate-50/70">
-                    <td className={tdCls}><span className="font-medium text-slate-800">{b.batchNumber}</span>{!b.createdById && <span className="ml-1.5"><Badge tone="blue">auto</Badge></span>}</td>
+                    <td className={tdCls}>
+                      <span className={cx(codeCls, "font-medium text-[#0b1c30]")}>{b.batchNumber}</span>
+                      {!b.createdById && <span className="ml-1.5"><Badge tone="blue">auto</Badge></span>}
+                    </td>
                     <td className={tdCls}>{dateText(b.scheduledFor)}</td>
                     <td className={`${tdCls} text-right tabular-nums`}>{b.vendorCount}</td>
                     <td className={`${tdCls} text-right font-semibold tabular-nums text-slate-900`}>{taka(b.totalAmount)}</td>
@@ -347,59 +366,119 @@ function BatchModal({ id, onClose }: { id: string; onClose: () => void }) {
   const { data, isLoading } = usePayoutBatchQuery(id);
   const [batchAct, { isLoading: acting }] = usePayoutBatchActionMutation();
   const [itemAct, { isLoading: itemBusy }] = usePayoutItemActionMutation();
+  const [exportBatch, { isLoading: exporting }] = usePayoutExportBatchMutation();
+  const { permissions, userId } = usePayoutPermissions();
   const [msg, setMsg] = useState<{ tone: "green" | "red" | "amber"; text: string } | null>(null);
   const [cancelBatch, setCancelBatch] = useState(false);
   const [itemReason, setItemReason] = useState<{ item: PayoutItem; action: "hold" | "cancel" } | null>(null);
   const [paying, setPaying] = useState<PayoutItem | null>(null);
   const b = data?.data;
+  const gate = canApproveBatch(permissions, b ?? { status: "DRAFT", createdById: null }, userId);
   const run = async (fn: () => Promise<unknown>, ok: string) => {
     setMsg(null);
     try { const r = (await fn()) as { data?: { held?: { vendorId: string; reason: string }[] } } | undefined; const held = r?.data?.held; setMsg(held?.length ? { tone: "amber", text: `${ok} ${held.length} item(s) were put on hold because the vendor's balance or status changed.` } : { tone: "green", text: ok }); } catch (e) { setMsg({ tone: "red", text: apiError(e) }); }
   };
+  const download = async () => {
+    setMsg(null);
+    try {
+      const out = await exportBatch(id).unwrap();
+      downloadBlob(out.blob, out.fileName);
+      setMsg({ tone: "green", text: `Exported ${out.fileName}${out.hash ? ` · SHA-256 ${out.hash.slice(0, 12)}…` : ""}. Make the transfers, then mark each vendor paid.` });
+    } catch (e) {
+      setMsg({ tone: "red", text: apiError(e) });
+    }
+  };
   return (
-    <Modal open wide title={b ? `Batch ${b.batchNumber}` : "Batch"} onClose={onClose}>
+    <Drawer
+      open
+      width="lg"
+      title={b ? `Batch ${b.batchNumber}` : "Batch"}
+      subtitle={b ? `${dateText(b.scheduledFor)} · ${b.vendorCount} vendor(s) · ${statusMeta("batch", b.status).label}` : undefined}
+      onClose={onClose}
+    >
       {isLoading || !b ? <Skeleton rows={5} /> : (
         <div className="space-y-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3.5">
-            <div>
-              <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-slate-500">Payout day</p>
-              <p className="mt-0.5 text-[13px] font-medium text-slate-700">{dateText(b.scheduledFor)} · {b.vendorCount} vendor(s)</p>
-              <p className="mt-0.5 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">{taka(b.totalAmount)}</p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#64748B]">Payout day</p>
+                <p className="mt-0.5 text-[13px] font-medium text-[#334155]">{dateText(b.scheduledFor)} · {b.vendorCount} vendor(s)</p>
+                <p className="mt-0.5 text-[24px] font-semibold leading-8 tracking-tight text-[#0b1c30] tabular-nums">{taka(b.totalAmount)}</p>
+              </div>
               <StateBadge status={b.status} />
-              {b.status === "DRAFT" && <Button size="sm" loading={acting} onClick={() => run(() => batchAct({ id, action: "approve" }).unwrap(), "Batch approved. Make the transfers, then mark each vendor paid.")}><CheckCircle2 className="h-3.5 w-3.5" />Approve</Button>}
-              {(b.status === "DRAFT" || b.status === "APPROVED") && <Button size="sm" variant="danger" onClick={() => setCancelBatch(true)}><XCircle className="h-3.5 w-3.5" />Cancel batch</Button>}
             </div>
+            <p className="mt-1.5 text-[11px] leading-4 text-[#64748B]">{statusMeta("batch", b.status).hint}</p>
+            <dl className="mt-3 grid gap-x-6 gap-y-2 border-t border-[#E2E8F0] pt-3 sm:grid-cols-2">
+              <KeyValue label="Batch" mono>{b.batchNumber}</KeyValue>
+              <KeyValue label="Cycle">{b.cycle ? CYCLE_LABEL[b.cycle as keyof typeof CYCLE_LABEL] ?? prettyStatus(b.cycle) : "Platform default"}</KeyValue>
+              <KeyValue label="Created">{dateText(b.createdAt)}{!b.createdById && <> · <span className="text-primary">system</span></>}</KeyValue>
+              <KeyValue label="Approved">{b.approvedAt ? dateText(b.approvedAt) : "Not yet"}</KeyValue>
+              {b.exportedAt && <KeyValue label="Exported">{dateText(b.exportedAt)}{b.exportFormat ? ` · ${b.exportFormat.toUpperCase()}` : ""}</KeyValue>}
+              {b.exportFileHash && <KeyValue label="File SHA-256" mono>{b.exportFileHash.slice(0, 16)}…</KeyValue>}
+              {b.periodKey && <KeyValue label="Period" mono>{b.periodKey}</KeyValue>}
+            </dl>
+            {b.failedReason && <div className="mt-3"><Notice tone="red">{b.failedReason}</Notice></div>}
+            {b.note && <p className="mt-2 text-[11px] leading-4 text-[#64748B]">{b.note}</p>}
           </div>
-          {b.status === "APPROVED" || b.status === "PARTIALLY_PAID" ? <Notice tone="violet">FinixMart doesn&apos;t send money automatically. Transfer each amount from the bank, then press <b>Mark paid</b> with the bank reference. That posts the payout to the ledger once.</Notice> : null}
+
+          <div className="flex flex-wrap items-center gap-2">
+            {(b.status === "DRAFT" || b.status === "PENDING_APPROVAL") && (
+              <Button size="sm" loading={acting} disabled={!gate.allowed} title={gate.allowed ? undefined : gate.reason}
+                onClick={() => run(() => batchAct({ id, action: "approve" }).unwrap(), "Batch approved. Export it, make the transfers, then mark each vendor paid.")}>
+                <CheckCircle2 className="h-3.5 w-3.5" />Approve
+              </Button>
+            )}
+            {b.status === "APPROVED" && (
+              <Button size="sm" variant="secondary" loading={exporting} onClick={download} title="Download the bank sheet (xlsx) and mark the batch exported">
+                <Download className="h-3.5 w-3.5" />Export bank sheet
+              </Button>
+            )}
+            {(b.status === "DRAFT" || b.status === "APPROVED") && <Button size="sm" variant="danger" onClick={() => setCancelBatch(true)}><XCircle className="h-3.5 w-3.5" />Cancel batch</Button>}
+            {(b.status === "DRAFT" || b.status === "PENDING_APPROVAL") && !gate.allowed && <p className="text-[11px] leading-4 text-[#64748B]">{gate.reason}</p>}
+          </div>
+
+          {b.status === "APPROVED" || b.status === "EXPORTED" || b.status === "PARTIALLY_PAID" ? <Notice tone="violet">FinixMart doesn&apos;t send money automatically. Transfer each amount from the bank, then press <b>Mark paid</b> with the bank reference. That posts the payout to the ledger once.</Notice> : null}
           {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
-          <TableWrap>
+
+          <div className="-mx-4 overflow-x-auto border-y border-[#F1F5F9]">
             <table className={tableCls}>
-              <thead><tr><th className={thCls}>Vendor</th><th className={`${thCls} text-right`}>Amount</th><th className={thCls}>Status</th><th className={thCls}>Reference</th><th className={cx(thCls, "text-right")} /></tr></thead>
+              <thead><tr><th className={thCls}>Vendor</th><th className={`${thCls} text-right`}>Amount</th><th className={thCls}>Pay to</th><th className={thCls}>Status</th><th className={thCls}>Reference</th><th className={cx(thCls, "text-right")} /></tr></thead>
               <tbody>
                 {(b.items ?? []).map((i) => (
-                  <tr key={i.id} className="hover:bg-slate-50/70">
+                  <tr key={i.id} className="hover:bg-[#F8FAFC]">
                     <td className={tdCls}>
-                      <span className="block font-medium text-slate-800">{i.vendor?.storeName ?? i.vendorId}</span>
-                      <span className="block text-[11px] text-slate-500">balance at draft {taka(i.calculation?.balance)}</span>
+                      <span className="block font-medium text-[#0b1c30]">{i.vendor?.storeName ?? i.vendorId}</span>
+                      <span className="block text-[11px] text-[#64748B]">balance at draft {taka(i.calculation?.balance)}</span>
                     </td>
-                    <td className={`${tdCls} text-right font-semibold tabular-nums text-slate-900`}>{taka(i.amount)}</td>
-                    <td className={tdCls}><StateBadge status={i.status} />{i.heldReason && <span className="mt-0.5 block max-w-[200px] text-[11px] leading-4 text-slate-500">{i.heldReason}</span>}</td>
-                    <td className={`${tdCls} text-[12px]`}>{i.reference ? <>{i.reference}<span className="block text-[11px] text-slate-500">{dateText(i.paidAt)}</span></> : "—"}</td>
+                    <td className={`${tdCls} text-right font-semibold tabular-nums text-[#0b1c30]`}>{taka(i.amount)}</td>
+                    <td className={tdCls}>
+                      {i.maskedNumberSnapshot ? (
+                        <span className="block">
+                          <span className="block text-[11px] text-[#64748B]">{i.accountHolderNameSnapshot ?? "—"}</span>
+                          <span className={cx(codeCls, "block text-[12px] text-[#334155]")}>{i.maskedNumberSnapshot}</span>
+                          <MethodIcon method={i.paymentMethod ?? i.method} />
+                        </span>
+                      ) : <span className="text-[#94A3B8]">No verified account</span>}
+                    </td>
+                    <td className={tdCls}>
+                      <StateBadge kind="item" status={i.status} />
+                      {i.heldReason && <span className="mt-0.5 block max-w-[200px] text-[11px] leading-4 text-[#64748B]">{i.heldReason}</span>}
+                    </td>
+                    <td className={tdCls}>{i.reference ? <><span className={cx(codeCls, "text-[12px] text-[#0b1c30]")}>{i.reference}</span><span className="block text-[11px] text-[#64748B]">{dateText(i.paidAt)}</span></> : <span className="text-[#94A3B8]">—</span>}</td>
                     <td className={`${tdCls} whitespace-nowrap text-right`}>
                       <span className="inline-flex items-center gap-1">
                         {i.status === "APPROVED" && <Button size="sm" onClick={() => setPaying(i)}>Mark paid</Button>}
                         {(i.status === "PENDING" || i.status === "APPROVED") && <Button size="sm" variant="ghost" title="Hold" onClick={() => setItemReason({ item: i, action: "hold" })}><Hand className="h-3.5 w-3.5" /></Button>}
                         {i.status === "HELD" && <Button size="sm" variant="ghost" title="Release" loading={itemBusy} onClick={() => run(() => itemAct({ id: i.id, action: "release" }).unwrap(), "Item released.")}><Play className="h-3.5 w-3.5" /></Button>}
-                        {["PENDING", "APPROVED", "HELD"].includes(i.status) && <Button size="sm" variant="ghost" title="Cancel item" onClick={() => setItemReason({ item: i, action: "cancel" })}><XCircle className="h-3.5 w-3.5 text-rose-500" /></Button>}
+                        {["PENDING", "APPROVED", "HELD"].includes(i.status) && <Button size="sm" variant="ghost" title="Cancel item" onClick={() => setItemReason({ item: i, action: "cancel" })}><XCircle className="h-3.5 w-3.5 text-[#DC5252]" /></Button>}
                       </span>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </TableWrap>
+          </div>
+          <p className="text-[11px] leading-4 text-[#64748B]">Held items stay in this batch and are excluded from its total until released.</p>
         </div>
       )}
       <ReasonDialog open={cancelBatch} title="Cancel this batch" body="Unpaid items are cancelled; vendors stay eligible for a new batch. Nothing is posted to the ledger." danger loading={acting}
@@ -407,27 +486,107 @@ function BatchModal({ id, onClose }: { id: string; onClose: () => void }) {
       <ReasonDialog open={!!itemReason} title={itemReason?.action === "hold" ? "Hold this payout" : "Cancel this payout"} danger={itemReason?.action === "cancel"} loading={itemBusy}
         onClose={() => setItemReason(null)} confirmLabel={itemReason?.action === "hold" ? "Hold" : "Cancel item"}
         onConfirm={(reason) => { const it = itemReason!; setItemReason(null); run(() => itemAct({ id: it.item.id, action: it.action, body: { reason } }).unwrap(), it.action === "hold" ? "Item on hold." : "Item cancelled."); }} />
-      {paying && <MarkPaidModal item={paying} busy={itemBusy} onClose={() => setPaying(null)} onSubmit={(body) => { const it = paying; setPaying(null); run(() => itemAct({ id: it.id, action: "mark-paid", body }).unwrap(), `${it.vendor?.storeName ?? "Vendor"} marked paid; the payout is posted to the ledger.`); }} />}
-    </Modal>
+      {paying && <MarkPaidModal item={paying} onClose={() => setPaying(null)} onDone={(text) => { setPaying(null); setMsg({ tone: "green", text }); }} />}
+    </Drawer>
   );
 }
 
-function MarkPaidModal({ item, busy, onClose, onSubmit }: { item: PayoutItem; busy: boolean; onClose: () => void; onSubmit: (b: Record<string, unknown>) => void }) {
+function MarkPaidModal({ item, onClose, onDone }: { item: PayoutItem; onClose: () => void; onDone: (text: string) => void }) {
+  const [addProof, { isLoading: uploading }] = usePayoutAddProofMutation();
+  const [markPaid, { isLoading: paying }] = usePayoutItemActionMutation();
+  const { data: proofsRes } = usePayoutItemProofsQuery(item.id);
+  const proofs = proofsRes?.data ?? [];
+  const [openProof] = useLazyPayoutProofUrlQuery();
   const [reference, setReference] = useState("");
-  const [method, setMethod] = useState("BANK_TRANSFER");
+  const [method, setMethod] = useState(item.paymentMethod ?? item.method ?? "BANK_TRANSFER");
+  const [trxId, setTrxId] = useState("");
   const [paidAt, setPaidAt] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [waiverReason, setWaiverReason] = useState("");
+  const [showWaiver, setShowWaiver] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
   const [sure, setSure] = useState(false);
+  const busy = uploading || paying;
+  const dest = item.maskedNumberSnapshot
+    ? `${item.accountHolderNameSnapshot ?? "Account"} · ${item.maskedNumberSnapshot}`
+    : "no verified account on file";
+  const hasAttachedReceipt = proofs.some((p) => p.hasFile);
+  const waiver = waiverReason.trim();
+  const canSubmit = reference.trim().length >= 3 && sure && (waiver.length >= 15 || !showWaiver);
+  const submit = async () => {
+    setErr(null);
+    try {
+      if (waiver) {
+        if (waiver.length < 15) return setErr("The paid-without-proof reason must be at least 15 characters.");
+      } else {
+        if (trxId.trim().length < 3) return setErr("Enter the transaction ID (trxId) of the transfer.");
+        if (file) {
+          const form = new FormData();
+          form.set("type", file.type === "application/pdf" ? "RECEIPT_PDF" : "RECEIPT_IMAGE");
+          form.set("file", file);
+          await addProof({ id: item.id, form }).unwrap();
+        } else if (!hasAttachedReceipt) {
+          return setErr("Attach a receipt image or PDF before marking paid.");
+        }
+      }
+      await markPaid({
+        id: item.id,
+        action: "mark-paid",
+        body: {
+          reference: reference.trim(),
+          method,
+          trxId: waiver ? undefined : trxId.trim(),
+          waiverReason: waiver || undefined,
+          paidAt: paidAt ? new Date(`${paidAt}T12:00:00+06:00`).toISOString() : undefined,
+        },
+      }).unwrap();
+      onDone(`${item.vendor?.storeName ?? "Vendor"} marked paid; the payout is posted to the ledger.`);
+    } catch (e) {
+      setErr(apiError(e));
+    }
+  };
   return (
     <Modal open title={`Mark ${taka(item.amount)} paid`} onClose={onClose} footer={<><Button variant="secondary" onClick={onClose}>Back</Button>
-      <Button loading={busy} disabled={reference.trim().length < 3 || !sure} onClick={() => onSubmit({ reference: reference.trim(), method, paidAt: paidAt ? new Date(`${paidAt}T12:00:00+06:00`).toISOString() : undefined })}>Mark paid</Button></>}>
+      <Button loading={busy} disabled={!canSubmit} onClick={submit}>Mark paid</Button></>}>
       <div className="space-y-4">
-        <p className="text-[12px] leading-5 text-slate-600">Paying <b className="text-slate-800">{item.vendor?.storeName}</b>. Enter the reference of the transfer you already made.</p>
+        <p className="text-[12px] leading-5 text-[#475569]">Paying <b className="text-[#0b1c30]">{item.vendor?.storeName}</b> ({dest}). Record the reference of the transfer you already made.</p>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Method"><select className={inputCls} value={method} onChange={(e) => setMethod(e.target.value)}>{["BANK_TRANSFER", "BKASH", "NAGAD", "ROCKET", "CHEQUE", "OTHER"].map((m) => <option key={m} value={m}>{pretty(m)}</option>)}</select></Field>
+          <Field label="Method"><select className={inputCls} value={method} onChange={(e) => setMethod(e.target.value)}>{["BANK_TRANSFER", "BKASH", "NAGAD", "ROCKET", "CHEQUE", "OTHER"].map((m) => <option key={m} value={m}>{INSTRUMENT_LABEL[m] ?? pretty(m)}</option>)}</select><span className="mt-1.5 block"><MethodIcon method={method} /></span></Field>
           <Field label="Paid on" hint="Empty = today"><input type="date" className={inputCls} value={paidAt} onChange={(e) => setPaidAt(e.target.value)} /></Field>
-          <div className="sm:col-span-2"><Field label="Transfer reference"><input className={inputCls} value={reference} onChange={(e) => setReference(e.target.value)} /></Field></div>
+          <Field label="Transfer reference" hint="Bank or mobile-wallet reference."><input className={inputCls} value={reference} onChange={(e) => setReference(e.target.value)} /></Field>
+          {!waiver && <Field label="Transaction ID (trxId)" hint="The bank/wallet transaction ID."><input className={inputCls} value={trxId} onChange={(e) => setTrxId(e.target.value)} /></Field>}
+          {!waiver && (
+            <div className="sm:col-span-2">
+              <Field label="Receipt" hint="JPG, PNG, WebP or PDF · up to 10 MB. Attached immediately when you mark paid.">
+                <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className={inputCls} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+              </Field>
+              {hasAttachedReceipt && <p className="mt-1 text-[11px] text-[#64748B]">A receipt is already attached to this payout.</p>}
+            </div>
+          )}
         </div>
-        <label className="flex items-start gap-2 text-[12px] leading-5 text-slate-700"><input type="checkbox" className="mt-0.5 h-3.5 w-3.5 accent-[#4338CA]" checked={sure} onChange={(e) => setSure(e.target.checked)} />I confirm {taka(item.amount)} has left FinixMart&apos;s bank account for this vendor.</label>
+        {proofs.length > 0 && (
+          <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#64748B]">Attached proofs</p>
+            <ul className="mt-1.5 space-y-1">
+              {proofs.map((p) => (
+                <li key={p.id} className="flex items-center justify-between gap-2 text-[11px] text-[#475569]">
+                  <span>{p.type.replace(/_/g, " ")}{p.trxId ? ` · ${p.trxId}` : ""}{p.byteSize ? ` · ${Math.round(p.byteSize / 1024)} KB` : ""}</span>
+                  {p.hasFile && <button type="button" className="inline-flex items-center gap-0.5 text-primary hover:underline" onClick={async () => { try { const r = await openProof(p.id).unwrap(); window.open(r.data.url, "_blank", "noopener,noreferrer"); } catch (e) { setErr(apiError(e)); } }}>Open<ExternalLink className="h-3 w-3" /></button>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <div>
+          {!showWaiver
+            ? <button type="button" className="text-[11px] font-medium text-primary hover:underline" onClick={() => setShowWaiver(true)}>No receipt? Record a paid-without-proof reason</button>
+            : <Field label="Paid without proof" hint="At least 15 characters. Requires the PAYOUT_PAID_WITHOUT_PROOF grant." error={waiver && waiver.length < 15 ? "Too short." : undefined}>
+                <textarea className={cx(inputCls, "h-16 resize-none")} value={waiverReason} onChange={(e) => setWaiverReason(e.target.value)} />
+                <button type="button" className="mt-1 text-[11px] text-[#64748B] underline" onClick={() => { setShowWaiver(false); setWaiverReason(""); }}>Attach a receipt instead</button>
+              </Field>}
+        </div>
+        {err && <Notice tone="red">{err}</Notice>}
+        <label className="flex items-start gap-2 text-[12px] leading-5 text-[#475569]"><input type="checkbox" className="mt-0.5 h-3.5 w-3.5 accent-primary" checked={sure} onChange={(e) => setSure(e.target.checked)} />I confirm {taka(item.amount)} has left FinixMart&apos;s bank account for this vendor.</label>
       </div>
     </Modal>
   );
@@ -439,44 +598,63 @@ export function PayoutTransactionsSection() {
   const [status, setStatus] = useState("PAID");
   const [page, setPage] = useState(1);
   const { data, isLoading } = usePayoutItemsQuery({ status: status || undefined, page });
-  const items = data?.data.items ?? [];
-  const total = data?.data.total ?? 0;
+  const [failItem, { isLoading: failing }] = usePayoutItemFailMutation();
+  const [confirmReversal, { isLoading: reversing }] = usePayoutItemConfirmReversalMutation();
+  const [failingItem, setFailingItem] = useState<PayoutItem | null>(null);
+  const [reversingItem, setReversingItem] = useState<PayoutItem | null>(null);
+  const [msg, setMsg] = useState<{ tone: "green" | "red"; text: string } | null>(null);
+  const items = pageRows<PayoutItem>(data);
+  const total = items.total;
   const pageSize = data?.data.pageSize ?? 25;
   const pages = Math.max(1, Math.ceil(total / pageSize));
-  const paidOnPage = items.filter((i) => i.status === "PAID").reduce((s, i) => s + Number(i.amount), 0);
-  const openOnPage = items.filter((i) => ["PENDING", "APPROVED", "HELD"].includes(i.status)).length;
+  const rows = items.rows;
+  const paidOnPage = rows.filter((i) => i.status === "PAID").reduce((s, i) => s + Number(i.amount), 0);
+  const openOnPage = rows.filter((i) => LIVE_ITEM_STATUSES.has(i.status)).length;
+  const failedOnPage = rows.filter((i) => i.status === "FAILED" || i.status === "REVERSED").length;
+  const run = async (fn: () => Promise<unknown>, ok: string) => {
+    setMsg(null);
+    try { await fn(); setMsg({ tone: "green", text: ok }); } catch (e) { setMsg({ tone: "red", text: apiError(e) }); }
+  };
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <StatCard label="Records" value={data ? total : "—"} hint="Matching the current filter" icon={<FileText />} accent="indigo" />
         <StatCard label="Paid on this page" value={data ? taka(paidOnPage) : "—"} hint="Page-scoped payout items" icon={<CheckCircle2 />} accent="green" />
-        <StatCard label="Open on this page" value={data ? openOnPage : "—"} hint="Pending, approved or held" icon={<Clock />} accent="amber" />
-        <StatCard label="Page" value={data ? `${page} / ${pages}` : "—"} hint={`${pageSize} records per page`} icon={<Wallet />} accent="slate" />
+        <StatCard label="Open on this page" value={data ? openOnPage : "—"} hint="Pending, approved, held or failed" icon={<Clock />} accent="amber" />
+        <StatCard label="Failed or reversed" value={data ? failedOnPage : "—"} hint="On this page · money returned to payable" icon={<XCircle />} accent="rose" />
       </div>
-      <Card title="Payout transactions" subtitle="Every vendor payout item, newest first">
-        <div className="mb-3">
+      <Card title="Payout transactions" subtitle="Every vendor payout item, newest first. Filters and paging run on the server.">
+        <FilterBar>
           <PillTabs
             value={status}
             onChange={(s) => { setStatus(s); setPage(1); }}
-            options={["PAID", "APPROVED", "PENDING", "HELD", "CANCELLED", ""].map((s) => ({ key: s, label: s ? pretty(s) : "All" }))}
+            options={["PAID", "APPROVED", "PENDING", "HELD", "FAILED", "REVERSED", "RELEASED", "CANCELLED", ""].map((s) => ({ key: s, label: s ? statusMeta("item", s).label : "All" }))}
           />
-        </div>
-        {isLoading ? <Skeleton rows={5} /> : !items.length ? (
+        </FilterBar>
+        {msg && <div className="mb-3"><Notice tone={msg.tone}>{msg.text}</Notice></div>}
+        {isLoading ? <Skeleton rows={5} /> : !rows.length ? (
           <EmptyState icon={<Wallet />} title="Nothing here" body="No payout items match this status." />
         ) : (
           <>
             <TableWrap>
               <table className={tableCls}>
-                <thead><tr><th className={thCls}>Vendor</th><th className={thCls}>Batch</th><th className={`${thCls} text-right`}>Amount</th><th className={thCls}>Status</th><th className={thCls}>Paid</th><th className={thCls}>Reference</th></tr></thead>
+                <thead><tr><th className={thCls}>Vendor</th><th className={thCls}>Batch</th><th className={`${thCls} text-right`}>Amount</th><th className={thCls}>Status</th><th className={thCls}>Paid</th><th className={thCls}>Reference</th><th className={cx(thCls, "text-right")} /></tr></thead>
                 <tbody>
-                  {items.map((i) => (
-                    <tr key={i.id} className="hover:bg-slate-50/70">
-                      <td className={tdCls}><span className="flex items-center gap-2.5"><Avatar name={i.vendor?.storeName ?? "Vendor"} /><span className="truncate font-medium text-slate-800">{i.vendor?.storeName ?? "—"}</span></span></td>
-                      <td className={`${tdCls} text-slate-600`}>{i.batch?.batchNumber ?? "—"}</td>
-                      <td className={`${tdCls} text-right font-semibold tabular-nums text-slate-900`}>{taka(i.amount)}</td>
-                      <td className={tdCls}><StateBadge status={i.status} /></td>
-                      <td className={`${tdCls} text-slate-600`}>{dateText(i.paidAt)}</td>
-                      <td className={`${tdCls} text-[12px]`}>{i.reference ?? "—"}{i.method && <span className="block text-[11px] text-slate-500">{pretty(i.method)}</span>}</td>
+                  {rows.map((i) => (
+                    <tr key={i.id} className="hover:bg-[#F8FAFC]">
+                      <td className={tdCls}><span className="flex items-center gap-2.5"><Avatar name={i.vendor?.storeName ?? "Vendor"} /><span className="truncate font-medium text-[#0b1c30]">{i.vendor?.storeName ?? "—"}</span></span></td>
+                      <td className={`${tdCls} text-[#475569]`}><span className={codeCls}>{i.batch?.batchNumber ?? "—"}</span></td>
+                      <td className={`${tdCls} text-right font-semibold tabular-nums text-[#0b1c30]`}>{taka(i.amount)}</td>
+                      <td className={tdCls}><StateBadge kind="item" status={i.status} /></td>
+                      <td className={`${tdCls} text-[#475569]`}>{dateText(i.paidAt)}</td>
+                      <td className={tdCls}>
+                        {i.reference ? <span className={cx(codeCls, "text-[12px] text-[#334155]")}>{i.reference}</span> : <span className="text-[#94A3B8]">—</span>}
+                        {i.method && <span className="mt-0.5 block"><MethodIcon method={i.method} /></span>}
+                      </td>
+                      <td className={`${tdCls} whitespace-nowrap text-right`}>
+                        {i.status === "PAID" && <Button size="sm" variant="ghost" title="The bank returned the transfer" onClick={() => setFailingItem(i)}><XCircle className="h-3.5 w-3.5 text-[#DC5252]" />Mark failed</Button>}
+                        {i.status === "FAILED" && <Button size="sm" variant="secondary" title="Confirm the bank returned the money" onClick={() => setReversingItem(i)}><RotateCcw className="h-3.5 w-3.5" />Confirm return</Button>}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -486,7 +664,45 @@ export function PayoutTransactionsSection() {
           </>
         )}
       </Card>
+      <FailItemModal item={failingItem} busy={failing} onClose={() => setFailingItem(null)}
+        onSubmit={(reason, failureCode) => { const it = failingItem!; setFailingItem(null); run(() => failItem({ id: it.id, reason, failureCode }).unwrap(), `${it.vendor?.storeName ?? "Vendor"}'s payout is marked failed. Confirm the return once the bank sends the money back.`); }} />
+      <ConfirmReturnModal item={reversingItem} busy={reversing} onClose={() => setReversingItem(null)}
+        onSubmit={(reason, reference) => { const it = reversingItem!; setReversingItem(null); run(() => confirmReversal({ id: it.id, reason, reference }).unwrap(), `${taka(it.amount)} credited back to ${it.vendor?.storeName ?? "the vendor"}'s payout balance.`); }} />
     </div>
+  );
+}
+
+function FailItemModal({ item, busy, onClose, onSubmit }: { item: PayoutItem | null; busy: boolean; onClose: () => void; onSubmit: (reason: string, failureCode?: string) => void }) {
+  const [reason, setReason] = useState("");
+  const [code, setCode] = useState("");
+  useEffect(() => { if (item) { setReason(""); setCode(""); } }, [item]);
+  return (
+    <Modal open={!!item} title="Mark this payout failed" onClose={onClose}
+      footer={<><Button variant="secondary" onClick={onClose}>Back</Button>
+        <Button variant="danger" loading={busy} disabled={reason.trim().length < 5} onClick={() => onSubmit(reason.trim(), code.trim() || undefined)}>Mark failed</Button></>}>
+      <div className="space-y-3">
+        <p className="text-[12px] leading-5 text-[#475569]">Use this when the bank reports the transfer as failed or returned. The ledger voucher stays posted until the return is confirmed, so the vendor is not charged twice.</p>
+        <Field label="Failure reason" hint="At least 5 characters."><textarea className={cx(inputCls, "h-16 resize-none")} value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
+        <Field label="Bank failure code" hint="Optional."><input className={inputCls} value={code} onChange={(e) => setCode(e.target.value)} /></Field>
+      </div>
+    </Modal>
+  );
+}
+
+function ConfirmReturnModal({ item, busy, onClose, onSubmit }: { item: PayoutItem | null; busy: boolean; onClose: () => void; onSubmit: (reason: string, reference?: string) => void }) {
+  const [reason, setReason] = useState("");
+  const [reference, setReference] = useState("");
+  useEffect(() => { if (item) { setReason(""); setReference(""); } }, [item]);
+  return (
+    <Modal open={!!item} title={item ? `Confirm the return of ${taka(item.amount)}` : "Confirm return"} onClose={onClose}
+      footer={<><Button variant="secondary" onClick={onClose}>Back</Button>
+        <Button loading={busy} disabled={reason.trim().length < 5} onClick={() => onSubmit(reason.trim(), reference.trim() || undefined)}>Confirm return</Button></>}>
+      <div className="space-y-3">
+        <p className="text-[12px] leading-5 text-[#475569]">Confirming the return posts the dedicated reversal voucher and credits {item ? taka(item.amount) : "the amount"} back to the vendor&apos;s payout balance.</p>
+        <Field label="Reversal reason" hint="At least 5 characters."><textarea className={cx(inputCls, "h-16 resize-none")} value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
+        <Field label="Bank return reference" hint="Optional."><input className={inputCls} value={reference} onChange={(e) => setReference(e.target.value)} /></Field>
+      </div>
+    </Modal>
   );
 }
 
@@ -684,13 +900,23 @@ export function PayoutSettingsSection() {
       </div>
       <Card title="How this applies" subtitle="Ledger rules that shape every payout" className="h-fit">
         <ul className="space-y-2.5 text-[12px] leading-5 text-slate-600">
-          <li className="flex gap-2"><Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#4338CA]" />Only delivered orders reach a vendor&apos;s ledger balance; undelivered earnings are never included.</li>
-          <li className="flex gap-2"><ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#4338CA]" />Commission, refunds, returns and earlier payouts are already netted by the ledger.</li>
-          <li className="flex gap-2"><Wallet className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#4338CA]" />A vendor is payable when its balance clears both the settlement delay and the refund window.</li>
-          <li className="flex gap-2"><CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#4338CA]" />Minimum payout keeps small balances in the ledger for the next payout day.</li>
+          <li className="flex gap-2"><Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />Only delivered orders reach a vendor&apos;s ledger balance; undelivered earnings are never included.</li>
+          <li className="flex gap-2"><ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />Commission, refunds, returns and earlier payouts are already netted by the ledger.</li>
+          <li className="flex gap-2"><Wallet className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />A vendor is payable when its balance clears both the settlement delay and the refund window.</li>
+          <li className="flex gap-2"><CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />Minimum payout keeps small balances in the ledger for the next payout day.</li>
         </ul>
         <div className="mt-3.5 rounded-lg border border-slate-200 bg-slate-50 p-3 text-[11px] leading-4 text-slate-500">
           Current schedule: <b className="text-slate-700">{scheduleText(p)}</b>{p.cycle === "CUSTOM" || p.cycle === "BIWEEKLY" ? ` · anchored ${dateText(p.anchorDate)}` : ""}
+        </div>
+        <div className="mt-3 rounded-lg border border-dashed border-[#CBD5E1] bg-white p-3">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#64748B]">Not enabled</p>
+          <ul className="mt-1.5 space-y-1 text-[11px] leading-4 text-[#64748B]">
+            <li>Automatic bank transfers, BEFTN and clearing sessions</li>
+            <li>Direct bKash, Nagad, Rocket or bank connections</li>
+            <li>Card payouts</li>
+            <li>Tax (AIT), return-ratio and compliance dashboards</li>
+          </ul>
+          <p className="mt-1.5 text-[11px] leading-4 text-[#94A3B8]">Money is transferred outside FinixMart and recorded here with a reference.</p>
         </div>
         <div className="mt-3 flex justify-end"><Button size="sm" variant="secondary" onClick={submit} loading={saving}>Save settings</Button></div>
       </Card>

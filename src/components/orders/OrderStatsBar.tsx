@@ -65,10 +65,10 @@ export function OrderStatsBar() {
         isLoading={isLoading}
       />
       <StatCard
-        icon={<DollarSign className="w-4 h-4 text-teal-600" />}
+        icon={<DollarSign className="w-4 h-4 text-primary" />}
         label="Total Revenue"
         value={fmt(stats?.revenue.total)}
-        accent="bg-teal-500"
+        accent="bg-primary"
         isLoading={isLoading}
       />
       <StatCard
@@ -88,10 +88,10 @@ export function OrderStatsBar() {
         isLoading={isLoading}
       />
       <StatCard
-        icon={<CheckCircle2 className="w-4 h-4 text-emerald-600" />}
+        icon={<CheckCircle2 className="w-4 h-4 text-[#12805A]" />}
         label="Delivered"
         value={isLoading ? "—" : (stats?.byStatus.delivered ?? 0).toLocaleString()}
-        accent="bg-emerald-500"
+        accent="bg-[#16A36A]"
         isLoading={isLoading}
       />
       <StatCard

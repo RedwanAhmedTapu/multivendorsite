@@ -82,7 +82,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 const ACTION_BUTTON: Record<ReviewAction, { label: string; icon: typeof CheckCircle2; className: string }> = {
-  approve: { label: "Approve", icon: CheckCircle2, className: "bg-emerald-600 text-white hover:bg-emerald-700 focus-visible:ring-emerald-600/40" },
+  approve: { label: "Approve", icon: CheckCircle2, className: "bg-[#16A36A] text-white hover:bg-[#12805A] focus-visible:ring-[#16A36A]/40" },
   reject: { label: "Reject", icon: XCircle, className: "border border-red-200 bg-white text-red-700 hover:bg-red-50 focus-visible:ring-red-600/30" },
   cancel: { label: "Cancel order", icon: Ban, className: "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 focus-visible:ring-slate-500/30" },
 };
@@ -334,7 +334,7 @@ export function OrderReviewSheet({ item, open, onOpenChange, onSettled }: Props)
                 type="button"
                 onClick={run}
                 disabled={busy || (dialog.needsReason && !trimmed)}
-                className={`h-11 sm:h-9 ${pending === "approve" ? "bg-emerald-600 text-white hover:bg-emerald-700" : "bg-red-600 text-white hover:bg-red-700"}`}
+                className={`h-11 sm:h-9 ${pending === "approve" ? "bg-[#16A36A] text-white hover:bg-[#12805A]" : "bg-red-600 text-white hover:bg-red-700"}`}
               >
                 {busy ? <Loader2 className="animate-spin" aria-hidden /> : null}
                 {busy ? "Working…" : dialog.confirm}

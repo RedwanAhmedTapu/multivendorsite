@@ -51,6 +51,7 @@ export interface CalculateDeliveryFeesRequest {
   userAddressId: string;
   selectedItemIds?: string[];
   codEnabled?: boolean;
+  voucherCode?: string;
 }
 
 /* ==================== RESPONSE TYPES ==================== */
@@ -264,6 +265,14 @@ export interface CheckoutQuote {
   vendors: CheckoutQuoteVendor[];
   subtotal: number;
   shippingTotal: number;
+  /** Flat per-order platform fee included in grandTotal. */
+  platformFee: number;
+  /** Voucher discount subtracted from grandTotal (0 when none/invalid). */
+  voucherDiscount: number;
+  /** The voucher code this quote was priced with, if any. */
+  voucherCode: string | null;
+  /** Set when a requested voucher failed validation — discount is then 0. */
+  voucherError?: string;
   grandTotal: number;
   complete: boolean;
   priceChanges: CheckoutQuoteLine[];
@@ -396,9 +405,15 @@ export const cartWishApi = createApi({
       ],
     }),
 
-    /* ==================== DELIVERY FEES ==================== */
+    /* ==================== CHECKOUT QUOTE ==================== */
+    // Cached query (not a mutation): the quote is keyed by its delivery-relevant
+    // inputs (address + voucher), dedupes in-flight requests, and stays valid
+    // across Cart → Checkout → Cart navigation until keepUnusedDataFor expires
+    // or a cart mutation invalidates "DeliveryFees". Payment method is not an
+    // input — switching COD/Online never refetches. quoteHash still protects
+    // placement: any genuine price/stock change is caught server-side.
 
-    calculateDeliveryFees: builder.mutation<
+    getCheckoutQuote: builder.query<
       ApiResponse<DeliveryFeesResponse>,
       CalculateDeliveryFeesRequest
     >({
@@ -407,7 +422,8 @@ export const cartWishApi = createApi({
         method: "POST",
         body,
       }),
-      invalidatesTags: ["DeliveryFees"],
+      providesTags: ["DeliveryFees"],
+      keepUnusedDataFor: 300,
     }),
 
     /* ==================== WISHLIST ==================== */
@@ -532,8 +548,8 @@ export const {
   useGetCartCountQuery,
   useMergeGuestCartMutation,
 
-  // Delivery fees hook
-  useCalculateDeliveryFeesMutation,
+  // Checkout quote hook (cached query — shared across Cart/Checkout mounts)
+  useGetCheckoutQuoteQuery,
 
   // Wishlist hooks
   useGetWishlistQuery,

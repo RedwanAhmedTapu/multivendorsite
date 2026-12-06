@@ -95,7 +95,7 @@ function Spinner({ size = 16, light = false }: { size?: number; light?: boolean 
       className={`rounded-full border-2 animate-spin shrink-0 ${
         light
           ? "border-white/30 border-t-white"
-          : "border-[#0052cc]/20 border-t-[#0052cc]"
+          : "border-primary/20 border-t-[#2997E8]"
       }`}
       style={{ width: size, height: size }}
     />
@@ -119,7 +119,7 @@ function Toast({
     <div
       className={`fixed bottom-4 right-4 z-[100] flex items-center gap-3 px-4 py-3 rounded-2xl shadow-2xl text-sm font-semibold border max-w-[calc(100vw-2rem)]
         ${type === "success"
-          ? "bg-emerald-600 text-white border-emerald-500/50"
+          ? "bg-[#16A36A] text-white border-[#A7E3C7]/50"
           : "bg-red-500 text-white border-red-400/50"
         }`}
     >
@@ -158,7 +158,7 @@ function AvatarDisplay({
   }
   return (
     <div
-      className="rounded-2xl bg-gradient-to-br from-[#0052cc] to-[#1a6fff] flex items-center justify-center select-none shrink-0"
+      className="rounded-2xl bg-gradient-to-br from-primary to-[#1a6fff] flex items-center justify-center select-none shrink-0"
       style={{ width: size, height: size }}
     >
       <span className="text-white font-bold" style={{ fontSize: size * 0.33 }}>
@@ -173,7 +173,7 @@ function AvatarDisplay({
 ══════════════════════════════════════════════════════ */
 function VerifiedBadge({ verified }: { verified: boolean }) {
   return verified ? (
-    <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full uppercase tracking-wide shrink-0 whitespace-nowrap">
+    <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-[#E9F8F0] text-[#12805A] border border-[#A7E3C7] px-2 py-0.5 rounded-full uppercase tracking-wide shrink-0 whitespace-nowrap">
       {Icon.check("w-3 h-3")} Verified
     </span>
   ) : (
@@ -187,7 +187,7 @@ function VerifiedBadge({ verified }: { verified: boolean }) {
    INPUT BASE
 ══════════════════════════════════════════════════════ */
 const inputBase =
-  "w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 placeholder:text-slate-300 outline-none transition-all duration-200 focus:border-[#0052cc] focus:ring-4 focus:ring-[#0052cc]/8 disabled:bg-slate-50 disabled:text-slate-400 hover:border-slate-300";
+  "w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 placeholder:text-slate-300 outline-none transition-all duration-200 focus:border-primary focus:ring-4 focus:ring-primary/8 disabled:bg-slate-50 disabled:text-slate-400 hover:border-slate-300";
 
 /* ══════════════════════════════════════════════════════
    FIELD WRAPPER
@@ -226,7 +226,7 @@ function Btn({
   const sizes = small ? "text-xs px-4 py-2.5" : "text-sm px-5 py-3";
   const variants = {
     primary:
-      "bg-[#0052cc] text-white hover:bg-[#0047b3] shadow-sm shadow-[#0052cc]/25 hover:shadow-md hover:shadow-[#0052cc]/30",
+      "bg-primary text-white hover:bg-[#0047b3] shadow-sm shadow-primary/25 hover:shadow-md hover:shadow-primary/30",
     ghost:
       "text-slate-500 hover:text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200",
   };
@@ -397,7 +397,7 @@ function OtpInput({ value, onChange }: { value: string; onChange: (v: string) =>
           onChange={(e) => handleChange(i, e.target.value)}
           onKeyDown={(e) => handleKeyDown(i, e)}
           onPaste={handlePaste}
-          className="flex-1 min-w-0 h-11 rounded-xl border border-slate-200 bg-white text-center text-base font-bold text-slate-700 outline-none transition-all focus:border-[#0052cc] focus:ring-4 focus:ring-[#0052cc]/10 hover:border-slate-300"
+          className="flex-1 min-w-0 h-11 rounded-xl border border-slate-200 bg-white text-center text-base font-bold text-slate-700 outline-none transition-all focus:border-primary focus:ring-4 focus:ring-primary/10 hover:border-slate-300"
         />
       ))}
     </div>
@@ -416,8 +416,8 @@ function ContactCard({
   return (
     <div className="rounded-2xl border border-slate-100 overflow-hidden bg-white">
       <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-100 flex-wrap sm:flex-nowrap">
-        <div className="w-9 h-9 rounded-xl bg-[#0052cc]/8 flex items-center justify-center shrink-0">
-          <span className="text-[#0052cc]">{icon}</span>
+        <div className="w-9 h-9 rounded-xl bg-primary/8 flex items-center justify-center shrink-0">
+          <span className="text-primary">{icon}</span>
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-sm font-semibold text-slate-700 leading-tight">{title}</p>
@@ -492,7 +492,7 @@ function EmailSection({ profile, showToast }: { profile: any; showToast: any }) 
         <form onSubmit={handleVerify} className="space-y-3">
           <div className="text-xs text-slate-500 bg-blue-50 border border-blue-100 rounded-xl px-4 py-3 leading-relaxed">
             We sent a link to{" "}
-            <span className="font-bold text-[#0052cc]">{newEmail}</span>. Paste the token below.
+            <span className="font-bold text-primary">{newEmail}</span>. Paste the token below.
           </div>
           <input
             type="text"
@@ -579,7 +579,7 @@ function PhoneSection({ profile, showToast }: { profile: any; showToast: any }) 
         <form onSubmit={handleVerify} className="space-y-3">
           <div className="text-xs text-slate-500 bg-blue-50 border border-blue-100 rounded-xl px-4 py-3 leading-relaxed">
             Enter the 6-digit code sent to{" "}
-            <span className="font-bold text-[#0052cc]">{newPhone}</span>
+            <span className="font-bold text-primary">{newPhone}</span>
           </div>
           <OtpInput value={otp} onChange={setOtp} />
           <div className="flex flex-wrap gap-2">
@@ -711,7 +711,7 @@ function SecurityTab() {
       title: "Account status",
       desc: "Your identity has been verified",
       badge: (
-        <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full uppercase tracking-wide shrink-0">
+        <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-[#E9F8F0] text-[#12805A] border border-[#A7E3C7] px-2.5 py-1 rounded-full uppercase tracking-wide shrink-0">
           {Icon.check("w-3 h-3")} Active
         </span>
       ),
@@ -730,8 +730,8 @@ function SecurityTab() {
             key={i}
             className="flex items-center gap-3 p-4 rounded-2xl border border-slate-100 bg-white hover:border-slate-200 transition-colors"
           >
-            <div className="w-10 h-10 rounded-xl bg-[#0052cc]/8 flex items-center justify-center shrink-0">
-              <span className="text-[#0052cc]">{item.icon}</span>
+            <div className="w-10 h-10 rounded-xl bg-primary/8 flex items-center justify-center shrink-0">
+              <span className="text-primary">{item.icon}</span>
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold text-slate-700 truncate">{item.title}</p>
@@ -741,7 +741,7 @@ function SecurityTab() {
               {item.action ? (
                 <a
                   href={item.action.href}
-                  className="text-xs font-semibold text-[#0052cc] bg-[#0052cc]/8 hover:bg-[#0052cc]/15 px-3.5 py-2 rounded-xl transition-colors border border-[#0052cc]/15 inline-block"
+                  className="text-xs font-semibold text-primary bg-primary/8 hover:bg-primary/15 px-3.5 py-2 rounded-xl transition-colors border border-primary/15 inline-block"
                 >
                   {item.action.label}
                 </a>
@@ -820,7 +820,7 @@ export default function ProfilePage() {
       )}
 
       {/* ── BANNER ── */}
-      <div className="relative bg-gradient-to-br from-[#003d99] via-[#0052cc] to-[#1a6fff] overflow-hidden">
+      <div className="relative bg-gradient-to-br from-[#003d99] via-primary to-[#1a6fff] overflow-hidden">
         {/* decorative blobs */}
         <div className="absolute inset-0 pointer-events-none select-none">
           <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-white/5" />
@@ -891,7 +891,7 @@ export default function ProfilePage() {
           <aside className="hidden lg:block w-52 shrink-0 sticky top-6">
             <div className="relative bg-white rounded-2xl border border-slate-100/80 shadow-sm p-2 overflow-hidden">
               {/* accent bar */}
-              <div className="absolute top-0 inset-x-0 h-0.5 bg-gradient-to-r from-[#0052cc] via-[#4d8fe8] to-transparent rounded-t-2xl" />
+              <div className="absolute top-0 inset-x-0 h-0.5 bg-gradient-to-r from-primary via-[#4d8fe8] to-transparent rounded-t-2xl" />
               <nav className="space-y-0.5">
                 {TABS.map((tab) => {
                   const isActive = activeTab === tab.id;
@@ -901,20 +901,20 @@ export default function ProfilePage() {
                       onClick={() => setActiveTab(tab.id)}
                       className={`group w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition-all duration-150
                         ${isActive
-                          ? "bg-[#0052cc]/8 text-[#0052cc]"
+                          ? "bg-primary/8 text-primary"
                           : "text-slate-500 hover:text-slate-700 hover:bg-slate-50"
                         }`}
                     >
                       <span
                         className={`shrink-0 transition-colors ${
-                          isActive ? "text-[#0052cc]" : "text-slate-400 group-hover:text-slate-600"
+                          isActive ? "text-primary" : "text-slate-400 group-hover:text-slate-600"
                         }`}
                       >
                         {tab.icon("w-4 h-4")}
                       </span>
                       <span className="flex-1 text-left">{tab.label}</span>
                       {isActive && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#0052cc] shrink-0" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
                       )}
                     </button>
                   );
@@ -937,11 +937,11 @@ export default function ProfilePage() {
                       onClick={() => setActiveTab(tab.id)}
                       className={`flex flex-col items-center gap-1.5 py-3.5 text-[10px] font-bold transition-all border-b-2 uppercase tracking-wide
                         ${isActive
-                          ? "border-[#0052cc] text-[#0052cc] bg-[#0052cc]/5"
+                          ? "border-primary text-primary bg-primary/5"
                           : "border-transparent text-slate-400 hover:text-slate-600 hover:bg-slate-50"
                         }`}
                     >
-                      <span className={isActive ? "text-[#0052cc]" : "text-slate-400"}>
+                      <span className={isActive ? "text-primary" : "text-slate-400"}>
                         {tab.icon("w-4 h-4")}
                       </span>
                       {tab.label}
@@ -954,7 +954,7 @@ export default function ProfilePage() {
             {/* Content card */}
             <div className="relative bg-white rounded-2xl border border-slate-100/80 shadow-sm overflow-hidden">
               {/* accent bar */}
-              <div className="absolute top-0 inset-x-0 h-0.5 bg-gradient-to-r from-[#0052cc] via-[#4d8fe8] to-transparent" />
+              <div className="absolute top-0 inset-x-0 h-0.5 bg-gradient-to-r from-primary via-[#4d8fe8] to-transparent" />
               <div className="p-5 sm:p-7">
                 {activeTab === "profile" && (
                   <ProfileTab profile={profile} showToast={showToast} />

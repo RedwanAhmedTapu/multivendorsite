@@ -30,8 +30,8 @@ function SkeletonCard() {
 function EmptyWishlist() {
   return (
     <div className="bg-white border border-slate-200 rounded-2xl py-20 flex flex-col items-center gap-4">
-      <div className="w-20 h-20 rounded-full bg-[#0052cc]/10 flex items-center justify-center">
-        <Heart className="w-10 h-10 text-[#0052cc]" />
+      <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center">
+        <Heart className="w-10 h-10 text-primary" />
       </div>
       <div className="text-center">
         <h3 className="text-lg font-semibold text-slate-800 mb-1">Your wishlist is empty</h3>
@@ -39,7 +39,7 @@ function EmptyWishlist() {
       </div>
       <Link
         href="/products"
-        className="mt-2 px-6 py-2.5 bg-gradient-to-r from-[#0052cc] to-[#2684ff] text-white text-sm font-semibold rounded-xl hover:opacity-90 transition-all shadow-[0_4px_14px_rgba(0,82,204,0.28)]"
+        className="mt-2 px-6 py-2.5 bg-gradient-to-r from-primary to-[#2684ff] text-white text-sm font-semibold rounded-xl hover:opacity-90 transition-all shadow-[0_4px_14px_rgba(0,82,204,0.28)]"
       >
         Browse Products
       </Link>
@@ -76,7 +76,7 @@ function WishlistItemCard({ item, onRemove, onMoveToCart, onUpdatePriority, onTo
 
   return (
     <div 
-      className="group bg-white border border-slate-200 rounded-xl overflow-hidden hover:shadow-lg hover:border-[#0052cc]/20 transition-all duration-300"
+      className="group bg-white border border-slate-200 rounded-xl overflow-hidden hover:shadow-lg hover:border-primary/20 transition-all duration-300"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -117,7 +117,7 @@ function WishlistItemCard({ item, onRemove, onMoveToCart, onUpdatePriority, onTo
                       setShowPriorityMenu(false);
                     }}
                     className={`w-full px-3 py-2 text-xs text-left hover:bg-slate-50 transition-colors ${
-                      item.priority === p ? "text-[#0052cc] font-semibold" : "text-slate-600"
+                      item.priority === p ? "text-primary font-semibold" : "text-slate-600"
                     }`}
                   >
                     {priorityLabels[p].label}
@@ -143,7 +143,7 @@ function WishlistItemCard({ item, onRemove, onMoveToCart, onUpdatePriority, onTo
       <div className="p-4 space-y-3">
         {/* Product Name */}
         <Link href={`/products/${product.slug}`}>
-          <h3 className="font-semibold text-slate-800 text-sm line-clamp-2 hover:text-[#0052cc] transition-colors">
+          <h3 className="font-semibold text-slate-800 text-sm line-clamp-2 hover:text-primary transition-colors">
             {product.name}
           </h3>
         </Link>
@@ -163,7 +163,7 @@ function WishlistItemCard({ item, onRemove, onMoveToCart, onUpdatePriority, onTo
         
         {/* Price */}
         <div className="flex items-baseline gap-2">
-          <span className="text-lg font-bold text-[#0052cc]">
+          <span className="text-lg font-bold text-primary">
             ৳ {price.toLocaleString("en-BD", { minimumFractionDigits: 2 })}
           </span>
           {variant?.compareAtPrice && variant.compareAtPrice > price && (
@@ -191,7 +191,7 @@ function WishlistItemCard({ item, onRemove, onMoveToCart, onUpdatePriority, onTo
           <button
             onClick={() => onMoveToCart(item.id)}
             disabled={hasVariant && variant.stock <= 0}
-            className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-[#0052cc]/10 text-[#0052cc] text-sm font-semibold rounded-lg hover:bg-[#0052cc] hover:text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-primary/10 text-primary text-sm font-semibold rounded-lg hover:bg-primary hover:text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <MoveRight size={16} />
             Move to Cart
@@ -201,8 +201,8 @@ function WishlistItemCard({ item, onRemove, onMoveToCart, onUpdatePriority, onTo
             onClick={() => onToggleNotification(item.id, !item.notifyOnDiscount, !item.notifyOnRestock)}
             className={`w-10 h-10 rounded-lg flex items-center justify-center transition-all ${
               notifyAny
-                ? "bg-[#0052cc] text-white"
-                : "bg-slate-100 text-slate-400 hover:bg-[#0052cc]/10 hover:text-[#0052cc]"
+                ? "bg-primary text-white"
+                : "bg-slate-100 text-slate-400 hover:bg-primary/10 hover:text-primary"
             }`}
             title={notifyAny ? "Notifications on" : "Notifications off"}
           >
@@ -286,8 +286,8 @@ export default function WishlistPage() {
       <div className="min-h-screen bg-[#f5f7f8] py-8 px-4">
         <div className="max-w-7xl mx-auto">
           <div className="bg-white border border-slate-200 rounded-2xl py-20 flex flex-col items-center gap-4">
-            <div className="w-20 h-20 rounded-full bg-[#0052cc]/10 flex items-center justify-center">
-              <Heart className="w-10 h-10 text-[#0052cc]" />
+            <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center">
+              <Heart className="w-10 h-10 text-primary" />
             </div>
             <div className="text-center">
               <h3 className="text-lg font-semibold text-slate-800 mb-1">Please login to view wishlist</h3>
@@ -295,7 +295,7 @@ export default function WishlistPage() {
             </div>
             <Link
               href="/login"
-              className="mt-2 px-6 py-2.5 bg-gradient-to-r from-[#0052cc] to-[#2684ff] text-white text-sm font-semibold rounded-xl hover:opacity-90 transition-all"
+              className="mt-2 px-6 py-2.5 bg-gradient-to-r from-primary to-[#2684ff] text-white text-sm font-semibold rounded-xl hover:opacity-90 transition-all"
             >
               Login Now
             </Link>
@@ -321,7 +321,7 @@ export default function WishlistPage() {
             
             {totalItems > 0 && (
               <div className="flex items-center gap-2 text-sm">
-                <span className="px-3 py-1.5 rounded-full bg-[#0052cc]/10 text-[#0052cc] font-medium">
+                <span className="px-3 py-1.5 rounded-full bg-primary/10 text-primary font-medium">
                   <Heart size={14} className="inline mr-1" />
                   {totalItems} Items
                 </span>

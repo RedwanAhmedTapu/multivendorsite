@@ -135,7 +135,7 @@ function ConfigView({ data }: { data: ConfigResponse }) {
       <div className="space-y-3">
         {groups.map((group) => (
           <section key={group.key} className="overflow-hidden rounded-2xl border bg-card">
-            <header className="flex items-center justify-between border-b bg-gradient-to-r from-indigo-50 via-white to-violet-50 px-3 py-2 dark:from-indigo-950/40 dark:via-slate-900 dark:to-violet-950/30">
+            <header className="flex items-center justify-between border-b bg-gradient-to-r from-primary-tint via-white to-violet-50 px-3 py-2 dark:from-indigo-950/40 dark:via-slate-900 dark:to-violet-950/30">
               <h4 className="text-sm font-semibold">{group.label}</h4>
               <span className="text-[11px] text-muted-foreground">
                 Group weight {formatNumber(group.weight, 0)}%
@@ -170,7 +170,7 @@ function ConfigView({ data }: { data: ConfigResponse }) {
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-indigo-200/70 bg-gradient-to-r from-indigo-50 via-white to-violet-50 p-3 dark:border-indigo-900/60 dark:from-indigo-950/40 dark:via-slate-900 dark:to-violet-950/30">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border-strong/70 bg-gradient-to-r from-primary-tint via-white to-violet-50 p-3 dark:border-primary-hover/60 dark:from-indigo-950/40 dark:via-slate-900 dark:to-violet-950/30">
         <p className="text-[11px] text-muted-foreground">
           Group weights sum to {formatNumber(groups.reduce((sum, group) => sum + group.weight, 0), 0)} ·
           metric weights per group sum to 100 · publishing creates a new version and keeps older
@@ -203,6 +203,10 @@ function JsonHighlight({ text }: { text: string }) {
           className={
             colon
               ? "font-semibold text-sky-600 dark:text-sky-300"
+              // JSON syntax highlighting is intentionally independent of the
+              // global palette: these three hues are editor semantics (key /
+              // string / number), not brand colors, so a palette switch must
+              // not repaint them.
               : "text-emerald-600 dark:text-emerald-300"
           }
         >
@@ -249,7 +253,7 @@ function JsonEditor({
   const preRef = React.useRef<HTMLPreElement>(null);
 
   return (
-    <div className="relative h-[42vh] min-h-[200px] overflow-hidden rounded-xl border border-indigo-200/80 bg-white shadow-inner dark:border-indigo-900/60 dark:bg-slate-950">
+    <div className="relative h-[42vh] min-h-[200px] overflow-hidden rounded-xl border border-border-strong/80 bg-white shadow-inner dark:border-primary-hover/60 dark:bg-slate-950">
       <pre
         ref={preRef}
         aria-hidden
@@ -287,7 +291,7 @@ function JsonEditor({
 
 const LEGEND = [
   { label: "Key", className: "border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-900/60 dark:bg-sky-950/40 dark:text-sky-300" },
-  { label: "Text", className: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300" },
+  { label: "Text", className: "border-[#A7E3C7] bg-[#E9F8F0] text-[#12805A] dark:border-[#12805A]/60 dark:bg-emerald-950/40 dark:text-[#A7E3C7]" },
   { label: "Number", className: "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300" },
   { label: "true / false / null", className: "border-fuchsia-200 bg-fuchsia-50 text-fuchsia-700 dark:border-fuchsia-900/60 dark:bg-fuchsia-950/40 dark:text-fuchsia-300" },
 ];
@@ -344,13 +348,13 @@ function PublishDialog({ data }: { data: ConfigResponse }) {
       <Button
         size="sm"
         onClick={openDialog}
-        className="bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white shadow-md shadow-indigo-500/30 hover:from-indigo-500 hover:via-violet-500 hover:to-fuchsia-500"
+        className="bg-gradient-to-r from-primary via-violet-600 to-fuchsia-600 text-white shadow-md shadow-primary/30 hover:from-primary hover:via-violet-500 hover:to-fuchsia-500"
       >
         <FileCog className="mr-1.5 h-4 w-4" /> Publish new version
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="flex h-[80vh] w-full flex-col gap-0 overflow-hidden rounded-2xl border-indigo-200/70 p-0 shadow-2xl shadow-indigo-500/20 dark:border-indigo-900/60 [&>[data-slot=dialog-close]]:text-white [&>[data-slot=dialog-close]]:opacity-90 [&>[data-slot=dialog-close]]:hover:opacity-100 sm:max-w-2xl">
-          <DialogHeader className="relative block shrink-0 overflow-hidden border-b border-indigo-500/30 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 px-5 py-4 pr-12 text-left">
+        <DialogContent className="flex h-[80vh] w-full flex-col gap-0 overflow-hidden rounded-2xl border-border-strong/70 p-0 shadow-2xl shadow-primary/20 dark:border-primary-hover/60 [&>[data-slot=dialog-close]]:text-white [&>[data-slot=dialog-close]]:opacity-90 [&>[data-slot=dialog-close]]:hover:opacity-100 sm:max-w-2xl">
+          <DialogHeader className="relative block shrink-0 overflow-hidden border-b border-primary/30 bg-gradient-to-r from-primary via-violet-600 to-fuchsia-600 px-5 py-4 pr-12 text-left">
             <span
               aria-hidden
               className="pointer-events-none absolute -right-10 -top-16 h-40 w-40 rounded-full bg-white/20 blur-2xl"
@@ -363,7 +367,7 @@ function PublishDialog({ data }: { data: ConfigResponse }) {
                 <DialogTitle className="text-base font-bold text-white">
                   Publish a new score config
                 </DialogTitle>
-                <DialogDescription className="mt-1 text-xs leading-5 text-indigo-100">
+                <DialogDescription className="mt-1 text-xs leading-5 text-[#EAF5FF]">
                   The server deactivates the current row and activates this one in a single
                   transaction (audited). Every existing snapshot keeps the version that produced it.
                   Change the version string, for example to <code>score-v2</code>.
@@ -372,10 +376,10 @@ function PublishDialog({ data }: { data: ConfigResponse }) {
             </div>
           </DialogHeader>
 
-          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-gradient-to-b from-indigo-50/40 via-white to-violet-50/40 px-5 py-4 dark:from-indigo-950/20 dark:via-slate-900 dark:to-violet-950/20">
+          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-gradient-to-b from-primary-tint/40 via-white to-violet-50/40 px-5 py-4 dark:from-indigo-950/20 dark:via-slate-900 dark:to-violet-950/20">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label htmlFor="config-json" className="flex items-center gap-1.5 text-xs font-semibold">
-                <Code2 className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-300" />
+                <Code2 className="h-3.5 w-3.5 text-primary dark:text-[#C9DEF2]" />
                 Config JSON
                 <span className="font-normal text-muted-foreground">· editable &amp; scrollable</span>
               </label>
@@ -404,12 +408,12 @@ function PublishDialog({ data }: { data: ConfigResponse }) {
               value={note}
               onChange={(event) => setNote(event.target.value)}
               placeholder="Why this version exists"
-              className="border-indigo-200 bg-white dark:border-indigo-900/60 dark:bg-slate-950"
+              className="border-border-strong bg-white dark:border-primary-hover/60 dark:bg-slate-950"
             />
-            <label className="flex items-start gap-2 rounded-xl border border-indigo-200/70 bg-white/80 p-3 text-xs dark:border-indigo-900/60 dark:bg-slate-950/60">
+            <label className="flex items-start gap-2 rounded-xl border border-border-strong/70 bg-white/80 p-3 text-xs dark:border-primary-hover/60 dark:bg-slate-950/60">
               <input
                 type="checkbox"
-                className="mt-0.5 h-4 w-4 accent-indigo-600"
+                className="mt-0.5 h-4 w-4 accent-primary"
                 checked={confirmed}
                 onChange={(event) => setConfirmed(event.target.checked)}
               />
@@ -432,7 +436,7 @@ function PublishDialog({ data }: { data: ConfigResponse }) {
             ) : null}
           </div>
 
-          <DialogFooter className="shrink-0 flex-row items-center justify-end gap-2 border-t bg-gradient-to-r from-indigo-50 via-white to-violet-50 px-5 py-3 dark:from-indigo-950/40 dark:via-slate-900 dark:to-violet-950/30">
+          <DialogFooter className="shrink-0 flex-row items-center justify-end gap-2 border-t bg-gradient-to-r from-primary-tint via-white to-violet-50 px-5 py-3 dark:from-indigo-950/40 dark:via-slate-900 dark:to-violet-950/30">
             <p className="mr-auto hidden text-[11px] text-muted-foreground sm:block">
               Takes effect from the next snapshot run.
             </p>
@@ -442,7 +446,7 @@ function PublishDialog({ data }: { data: ConfigResponse }) {
             <Button
               onClick={submit}
               disabled={isLoading || !confirmed}
-              className="bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white shadow-lg shadow-indigo-500/30 hover:from-indigo-500 hover:via-violet-500 hover:to-fuchsia-500"
+              className="bg-gradient-to-r from-primary via-violet-600 to-fuchsia-600 text-white shadow-lg shadow-primary/30 hover:from-primary hover:via-violet-500 hover:to-fuchsia-500"
             >
               {isLoading ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : null}
               Publish &amp; activate

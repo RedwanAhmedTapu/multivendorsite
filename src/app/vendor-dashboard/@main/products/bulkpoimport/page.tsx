@@ -206,7 +206,7 @@ export default function BulkImportPOItems({
             padding: "8px 14px",
             borderRadius: 8,
             border: "none",
-            background: isParsing ? "#CBD5E1" : "#1D4ED8",
+            background: isParsing ? "#CBD5E1" : "#1682D4",
             fontSize: 12.5,
             fontWeight: 700,
             color: "#fff",
@@ -239,7 +239,7 @@ export default function BulkImportPOItems({
             alignItems: "center",
             gap: 5,
             fontSize: 11.5,
-            color: "#DC2626",
+            color: "#DC5252",
           }}
         >
           <AlertCircle size={12} />
@@ -255,7 +255,7 @@ export default function BulkImportPOItems({
             alignItems: "center",
             gap: 5,
             fontSize: 11.5,
-            color: "#10B981",
+            color: "#16A36A",
           }}
         >
           <Check size={12} />

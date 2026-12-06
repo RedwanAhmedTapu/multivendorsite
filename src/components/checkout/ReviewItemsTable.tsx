@@ -28,7 +28,7 @@ export interface ReviewItemsTableProps {
   calculating: boolean;
 }
 
-const TH = "px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-stone-500";
+const TH = "px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground";
 const NUM = "text-right tabular-nums whitespace-nowrap";
 /** Pinned first column (mobile scrolling); background so scrolled cells pass beneath it. */
 const STICKY = "sticky left-0 z-10";
@@ -57,8 +57,102 @@ export function ReviewItemsTable({ groups, quote, calculating }: ReviewItemsTabl
 
   return (
     <div>
+      {/* Mobile: stacked cards — no horizontal scrolling, same data as the table. */}
+      <div className="space-y-3 md:hidden" data-fm-review-mobile="">
+        {groups.map((g) => {
+          const vd = quote?.vendors.find((v) => v.vendorId === g.vendorId);
+          return (
+            <div key={g.vendorId} className="overflow-hidden rounded-lg border border-border" data-fm-seller-group={g.vendorId}>
+              <div className="border-b border-border bg-primary-tint/40 px-3 py-2">
+                <p className="truncate text-xs font-semibold text-foreground">{g.name}</p>
+                <p className="text-[11px] text-muted-foreground">
+                  {g.items.length} {g.items.length === 1 ? "item" : "items"}
+                </p>
+              </div>
+              <ul className="divide-y divide-border">
+                {g.items.map((item) => {
+                  const img = lineImage(item);
+                  const labels = variantLabels(item);
+                  const ql = quoteLines.get(item.id);
+                  const unitPrice = ql ? ql.price : item.price;
+                  const lineTotal = ql ? ql.lineTotal : item.itemTotal;
+                  const origPrice = item.compareAtPrice != null && item.compareAtPrice > unitPrice ? item.compareAtPrice : null;
+                  const discPct = origPrice ? Math.round((1 - unitPrice / origPrice) * 100) : 0;
+                  return (
+                    <li key={item.id} className="flex gap-3 px-3 py-2.5">
+                      <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
+                        {img ? (
+                          <img
+                            src={img}
+                            alt=""
+                            className="h-full w-full object-cover"
+                            onError={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = "hidden")}
+                          />
+                        ) : (
+                          <span className="flex h-full w-full items-center justify-center text-muted-foreground">
+                            <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+                          </span>
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="line-clamp-2 text-sm font-medium leading-snug text-foreground">{item.products?.name}</p>
+                        {labels.length > 0 && <p className="mt-0.5 truncate text-xs text-muted-foreground">{labels.join(" · ")}</p>}
+                        {origPrice && (
+                          <p className="mt-0.5 flex items-center gap-1.5 text-xs">
+                            <span className="tabular-nums text-muted-foreground line-through">{formatBDT(origPrice)}</span>
+                            <span className="rounded-full bg-success/10 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-success">-{discPct}%</span>
+                          </p>
+                        )}
+                        {ql?.changedSinceAdded && (
+                          <p className="mt-0.5 text-xs font-medium text-warning" data-fm-price-changed="">
+                            Price updated: {formatBDT(ql.cartPrice)} → {formatBDT(ql.price)}
+                          </p>
+                        )}
+                        <div className="mt-1.5 flex items-center justify-between gap-2 text-xs">
+                          <span className="tabular-nums text-muted-foreground">
+                            {formatBDT(unitPrice)} × {item.quantity}
+                          </span>
+                          <span className="font-bold tabular-nums text-foreground">{formatBDT(lineTotal)}</span>
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+              {/* Delivery for this seller — one row per warehouse shipment. */}
+              {calculating || !vd || vd.error || vd.shipments.length === 0 ? (
+                <p className="flex items-center gap-2 border-t border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+                  <Truck className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {calculating ? (
+                    <span className="flex items-center gap-1.5">
+                      Delivery <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" aria-hidden="true" />
+                    </span>
+                  ) : vd?.error ? (
+                    <span className="text-warning">Delivery unavailable — {vd.error}</span>
+                  ) : (
+                    <span>Delivery · from {g.name}</span>
+                  )}
+                </p>
+              ) : (
+                vd.shipments.map((s) => (
+                  <p key={s.warehouseId} className="flex items-center justify-between gap-2 border-t border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground" data-fm-shipment={s.warehouseId}>
+                    <span className="flex min-w-0 items-center gap-2">
+                      <Truck className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span className="truncate">Delivery</span>
+                    </span>
+                    <span className="shrink-0 font-semibold tabular-nums text-foreground">{formatBDT(s.charge)}</span>
+                  </p>
+                ))
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Desktop: the structured table (unchanged). */}
+      <div className="hidden md:block">
       {overflow.scrollable && (
-        <p className="mb-2 flex items-center gap-1 text-xs text-stone-500" data-fm-table-hint="">
+        <p className="mb-2 flex items-center gap-1 text-xs text-muted-foreground" data-fm-table-hint="">
           <ChevronsRight className="h-3.5 w-3.5" aria-hidden="true" />
           Swipe the table to see price, quantity and subtotal
         </p>
@@ -66,7 +160,7 @@ export function ReviewItemsTable({ groups, quote, calculating }: ReviewItemsTabl
       <div className="relative">
         <div
           ref={scrollRef}
-          className="overflow-x-auto overscroll-x-contain rounded-lg border border-stone-200"
+          className="overflow-x-auto overscroll-x-contain rounded-lg border border-border"
           tabIndex={overflow.scrollable ? 0 : undefined}
           role={overflow.scrollable ? "region" : undefined}
           aria-label={overflow.scrollable ? "Order items table, scrollable horizontally" : undefined}
@@ -76,9 +170,9 @@ export function ReviewItemsTable({ groups, quote, calculating }: ReviewItemsTabl
             <caption className="sr-only">
               {itemCount} {itemCount === 1 ? "item" : "items"} in this order, grouped by seller, with delivery per seller
             </caption>
-            <thead className="bg-stone-50">
-              <tr className="border-b border-stone-200">
-                <th scope="col" className={`${TH} ${STICKY} bg-stone-50 text-left`}>
+            <thead className="bg-primary-tint/40">
+              <tr className="border-b border-border">
+                <th scope="col" className={`${TH} ${STICKY} bg-primary-tint/40 text-left`}>
                   Product
                 </th>
                 <th scope="col" className={`${TH} text-left`}>
@@ -99,18 +193,20 @@ export function ReviewItemsTable({ groups, quote, calculating }: ReviewItemsTabl
             {groups.map((g) => {
               const vd = quote?.vendors.find((v) => v.vendorId === g.vendorId);
               return (
-                <tbody key={g.vendorId} className="border-b border-stone-200 last:border-b-0" data-fm-seller-group={g.vendorId}>
+                <tbody key={g.vendorId} className="border-b border-border last:border-b-0" data-fm-seller-group={g.vendorId}>
                   {g.items.map((item, i) => {
                     const img = lineImage(item);
                     const labels = variantLabels(item);
                     const ql = quoteLines.get(item.id);
                     const unitPrice = ql ? ql.price : item.price;
                     const lineTotal = ql ? ql.lineTotal : item.itemTotal;
+                    const origPrice = item.compareAtPrice != null && item.compareAtPrice > unitPrice ? item.compareAtPrice : null;
+                    const discPct = origPrice ? Math.round((1 - unitPrice / origPrice) * 100) : 0;
                     return (
-                      <tr key={item.id} className="border-b border-stone-100 align-top">
-                        <th scope="row" className={`${STICKY} w-[170px] min-w-[170px] bg-white px-3 py-3 text-left font-normal sm:w-[44%]`}>
+                      <tr key={item.id} className="border-b border-border align-top">
+                        <th scope="row" className={`${STICKY} w-[170px] min-w-[170px] bg-card px-3 py-3 text-left font-normal sm:w-[44%]`}>
                           <div className="flex items-start gap-3">
-                            <div className="h-12 w-12 shrink-0 overflow-hidden rounded-md border border-stone-200 bg-stone-100">
+                            <div className="h-12 w-12 shrink-0 overflow-hidden rounded-md border border-border bg-muted">
                               {img ? (
                                 <img
                                   src={img}
@@ -119,16 +215,16 @@ export function ReviewItemsTable({ groups, quote, calculating }: ReviewItemsTabl
                                   onError={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = "hidden")}
                                 />
                               ) : (
-                                <span className="flex h-full w-full items-center justify-center text-stone-300">
+                                <span className="flex h-full w-full items-center justify-center text-muted-foreground">
                                   <ShoppingBag className="h-4 w-4" aria-hidden="true" />
                                 </span>
                               )}
                             </div>
                             <div className="min-w-0">
-                              <span className="line-clamp-2 font-medium leading-snug text-stone-900">{item.products?.name}</span>
-                              {labels.length > 0 && <span className="mt-0.5 block text-xs text-stone-500">{labels.join(" · ")}</span>}
+                              <span className="line-clamp-2 font-medium leading-snug text-foreground">{item.products?.name}</span>
+                              {labels.length > 0 && <span className="mt-0.5 block text-xs text-muted-foreground">{labels.join(" · ")}</span>}
                               {ql?.changedSinceAdded && (
-                                <span className="mt-1 block text-xs font-medium text-amber-800" data-fm-price-changed="">
+                                <span className="mt-1 block text-xs font-medium text-warning" data-fm-price-changed="">
                                   Price updated: {formatBDT(ql.cartPrice)} → {formatBDT(ql.price)}
                                 </span>
                               )}
@@ -136,16 +232,24 @@ export function ReviewItemsTable({ groups, quote, calculating }: ReviewItemsTabl
                           </div>
                         </th>
                         {i === 0 && (
-                          <td rowSpan={g.items.length} className="border-x border-stone-100 bg-stone-50/40 px-3 py-3 text-stone-700">
+                          <td rowSpan={g.items.length} className="border-x border-border bg-muted/40 px-3 py-3 text-foreground">
                             <span className="block max-w-[130px] truncate font-medium" title={g.name}>
                               {g.name}
                             </span>
-                            {g.items.length > 1 && <span className="mt-0.5 block text-xs text-stone-400">{g.items.length} items</span>}
+                            {g.items.length > 1 && <span className="mt-0.5 block text-xs text-muted-foreground">{g.items.length} items</span>}
                           </td>
                         )}
-                        <td className={`px-3 py-3 text-stone-700 ${NUM}`}>{formatBDT(unitPrice)}</td>
-                        <td className="whitespace-nowrap px-3 py-3 text-center tabular-nums text-stone-900">{item.quantity}</td>
-                        <td className={`px-3 py-3 font-semibold text-stone-900 ${NUM}`}>{formatBDT(lineTotal)}</td>
+                        <td className={`px-3 py-3 text-foreground ${NUM}`}>
+                          <span className="block">{formatBDT(unitPrice)}</span>
+                          {origPrice && (
+                            <span className="mt-0.5 flex items-center justify-end gap-1.5">
+                              <span className="text-xs tabular-nums text-muted-foreground line-through">{formatBDT(origPrice)}</span>
+                              <span className="rounded-full bg-success/10 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-success">-{discPct}%</span>
+                            </span>
+                          )}
+                        </td>
+                        <td className="whitespace-nowrap px-3 py-3 text-center tabular-nums text-foreground">{item.quantity}</td>
+                        <td className={`px-3 py-3 font-semibold text-foreground ${NUM}`}>{formatBDT(lineTotal)}</td>
                       </tr>
                     );
                   })}
@@ -153,43 +257,36 @@ export function ReviewItemsTable({ groups, quote, calculating }: ReviewItemsTabl
                   {/* Delivery for this seller — one row per warehouse shipment
                       (fee in the Subtotal column), or one status row. */}
                   {calculating || !vd || vd.error || vd.shipments.length === 0 ? (
-                    <tr className="bg-stone-50/70 text-stone-600">
+                    <tr className="bg-muted/70 text-muted-foreground">
                       <td colSpan={4} className="px-3 py-2.5">
                         <span className="flex items-center gap-2">
-                          <Truck className="h-4 w-4 shrink-0 text-stone-400" aria-hidden="true" />
+                          <Truck className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                           <span>
                             {!calculating && vd?.error ? (
-                              <span className="text-amber-800">Delivery unavailable — {vd.error}</span>
+                              <span className="text-warning">Delivery unavailable — {vd.error}</span>
                             ) : (
                               <>
                                 Delivery
-                                <span className="text-stone-400"> · from {g.name}</span>
+                                <span className="text-muted-foreground"> · from {g.name}</span>
                               </>
                             )}
                           </span>
                         </span>
                       </td>
-                      <td className={`px-3 py-2.5 font-medium ${NUM} ${!calculating && vd?.error ? "text-amber-700" : "text-stone-900"}`}>
-                        {calculating ? <Loader2 className="ml-auto h-4 w-4 animate-spin text-teal-700" aria-label="Calculating delivery" /> : "—"}
+                      <td className={`px-3 py-2.5 font-medium ${NUM} ${!calculating && vd?.error ? "text-warning" : "text-foreground"}`}>
+                        {calculating ? <Loader2 className="ml-auto h-4 w-4 animate-spin text-primary" aria-label="Calculating delivery" /> : "—"}
                       </td>
                     </tr>
                   ) : (
                     vd.shipments.map((s) => (
-                      <tr key={s.warehouseId} className="bg-stone-50/70 text-stone-600" data-fm-shipment={s.warehouseId}>
+                      <tr key={s.warehouseId} className="bg-muted/70 text-muted-foreground" data-fm-shipment={s.warehouseId}>
                         <td colSpan={4} className="px-3 py-2.5">
                           <span className="flex items-center gap-2">
-                            <Truck className="h-4 w-4 shrink-0 text-stone-400" aria-hidden="true" />
-                            <span>
-                              {`${s.courierProvider || "Standard"} delivery`}
-                              <span className="text-stone-400"> · from {s.locationName || s.warehouseName || g.name}</span>
-                              <span className="text-stone-400">
-                                {" "}
-                                · {s.items.reduce((n, i) => n + i.quantity, 0)} {s.items.reduce((n, i) => n + i.quantity, 0) === 1 ? "unit" : "units"}
-                              </span>
-                            </span>
+                            <Truck className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                            <span>Delivery</span>
                           </span>
                         </td>
-                        <td className={`px-3 py-2.5 font-medium text-stone-900 ${NUM}`}>{formatBDT(s.charge)}</td>
+                        <td className={`px-3 py-2.5 font-medium text-foreground ${NUM}`}>{formatBDT(s.charge)}</td>
                       </tr>
                     ))
                   )}
@@ -202,6 +299,7 @@ export function ReviewItemsTable({ groups, quote, calculating }: ReviewItemsTabl
         {overflow.scrollable && !overflow.atEnd && (
           <div className="pointer-events-none absolute inset-y-px right-px w-8 rounded-r-lg bg-gradient-to-l from-white to-transparent" aria-hidden="true" />
         )}
+      </div>
       </div>
     </div>
   );

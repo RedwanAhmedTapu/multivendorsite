@@ -36,7 +36,7 @@ export function OffersAnalytics({
   const revenue = analytics.reduce((sum, a) => sum + (Number(a.totalRevenue) || 0), 0);
 
   return (
-    <section aria-label="Offer summary" className="grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-3 xl:grid-cols-6">
+    <section aria-label="Offer summary" className="grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-3 2xl:grid-cols-6">
       <OfferStatCard label="Offers" icon={Gift} tone="indigo" loading={isLoading} value={capped ? `${offers.length}+` : offers.length}
         hint={capped ? `Cards use the latest ${windowSize}` : "Across the platform"} />
       <OfferStatCard label="Live now" icon={CircleDot} tone="emerald" loading={isLoading} value={counts.active}

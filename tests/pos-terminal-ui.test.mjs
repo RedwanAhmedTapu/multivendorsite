@@ -46,9 +46,11 @@ test("sale-math mirrors the backend: discount first, VAT on the discounted base,
   assert.match(M.newClientRequestId(), /^[A-Za-z0-9-]{8,64}$/, "matches the server's accepted format");
 });
 
-test("vendor nav config: POS Terminal opens in a new tab and is gated on posAccess", () => {
+test("vendor nav config: POS Terminal is a posAccess-gated dashboard tab and the legacy /pos URL redirects", () => {
   const src = readFileSync(new URL("../src/app/vendor-dashboard/layout.tsx", import.meta.url), "utf8");
-  assert.match(src, /title: "POS Terminal", href: "\/pos",[^}]*permissionKey: "posAccess", openInNewTab: true/);
+  assert.match(src, /title: "POS Terminal", href: "\/vendor-dashboard\/pos",[^}]*permissionKey: "posAccess"/);
+  const legacy = readFileSync(new URL("../src/app/pos/page.tsx", import.meta.url), "utf8");
+  assert.match(legacy, /redirect\("\/vendor-dashboard\/pos\?tab=terminal"\)/, "old links keep working");
 });
 
 // ─── jsdom harness ─────────────────────────────────────────────────────────
@@ -233,22 +235,27 @@ test("sidebar: POS opens /pos in a new tab (no credentials in URL); normal items
 
 // ─── 3. private route ──────────────────────────────────────────────────────
 
-test("/pos private route: no session → /login; customer/admin → /unauthorized; staff without posAccess → no access", { skip }, async () => {
-  const { default: PosPage } = await import("../src/app/pos/page.tsx");
-  await withDom({ auth: null, route: posBackend() }, async (ui, React) => {
+test("POS gate: no session → sign-in screen; customer/admin → no access; staff without posAccess → no access", { skip }, async () => {
+  const { default: PosPage } = await import("../src/app/vendor-dashboard/@main/pos/page.tsx");
+  await withDom({ auth: null, route: posBackend({ me: null }) }, async (ui, React) => {
     await ui.render(React.createElement(PosPage));
-    assert.deepEqual(globalThis.__routerPushes, ["/login"]);
+    await ui.settle(8);
+    assert.match(ui.text(), /Sign in required/);
+    assert.ok([...ui.doc.querySelectorAll("a")].some((a) => a.getAttribute("href") === "/login"), "offers sign-in");
     assert.ok(!ui.calls.some((c) => c.path.startsWith("/api/pos")), "no POS calls without a session");
   });
   for (const role of ["CUSTOMER", "ADMIN"]) {
-    await withDom({ auth: { user: { id: "X", role, employeeId: null }, accessToken: "t" }, route: posBackend() }, async (ui, React) => {
+    await withDom({ auth: { user: { id: "X", role, employeeId: null }, accessToken: "t" }, route: posBackend({ me: { ...ME_OWNER, role, vendorId: null } }) }, async (ui, React) => {
       await ui.render(React.createElement(PosPage));
-      assert.deepEqual(globalThis.__routerPushes, ["/unauthorized"], role);
+      await ui.settle(8);
+      assert.match(ui.text(), /No POS access/, role);
+      assert.ok(!ui.calls.some((c) => c.path === "/api/pos/products"), `${role}: terminal never loads`);
     });
   }
   const staffNoPos = { ...ME_OWNER, role: "EMPLOYEE", employeeId: "E1", permissions: { orderManagement: true } };
   await withDom({ auth: { user: { id: "E1", role: "EMPLOYEE", vendorId: "V1", employeeId: "E1" }, accessToken: "t" }, route: posBackend({ me: staffNoPos }) }, async (ui, React) => {
     await ui.render(React.createElement(PosPage));
+    await ui.settle(8);
     assert.match(ui.text(), /No POS access/);
     assert.match(ui.text(), /Ask your store owner/);
     assert.ok(!ui.calls.some((c) => c.path === "/api/pos/products"), "terminal never loads");
@@ -261,10 +268,10 @@ test("owner: products load, cart works, charge posts variant+location+qty only, 
   let release;
   const gate = new Promise((r) => (release = r));
   await withDom({ auth: OWNER_AUTH, route: posBackend({ onSale: async () => (await gate, [201, { success: true, data: { sale: SALE, change: 0, duplicate: false } }]) }) }, async (ui, React) => {
-    const { default: PosPage } = await import("../src/app/pos/page.tsx");
+    const { default: PosPage } = await import("../src/app/vendor-dashboard/@main/pos/page.tsx");
     await ui.render(React.createElement(PosPage));
     await ui.settle(8);
-    assert.match(ui.text(), /POS Terminal/);
+    assert.match(ui.text(), /Point of Sale/);
     assert.match(ui.text(), /Shirt - Red/);
     assert.match(ui.text(), /Out of stock/, "zero-stock product disabled");
     assert.ok(ui.byLabel("Add Rice 5kg").disabled);
@@ -312,7 +319,7 @@ test("a failed sale shows no receipt and a retry reuses the same clientRequestId
     auth: OWNER_AUTH,
     route: posBackend({ onSale: async () => (++n === 1 ? [402, { success: false, code: "POS_SUBSCRIPTION_REQUIRED", message: "Your POS subscription has ended." }] : [201, { success: true, data: { sale: SALE, change: 0, duplicate: true } }]) }),
   }, async (ui, React) => {
-    const { default: PosPage } = await import("../src/app/pos/page.tsx");
+    const { default: PosPage } = await import("../src/app/vendor-dashboard/@main/pos/page.tsx");
     await ui.render(React.createElement(PosPage));
     await ui.settle(8);
     await ui.click(ui.byLabel("Add Shirt - Red"));
@@ -335,7 +342,7 @@ test("employee without posDiscount sees no discount control; blocked subscriptio
   const empPos = { ...POS_ME_OWNER, employeeId: "E1", isOwner: false, displayName: "Rina", grants: { posDiscount: false, posCredit: false, posRefund: false, posReports: false } };
   const empAuth = { user: { id: "E1", role: "EMPLOYEE", vendorId: "V1", employeeId: "E1" }, accessToken: "t" };
   await withDom({ auth: empAuth, route: posBackend({ me: empMe, posMe: empPos }) }, async (ui, React) => {
-    const { default: PosPage } = await import("../src/app/pos/page.tsx");
+    const { default: PosPage } = await import("../src/app/vendor-dashboard/@main/pos/page.tsx");
     await ui.render(React.createElement(PosPage));
     await ui.settle(8);
     assert.equal(ui.byLabel("Discount"), null);
@@ -343,7 +350,7 @@ test("employee without posDiscount sees no discount control; blocked subscriptio
   });
   const expired = { ...ACTIVE, entitlement: { state: "EXPIRED", canOperate: false, expiresAt: "2026-10-01T00:00:00Z", graceEndsAt: null, daysLeft: null } };
   await withDom({ auth: OWNER_AUTH, route: posBackend({ sub: expired }) }, async (ui, React) => {
-    const { default: PosPage } = await import("../src/app/pos/page.tsx");
+    const { default: PosPage } = await import("../src/app/vendor-dashboard/@main/pos/page.tsx");
     await ui.render(React.createElement(PosPage));
     await ui.settle(8);
     assert.match(ui.text(), /Selling is paused until the POS subscription is active/);
@@ -388,7 +395,7 @@ test("POS Settings: no bank-account section or Add Bank; store information still
 
 test("terminal: methods come from Purchase Entry's list + the vendor's payment accounts; only the method is sent", { skip }, async () => {
   await withDom({ auth: OWNER_AUTH, route: posBackend({ accounts: ACCOUNTS }) }, async (ui, React) => {
-    const { default: PosPage } = await import("../src/app/pos/page.tsx");
+    const { default: PosPage } = await import("../src/app/vendor-dashboard/@main/pos/page.tsx");
     await ui.render(React.createElement(PosPage));
     await ui.settle(8);
     assert.ok(ui.calls.some((c) => c.method === "GET" && c.path === "/api/vendormanagement/V1/payment-accounts"), "Purchase Entry's account API");
@@ -418,7 +425,7 @@ test("terminal: staff who can't read payment accounts get Cash only (no forbidde
   const empPos = { ...POS_ME_OWNER, employeeId: "E1", isOwner: false, displayName: "Rina", grants: { posDiscount: false, posCredit: false, posRefund: false, posReports: false } };
   const empAuth = { user: { id: "E1", role: "EMPLOYEE", vendorId: "V1", employeeId: "E1" }, accessToken: "t" };
   await withDom({ auth: empAuth, route: posBackend({ me: empMe, posMe: empPos, accounts: () => [403, { success: false, message: "Forbidden" }] }) }, async (ui, React) => {
-    const { default: PosPage } = await import("../src/app/pos/page.tsx");
+    const { default: PosPage } = await import("../src/app/vendor-dashboard/@main/pos/page.tsx");
     await ui.render(React.createElement(PosPage));
     await ui.settle(8);
     assert.ok(!ui.calls.some((c) => c.path.includes("/payment-accounts")), "no call that the server would refuse");
@@ -464,7 +471,7 @@ const pick = async (ui, value) => {
 
 test("terminal: each method shows only its own active accounts (masked); a method change clears the account; nothing extra is sent", { skip }, async () => {
   await withDom({ auth: OWNER_AUTH, route: posBackend({ accounts: MANY }) }, async (ui, React) => {
-    const { default: PosPage } = await import("../src/app/pos/page.tsx");
+    const { default: PosPage } = await import("../src/app/vendor-dashboard/@main/pos/page.tsx");
     await ui.render(React.createElement(PosPage));
     await ui.settle(8);
     assert.equal(ui.byLabel("Receiving account"), null, "cash: no account control");
@@ -509,7 +516,7 @@ test("terminal: account load states — loading, then a failure that leaves Cash
   const gate = new Promise((r) => (release = r));
   const accounts = async () => (++n === 1 ? (await gate, [500, { success: false, message: "boom" }]) : ok(MANY));
   await withDom({ auth: OWNER_AUTH, route: posBackend({ accounts }) }, async (ui, React) => {
-    const { default: PosPage } = await import("../src/app/pos/page.tsx");
+    const { default: PosPage } = await import("../src/app/vendor-dashboard/@main/pos/page.tsx");
     await ui.render(React.createElement(PosPage));
     await ui.settle(8);
     assert.match(ui.text(), /Loading the store.s payment accounts/);
@@ -528,7 +535,7 @@ test("terminal: account load states — loading, then a failure that leaves Cash
 
 test("layout: no page header/date or navbar clock; one Clear button beside Current Sale clears the cart; no item counter", { skip }, async () => {
   await withDom({ auth: OWNER_AUTH, route: posBackend() }, async (ui, React) => {
-    const { default: PosPage } = await import("../src/app/pos/page.tsx");
+    const { default: PosPage } = await import("../src/app/vendor-dashboard/@main/pos/page.tsx");
     await ui.render(React.createElement(PosPage));
     await ui.settle(8);
     const t = ui.text();
@@ -559,7 +566,7 @@ const pickCustomer = async (ui, current, name) => {
 
 test("credit at checkout: no facility and over-limit are stopped with the server's reason; within the limit shows the real headroom and sells", { skip }, async () => {
   await withDom({ auth: OWNER_AUTH, route: posBackend({ customers: [KARIM, NOLIMIT] }) }, async (ui, React) => {
-    const { default: PosPage } = await import("../src/app/pos/page.tsx");
+    const { default: PosPage } = await import("../src/app/vendor-dashboard/@main/pos/page.tsx");
     await ui.render(React.createElement(PosPage));
     await ui.settle(8);
     await ui.click(ui.byLabel("Add Shirt - Red")); // 105 incl. VAT
@@ -595,7 +602,7 @@ test("credit at checkout: no facility and over-limit are stopped with the server
 test("a server credit refusal (e.g. another till used the headroom) is shown and no receipt appears", { skip }, async () => {
   const refuse = async () => [409, { success: false, message: "Credit limit exceeded: 10.00 available of 100.00, this sale needs 35.00" }];
   await withDom({ auth: OWNER_AUTH, route: posBackend({ customers: [KARIM], onSale: refuse }) }, async (ui, React) => {
-    const { default: PosPage } = await import("../src/app/pos/page.tsx");
+    const { default: PosPage } = await import("../src/app/vendor-dashboard/@main/pos/page.tsx");
     await ui.render(React.createElement(PosPage));
     await ui.settle(8);
     await ui.click(ui.byLabel("Add Shirt - Red"));
@@ -718,7 +725,7 @@ test("terminal: Enable Loan opens the customer form on the Loan/Credit tab; with
   const writes = [];
   const onCustomerWrite = async (method, body) => (writes.push({ method, body }), ok({ ...NOLIMIT, loanLimit: body.loanLimit }));
   await withDom({ auth: OWNER_AUTH, route: posBackend({ customers: [KARIM, NOLIMIT], onCustomerWrite }) }, async (ui, React) => {
-    const { default: PosPage } = await import("../src/app/pos/page.tsx");
+    const { default: PosPage } = await import("../src/app/vendor-dashboard/@main/pos/page.tsx");
     await ui.render(React.createElement(PosPage));
     await ui.settle(8);
     await ui.click(ui.byLabel("Add Shirt - Red"));
@@ -743,7 +750,7 @@ test("terminal: Enable Loan opens the customer form on the Loan/Credit tab; with
   const empPos = { ...POS_ME_OWNER, employeeId: "E1", isOwner: false, displayName: "Rina", grants: { posDiscount: false, posCredit: false, posRefund: false, posReports: false } };
   const empAuth = { user: { id: "E1", role: "EMPLOYEE", vendorId: "V1", employeeId: "E1" }, accessToken: "t" };
   await withDom({ auth: empAuth, route: posBackend({ me: empMe, posMe: empPos, customers: [NOLIMIT] }) }, async (ui, React) => {
-    const { default: PosPage } = await import("../src/app/pos/page.tsx");
+    const { default: PosPage } = await import("../src/app/vendor-dashboard/@main/pos/page.tsx");
     await ui.render(React.createElement(PosPage));
     await ui.settle(8);
     await ui.click(ui.byLabel("Add Shirt - Red"));
@@ -758,7 +765,7 @@ test("terminal: Enable Loan opens the customer form on the Loan/Credit tab; with
 test("a suspended store: the server's refusal is shown and no receipt appears", { skip }, async () => {
   const refuse = async () => [403, { success: false, message: "This store is suspended — new POS sales are paused. Refunds and due collection are still available." }];
   await withDom({ auth: OWNER_AUTH, route: posBackend({ onSale: refuse }) }, async (ui, React) => {
-    const { default: PosPage } = await import("../src/app/pos/page.tsx");
+    const { default: PosPage } = await import("../src/app/vendor-dashboard/@main/pos/page.tsx");
     await ui.render(React.createElement(PosPage));
     await ui.settle(8);
     await ui.click(ui.byLabel("Add Shirt - Red"));

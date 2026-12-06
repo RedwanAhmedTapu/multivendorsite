@@ -47,7 +47,7 @@ export function BreakpointToggle({ value, onChange }: { value: Breakpoint; onCha
           aria-checked={value === bp}
           onClick={() => onChange(bp)}
           className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-            value === bp ? "bg-white text-teal-700 shadow-sm" : "text-gray-500 hover:text-gray-800"
+            value === bp ? "bg-white text-primary shadow-sm" : "text-gray-500 hover:text-gray-800"
           }`}
         >
           <Icon className="h-3.5 w-3.5" aria-hidden="true" />

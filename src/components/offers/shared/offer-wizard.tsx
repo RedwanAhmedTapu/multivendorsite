@@ -39,21 +39,23 @@ export function OfferWizardHeader({
   meta?: React.ReactNode;
 }) {
   return (
-    <header className={cn(offerCard, "relative overflow-hidden px-4 py-3.5 sm:px-5")}>
-      <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-52 w-52 rounded-full bg-gradient-to-br from-indigo-200/50 via-violet-200/40 to-cyan-200/30 blur-3xl" />
-      <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <header className={cn(offerCard, "relative overflow-hidden")}>
+      <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-primary-tint/90 via-white to-violet-50/80" />
+      <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-gradient-to-br from-border-strong/35 via-violet-300/25 to-fuchsia-300/20 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute -bottom-20 left-1/3 h-40 w-40 rounded-full bg-gradient-to-tr from-cyan-200/40 to-transparent blur-2xl" />
+      <div className="relative flex flex-col gap-3 px-4 pb-3.5 pt-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:pb-4 sm:pt-5">
         <div className="flex min-w-0 items-center gap-3">
-          <Button type="button" variant="outline" size="icon" className={cn("h-9 w-9 shrink-0 rounded-xl", offerSecondaryButton)} onClick={onBack} aria-label="Back to offers">
+          <Button type="button" variant="outline" size="icon" className={cn("h-10 w-10 shrink-0 rounded-xl bg-white/80 backdrop-blur", offerSecondaryButton)} onClick={onBack} aria-label="Back to offers">
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <div className="min-w-0">
-            <h1 className="truncate text-lg font-bold tracking-tight text-[#0D1B2E] sm:text-xl">{title}</h1>
-            {subtitle && <p className="truncate text-xs text-[#7A90AB] sm:text-sm">{subtitle}</p>}
+            <h1 className="truncate text-lg font-extrabold tracking-tight text-[#0D1B2E] sm:text-xl">{title}</h1>
+            {subtitle && <p className="truncate text-xs text-[#5B6B82] sm:text-sm">{subtitle}</p>}
           </div>
         </div>
         {badge && <div className="shrink-0">{badge}</div>}
       </div>
-      {meta && <div className="relative mt-3 flex flex-wrap items-center gap-2">{meta}</div>}
+      {meta && <div className="relative flex flex-wrap items-center gap-2 px-4 pb-3.5 sm:px-5 sm:pb-4">{meta}</div>}
     </header>
   );
 }
@@ -70,7 +72,8 @@ export function OfferWizardStepper({
 }) {
   const activeIndex = OFFER_WIZARD_STEPS.indexOf(active);
   return (
-    <nav aria-label="Offer steps" className={cn(offerCard, "p-1.5")}>
+    <nav aria-label="Offer steps" className={cn(offerCard, "overflow-hidden p-1.5")}>
+      <div aria-hidden className="mb-1.5 h-1 w-full rounded-full bg-gradient-to-r from-primary via-violet-500 to-fuchsia-500" />
       <ol className="grid grid-cols-4 gap-1">
         {OFFER_WIZARD_STEPS.map((step, i) => {
           const meta = WIZARD_STEP_META[step];
@@ -86,21 +89,21 @@ export function OfferWizardStepper({
                 disabled={!reachable}
                 aria-current={isActive ? "step" : undefined}
                 className={cn(
-                  "flex w-full items-center gap-2 rounded-xl px-2 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 sm:px-3",
-                  isActive ? "bg-gradient-to-r from-indigo-50 to-violet-50 ring-1 ring-indigo-100" : "hover:bg-[#F5F8FD]",
+                  "flex w-full items-center gap-2 rounded-xl px-2 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-strong sm:px-3",
+                  isActive ? "bg-gradient-to-r from-primary-tint to-violet-50 ring-1 ring-primary-tint" : "hover:bg-[#F5F8FD]",
                   !reachable && "cursor-not-allowed opacity-50 hover:bg-transparent",
                 )}
               >
                 <span
                   className={cn(
                     "grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-semibold",
-                    isActive ? "bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm" : done ? "bg-emerald-500 text-white" : "bg-[#EEF3FB] text-[#7A90AB]",
+                    isActive ? "bg-gradient-to-br from-primary to-violet-600 text-white shadow-sm" : done ? "bg-[#16A36A] text-white" : "bg-[#EEF3FB] text-[#7A90AB]",
                   )}
                 >
                   {done ? <Check className="h-3.5 w-3.5" /> : i + 1}
                 </span>
                 <span className="hidden min-w-0 sm:block">
-                  <span className={cn("block truncate text-sm font-semibold", isActive ? "text-indigo-700" : "text-[#0D1B2E]")}>{meta.label}</span>
+                  <span className={cn("block truncate text-sm font-semibold", isActive ? "text-primary" : "text-[#0D1B2E]")}>{meta.label}</span>
                   <span className="block truncate text-[11px] text-[#7A90AB]">{meta.hint}</span>
                 </span>
                 <span className="sr-only sm:hidden">{meta.label}</span>
@@ -109,7 +112,7 @@ export function OfferWizardStepper({
           );
         })}
       </ol>
-      <p className="px-2 pb-0.5 pt-1.5 text-xs font-medium text-indigo-700 sm:hidden">
+      <p className="px-2 pb-0.5 pt-1.5 text-xs font-medium text-primary sm:hidden">
         Step {activeIndex + 1} of {OFFER_WIZARD_STEPS.length}: {WIZARD_STEP_META[active].label}
       </p>
     </nav>
@@ -140,7 +143,8 @@ export function OfferWizardFooter({
   const last = i === OFFER_WIZARD_STEPS.length - 1;
   return (
     <div className="sticky bottom-0 z-20 -mx-1 mt-2 px-1 pb-2 pt-1">
-      <div className="rounded-2xl border border-[#E5EAF2] bg-white/90 px-3 py-2.5 shadow-[0_-4px_24px_rgba(13,27,46,0.08)] backdrop-blur supports-[backdrop-filter]:bg-white/75 sm:px-4">
+      <div className="relative overflow-hidden rounded-2xl border border-[#E5EAF2] bg-white/90 px-3 py-2.5 shadow-[0_-4px_24px_rgba(13,27,46,0.08)] backdrop-blur supports-[backdrop-filter]:bg-white/75 sm:px-4">
+        <div aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-primary via-violet-500 to-fuchsia-500" />
         {issues.length > 0 && (
           <div role="alert" className="mb-2 flex items-start gap-2 rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700 ring-1 ring-rose-100">
             <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />

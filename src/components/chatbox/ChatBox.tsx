@@ -88,7 +88,7 @@ function formatDuration(seconds: number): string {
 
 function getAvatarColor(name: string): string {
   const colors = [
-    "#4f46e5", "#7c3aed", "#0891b2", "#059669", "#d97706", "#dc2626",
+    "#2997E8", "#7c3aed", "#0891b2", "#12805A", "#E9A23B", "#DC5252",
   ];
   let hash = 0;
   for (let i = 0; i < name.length; i++)
@@ -948,7 +948,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
               border: "none",
               background: "transparent",
               cursor: "pointer",
-              color: "#4f46e5",
+              color: "#2997E8",
             }}
           >
             <ArrowLeft size={20} />
@@ -993,7 +993,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
             <div
               style={{
                 fontSize: 11,
-                color: isTyping ? "#4f46e5" : "#94a3b8",
+                color: isTyping ? "#2997E8" : "#94a3b8",
                 fontWeight: isTyping ? 600 : 500,
                 height: 16,
               }}
@@ -1089,7 +1089,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
             padding: "8px 20px",
             fontSize: 12,
             background: connection === "offline" ? "#fef2f2" : "#fffbeb",
-            color: connection === "offline" ? "#b91c1c" : "#92400e",
+            color: connection === "offline" ? "#C03B3B" : "#92400e",
             borderBottom: "1px solid #f1f5f9",
             flexShrink: 0,
           }}
@@ -1132,8 +1132,8 @@ const ChatBox: React.FC<ChatBoxProps> = ({
               style={{
                 width: 24,
                 height: 24,
-                border: "2.5px solid #c7d2fe",
-                borderTopColor: "#4f46e5",
+                border: "2.5px solid #C9DEF2",
+                borderTopColor: "#2997E8",
                 borderRadius: "50%",
                 animation: "chatSpin 0.8s linear infinite",
               }}
@@ -1163,7 +1163,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
             <button
               type="button"
               onClick={() => setReloadKey((k) => k + 1)}
-              style={{ marginTop: 6, display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 14px", borderRadius: 8, border: "1px solid #e2e8f0", background: "#fff", cursor: "pointer", fontSize: 12, fontWeight: 600, color: "#4f46e5" }}
+              style={{ marginTop: 6, display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 14px", borderRadius: 8, border: "1px solid #e2e8f0", background: "#fff", cursor: "pointer", fontSize: 12, fontWeight: 600, color: "#2997E8" }}
             >
               <RefreshCw size={13} aria-hidden /> Try again
             </button>
@@ -1185,7 +1185,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
           >
             <Sparkles
               size={28}
-              color="#c7d2fe"
+              color="#C9DEF2"
               strokeWidth={1.5}
               style={{ marginBottom: 16 }}
             />
@@ -1231,7 +1231,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
                 isOwn={own}
                 isLastInGroup={isLastInGroup}
                 displayName={otherSender ?? chatTitle}
-                displayColor={otherSender ? "#4f46e5" : color}
+                displayColor={otherSender ? "#2997E8" : color}
                 displayInitials={otherSender ? getInitials(otherSender) : initials}
                 myParticipantId={myParticipantId}
                 isHovered={hoveredMessageId === msg.id}
@@ -1294,7 +1294,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
                 borderRadius: 10,
                 border: "none",
                 background: "#fff",
-                color: "#dc2626",
+                color: "#DC5252",
                 cursor: "pointer",
                 display: "flex",
                 alignItems: "center",
@@ -1309,12 +1309,12 @@ const ChatBox: React.FC<ChatBoxProps> = ({
                 width: 10,
                 height: 10,
                 borderRadius: "50%",
-                background: "#ef4444",
+                background: "#DC5252",
                 animation: "recPulse 1.2s ease-in-out infinite",
                 flexShrink: 0,
               }}
             />
-            <div style={{ flex: 1, fontSize: 13, fontWeight: 600, color: "#dc2626" }}>
+            <div style={{ flex: 1, fontSize: 13, fontWeight: 600, color: "#DC5252" }}>
               Recording... {formatDuration(recordingTime)}
             </div>
             <button
@@ -1326,7 +1326,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
                 height: 36,
                 borderRadius: 12,
                 border: "none",
-                background: "linear-gradient(135deg, #4f46e5, #6366f1)",
+                background: "linear-gradient(135deg, #2997E8, #2997E8)",
                 color: "#fff",
                 cursor: "pointer",
                 display: "flex",
@@ -1385,7 +1385,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
                 height: 36,
                 borderRadius: 12,
                 border: "none",
-                background: "linear-gradient(135deg, #4f46e5, #6366f1)",
+                background: "linear-gradient(135deg, #2997E8, #2997E8)",
                 color: "#fff",
                 cursor: "pointer",
                 display: "flex",
@@ -1410,7 +1410,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
               padding: "6px 6px 6px 16px",
             }}
             onFocus={(e: any) => {
-              e.currentTarget.style.borderColor = "#c7d2fe";
+              e.currentTarget.style.borderColor = "#C9DEF2";
               e.currentTarget.style.boxShadow =
                 "0 0 0 3px rgba(79,70,229,0.08)";
             }}
@@ -1498,7 +1498,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
                     border: "none",
                     background: sending
                       ? "#94a3b8"
-                      : "linear-gradient(135deg, #4f46e5, #6366f1)",
+                      : "linear-gradient(135deg, #2997E8, #2997E8)",
                     cursor: sending ? "not-allowed" : "pointer",
                     color: "#fff",
                     display: "flex",
@@ -1563,7 +1563,7 @@ function SettingRow({
     >
       <div
         style={{
-          color: checked ? "#4f46e5" : "#94a3b8",
+          color: checked ? "#2997E8" : "#94a3b8",
           display: "flex",
           alignItems: "center",
         }}
@@ -1588,7 +1588,7 @@ function SettingRow({
           height: 20,
           borderRadius: 999,
           border: "none",
-          background: checked ? "#4f46e5" : "#e2e8f0",
+          background: checked ? "#2997E8" : "#e2e8f0",
           cursor: disabled ? "not-allowed" : "pointer",
           position: "relative",
           flexShrink: 0,
@@ -1838,7 +1838,7 @@ function MessageBubble({
             style={{
               fontSize: 11,
               fontWeight: 700,
-              color: "#4f46e5",
+              color: "#2997E8",
               marginBottom: 4,
               marginLeft: 4,
             }}
@@ -1864,7 +1864,7 @@ function MessageBubble({
               background: isOwn
                 ? isSending
                   ? "#a5b4fc"
-                  : "linear-gradient(135deg, #4f46e5, #6366f1)"
+                  : "linear-gradient(135deg, #2997E8, #2997E8)"
                 : "#f1f0fb",
               color: isOwn ? "#fff" : "#0f172a",
               fontSize: 13.5,
@@ -1990,7 +1990,7 @@ function MessageBubble({
                         width: 10,
                         height: 10,
                         borderRadius: "50%",
-                        background: isOwn ? "#fff" : "#4f46e5",
+                        background: isOwn ? "#fff" : "#2997E8",
                         marginLeft: 3,
                       }}
                     />
@@ -2093,7 +2093,7 @@ function MessageBubble({
                       boxShadow: "0 1px 4px rgba(15,23,42,0.08)",
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.color = "#dc2626";
+                      e.currentTarget.style.color = "#DC5252";
                       e.currentTarget.style.borderColor = "#fecaca";
                     }}
                     onMouseLeave={(e) => {
@@ -2157,7 +2157,7 @@ function MessageBubble({
                             fontWeight: 600,
                             borderRadius: 8,
                             border: "none",
-                            background: "#dc2626",
+                            background: "#DC5252",
                             color: "#fff",
                             cursor: "pointer",
                           }}
@@ -2195,9 +2195,9 @@ function MessageBubble({
                   padding: "2px 8px",
                   borderRadius: 999,
                   border: mine
-                    ? "1.5px solid #4f46e5"
+                    ? "1.5px solid #2997E8"
                     : "1px solid #e2e8f0",
-                  background: mine ? "#eef2ff" : "#fff",
+                  background: mine ? "#EAF5FF" : "#fff",
                   cursor: "pointer",
                   fontSize: 12,
                 }}
@@ -2207,7 +2207,7 @@ function MessageBubble({
                   <span
                     style={{
                       fontWeight: 700,
-                      color: mine ? "#4f46e5" : "#64748b",
+                      color: mine ? "#2997E8" : "#64748b",
                     }}
                   >
                     {count}
@@ -2258,7 +2258,7 @@ function MessageBubble({
                   <CheckCheck size={14} color="#94a3b8" strokeWidth={2.5} />
                 )}
                 {isSeen && (
-                  <CheckCheck size={14} color="#4f46e5" strokeWidth={2.5} />
+                  <CheckCheck size={14} color="#2997E8" strokeWidth={2.5} />
                 )}
               </span>
             )}
@@ -2296,18 +2296,18 @@ function ActionBtn({
         border: "none",
         background: active ? "#f5f3ff" : "transparent",
         cursor: "pointer",
-        color: active ? "#4f46e5" : "#64748b",
+        color: active ? "#2997E8" : "#64748b",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
       }}
       onMouseEnter={(e) => {
         e.currentTarget.style.background = "#f5f3ff";
-        e.currentTarget.style.color = "#4f46e5";
+        e.currentTarget.style.color = "#2997E8";
       }}
       onMouseLeave={(e) => {
         e.currentTarget.style.background = active ? "#f5f3ff" : "transparent";
-        e.currentTarget.style.color = active ? "#4f46e5" : "#64748b";
+        e.currentTarget.style.color = active ? "#2997E8" : "#64748b";
       }}
     >
       {icon}
@@ -2345,8 +2345,8 @@ function SmallBtn({
         justifyContent: "center",
       }}
       onMouseEnter={(e) => {
-        e.currentTarget.style.color = "#4f46e5";
-        e.currentTarget.style.background = "#eef2ff";
+        e.currentTarget.style.color = "#2997E8";
+        e.currentTarget.style.background = "#EAF5FF";
       }}
       onMouseLeave={(e) => {
         e.currentTarget.style.color = "#94a3b8";

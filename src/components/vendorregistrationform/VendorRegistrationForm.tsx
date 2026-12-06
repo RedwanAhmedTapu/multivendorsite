@@ -121,33 +121,33 @@ const VendorRegisterForm: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen w-full flex bg-gradient-to-br from-gray-50 to-teal-50">
+    <div className="min-h-screen w-full flex bg-gradient-to-br from-gray-50 to-primary-tint">
       {/* Left Side - Vendor Illustration with Teal Theme */}
-      <div className="hidden lg:flex lg:w-2/5 xl:w-1/2 bg-gradient-to-br from-teal-600 via-teal-700 to-teal-800 items-center justify-center p-6 relative overflow-hidden">
+      <div className="hidden lg:flex lg:w-2/5 xl:w-1/2 bg-gradient-to-br from-primary via-primary-hover to-primary-hover items-center justify-center p-6 relative overflow-hidden">
         <div className="max-w-md w-full relative z-10 text-center">
           {/* Animated Background Elements */}
           <div className="absolute top-0 left-0 w-96 h-96 bg-white/5 rounded-full blur-3xl animate-pulse"></div>
-          <div className="absolute bottom-0 right-0 w-80 h-80 bg-teal-400/20 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-0 right-0 w-80 h-80 bg-[#4FA9EC]/20 rounded-full blur-3xl"></div>
           
           {/* Main Illustration */}
           <div className="bg-white/10 backdrop-blur-xl rounded-3xl p-8 mb-8 border border-white/20 shadow-2xl">
             <div className="relative h-64">
               {/* Vendor Store */}
               <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-32 h-40 bg-white rounded-xl shadow-2xl">
-                <div className="h-8 bg-gradient-to-r from-teal-500 to-teal-600 rounded-t-xl flex items-center justify-center">
+                <div className="h-8 bg-gradient-to-r from-primary to-primary rounded-t-xl flex items-center justify-center">
                   <Store className="w-4 h-4 text-white" />
                 </div>
                 <div className="p-3 space-y-2">
                   {/* Products */}
                   <div className="grid grid-cols-2 gap-1">
-                    <div className="w-full h-4 bg-teal-200 rounded"></div>
-                    <div className="w-full h-4 bg-teal-300 rounded"></div>
-                    <div className="w-full h-4 bg-teal-200 rounded"></div>
-                    <div className="w-full h-4 bg-teal-300 rounded"></div>
+                    <div className="w-full h-4 bg-border-strong rounded"></div>
+                    <div className="w-full h-4 bg-border-strong rounded"></div>
+                    <div className="w-full h-4 bg-border-strong rounded"></div>
+                    <div className="w-full h-4 bg-border-strong rounded"></div>
                   </div>
                   {/* Store Front */}
-                  <div className="h-12 bg-gradient-to-b from-teal-100 to-teal-200 rounded mt-2 flex items-center justify-center">
-                    <div className="w-8 h-6 bg-teal-300 rounded"></div>
+                  <div className="h-12 bg-gradient-to-b from-primary-tint to-border-strong rounded mt-2 flex items-center justify-center">
+                    <div className="w-8 h-6 bg-border-strong rounded"></div>
                   </div>
                 </div>
               </div>
@@ -156,7 +156,7 @@ const VendorRegisterForm: React.FC = () => {
               <div className="absolute bottom-40 left-1/2 transform -translate-x-1/2">
                 <div className="w-16 h-20 bg-white rounded-full shadow-lg flex items-end justify-center">
                   {/* Head */}
-                  <div className="w-10 h-10 bg-teal-200 rounded-full -mb-2 relative">
+                  <div className="w-10 h-10 bg-border-strong rounded-full -mb-2 relative">
                     {/* Face */}
                     <div className="absolute top-2 left-3 w-1 h-1 bg-gray-600 rounded-full"></div>
                     <div className="absolute top-2 right-3 w-1 h-1 bg-gray-600 rounded-full"></div>
@@ -167,13 +167,13 @@ const VendorRegisterForm: React.FC = () => {
 
               {/* Floating Elements */}
               <div className="absolute top-6 left-8 bg-white rounded-xl p-2 shadow-lg animate-bounce">
-                <TrendingUp className="w-5 h-5 text-teal-600" />
+                <TrendingUp className="w-5 h-5 text-primary" />
               </div>
-              <div className="absolute top-12 right-6 bg-teal-400 rounded-full p-2 shadow-lg">
+              <div className="absolute top-12 right-6 bg-[#4FA9EC] rounded-full p-2 shadow-lg">
                 <Package className="w-4 h-4 text-white" />
               </div>
               <div className="absolute top-2 left-1/3 bg-white rounded-full p-2 shadow-lg">
-                <Shield className="w-5 h-5 text-teal-600" />
+                <Shield className="w-5 h-5 text-primary" />
               </div>
 
               {/* Connection Dots */}
@@ -186,10 +186,10 @@ const VendorRegisterForm: React.FC = () => {
           {/* Brand Section */}
           <div className="text-center mb-8">
             <div className="inline-flex items-center justify-center w-16 h-16 bg-white rounded-2xl mb-4 shadow-2xl">
-              <Store className="w-8 h-8 text-teal-600" />
+              <Store className="w-8 h-8 text-primary" />
             </div>
             <h1 className="text-2xl font-bold text-white mb-2">FinixMart Vendor</h1>
-            <p className="text-teal-100">Start selling to thousands of customers</p>
+            <p className="text-[#EAF5FF]">Start selling to thousands of customers</p>
           </div>
 
           {/* Vendor Benefits */}
@@ -198,19 +198,19 @@ const VendorRegisterForm: React.FC = () => {
               <div className="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center">
                 <TrendingUp className="w-4 h-4 text-white" />
               </div>
-              <span className="text-teal-100 text-sm">Grow your business with our platform</span>
+              <span className="text-[#EAF5FF] text-sm">Grow your business with our platform</span>
             </div>
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center">
                 <User className="w-4 h-4 text-white" />
               </div>
-              <span className="text-teal-100 text-sm">Access to thousands of customers</span>
+              <span className="text-[#EAF5FF] text-sm">Access to thousands of customers</span>
             </div>
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center">
                 <Shield className="w-4 h-4 text-white" />
               </div>
-              <span className="text-teal-100 text-sm">Secure and reliable platform</span>
+              <span className="text-[#EAF5FF] text-sm">Secure and reliable platform</span>
             </div>
           </div>
         </div>
@@ -221,22 +221,22 @@ const VendorRegisterForm: React.FC = () => {
         <div className="w-full max-w-md">
           {/* Mobile Brand */}
           <div className="lg:hidden text-center mb-6">
-            <div className="inline-flex items-center justify-center w-12 h-12 bg-teal-600 rounded-xl mb-2">
+            <div className="inline-flex items-center justify-center w-12 h-12 bg-primary rounded-xl mb-2">
               <Store className="w-6 h-6 text-white" />
             </div>
-            <h1 className="text-xl font-bold text-teal-600">FinixMart Vendor</h1>
+            <h1 className="text-xl font-bold text-primary">FinixMart Vendor</h1>
           </div>
 
           {/* Header */}
           <div className="mb-4">
             <div className="flex items-center justify-between mb-3">
-              <h1 className="text-lg font-bold text-teal-600 hidden lg:block">
+              <h1 className="text-lg font-bold text-primary hidden lg:block">
                 FinixMart Vendor
               </h1>
               <div className="text-xs text-gray-600 mx-auto md:ml-auto">
                 Already a vendor?{" "}
                 <Link href="/login" passHref>
-                  <button className="text-teal-600 font-semibold hover:underline cursor-pointer">
+                  <button className="text-primary font-semibold hover:underline cursor-pointer">
                     Sign in
                   </button>
                 </Link>
@@ -254,8 +254,8 @@ const VendorRegisterForm: React.FC = () => {
           {verified && (
             <div className="text-center py-8">
               <div className="flex justify-center mb-4">
-                <div className="rounded-full bg-teal-100 p-4">
-                  <CheckCircle className="h-12 w-12 text-teal-600" />
+                <div className="rounded-full bg-primary-tint p-4">
+                  <CheckCircle className="h-12 w-12 text-primary" />
                 </div>
               </div>
               <h3 className="text-xl font-bold text-gray-900 mb-2">
@@ -264,8 +264,8 @@ const VendorRegisterForm: React.FC = () => {
               <p className="text-sm text-gray-600 mb-6">
                 Your vendor account has been created successfully. 
               </p>
-              <div className="flex items-center justify-center gap-2 text-teal-600">
-                <div className="w-4 h-4 border-2 border-teal-600 border-t-transparent rounded-full animate-spin"></div>
+              <div className="flex items-center justify-center gap-2 text-primary">
+                <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
                 <span className="text-sm font-medium">Redirecting to dashboard...</span>
               </div>
             </div>
@@ -279,7 +279,7 @@ const VendorRegisterForm: React.FC = () => {
                 <label className="block text-xs font-medium text-gray-700 mb-1">
                   Phone Number
                 </label>
-                <div className="flex items-end border-b-2 border-gray-300 focus-within:border-teal-600 transition-colors">
+                <div className="flex items-end border-b-2 border-gray-300 focus-within:border-primary transition-colors">
                   <span className="text-xs text-gray-600 pb-2 pr-2">
                     🇧🇩 +880
                   </span>
@@ -307,7 +307,7 @@ const VendorRegisterForm: React.FC = () => {
                         placeholder="Create password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        className="w-full px-0 py-2 pr-6 text-sm border-0 border-b-2 border-gray-300 focus:border-teal-600 focus:ring-0 outline-none transition-colors bg-transparent"
+                        className="w-full px-0 py-2 pr-6 text-sm border-0 border-b-2 border-gray-300 focus:border-primary focus:ring-0 outline-none transition-colors bg-transparent"
                       />
                       <button
                         type="button"
@@ -329,7 +329,7 @@ const VendorRegisterForm: React.FC = () => {
                         placeholder="Confirm password"
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
-                        className="w-full px-0 py-2 pr-6 text-sm border-0 border-b-2 border-gray-300 focus:border-teal-600 focus:ring-0 outline-none transition-colors bg-transparent"
+                        className="w-full px-0 py-2 pr-6 text-sm border-0 border-b-2 border-gray-300 focus:border-primary focus:ring-0 outline-none transition-colors bg-transparent"
                       />
                       <button
                         type="button"
@@ -345,8 +345,8 @@ const VendorRegisterForm: React.FC = () => {
 
               {/* OTP Section */}
               {otpSent && (
-                <div className="space-y-4 p-4 bg-teal-50 rounded-lg border border-teal-200">
-                  <p className="text-xs text-teal-800 text-center font-medium">
+                <div className="space-y-4 p-4 bg-primary-tint rounded-lg border border-border-strong">
+                  <p className="text-xs text-primary-hover text-center font-medium">
                     Enter the 6-digit OTP sent to your phone
                   </p>
                   
@@ -371,20 +371,20 @@ const VendorRegisterForm: React.FC = () => {
                           }
                         }}
                         id={`otp-${idx}`}
-                        className="w-8 h-10 text-center border-2 border-gray-300 rounded-lg text-sm font-semibold focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none transition-all"
+                        className="w-8 h-10 text-center border-2 border-gray-300 rounded-lg text-sm font-semibold focus:border-primary focus:ring-2 focus:ring-border-strong outline-none transition-all"
                       />
                     ))}
                   </div>
 
                   {timer > 0 ? (
-                    <p className="text-xs text-teal-600 text-center flex items-center justify-center gap-1">
+                    <p className="text-xs text-primary text-center flex items-center justify-center gap-1">
                       <Clock size={12} />
                       OTP expires in: {formatTime(timer)}
                     </p>
                   ) : (
                     <button
                       onClick={handleResendOtp}
-                      className="text-xs text-teal-600 hover:text-teal-700 font-medium w-full text-center flex items-center justify-center gap-1"
+                      className="text-xs text-primary hover:text-primary font-medium w-full text-center flex items-center justify-center gap-1"
                     >
                       <Phone size={12} />
                       Resend OTP
@@ -399,16 +399,16 @@ const VendorRegisterForm: React.FC = () => {
                   <input
                     type="checkbox"
                     id="vendor-terms"
-                    className="w-3 h-3 text-teal-600 border-gray-300 rounded focus:ring-teal-500"
+                    className="w-3 h-3 text-primary border-gray-300 rounded focus:ring-primary"
                     required
                   />
                   <label htmlFor="vendor-terms" className="ml-1 text-xs text-gray-700">
                     I agree to the{" "}
-                    <a href="#" className="text-teal-600 hover:underline">
+                    <a href="#" className="text-primary hover:underline">
                       Vendor Terms
                     </a>{" "}
                     and{" "}
-                    <a href="#" className="text-teal-600 hover:underline">
+                    <a href="#" className="text-primary hover:underline">
                       Privacy Policy
                     </a>
                   </label>
@@ -421,7 +421,7 @@ const VendorRegisterForm: React.FC = () => {
                   <button
                     onClick={handleSendOtp}
                     disabled={registering}
-                    className="w-full bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white text-sm font-semibold py-2.5 rounded-lg transition-all duration-200 disabled:opacity-50 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
+                    className="w-full bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary-hover text-white text-sm font-semibold py-2.5 rounded-lg transition-all duration-200 disabled:opacity-50 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
                   >
                     {registering ? (
                       <>
@@ -436,7 +436,7 @@ const VendorRegisterForm: React.FC = () => {
                   <button
                     onClick={handleVerifyOtp}
                     disabled={verifyingOtp || otp.length !== 6}
-                    className="w-full bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white text-sm font-semibold py-2.5 rounded-lg transition-all duration-200 disabled:opacity-50 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
+                    className="w-full bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary-hover text-white text-sm font-semibold py-2.5 rounded-lg transition-all duration-200 disabled:opacity-50 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
                   >
                     {verifyingOtp ? (
                       <>
@@ -455,7 +455,7 @@ const VendorRegisterForm: React.FC = () => {
                 <p className="text-xs text-gray-600">
                   Want to shop instead?{" "}
                   <Link href="/register" passHref>
-                    <button className="text-teal-600 hover:underline font-medium">
+                    <button className="text-primary hover:underline font-medium">
                       Create customer account
                     </button>
                   </Link>

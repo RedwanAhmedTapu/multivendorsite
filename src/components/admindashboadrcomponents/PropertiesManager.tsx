@@ -20,8 +20,8 @@ const PropertiesManager: React.FC<PropertiesManagerProps> = ({
       <CardHeader className="bg-gray-50 border-b border-gray-200">
         <div className="flex items-center justify-between">
           <CardTitle className="text-gray-900 flex items-center gap-2">
-            <Settings className="h-5 w-5 text-teal-500" />
-            Manage Attributes for <span className="text-teal-900">{selectedChildCategory.name}</span>
+            <Settings className="h-5 w-5 text-primary" />
+            Manage Attributes for <span className="text-primary-hover">{selectedChildCategory.name}</span>
           </CardTitle>
       
         </div>

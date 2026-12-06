@@ -44,12 +44,12 @@ export function AdvisorProducts({ filters, onFocusProduct, focusedProductId }: {
           <label className="relative">
             <span className="sr-only">Search products</span>
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" aria-hidden />
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search products" className="w-44 rounded-lg border border-[#E5EAF2] bg-white py-1.5 pl-8 pr-2 text-xs focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-100" />
+            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search products" className="w-44 rounded-lg border border-[#E5EAF2] bg-white py-1.5 pl-8 pr-2 text-xs focus:border-border-strong focus:outline-none focus:ring-2 focus:ring-primary-tint" />
           </label>
           <label className="flex items-center gap-1 text-xs text-slate-500">
             <ArrowUpDown className="h-3.5 w-3.5" aria-hidden />
             <span className="sr-only">Sort by</span>
-            <select value={sort} onChange={(e) => { setSort(e.target.value as any); setPage(1); }} aria-label="Sort products by" className="rounded-lg border border-[#E5EAF2] bg-white px-2 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-100">
+            <select value={sort} onChange={(e) => { setSort(e.target.value as any); setPage(1); }} aria-label="Sort products by" className="rounded-lg border border-[#E5EAF2] bg-white px-2 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary-tint">
               {SORTS.map((s) => (
                 <option key={s.id} value={s.id}>{s.label}</option>
               ))}
@@ -87,7 +87,7 @@ export function AdvisorProducts({ filters, onFocusProduct, focusedProductId }: {
               </thead>
               <tbody>
                 {data.items.map((p) => (
-                  <tr key={p.productId} className={`border-b border-slate-50 ${focusedProductId === p.productId ? "bg-indigo-50/50" : "hover:bg-slate-50/70"}`}>
+                  <tr key={p.productId} className={`border-b border-slate-50 ${focusedProductId === p.productId ? "bg-primary-tint/50" : "hover:bg-slate-50/70"}`}>
                     <td className="py-2.5 pr-3">
                       <div className="flex items-center gap-2.5">
                         {p.thumbnail ? <img src={p.thumbnail} alt="" className="h-9 w-9 shrink-0 rounded-lg border border-slate-100 object-cover" /> : <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-400"><Package className="h-4 w-4" aria-hidden /></span>}
@@ -99,7 +99,7 @@ export function AdvisorProducts({ filters, onFocusProduct, focusedProductId }: {
                     </td>
                     <td className="px-2 text-right tabular-nums">
                       {formatCount(p.views)}
-                      {p.viewsChange !== null ? <span className={`ml-1 text-[10px] font-semibold ${p.viewsChange >= 0 ? "text-emerald-600" : "text-rose-600"}`}>{p.viewsChange > 0 ? "+" : ""}{p.viewsChange}%</span> : null}
+                      {p.viewsChange !== null ? <span className={`ml-1 text-[10px] font-semibold ${p.viewsChange >= 0 ? "text-[#12805A]" : "text-rose-600"}`}>{p.viewsChange > 0 ? "+" : ""}{p.viewsChange}%</span> : null}
                     </td>
                     <td className="px-2 text-right tabular-nums">{formatCount(p.addToCart)}</td>
                     <td className="px-2 text-right tabular-nums">{formatCount(p.checkoutStarts)}</td>
@@ -107,7 +107,7 @@ export function AdvisorProducts({ filters, onFocusProduct, focusedProductId }: {
                     <td className="px-2 text-right tabular-nums">{formatPct(p.conversion)}</td>
                     <td className="px-2 text-right tabular-nums">{formatMoneyMinor(p.orderedValueMinor)}</td>
                     <td className="pl-2 text-right">
-                      <button type="button" onClick={() => onFocusProduct(focusedProductId === p.productId ? null : p.productId, p.name)} aria-pressed={focusedProductId === p.productId} aria-label={`${focusedProductId === p.productId ? "Clear focus on" : "Focus dashboard on"} ${p.name}`} className="rounded-lg p-1.5 text-slate-400 hover:bg-indigo-50 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                      <button type="button" onClick={() => onFocusProduct(focusedProductId === p.productId ? null : p.productId, p.name)} aria-pressed={focusedProductId === p.productId} aria-label={`${focusedProductId === p.productId ? "Clear focus on" : "Focus dashboard on"} ${p.name}`} className="rounded-lg p-1.5 text-slate-400 hover:bg-primary-tint hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                         <Crosshair className="h-4 w-4" aria-hidden />
                       </button>
                     </td>

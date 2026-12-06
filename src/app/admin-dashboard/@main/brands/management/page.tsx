@@ -214,7 +214,7 @@ export default function AdminBrandCatalogPage() {
                 padding: "9px 16px",
                 borderRadius: 9,
                 border: "none",
-                background: isCreating ? "#CBD5E1" : "linear-gradient(135deg,#1D4ED8,#0891B2)",
+                background: isCreating ? "#CBD5E1" : "linear-gradient(135deg,#1682D4,#0891B2)",
                 color: "#fff",
                 fontSize: 12.5,
                 fontWeight: 700,
@@ -238,8 +238,8 @@ export default function AdminBrandCatalogPage() {
                 padding: "9px 16px",
                 borderRadius: 9,
                 border: "1.5px solid #E5EAF2",
-                background: isBulkOpen ? "#EFF6FF" : "#fff",
-                color: isBulkOpen ? "#1D4ED8" : "#3D5068",
+                background: isBulkOpen ? "#EAF5FF" : "#fff",
+                color: isBulkOpen ? "#1682D4" : "#3D5068",
                 fontSize: 12.5,
                 fontWeight: 700,
                 cursor: "pointer",
@@ -302,7 +302,7 @@ export default function AdminBrandCatalogPage() {
                     background:
                       isBulkCreating || parsedBulkNames.length === 0
                         ? "#CBD5E1"
-                        : "linear-gradient(135deg,#1D4ED8,#0891B2)",
+                        : "linear-gradient(135deg,#1682D4,#0891B2)",
                     color: "#fff",
                     fontSize: 12,
                     fontWeight: 700,
@@ -489,7 +489,7 @@ export default function AdminBrandCatalogPage() {
                       style={{
                         padding: "6px 10px",
                         borderRadius: 7,
-                        border: "1px solid #93C5FD",
+                        border: "1px solid #A9D4F5",
                         fontSize: 12.5,
                         fontFamily: "inherit",
                       }}
@@ -572,7 +572,7 @@ export default function AdminBrandCatalogPage() {
                             borderRadius: 7,
                             border: "1.5px solid #FECACA",
                             background: "#FEF2F2",
-                            color: "#DC2626",
+                            color: "#DC5252",
                             cursor: isDeletingRow ? "not-allowed" : "pointer",
                           }}
                         >
@@ -619,7 +619,7 @@ export default function AdminBrandCatalogPage() {
                       marginLeft: 6,
                       background: "none",
                       border: "none",
-                      color: "#1D4ED8",
+                      color: "#1682D4",
                       fontWeight: 700,
                       cursor: "pointer",
                       fontFamily: "inherit",

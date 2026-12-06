@@ -1,0 +1,59 @@
+/* Vendor Approval — prototype fidelity layer (vendormanagement-prototype.html).
+   Everything is scoped to .va-proto, which only the Vendor Approval directory
+   renders. Other console pages keep their own token values. */
+
+.payout-console.va-proto {
+  --s-surface: #f8fafc;
+  --s-surface-dim: #e2e8f0;
+  --s-surface-bright: #ffffff;
+  --s-surface-container-lowest: #ffffff;
+  --s-surface-container-low: #f8fafc;
+  --s-surface-container: #f1f5f9;
+  --s-surface-container-high: #e2e8f0;
+  --s-surface-container-highest: #e2e8f0;
+  --s-surface-variant: #f1f5f9;
+  --s-on-surface: #0f172a;
+  --s-on-surface-variant: #334155;
+  --s-inverse-surface: #0f172a;
+  --s-outline: #94a3b8;
+  --s-outline-variant: #cbd5e1;
+  --s-primary: #2997E8;
+  --s-on-primary: #ffffff;
+  --s-primary-container: #2997E8;
+  --s-on-primary-container: #e0e7ff;
+  --s-primary-fixed: #EAF5FF;
+  --s-on-primary-fixed: #1682D4;
+  --s-secondary: #64748b;
+  --s-secondary-container: #EAF5FF;
+  --s-on-secondary-fixed: #1682D4;
+  --s-error: #DC5252;
+  --s-error-container: #fef2f2;
+  --s-on-error-container: #C03B3B;
+  --s-tertiary-fixed: #EAF5FF;
+  --s-on-tertiary-fixed: #1682D4;
+
+  background: var(--s-surface);
+  color: var(--s-on-surface);
+}
+
+.payout-console.va-proto,
+.payout-console.va-proto .font-headline-lg,
+.payout-console.va-proto .font-headline-md,
+.payout-console.va-proto .font-headline-sm,
+.payout-console.va-proto .font-label-lg,
+.payout-console.va-proto .font-label-md,
+.payout-console.va-proto .font-label-sm,
+.payout-console.va-proto .font-body-lg,
+.payout-console.va-proto .font-body-md,
+.payout-console.va-proto .font-body-sm {
+  font-family: var(--font-plus-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+.payout-console.va-proto ::-webkit-scrollbar {
+  display: block;
+  width: 6px;
+  height: 6px;
+}
+.payout-console.va-proto ::-webkit-scrollbar-track { background: #f1f5f9; }
+.payout-console.va-proto ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+.payout-console.va-proto ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }

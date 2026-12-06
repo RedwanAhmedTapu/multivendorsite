@@ -57,7 +57,7 @@ const HEADER_BG = "#FAFBFD";
 const TITLE = "#0D1B2E";
 const SUBTLE = "#7A90AB";
 const MUTED = "#9BAABB";
-const BLUE = "#1D4ED8";
+const BLUE = "#1682D4";
 const PURPLE = "#7C3AED";
 
 type VendorStatus = "PENDING" | "ACTIVE" | "SUSPENDED" | "DEACTIVATED";
@@ -69,15 +69,15 @@ const STATUS_STYLE: Record<
 > = {
   PENDING: { bg: "#FFFBEB", border: "#FDE68A", fg: "#92400E", icon: <AlertCircle size={13} />, label: "Pending" },
   ACTIVE: { bg: "#F0FDF4", border: "#BBF7D0", fg: "#15803D", icon: <CheckCircle size={13} />, label: "Active" },
-  SUSPENDED: { bg: "#FEF2F2", border: "#FECACA", fg: "#DC2626", icon: <PauseCircle size={13} />, label: "Suspended" },
+  SUSPENDED: { bg: "#FEF2F2", border: "#FECACA", fg: "#DC5252", icon: <PauseCircle size={13} />, label: "Suspended" },
   DEACTIVATED: { bg: "#F1F5F9", border: "#E2E8F0", fg: "#475569", icon: <XCircle size={13} />, label: "Deactivated" },
 };
 
 const DOC_STATUS_STYLE: Record<DocStatus, { bg: string; border: string; fg: string; label: string }> = {
   PENDING: { bg: "#FFFBEB", border: "#FDE68A", fg: "#92400E", label: "Pending" },
-  UNDER_REVIEW: { bg: "#EFF6FF", border: "#BFDBFE", fg: "#1D4ED8", label: "Under review" },
+  UNDER_REVIEW: { bg: "#EAF5FF", border: "#BFDBFE", fg: "#1682D4", label: "Under review" },
   APPROVED: { bg: "#F0FDF4", border: "#BBF7D0", fg: "#15803D", label: "Approved" },
-  REJECTED: { bg: "#FEF2F2", border: "#FECACA", fg: "#DC2626", label: "Rejected" },
+  REJECTED: { bg: "#FEF2F2", border: "#FECACA", fg: "#DC5252", label: "Rejected" },
   EXPIRED: { bg: "#F1F5F9", border: "#E2E8F0", fg: "#475569", label: "Expired" },
 };
 
@@ -122,7 +122,7 @@ function SectionCard({
   const badgeColors = {
     green: { bg: "#F0F9F0", fg: "#16A34A", border: "#BBF7D0" },
     amber: { bg: "#FFFBEB", fg: "#B45309", border: "#FDE68A" },
-    red: { bg: "#FEF2F2", fg: "#DC2626", border: "#FECACA" },
+    red: { bg: "#FEF2F2", fg: "#DC5252", border: "#FECACA" },
   } as const;
 
   return (
@@ -268,8 +268,8 @@ function ActionButton({
   disabled?: boolean;
 }) {
   const styles = {
-    primary: { bg: "linear-gradient(135deg,#1D4ED8,#7C3AED)", fg: "#fff", border: "none" },
-    danger: { bg: "#FEF2F2", fg: "#DC2626", border: "1.5px solid #FECACA" },
+    primary: { bg: "linear-gradient(135deg,#1682D4,#7C3AED)", fg: "#fff", border: "none" },
+    danger: { bg: "#FEF2F2", fg: "#DC5252", border: "1.5px solid #FECACA" },
     warning: { bg: "#FFFBEB", fg: "#B45309", border: "1.5px solid #FDE68A" },
     neutral: { bg: "#fff", fg: "#475569", border: `1.5px solid ${CARD_BORDER}` },
   } as const;
@@ -416,7 +416,7 @@ export default function VendorDetailPage() {
           <Sk className="h-3 w-28" />
           <div style={{ background: "#fff", border: `1.5px solid ${CARD_BORDER}`, borderRadius: 14, padding: 20 }}>
             <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
-              <Sk className="h-14 w-14 shrink-0 rounded-[14px] bg-indigo-100" />
+              <Sk className="h-14 w-14 shrink-0 rounded-[14px] bg-primary-tint" />
               <div className="min-w-0 flex-1 space-y-2.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <Sk className="h-4 w-48" />
@@ -431,7 +431,7 @@ export default function VendorDetailPage() {
               </div>
             </div>
             <div style={{ borderTop: "1px solid #EEF3FB", marginTop: 14, paddingTop: 12 }} className="flex flex-wrap gap-2">
-              <Sk className="h-8 w-36 rounded-lg bg-indigo-100" />
+              <Sk className="h-8 w-36 rounded-lg bg-primary-tint" />
               <Sk className="h-8 w-24 rounded-lg" />
               <Sk className="h-8 w-20 rounded-lg" />
             </div>
@@ -536,7 +536,7 @@ export default function VendorDetailPage() {
                   width: 56,
                   height: 56,
                   borderRadius: 14,
-                  background: "linear-gradient(135deg,#2563EB,#8B5CF6)",
+                  background: "linear-gradient(135deg,#2997E8,#8B5CF6)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -637,7 +637,7 @@ export default function VendorDetailPage() {
                   style={{
                     width: `${progressPct}%`,
                     height: "100%",
-                    background: "linear-gradient(135deg,#1D4ED8,#7C3AED)",
+                    background: "linear-gradient(135deg,#1682D4,#7C3AED)",
                     borderRadius: 20,
                     transition: "width 0.3s",
                   }}
@@ -674,14 +674,14 @@ export default function VendorDetailPage() {
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
           <StatCard icon={<Package size={16} color={BLUE} />} label="Products" value={vendor._count?.products ?? 0} color={BLUE} />
           <StatCard icon={<ShoppingCart size={16} color="#16A34A" />} label="Orders" value={vendor._count?.orders ?? 0} color="#16A34A" />
-          <StatCard icon={<Star size={16} color="#D97706" />} label="Avg rating" value={vendor.performance?.avgRating?.toFixed(1) ?? "—"} color="#D97706" />
+          <StatCard icon={<Star size={16} color="#E9A23B" />} label="Avg rating" value={vendor.performance?.avgRating?.toFixed(1) ?? "—"} color="#E9A23B" />
           <StatCard icon={<ShieldCheck size={16} color="#0891B2" />} label="Fulfillment" value={`${vendor.performance?.fulfillmentRatePct ?? 0}%`} color="#0891B2" />
-          <StatCard icon={<Flag size={16} color="#DC2626" />} label="Flags" value={vendor._count?.flags ?? 0} color="#DC2626" />
+          <StatCard icon={<Flag size={16} color="#DC5252" />} label="Flags" value={vendor._count?.flags ?? 0} color="#DC5252" />
         </div>
 
         {/* ── Two-column body ── */}
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
-          <SectionCard grid icon={<User size={15} color="#1D4ED8" />} title="Account & Contact">
+          <SectionCard grid icon={<User size={15} color="#1682D4" />} title="Account & Contact">
             <InfoRow label="Email" value={vendor.user?.email} />
             <InfoRow label="Phone" value={vendor.user?.phone} />
             <InfoRow
@@ -809,7 +809,7 @@ export default function VendorDetailPage() {
 
         {/* ── Documents ── */}
         <SectionCard
-          icon={<FileText size={15} color="#D97706" />}
+          icon={<FileText size={15} color="#E9A23B" />}
           title="Verification Documents"
           subtitle="Review each document before approving the vendor"
           badge={
@@ -861,7 +861,7 @@ export default function VendorDetailPage() {
                       </span>
                     </div>
                     {doc.rejectionReason && (
-                      <p style={{ fontSize: 11, color: "#DC2626", marginTop: 6 }}>
+                      <p style={{ fontSize: 11, color: "#DC5252", marginTop: 6 }}>
                         Reason: {doc.rejectionReason}
                       </p>
                     )}
@@ -942,7 +942,7 @@ export default function VendorDetailPage() {
                           style={{
                             fontSize: 11,
                             fontWeight: 700,
-                            color: "#DC2626",
+                            color: "#DC5252",
                             background: "#FEF2F2",
                             border: "1px solid #FECACA",
                             borderRadius: 7,
@@ -1030,7 +1030,7 @@ export default function VendorDetailPage() {
                 padding: "8px 16px",
                 borderRadius: 9,
                 border: "none",
-                background: reasonDialog === "reject" ? "#DC2626" : "#B45309",
+                background: reasonDialog === "reject" ? "#DC5252" : "#B45309",
                 color: "#fff",
                 fontSize: 12.5,
                 fontWeight: 700,
@@ -1088,7 +1088,7 @@ export default function VendorDetailPage() {
                 padding: "8px 16px",
                 borderRadius: 9,
                 border: "none",
-                background: "#DC2626",
+                background: "#DC5252",
                 color: "#fff",
                 fontSize: 12.5,
                 fontWeight: 700,

@@ -279,7 +279,7 @@ export default function UserProtectedLayout({
 
   return (
     <PrivateRoute allowedRoles={["CUSTOMER"]}>
-      <div className="flex min-h-screen bg-gray-50">
+      <div className="flex min-h-screen bg-[#F6F9FC]">
         {/* Sidebar */}
         <UserSidebar
           logo={logo}
@@ -301,7 +301,7 @@ export default function UserProtectedLayout({
           />
 
           {/* Page Content */}
-          <main className="flex-1 overflow-y-auto bg-gray-50 p-4 pb-20  md:p-6 lg:p-8">
+          <main className="flex-1 overflow-y-auto bg-[#F6F9FC] p-4 pb-20  md:p-6 lg:p-8">
             {/* Render the @main slot if it exists, otherwise render children */}
             {main || children}
           </main>
@@ -310,7 +310,7 @@ export default function UserProtectedLayout({
         {/* Sidebar Toggle Button */}
         <button
           onClick={toggleSidebar}
-          className="fixed top-6 z-50 bg-white border border-gray-200 rounded-full p-1.5 shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-110 hidden md:block"
+          className="fixed top-6 z-50 bg-white border border-border-strong rounded-full p-1.5 shadow-[0_2px_10px_rgba(21,50,75,0.10)] hover:border-primary hover:shadow-[0_4px_14px_rgba(41,151,232,0.28)] transition-all duration-200 hover:scale-110 hidden md:block"
           style={{
             left: sidebarOpen ? '280px' : '68px',
             transform: 'translateX(-50%)',
@@ -319,9 +319,9 @@ export default function UserProtectedLayout({
           aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
         >
           {sidebarOpen ? (
-            <ChevronLeft className="w-4 h-4 text-gray-600" />
+            <ChevronLeft className="w-4 h-4 text-primary" />
           ) : (
-            <ChevronRight className="w-4 h-4 text-gray-600" />
+            <ChevronRight className="w-4 h-4 text-primary" />
           )}
         </button>
       </div>

@@ -1,17 +1,17 @@
-// src/app/accounting/layout.tsx
-import type { Metadata } from 'next';
-import { ReactNode } from 'react';
-import AccountingLayoutClient from './AccountingLayoutClient';
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
-  title: 'Accounting Dashboard',
-  description: 'Manage your accounting and finances',
+  title: "Accounting",
 };
 
+// Legacy deep links are redirected per page. The parallel `@main` slot is kept
+// only to satisfy the generated layout type; it is intentionally not rendered.
 export default function AccountingLayout({
   children,
 }: {
   children: ReactNode;
+  main: ReactNode;
 }) {
-  return <AccountingLayoutClient>{children}</AccountingLayoutClient>;
+  return children;
 }

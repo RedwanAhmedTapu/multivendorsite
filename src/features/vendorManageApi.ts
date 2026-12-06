@@ -25,7 +25,11 @@ export interface Vendor {
     phone?: string;
     isActive: boolean;
     isVerified: boolean;
+    /** Latest successful sign-in (GET /vendormanagement only, take 1). */
+    loginHistory?: { loginAt: string }[];
   };
+  /** Latest marketplace order (GET /vendormanagement only, take 1). */
+  orders?: { createdAt: string }[];
   performance?: {
     totalSales: number;
     totalOrders: number;

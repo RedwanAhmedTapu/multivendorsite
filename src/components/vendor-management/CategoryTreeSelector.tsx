@@ -55,7 +55,7 @@ const CategoryTreeSelectorItem: React.FC<{
       <div
         className={`flex justify-between items-center p-1 cursor-pointer rounded text-sm ${
           selectedCategoryId === category.id
-            ? "bg-teal-50 border border-teal-200 text-teal-800"
+            ? "bg-primary-tint border border-border-strong text-primary-hover"
             : "hover:bg-gray-100"
         }`}
         onClick={() => onSelectCategory(

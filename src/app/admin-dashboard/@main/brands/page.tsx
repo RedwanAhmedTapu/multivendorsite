@@ -95,9 +95,9 @@ export default function AdminBrandsPage() {
                 style={{
                   padding: "7px 14px",
                   borderRadius: 8,
-                  border: `1.5px solid ${statusTab === tab.value ? "#1D4ED8" : "#E5EAF2"}`,
-                  background: statusTab === tab.value ? "#EFF6FF" : "#fff",
-                  color: statusTab === tab.value ? "#1D4ED8" : "#64748B",
+                  border: `1.5px solid ${statusTab === tab.value ? "#1682D4" : "#E5EAF2"}`,
+                  background: statusTab === tab.value ? "#EAF5FF" : "#fff",
+                  color: statusTab === tab.value ? "#1682D4" : "#64748B",
                   fontSize: 12,
                   fontWeight: 700,
                   cursor: "pointer",
@@ -244,7 +244,7 @@ export default function AdminBrandsPage() {
                       flexShrink: 0,
                     }}
                   >
-                    <ShieldCheck size={14} color="#1D4ED8" />
+                    <ShieldCheck size={14} color="#1682D4" />
                   </div>
                   <span style={{ fontSize: 13, fontWeight: 700, color: "#0D1B2E", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                     {brand.name}
@@ -305,7 +305,7 @@ export default function AdminBrandsPage() {
                           borderRadius: 7,
                           border: "1.5px solid #FECACA",
                           background: "#FEF2F2",
-                          color: "#DC2626",
+                          color: "#DC5252",
                           cursor: "pointer",
                         }}
                       >

@@ -8,7 +8,7 @@
 
 import * as React from "react";
 import type { LucideIcon } from "lucide-react";
-import { Gift, Store, Ticket, Timer, Zap, Percent } from "lucide-react";
+import { Award, Gift, Package, Percent, Store, Sun, Ticket, Timer, Truck, Users, Zap } from "lucide-react";
 import type { Offer } from "@/features/offerApi";
 import { cn } from "@/lib/utils";
 import {
@@ -29,22 +29,29 @@ import {
   VoucherCode,
 } from "./offer-ui";
 
-const TYPE_ICON: Record<string, LucideIcon> = {
-  VOUCHER: Ticket,
-  FLASH_SALE: Zap,
-  COUNTDOWN_DEAL: Timer,
-  REGULAR_DISCOUNT: Percent,
+const TYPE_META: Record<string, { icon: LucideIcon; tile: string; bar: string }> = {
+  REGULAR_DISCOUNT: { icon: Percent, tile: "from-primary to-blue-600", bar: "bg-primary" },
+  VOUCHER: { icon: Ticket, tile: "from-violet-500 to-fuchsia-600", bar: "bg-violet-500" },
+  COUNTDOWN_DEAL: { icon: Timer, tile: "from-cyan-500 to-blue-600", bar: "bg-cyan-500" },
+  FLASH_SALE: { icon: Zap, tile: "from-orange-500 to-rose-600", bar: "bg-orange-500" },
+  BUY_X_GET_Y: { icon: Gift, tile: "from-[#16A36A] to-primary", bar: "bg-[#16A36A]" },
+  FREE_SHIPPING: { icon: Truck, tile: "from-sky-500 to-cyan-600", bar: "bg-sky-500" },
+  BUNDLE_DEAL: { icon: Package, tile: "from-amber-500 to-orange-600", bar: "bg-amber-500" },
+  SEASONAL_SALE: { icon: Sun, tile: "from-pink-500 to-rose-600", bar: "bg-pink-500" },
+  LOYALTY_REWARD: { icon: Award, tile: "from-yellow-500 to-amber-600", bar: "bg-yellow-500" },
+  REFERRAL_BONUS: { icon: Users, tile: "from-blue-500 to-primary", bar: "bg-blue-500" },
 };
 
 function OfferThumb({ offer }: { offer: Offer }) {
-  const Icon = TYPE_ICON[offer.type] ?? Gift;
+  const meta = TYPE_META[offer.type] ?? { icon: Gift, tile: "from-primary to-violet-600" };
+  const Icon = meta.icon;
   if (offer.bannerImage && /^https?:\/\//i.test(offer.bannerImage)) {
     return (
-      <img src={offer.bannerImage} alt="" className="h-9 w-9 shrink-0 rounded-lg object-cover ring-1 ring-[#E5EAF2]" loading="lazy" />
+      <img src={offer.bannerImage} alt="" className="h-10 w-10 shrink-0 rounded-xl object-cover shadow-sm ring-1 ring-[#E5EAF2]" loading="lazy" />
     );
   }
   return (
-    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-indigo-50 to-violet-50 text-indigo-600 ring-1 ring-indigo-100">
+    <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br text-white shadow-sm ring-1 ring-white/50", meta.tile)}>
       <Icon className="h-4 w-4" aria-hidden />
     </span>
   );
@@ -98,7 +105,7 @@ export function OfferListTable({
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-[#EEF2F7] bg-[#FAFBFD] text-left text-[11px] font-semibold uppercase tracking-wide text-[#7A90AB]">
+            <tr className="border-b border-[#EEF2F7] bg-gradient-to-r from-[#F4F7FF] to-[#FAF8FF] text-left text-[10px] font-bold uppercase tracking-[0.08em] text-[#7A90AB]">
               <th scope="col" className="px-4 py-2.5">Offer</th>
               <th scope="col" className="px-3 py-2.5">Discount</th>
               <th scope="col" className="px-3 py-2.5">Status</th>
@@ -114,12 +121,12 @@ export function OfferListTable({
               const validity = describeValidity(offer, now);
               const pct = usagePercent(offer);
               return (
-                <tr key={offer.id} className="group align-top transition-colors hover:bg-[#F8FAFE]">
+                <tr key={offer.id} className="group align-top transition-colors hover:bg-primary-tint/40">
                   <td className="px-4 py-3">
                     <div className="flex min-w-0 items-start gap-3">
                       <OfferThumb offer={offer} />
                       <div className="min-w-0">
-                        <p className="max-w-[18rem] truncate font-semibold text-[#0D1B2E]" title={offer.title}>{offer.title}</p>
+                        <p className="max-w-[18rem] truncate font-semibold text-[#0D1B2E] transition-colors group-hover:text-primary" title={offer.title}>{offer.title}</p>
                         <div className="mt-1 flex flex-wrap items-center gap-1.5">
                           <OfferTypeBadge type={offer.type} />
                           {offer.voucherConfig?.code && <VoucherCode code={offer.voucherConfig.code} />}
@@ -158,8 +165,10 @@ export function OfferListTable({
           const status = getOfferDisplayStatus(offer, now);
           const validity = describeValidity(offer, now);
           const pct = usagePercent(offer);
+          const meta = TYPE_META[offer.type] ?? { bar: "bg-primary" };
           return (
-            <li key={offer.id} className="px-4 py-3.5">
+            <li key={offer.id} className="relative overflow-hidden px-4 py-3.5 pl-5 transition-colors hover:bg-primary-tint/30">
+              <span aria-hidden className={cn("absolute inset-y-0 left-0 w-1", meta.bar)} />
               <div className="flex items-start gap-3">
                 <OfferThumb offer={offer} />
                 <div className="min-w-0 flex-1">

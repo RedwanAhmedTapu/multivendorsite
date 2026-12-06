@@ -11,15 +11,15 @@ interface Props {
 
 const statusConfig: Record<OrderStatus, { label: string; className: string }> = {
   PENDING:           { label: "Pending",            className: "bg-amber-50 text-amber-700" },
-  CONFIRMED:         { label: "Confirmed",           className: "bg-blue-50 text-[#0052cc]" },
-  PROCESSING:        { label: "Processing",          className: "bg-blue-50 text-[#0052cc]" },
+  CONFIRMED:         { label: "Confirmed",           className: "bg-blue-50 text-primary" },
+  PROCESSING:        { label: "Processing",          className: "bg-blue-50 text-primary" },
   PACKAGING:         { label: "Packaging",           className: "bg-purple-50 text-purple-700" },
-  SHIPPED:           { label: "Shipped",             className: "bg-indigo-50 text-indigo-700" },
+  SHIPPED:           { label: "Shipped",             className: "bg-primary-tint text-primary" },
   DELIVERED:         { label: "Delivered",           className: "bg-green-50 text-green-700" },
   RETURNED:          { label: "Returned",            className: "bg-orange-50 text-orange-700" },
   FAILED_TO_DELIVER: { label: "Failed to deliver",   className: "bg-red-50 text-red-600" },
   CANCELLED:         { label: "Cancelled",           className: "bg-slate-100 text-slate-500" },
-  REFUNDED:          { label: "Refunded",            className: "bg-teal-50 text-teal-700" },
+  REFUNDED:          { label: "Refunded",            className: "bg-primary-tint text-primary" },
 };
 
 function StatusBadge({ status }: { status: OrderStatus }) {
@@ -74,7 +74,7 @@ export function RecentOrdersTable({ orders, loading }: Props) {
                 <div className="flex flex-col items-center gap-2">
                   <Package className="w-8 h-8 text-slate-300" />
                   <p className="text-sm text-slate-400">No orders yet</p>
-                  <Link href="/products" className="text-xs text-[#0052cc] hover:underline">Browse products</Link>
+                  <Link href="/products" className="text-xs text-primary hover:underline">Browse products</Link>
                 </div>
               </td>
             </tr>
@@ -115,7 +115,7 @@ export function RecentOrdersTable({ orders, loading }: Props) {
                   <td className="px-4 py-3.5">
                     <Link
                       href={`/user-dashboard/orders/${order.id}`}
-                      className="inline-flex items-center gap-1.5 text-xs text-[#0052cc] bg-[#0052cc]/10 hover:bg-[#0052cc]/20 px-2.5 py-1 rounded-lg transition-colors font-medium"
+                      className="inline-flex items-center gap-1.5 text-xs text-primary bg-primary/10 hover:bg-primary/20 px-2.5 py-1 rounded-lg transition-colors font-medium"
                     >
                       <Eye className="w-3.5 h-3.5" />
                       View

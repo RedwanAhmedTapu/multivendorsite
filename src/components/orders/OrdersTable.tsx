@@ -129,10 +129,10 @@ export function OrdersTable({
     <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
       {/* Selection bar */}
       {selectedIds.size > 0 && (
-        <div className="flex items-center gap-3 px-4 py-2.5 bg-teal-50 border-b border-teal-200 text-sm text-teal-800 font-medium">
+        <div className="flex items-center gap-3 px-4 py-2.5 bg-primary-tint border-b border-border-strong text-sm text-primary-hover font-medium">
           <span>{selectedIds.size} selected</span>
           <div className="flex gap-2">
-            <Button size="sm" variant="outline" className="h-7 text-xs border-teal-300 text-teal-700">
+            <Button size="sm" variant="outline" className="h-7 text-xs border-border-strong text-primary">
               Bulk Update Status
             </Button>
             <Button
@@ -257,7 +257,7 @@ export function OrdersTable({
                       {formatCurrency(order.totalAmount)}
                     </p>
                     {(order.discountAmount ?? 0) > 0 && (
-                      <p className="text-[10px] text-emerald-600">
+                      <p className="text-[10px] text-[#12805A]">
                         -{formatCurrency(order.discountAmount!)} off
                       </p>
                     )}

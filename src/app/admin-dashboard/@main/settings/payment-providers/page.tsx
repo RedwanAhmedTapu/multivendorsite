@@ -1,5 +1,6 @@
 // src/app/admin-dashboard/@main/settings/payment-providers/page.tsx
 "use client";
+import { SettingsPageHeader } from "@/components/admin/settings-hub/SettingsPageHeader";
 import React, { useMemo, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -160,11 +161,11 @@ function IconButton({
         background: isDisabled
           ? "#E2E8F0"
           : primary
-            ? "linear-gradient(135deg,#1D4ED8,#7C3AED)"
+            ? "linear-gradient(135deg,#1682D4,#7C3AED)"
             : danger
               ? "#FEF2F2"
               : "#fff",
-        color: isDisabled ? "#94A3B8" : primary ? "#fff" : danger ? "#DC2626" : "#334155",
+        color: isDisabled ? "#94A3B8" : primary ? "#fff" : danger ? "#DC5252" : "#334155",
         fontSize: 12.5,
         fontWeight: 700,
         cursor: isDisabled ? "not-allowed" : "pointer",
@@ -247,7 +248,7 @@ function TextField({
   return (
     <div style={{ flex }}>
       <label style={{ fontSize: 11, fontWeight: 700, color: "#64748B" }}>
-        {label} {required && <span style={{ color: "#DC2626" }}>*</span>}
+        {label} {required && <span style={{ color: "#DC5252" }}>*</span>}
       </label>
       <input
         type={type}
@@ -282,7 +283,7 @@ function StatusPill({ active, onLabel = "Active", offLabel = "Inactive" }: { act
         padding: "2px 8px",
         borderRadius: 20,
         background: active ? "#F0F9F0" : "#FEF2F2",
-        color: active ? "#16A34A" : "#DC2626",
+        color: active ? "#16A34A" : "#DC5252",
         border: `1px solid ${active ? "#BBF7D0" : "#FECACA"}`,
         whiteSpace: "nowrap",
       }}
@@ -302,7 +303,7 @@ function EnvPill({ label, configured, title }: { label: string; configured: bool
         padding: "2px 8px",
         borderRadius: 20,
         background: configured ? "#EEF3FB" : "#F1F5F9",
-        color: configured ? "#1D4ED8" : "#94A3B8",
+        color: configured ? "#1682D4" : "#94A3B8",
         border: `1px solid ${configured ? "#DCE6FA" : "#E2E8F0"}`,
         display: "inline-flex",
         alignItems: "center",
@@ -329,7 +330,7 @@ function Switch({ checked, onChange, loading }: { checked: boolean; onChange: ()
         height: 20,
         borderRadius: 20,
         border: "none",
-        background: checked ? "linear-gradient(135deg,#1D4ED8,#7C3AED)" : "#E2E8F0",
+        background: checked ? "linear-gradient(135deg,#1682D4,#7C3AED)" : "#E2E8F0",
         position: "relative",
         cursor: loading ? "not-allowed" : "pointer",
         flexShrink: 0,
@@ -374,7 +375,7 @@ function ProviderLogo({ logo, size = 26 }: { logo: string | null; size?: number 
         // eslint-disable-next-line @next/next/no-img-element
         <img src={logo} alt="" onError={() => setFailed(true)} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
       ) : (
-        <Landmark size={Math.round(size / 2)} color="#1D4ED8" />
+        <Landmark size={Math.round(size / 2)} color="#1682D4" />
       )}
     </div>
   );
@@ -396,7 +397,7 @@ function InfoNote({ children }: { children: React.ReactNode }) {
         lineHeight: 1.45,
       }}
     >
-      <Info size={13} color="#1D4ED8" style={{ marginTop: 1, flexShrink: 0 }} />
+      <Info size={13} color="#1682D4" style={{ marginTop: 1, flexShrink: 0 }} />
       <div>{children}</div>
     </div>
   );
@@ -888,9 +889,9 @@ function EditProviderModal({ provider, onClose }: { provider: PaymentProvider; o
         fontWeight: 700,
         padding: "4px 10px",
         borderRadius: 20,
-        border: `1px solid ${environment === env ? "#1D4ED8" : "#E2E8F0"}`,
+        border: `1px solid ${environment === env ? "#1682D4" : "#E2E8F0"}`,
         background: environment === env ? "#EEF3FB" : "#fff",
-        color: environment === env ? "#1D4ED8" : "#64748B",
+        color: environment === env ? "#1682D4" : "#64748B",
         cursor: "pointer",
       }}
     >
@@ -1082,6 +1083,7 @@ export default function PaymentProvidersPage() {
         boxSizing: "border-box",
       }}
     >
+      <SettingsPageHeader title="Payment Providers" />
       <div style={{ width: "100%", margin: "0 auto" }}>
         {/* Header */}
         <div
@@ -1095,7 +1097,7 @@ export default function PaymentProvidersPage() {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <Landmark size={18} color="#1D4ED8" />
+            <Landmark size={18} color="#1682D4" />
             <span style={{ fontSize: 16, fontWeight: 800, color: "#0D1B2E" }}>Payment Gateway Providers</span>
           </div>
           <IconButton
@@ -1175,7 +1177,7 @@ export default function PaymentProvidersPage() {
                   ))
                 ) : providersError ? (
                   <tr>
-                    <td colSpan={6} style={{ padding: 28, textAlign: "center", color: "#DC2626", fontSize: 12.5 }}>
+                    <td colSpan={6} style={{ padding: 28, textAlign: "center", color: "#DC5252", fontSize: 12.5 }}>
                       <div style={{ marginBottom: 10 }}>Couldn't load payment gateways.</div>
                       <IconButton icon={<ArrowUpDown size={12} />} label="Try again" onClick={() => refetch()} />
                     </td>

@@ -141,7 +141,7 @@ export function AutoReplySettings() {
         {notice ? (
           <p
             role={notice.kind === "error" ? "alert" : "status"}
-            className={`rounded-lg px-3 py-2 text-sm ${notice.kind === "error" ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700"}`}
+            className={`rounded-lg px-3 py-2 text-sm ${notice.kind === "error" ? "bg-rose-50 text-rose-700" : "bg-[#E9F8F0] text-[#12805A]"}`}
           >
             {notice.text}
           </p>
@@ -185,7 +185,7 @@ export function AutoReplySettings() {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <h2 className="truncate text-sm font-semibold text-slate-900">{rule.name}</h2>
-                      <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
+                      <span className="rounded-full bg-primary-tint px-2 py-0.5 text-[11px] font-semibold text-primary">
                         {trigger?.label ?? rule.triggerType}
                       </span>
                       {!rule.isActive ? <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-600">Off</span> : null}
@@ -276,7 +276,7 @@ function RuleEditor({
   const id = isNew ? "ar-new" : "ar-edit";
   return (
     <form
-      className="mb-4 rounded-xl border border-indigo-200 bg-white p-4 shadow-sm"
+      className="mb-4 rounded-xl border border-border-strong bg-white p-4 shadow-sm"
       aria-label={isNew ? "New auto reply" : "Edit auto reply"}
       noValidate
       onSubmit={(e) => {
@@ -311,9 +311,9 @@ function RuleEditor({
             {SUPPORTED_AUTO_REPLY_TRIGGERS.map((t) => (
               <label
                 key={t.value}
-                className={`flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm ${draft.triggerType === t.value ? "border-indigo-300 bg-indigo-50/50" : "border-slate-200"}`}
+                className={`flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm ${draft.triggerType === t.value ? "border-border-strong bg-primary-tint/50" : "border-slate-200"}`}
               >
-                <input type="radio" name={`${id}-trigger`} className="mt-0.5 accent-indigo-600" checked={draft.triggerType === t.value} onChange={() => set("triggerType", t.value)} />
+                <input type="radio" name={`${id}-trigger`} className="mt-0.5 accent-primary" checked={draft.triggerType === t.value} onChange={() => set("triggerType", t.value)} />
                 <span>
                   <span className="block font-semibold text-slate-800">{t.label}</span>
                   <span className="block text-xs text-slate-500">{t.help}</span>

@@ -14,14 +14,14 @@ import { toast } from "sonner";
 const statusConfig: Record<string, { label: string; className: string }> = {
   PENDING:           { label: "Pending",            className: "bg-amber-50 text-amber-700 border border-amber-200" },
   CONFIRMED:         { label: "Confirmed",           className: "bg-green-50 text-green-700 border border-green-200" },
-  PROCESSING:        { label: "Processing",          className: "bg-blue-50 text-[#0052cc] border border-blue-200" },
+  PROCESSING:        { label: "Processing",          className: "bg-blue-50 text-primary border border-blue-200" },
   PACKAGING:         { label: "Packaging",           className: "bg-purple-50 text-purple-700 border border-purple-200" },
-  SHIPPED:           { label: "Shipped",             className: "bg-indigo-50 text-indigo-700 border border-indigo-200" },
-  DELIVERED:         { label: "Delivered",           className: "bg-teal-50 text-teal-700 border border-teal-200" },
+  SHIPPED:           { label: "Shipped",             className: "bg-primary-tint text-primary border border-border-strong" },
+  DELIVERED:         { label: "Delivered",           className: "bg-primary-tint text-primary border border-border-strong" },
   RETURNED:          { label: "Returned",            className: "bg-orange-50 text-orange-700 border border-orange-200" },
   FAILED_TO_DELIVER: { label: "Failed to deliver",   className: "bg-red-50 text-red-600 border border-red-200" },
   CANCELLED:         { label: "Cancelled",           className: "bg-slate-100 text-slate-500 border border-slate-200" },
-  REFUNDED:          { label: "Refunded",            className: "bg-teal-50 text-teal-700 border border-teal-200" },
+  REFUNDED:          { label: "Refunded",            className: "bg-primary-tint text-primary border border-border-strong" },
 };
 
 function fmt(date: string) {
@@ -109,7 +109,7 @@ function CancelModal({ orderId, orderNumber, onClose, onSuccess }: CancelModalPr
                   onClick={() => setReason(r === "Other" ? "" : r)}
                   className={`text-xs px-3 py-2 rounded-xl border text-left transition-all ${
                     reason === r
-                      ? "bg-[#0052cc]/10 border-[#0052cc]/40 text-[#0052cc] font-medium"
+                      ? "bg-primary/10 border-primary/40 text-primary font-medium"
                       : "bg-[#f5f7f8] border-transparent text-slate-600 hover:border-slate-300"
                   }`}
                 >
@@ -126,7 +126,7 @@ function CancelModal({ orderId, orderNumber, onClose, onSuccess }: CancelModalPr
               onChange={(e) => setReason(e.target.value)}
               placeholder="Add a note (optional)..."
               rows={3}
-              className="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 outline-none focus:border-[#0052cc] focus:ring-2 focus:ring-[#0052cc]/10 transition-all resize-none"
+              className="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all resize-none"
             />
           </div>
 
@@ -218,7 +218,7 @@ function OrderCard({ order, onCancelClick }: OrderCardProps) {
           </p>
           <Link
             href={`/user-dashboard/orders/${order.id}`}
-            className="text-xs font-medium text-[#0052cc] hover:underline"
+            className="text-xs font-medium text-primary hover:underline"
           >
             View details
           </Link>
@@ -264,7 +264,7 @@ function OrderCard({ order, onCancelClick }: OrderCardProps) {
                   <td className="px-5 py-4 align-middle">
                     <Link
                       href={`/products/${item.variant.product.slug}`}
-                      className="text-sm text-slate-800 font-medium leading-snug line-clamp-2 hover:text-[#0052cc] transition-colors"
+                      className="text-sm text-slate-800 font-medium leading-snug line-clamp-2 hover:text-primary transition-colors"
                     >
                       {item.variant.product.name}
                     </Link>
@@ -395,7 +395,7 @@ export default function PendingOrdersPage() {
           <p className="text-xs text-slate-400">You&apos;re all caught up!</p>
           <Link
             href="/products"
-            className="mt-2 text-xs font-semibold text-[#0052cc] bg-[#0052cc]/10 hover:bg-[#0052cc]/20 px-4 py-2 rounded-xl transition-colors"
+            className="mt-2 text-xs font-semibold text-primary bg-primary/10 hover:bg-primary/20 px-4 py-2 rounded-xl transition-colors"
           >
             Browse products
           </Link>

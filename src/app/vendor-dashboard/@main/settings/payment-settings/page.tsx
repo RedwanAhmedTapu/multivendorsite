@@ -56,10 +56,10 @@ const TYPE_CONFIG: Record<
   MOBILE_BANKING: {
     label: "Mobile Banking",
     icon: Smartphone,
-    accent: "from-emerald-500 to-teal-400",
-    bg: "bg-emerald-50",
-    text: "text-emerald-700",
-    border: "border-emerald-200",
+    accent: "from-[#16A36A] to-[#4FA9EC]",
+    bg: "bg-[#E9F8F0]",
+    text: "text-[#12805A]",
+    border: "border-[#A7E3C7]",
   },
   CARD: {
     label: "Card",
@@ -415,7 +415,7 @@ function AddPaymentAccountModal({
                       onClick={() => setMobileProvider(p.value)}
                       className={`text-xs font-bold px-3 py-2 rounded-xl border transition-all ${
                         mobileProvider === p.value
-                          ? p.color + " ring-2 ring-offset-1 ring-emerald-200"
+                          ? p.color + " ring-2 ring-offset-1 ring-[#A7E3C7]"
                           : "bg-white text-slate-400 border-slate-200 hover:border-slate-300"
                       }`}
                     >
@@ -593,7 +593,7 @@ function PaymentAccountCard({
                   : cfg.label}
               </span>
               {account.isActive ? (
-                <span className="text-[10px] text-emerald-600 flex items-center gap-0.5">
+                <span className="text-[10px] text-[#12805A] flex items-center gap-0.5">
                   <ShieldCheck size={10} /> Active
                 </span>
               ) : (
@@ -636,7 +636,7 @@ function PaymentAccountCard({
                 className="p-1.5 text-slate-400 hover:text-cyan-600 hover:bg-cyan-50 rounded-lg transition-colors"
                 title="Copy"
               >
-                {copied ? <Check size={13} className="text-emerald-500" /> : <Copy size={13} />}
+                {copied ? <Check size={13} className="text-[#16A36A]" /> : <Copy size={13} />}
               </button>
             </div>
           </div>
@@ -740,7 +740,7 @@ export default function VendorPaymentAccountsPage() {
             value={defaultAccount ? TYPE_CONFIG[defaultAccount.type].label : "None set"}
             sub={defaultAccount?.label || "—"}
             icon={<Star size={16} />}
-            accent="from-cyan-500 to-emerald-400"
+            accent="from-cyan-500 to-[#4FC293]"
           />
           <StatCard
             label="Bank Accounts"
@@ -754,7 +754,7 @@ export default function VendorPaymentAccountsPage() {
             value={tabCounts["MOBILE_BANKING"] ?? 0}
             sub="bKash / Nagad / etc."
             icon={<Smartphone size={16} />}
-            accent="from-emerald-500 to-teal-400"
+            accent="from-[#16A36A] to-[#4FA9EC]"
           />
         </div>
 

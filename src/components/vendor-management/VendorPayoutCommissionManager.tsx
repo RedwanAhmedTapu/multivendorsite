@@ -500,12 +500,12 @@ export default function VendorPayoutCommissionManager({
                           <FormLabel>Category *</FormLabel>
                           <div className="space-y-2">
                             {selectedCategory ? (
-                              <div className="flex items-center justify-between p-3 border rounded-md bg-teal-50 border-teal-200">
+                              <div className="flex items-center justify-between p-3 border rounded-md bg-primary-tint border-border-strong">
                                 <div className="flex-1">
-                                  <p className="text-sm font-medium text-teal-800">
+                                  <p className="text-sm font-medium text-primary-hover">
                                     {selectedCategory.name}
                                   </p>
-                                  <p className="text-xs text-teal-600 mt-1">
+                                  <p className="text-xs text-primary mt-1">
                                     {selectedCategory.path}
                                   </p>
                                 </div>

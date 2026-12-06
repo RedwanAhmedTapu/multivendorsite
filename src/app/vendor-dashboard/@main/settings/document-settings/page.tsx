@@ -93,13 +93,13 @@ const DOC_STATUS_CONFIG: Record<
 > = {
   PENDING: { label: "Pending", bg: "bg-amber-50", text: "text-amber-600", border: "border-amber-200", icon: Clock },
   UNDER_REVIEW: { label: "Under Review", bg: "bg-blue-50", text: "text-blue-600", border: "border-blue-200", icon: Eye },
-  APPROVED: { label: "Approved", bg: "bg-emerald-50", text: "text-emerald-600", border: "border-emerald-200", icon: CheckCircle2 },
+  APPROVED: { label: "Approved", bg: "bg-[#E9F8F0]", text: "text-[#12805A]", border: "border-[#A7E3C7]", icon: CheckCircle2 },
   REJECTED: { label: "Rejected", bg: "bg-rose-50", text: "text-rose-600", border: "border-rose-200", icon: XCircle },
   EXPIRED: { label: "Expired", bg: "bg-slate-100", text: "text-slate-500", border: "border-slate-200", icon: AlertTriangle },
 };
 
 const VENDOR_STATUS_CONFIG: Record<string, { label: string; bg: string; text: string; border: string }> = {
-  ACTIVE: { label: "Active", bg: "bg-emerald-50", text: "text-emerald-700", border: "border-emerald-200" },
+  ACTIVE: { label: "Active", bg: "bg-[#E9F8F0]", text: "text-[#12805A]", border: "border-[#A7E3C7]" },
   PENDING: { label: "Pending Review", bg: "bg-amber-50", text: "text-amber-700", border: "border-amber-200" },
   SUSPENDED: { label: "Suspended", bg: "bg-rose-50", text: "text-rose-700", border: "border-rose-200" },
   DEACTIVATED: { label: "Deactivated", bg: "bg-slate-100", text: "text-slate-500", border: "border-slate-200" },
@@ -574,11 +574,11 @@ function FilePickRow({
       />
       <div
         className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border ${
-          file ? "bg-emerald-50 border-emerald-200" : "bg-blue-50 border-blue-100"
+          file ? "bg-[#E9F8F0] border-[#A7E3C7]" : "bg-blue-50 border-blue-100"
         }`}
       >
         {file ? (
-          <CheckCircle2 size={15} className="text-emerald-600" />
+          <CheckCircle2 size={15} className="text-[#12805A]" />
         ) : (
           <Upload size={14} className="text-blue-600" />
         )}
@@ -599,7 +599,7 @@ function FilePickRow({
         </div>
         <div
           className={`text-[11px] truncate mt-0.5 ${
-            file ? "text-emerald-600 font-semibold" : "text-slate-400"
+            file ? "text-[#12805A] font-semibold" : "text-slate-400"
           }`}
         >
           {file ? `${file.name} · ${formatFileSize(file.size)}` : "JPG, PNG, WebP or PDF — click to browse"}
@@ -1141,7 +1141,7 @@ export default function VendorAccountDocumentsPage() {
                 value={VENDOR_STATUS_CONFIG[profile.status]?.label ?? profile.status}
                 sub={profile.createdAt ? `Member since ${formatDate(profile.createdAt)}` : "—"}
                 icon={<ShieldCheck size={16} />}
-                accent="from-cyan-500 to-emerald-400"
+                accent="from-cyan-500 to-[#4FC293]"
               />
               <StatCard
                 label="Documents"
@@ -1257,7 +1257,7 @@ export default function VendorAccountDocumentsPage() {
             <div className="bg-white rounded-2xl border border-blue-100 shadow-sm shadow-blue-50 p-5 mb-5">
               <div className="flex items-center justify-between gap-3 mb-4">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-emerald-400 flex items-center justify-center text-white shadow-sm shadow-cyan-200">
+                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-[#4FC293] flex items-center justify-center text-white shadow-sm shadow-cyan-200">
                     <FileCheck size={17} />
                   </div>
                   <div>

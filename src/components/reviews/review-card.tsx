@@ -56,7 +56,7 @@ export function ReviewCard({
       <header className="flex items-start gap-3">
         <span
           className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-            dashboard ? "bg-blue-50 text-blue-700" : "bg-teal-50 text-teal-800"
+            dashboard ? "bg-blue-50 text-blue-700" : "bg-primary-tint text-primary-hover"
           }`}
           aria-hidden="true"
         >
@@ -70,7 +70,7 @@ export function ReviewCard({
               {isOwn && <span className="ml-1.5 text-[10px] font-medium text-slate-400">(you)</span>}
             </p>
             {review.orderItemId && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#E9F8F0] px-1.5 py-0.5 text-[10px] font-semibold text-[#12805A]">
                 <BadgeCheck size={11} /> Verified purchase
               </span>
             )}
@@ -107,7 +107,7 @@ export function ReviewCard({
       {review.vendorReply && (
         <div
           className={`mt-3 rounded-xl border-l-2 bg-slate-50/80 px-3 py-2 ${
-            dashboard ? "border-blue-400" : "border-teal-500"
+            dashboard ? "border-blue-400" : "border-primary"
           }`}
         >
           <p className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-700">

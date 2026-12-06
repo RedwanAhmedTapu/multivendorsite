@@ -21,7 +21,7 @@ import { buildListQuery, canGoNext, canGoPrevious, pageForSearch, paginationLabe
 
 const STATUS_STYLE: Record<string, string> = {
   DRAFT: "bg-slate-100 text-slate-600 ring-slate-200",
-  PUBLISHED: "bg-emerald-50 text-emerald-700 ring-emerald-100",
+  PUBLISHED: "bg-[#E9F8F0] text-[#12805A] ring-[#E9F8F0]",
   ENDED: "bg-slate-100 text-slate-600 ring-slate-200",
   CANCELLED: "bg-rose-50 text-rose-700 ring-rose-100",
 };
@@ -68,7 +68,7 @@ function Screen() {
       <div className="mx-auto flex max-w-[1280px] flex-col gap-4">
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-indigo-50 text-indigo-600">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary-tint text-primary">
               <Megaphone size={18} />
             </span>
             <div>
@@ -81,7 +81,7 @@ function Screen() {
           <button
             type="button"
             onClick={() => refetch()}
-            className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/30"
+            className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
           >
             <RefreshCw size={14} className={isFetching ? "animate-spin" : undefined} /> Refresh
           </button>
@@ -115,7 +115,7 @@ function Screen() {
                   setSearch(e.target.value);
                   setPage(pageForSearch());
                 }}
-                className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-sm placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-sm placeholder:text-slate-500 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
               />
             </div>
             <span className="text-xs text-slate-500">
@@ -139,7 +139,7 @@ function Screen() {
               <button
                 type="button"
                 onClick={() => refetch()}
-                className="mt-1 inline-flex h-9 items-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-medium text-white hover:bg-indigo-700"
+                className="mt-1 inline-flex h-9 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-white hover:bg-primary"
               >
                 Retry
               </button>
@@ -171,7 +171,7 @@ function Screen() {
                       <tr
                         key={p.id}
                         onClick={() => setSelectedId(active ? null : p.id)}
-                        className={`cursor-pointer border-b border-slate-100 transition hover:bg-slate-50 ${active ? "bg-indigo-50/60 shadow-[inset_3px_0_0_theme(colors.indigo.600)]" : ""}`}
+                        className={`cursor-pointer border-b border-slate-100 transition hover:bg-slate-50 ${active ? "bg-primary-tint/60 shadow-[inset_3px_0_0_theme(colors.indigo.600)]" : ""}`}
                       >
                         <td className="px-4 py-3 text-sm font-medium text-slate-900">{p.title}</td>
                         <td className="px-4 py-3 text-xs text-slate-500">/campaign/{p.slug}</td>

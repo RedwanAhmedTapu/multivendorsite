@@ -127,7 +127,7 @@ export default function CustomerFormModal({
         {/* header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center text-lg shadow-md shadow-blue-200 shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-cyan-500 flex items-center justify-center text-lg shadow-md shadow-violet-200 shrink-0">
               {editData ? "✏️" : "➕"}
             </div>
             <div className="font-bold text-slate-800 truncate">{editData ? "Edit Customer" : "Add Customer"}</div>
@@ -398,7 +398,7 @@ export default function CustomerFormModal({
           {tab < 2 ? (
             <button
               onClick={() => setTab((t) => t + 1)}
-              className={`flex-1 ${footerBtnCls} bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-md shadow-blue-200`}
+              className={`flex-1 ${footerBtnCls} bg-gradient-to-r from-violet-600 to-cyan-500 text-white shadow-md shadow-violet-200`}
             >
               Next →
             </button>
@@ -406,7 +406,7 @@ export default function CustomerFormModal({
             <button
               onClick={handleSave}
               disabled={busy}
-              className={`flex-1 ${footerBtnCls} bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-md shadow-blue-200 flex items-center justify-center gap-1.5`}
+              className={`flex-1 ${footerBtnCls} bg-gradient-to-r from-violet-600 to-cyan-500 text-white shadow-md shadow-violet-200 flex items-center justify-center gap-1.5`}
             >
               <Save size={13} /> {busy ? "Saving..." : "Save Customer"}
             </button>

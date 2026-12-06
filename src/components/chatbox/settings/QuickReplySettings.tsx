@@ -134,7 +134,7 @@ export function QuickReplySettings() {
         {notice ? (
           <p
             role={notice.kind === "error" ? "alert" : "status"}
-            className={`rounded-lg px-3 py-2 text-sm ${notice.kind === "error" ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700"}`}
+            className={`rounded-lg px-3 py-2 text-sm ${notice.kind === "error" ? "bg-rose-50 text-rose-700" : "bg-[#E9F8F0] text-[#12805A]"}`}
           >
             {notice.text}
           </p>
@@ -260,7 +260,7 @@ function QuickReplyEditor({
   );
   return (
     <form
-      className="mb-4 rounded-xl border border-indigo-200 bg-white p-4 shadow-sm"
+      className="mb-4 rounded-xl border border-border-strong bg-white p-4 shadow-sm"
       aria-label={isNew ? "New quick reply" : "Edit quick reply"}
       noValidate
       onSubmit={(e) => {

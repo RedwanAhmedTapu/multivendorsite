@@ -125,7 +125,7 @@ export function AdminReviewsScreen({ enabled = REVIEW_MODERATION_API_READY }: Ad
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700 ring-1 ring-indigo-500/30">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-tint text-primary ring-1 ring-primary/30">
               <ShieldCheck size={16} />
             </span>
             <h1 className="text-xl font-bold tracking-tight text-slate-900">Review moderation</h1>
@@ -137,7 +137,7 @@ export function AdminReviewsScreen({ enabled = REVIEW_MODERATION_API_READY }: Ad
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="hidden rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-500/30 sm:inline">
+          <span className="hidden rounded-full bg-primary-tint px-3 py-1 text-xs font-semibold text-primary ring-1 ring-primary/30 sm:inline">
             {enabled ? `${counts.ALL} in queue` : "queue disabled"}
           </span>
           <button
@@ -149,7 +149,7 @@ export function AdminReviewsScreen({ enabled = REVIEW_MODERATION_API_READY }: Ad
               published.refetch();
               hidden.refetch();
             }}
-            className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/30 disabled:opacity-50"
+            className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:opacity-50"
           >
             <RefreshCw size={13} className={list.isFetching ? "animate-spin" : ""} />
             Refresh
@@ -209,12 +209,12 @@ export function AdminReviewsScreen({ enabled = REVIEW_MODERATION_API_READY }: Ad
                   }}
                   title={tab !== "ALL" && !schemaReady ? "Status filtering needs reviews.status" : undefined}
                   aria-pressed={active}
-                  className={`-mb-px inline-flex items-center gap-1.5 border-b-2 px-0.5 py-2.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/30 disabled:cursor-not-allowed disabled:opacity-40 ${
-                    active ? "border-indigo-600 font-semibold text-indigo-700" : "border-transparent text-slate-500 hover:text-slate-800"
+                  className={`-mb-px inline-flex items-center gap-1.5 border-b-2 px-0.5 py-2.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:cursor-not-allowed disabled:opacity-40 ${
+                    active ? "border-primary font-semibold text-primary" : "border-transparent text-slate-500 hover:text-slate-800"
                   }`}
                 >
                   {tab === "ALL" ? "All" : tab === "PUBLISHED" ? "Published" : "Hidden"}
-                  <span className={`rounded-full px-2 py-0.5 text-xs tabular-nums ${active ? "bg-indigo-50 text-indigo-700" : "bg-slate-100 text-slate-600"}`}>
+                  <span className={`rounded-full px-2 py-0.5 text-xs tabular-nums ${active ? "bg-primary-tint text-primary" : "bg-slate-100 text-slate-600"}`}>
                     {counts[tab]}
                   </span>
                 </button>
@@ -234,9 +234,9 @@ export function AdminReviewsScreen({ enabled = REVIEW_MODERATION_API_READY }: Ad
                 }}
                 aria-pressed={rating === star}
                 aria-label={`Filter ${star} star reviews`}
-                className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/30 disabled:opacity-40 ${
+                className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:opacity-40 ${
                   rating === star
-                    ? "border-indigo-600 bg-indigo-600 text-white"
+                    ? "border-primary bg-primary text-white"
                     : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                 }`}
               >
@@ -245,7 +245,7 @@ export function AdminReviewsScreen({ enabled = REVIEW_MODERATION_API_READY }: Ad
               </button>
             ))}
             {rating !== undefined && (
-              <button type="button" onClick={() => setRating(undefined)} className="ml-1 inline-flex h-8 items-center rounded-lg px-2 text-sm font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/30">
+              <button type="button" onClick={() => setRating(undefined)} className="ml-1 inline-flex h-8 items-center rounded-lg px-2 text-sm font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30">
                 Clear
               </button>
             )}
@@ -259,7 +259,7 @@ export function AdminReviewsScreen({ enabled = REVIEW_MODERATION_API_READY }: Ad
                 setSortBy(e.target.value as typeof sortBy);
                 setPage(1);
               }}
-              className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 disabled:opacity-50"
+              className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/30 disabled:opacity-50"
             >
               <option value="newest">Newest first</option>
               <option value="oldest">Oldest first</option>
@@ -277,7 +277,7 @@ export function AdminReviewsScreen({ enabled = REVIEW_MODERATION_API_READY }: Ad
                   setPage(1);
                 }}
                 placeholder="Search review, customer, product…"
-                className="h-10 w-60 rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 disabled:opacity-50"
+                className="h-10 w-60 rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/30 disabled:opacity-50"
               />
             </label>
           </div>
@@ -294,7 +294,7 @@ export function AdminReviewsScreen({ enabled = REVIEW_MODERATION_API_READY }: Ad
                   <div key={bucket.star} className="flex w-9 flex-col items-center gap-1.5">
                     <div className="flex h-10 w-full items-end rounded-md bg-slate-100">
                       <div
-                        className="w-full rounded-md bg-indigo-500"
+                        className="w-full rounded-md bg-primary"
                         style={{ height: `${Math.max(4, bucket.pct)}%` }}
                       />
                     </div>
@@ -350,20 +350,20 @@ export function AdminReviewsScreen({ enabled = REVIEW_MODERATION_API_READY }: Ad
                   key={review.id}
                   className={`grid gap-3 border-l-[3px] px-4 py-3 transition lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1.4fr)_90px_70px_90px_110px_120px] lg:items-center ${
                     review.id === openId
-                      ? "border-l-indigo-600 bg-indigo-50/60"
+                      ? "border-l-[#1682D4] bg-primary-tint/60"
                       : "border-l-transparent hover:bg-slate-50"
                   }`}
                 >
                   {/* reviewer + text */}
                   <div className="flex min-w-0 items-start gap-3">
-                    <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-xs font-bold text-indigo-700">
+                    <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-tint text-xs font-bold text-primary">
                       {initialsOf(review.user?.name)}
                     </span>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                         <p className="truncate text-sm font-semibold text-slate-900">{review.user?.name || "Customer"}</p>
                         {review.orderItemId && (
-                          <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-indigo-700">
+                          <span className="rounded-full bg-primary-tint px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-primary">
                             verified
                           </span>
                         )}
@@ -389,7 +389,7 @@ export function AdminReviewsScreen({ enabled = REVIEW_MODERATION_API_READY }: Ad
 
                   <div className="text-xs text-slate-500">
                     {(review.images?.length ?? 0) > 0 ? (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-primary-tint px-2 py-0.5 text-xs font-semibold text-primary">
                         <ImageIcon size={9} /> {review.images?.length}
                       </span>
                     ) : (
@@ -401,7 +401,7 @@ export function AdminReviewsScreen({ enabled = REVIEW_MODERATION_API_READY }: Ad
 
                   <span
                     className={`inline-flex w-fit items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold uppercase tracking-wide ${
-                      hiddenRow ? "bg-slate-100 text-slate-600" : "bg-emerald-50 text-emerald-700"
+                      hiddenRow ? "bg-slate-100 text-slate-600" : "bg-[#E9F8F0] text-[#12805A]"
                     }`}
                   >
                     {hiddenRow ? <EyeOff size={9} /> : <Eye size={9} />}
@@ -412,7 +412,7 @@ export function AdminReviewsScreen({ enabled = REVIEW_MODERATION_API_READY }: Ad
                     <button
                       type="button"
                       onClick={() => setOpenId(review.id)}
-                      className="inline-flex h-8 items-center rounded-lg px-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/30"
+                      className="inline-flex h-8 items-center rounded-lg px-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
                     >
                       View
                     </button>
@@ -421,7 +421,7 @@ export function AdminReviewsScreen({ enabled = REVIEW_MODERATION_API_READY }: Ad
                         type="button"
                         disabled={!canModerate || moderateState.isLoading}
                         onClick={() => applyStatus(review.id, "PUBLISHED")}
-                        className="inline-flex h-8 items-center rounded-lg bg-indigo-600 px-3 text-sm font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/30 disabled:opacity-40"
+                        className="inline-flex h-8 items-center rounded-lg bg-primary px-3 text-sm font-semibold text-white transition hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:opacity-40"
                       >
                         Publish
                       </button>
@@ -430,7 +430,7 @@ export function AdminReviewsScreen({ enabled = REVIEW_MODERATION_API_READY }: Ad
                         type="button"
                         disabled={!canModerate || moderateState.isLoading}
                         onClick={() => setPendingHide(review.id)}
-                        className="inline-flex h-8 items-center rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/30 disabled:opacity-40"
+                        className="inline-flex h-8 items-center rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:opacity-40"
                       >
                         Hide
                       </button>
@@ -447,7 +447,7 @@ export function AdminReviewsScreen({ enabled = REVIEW_MODERATION_API_READY }: Ad
                 type="button"
                 disabled={!pagination.hasPrevious || list.isFetching}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="inline-flex h-9 items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/30 disabled:opacity-40"
+                className="inline-flex h-9 items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:opacity-40"
               >
                 <ChevronLeft size={11} /> Previous
               </button>
@@ -458,7 +458,7 @@ export function AdminReviewsScreen({ enabled = REVIEW_MODERATION_API_READY }: Ad
                 type="button"
                 disabled={!pagination.hasNext || list.isFetching}
                 onClick={() => setPage((p) => p + 1)}
-                className="inline-flex h-9 items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/30 disabled:opacity-40"
+                className="inline-flex h-9 items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:opacity-40"
               >
                 Next <ChevronRight size={11} />
               </button>
@@ -488,7 +488,7 @@ export function AdminReviewsScreen({ enabled = REVIEW_MODERATION_API_READY }: Ad
               <button
                 type="button"
                 onClick={() => setOpenId(null)}
-                className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/30"
+                className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
                 aria-label="Close"
               >
                 <X size={15} />
@@ -541,7 +541,7 @@ export function AdminReviewsScreen({ enabled = REVIEW_MODERATION_API_READY }: Ad
               </div>
 
               {openReview.vendorReply && (
-                <div className="rounded-xl border-l-2 border-indigo-500 bg-slate-50 px-3 py-2.5">
+                <div className="rounded-xl border-l-2 border-primary bg-slate-50 px-3 py-2.5">
                   <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
                     <Store size={11} /> Seller response
                   </p>
@@ -563,7 +563,7 @@ export function AdminReviewsScreen({ enabled = REVIEW_MODERATION_API_READY }: Ad
                   type="button"
                   disabled={!canModerate || moderateState.isLoading}
                   onClick={() => applyStatus(openReview.id, "PUBLISHED")}
-                  className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/30 disabled:opacity-40"
+                  className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:opacity-40"
                 >
                   <Eye size={12} /> Publish
                 </button>
@@ -572,7 +572,7 @@ export function AdminReviewsScreen({ enabled = REVIEW_MODERATION_API_READY }: Ad
                   type="button"
                   disabled={!canModerate || moderateState.isLoading}
                   onClick={() => setPendingHide(openReview.id)}
-                  className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/30 disabled:opacity-40"
+                  className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:opacity-40"
                 >
                   <EyeOff size={12} /> Hide
                 </button>
@@ -580,7 +580,7 @@ export function AdminReviewsScreen({ enabled = REVIEW_MODERATION_API_READY }: Ad
               <button
                 type="button"
                 onClick={() => setOpenId(null)}
-                className="inline-flex h-10 items-center rounded-xl px-4 text-sm font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/30"
+                className="inline-flex h-10 items-center rounded-xl px-4 text-sm font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
               >
                 Close
               </button>
@@ -604,8 +604,8 @@ export function AdminReviewsScreen({ enabled = REVIEW_MODERATION_API_READY }: Ad
 }
 
 const TONES = {
-  indigo: { bar: "bg-indigo-500", tile: "bg-indigo-50 text-indigo-700" },
-  emerald: { bar: "bg-emerald-500", tile: "bg-emerald-50 text-emerald-700" },
+  indigo: { bar: "bg-primary", tile: "bg-primary-tint text-primary" },
+  emerald: { bar: "bg-[#16A36A]", tile: "bg-[#E9F8F0] text-[#12805A]" },
   slate: { bar: "bg-slate-400", tile: "bg-slate-100 text-slate-600" },
   amber: { bar: "bg-amber-400", tile: "bg-amber-50 text-amber-700" },
   sky: { bar: "bg-sky-500", tile: "bg-sky-50 text-sky-700" },
@@ -639,7 +639,7 @@ function Kpi({
       <p className="mt-3 text-2xl font-semibold leading-none tracking-tight text-slate-900 tabular-nums">
         {loading ? <span className="inline-block h-6 w-10 animate-pulse rounded-md bg-slate-100" /> : value}
       </p>
-      {hint && <p className="mt-1 text-xs font-medium text-emerald-700">{hint}</p>}
+      {hint && <p className="mt-1 text-xs font-medium text-[#12805A]">{hint}</p>}
     </div>
   );
 }

@@ -9,7 +9,7 @@
 //   card      #fff, border 1.5px #E5EAF2, radius 14, shadow 0 1px 3px rgba(0,0,0,0.04)
 //   header    #FAFBFD, divider #F0F4FA, icon chip 32×32 r9 #EEF3FB
 //   title     13.5px/700 #0D1B2E · subtitle 11px #7A90AB
-//   badges    required #DC2626/#FECACA/#FEF2F2 · optional #16A34A/#BBF7D0/#F0F9F0
+//   badges    required #DC5252/#FECACA/#FEF2F2 · optional #16A34A/#BBF7D0/#F0F9F0
 
 import { AlertCircle } from "lucide-react";
 import * as React from "react";
@@ -46,11 +46,11 @@ export function SectionCard({
       id={id}
       style={{
         background: "#fff",
-        border: `1.5px solid ${error ? "#FCA5A5" : "#E5EAF2"}`,
-        borderRadius: 14,
+        border: `1px solid ${error ? "#F2C4C4" : "#E2EAF1"}`,
+        borderRadius: 16,
         boxShadow: error
-          ? "0 0 0 3px rgba(239,68,68,0.08)"
-          : "0 1px 3px rgba(0,0,0,0.04)",
+          ? "0 0 0 3px rgba(220,82,82,0.08)"
+          : "0 1px 2px rgba(21,50,75,0.04)",
         transition: "box-shadow 0.3s, border-color 0.3s",
       }}
     >
@@ -60,9 +60,9 @@ export function SectionCard({
           alignItems: "center",
           justifyContent: "space-between",
           padding: "12px 18px",
-          borderBottom: "1px solid #F0F4FA",
-          background: "#FAFBFD",
-          borderRadius: "12px 12px 0 0",
+          borderBottom: "1px solid #EFF4F9",
+          background: "#F8FBFE",
+          borderRadius: "15px 15px 0 0",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -71,7 +71,7 @@ export function SectionCard({
               width: 32,
               height: 32,
               borderRadius: 9,
-              background: error ? "#FEF2F2" : "#EEF3FB",
+              background: error ? "#FDECEC" : "#EAF5FF",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -85,14 +85,14 @@ export function SectionCard({
               style={{
                 fontSize: 13.5,
                 fontWeight: 700,
-                color: "#0D1B2E",
+                color: "#15324B",
                 letterSpacing: "-0.2px",
               }}
             >
               {title}
             </div>
             {subtitle && (
-              <div style={{ fontSize: 11, color: "#7A90AB", marginTop: 1 }}>
+              <div style={{ fontSize: 11, color: "#647789", marginTop: 1 }}>
                 {subtitle}
               </div>
             )}
@@ -109,10 +109,10 @@ export function SectionCard({
                 textTransform: "uppercase",
                 padding: "2px 9px",
                 borderRadius: 20,
-                background: badge === "required" ? "#FEF2F2" : "#F0F9F0",
-                color: badge === "required" ? "#DC2626" : "#16A34A",
+                background: badge === "required" ? "#FDECEC" : "#E9F8F0",
+                color: badge === "required" ? "#C0392B" : "#16A36A",
                 border: `1px solid ${
-                  badge === "required" ? "#FECACA" : "#BBF7D0"
+                  badge === "required" ? "#F2C4C4" : "#A7E3C7"
                 }`,
               }}
             >
@@ -157,11 +157,11 @@ export function FieldLabel({
       >
         {children}
         {required && (
-          <span style={{ color: "#DC2626", fontWeight: 800 }}>*</span>
+          <span style={{ color: "#DC5252", fontWeight: 800 }}>*</span>
         )}
       </label>
       {hint && (
-        <p style={{ fontSize: 10.5, color: "#9BAABB", marginTop: 2 }}>{hint}</p>
+        <p style={{ fontSize: 10.5, color: "#8A9DAD", marginTop: 2 }}>{hint}</p>
       )}
     </div>
   );
@@ -177,7 +177,7 @@ export function FieldError({ message }: { message?: string | null }) {
         gap: 5,
         marginTop: 5,
         fontSize: 11.5,
-        color: "#DC2626",
+        color: "#DC5252",
       }}
     >
       <AlertCircle size={12} />

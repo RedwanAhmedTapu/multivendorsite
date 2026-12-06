@@ -67,6 +67,9 @@ export function payNowErrorMessage(error: unknown): string {
       mins ? `; otherwise you can try again in about ${mins} minute${mins === 1 ? "" : "s"}` : ""
     }.`;
   }
+  if (body?.code === "PAYMENT_EXPIRED") {
+    return "The payment window for this order has expired. Please contact support if you still need to pay for it.";
+  }
   if (typeof body?.message === "string" && body.message.trim()) return body.message.trim();
   return "We couldn't open the payment page. Please try again.";
 }

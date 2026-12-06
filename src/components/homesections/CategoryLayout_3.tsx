@@ -1,43 +1,35 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useMemo, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import {
-  ChevronRight,
-  // Category-specific icons
-  Shirt,
-  Laptop,
-  Home,
-  Sparkles,
-  Gem,
-  Heart,
-  Gamepad2,
-  Baby,
-  Dumbbell,
+  ArrowRight,
+  BadgeCheck,
+  Building2,
+  ChevronDown,
+  ChevronUp,
+  Compass,
+  Grid2x2,
+  Package,
   ShoppingBag,
-  Music,
-  Car,
-  BookOpen,
-  Camera,
-  Smartphone,
-  Watch,
-  Sofa,
-  Palette,
-  Wrench,
-  Dog,
-  ShirtIcon as TShirt,
-  Trees,
-  ChefHat,
-  Coffee,
-  Utensils,
+  Sparkles,
+  Store,
+  Tag,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { Container } from "../Container";
 import HeroSlider from "./HomeSection";
+import { useGetProductsQuery } from "@/features/productApi";
+import { useGetSlidersQuery } from "@/features/sliderApi";
+import type { ContainerWidth } from "@/lib/storefront-theme/model";
+import type { Product as ProductType } from "@/types/product";
 
 interface Category {
   id: string;
   name: string;
+  slug?: string;
   image?: string;
+  productCount?: number;
   children?: Category[];
 }
 
@@ -45,217 +37,450 @@ interface Props {
   categories: Category[];
   onSelectCategory?: (categoryId: string) => void;
   selectedCategory?: string;
+  heroNode?: React.ReactNode;
+  containerWidth?: ContainerWidth;
 }
 
-// Map category names to Lucide icons
-const getCategoryIcon = (categoryName: string): React.ReactElement => {
-  const name = categoryName.toLowerCase();
-  
-  if (name.includes('fashion') || name.includes('clothing') || name.includes('apparel')) {
-    return <Shirt className="w-4 h-4" />;
-  }
-  if (name.includes('shirt') || name.includes('t-shirt')) {
-    return <TShirt className="w-4 h-4" />;
-  }
-  if (name.includes('electronics') || name.includes('gadgets')) {
-    return <Laptop className="w-4 h-4" />;
-  }
-  if (name.includes('phone') || name.includes('mobile')) {
-    return <Smartphone className="w-4 h-4" />;
-  }
-  if (name.includes('watch') || name.includes('smartwatch')) {
-    return <Watch className="w-4 h-4" />;
-  }
-  if (name.includes('camera') || name.includes('photo')) {
-    return <Camera className="w-4 h-4" />;
-  }
-  if (name.includes('home') || name.includes('garden') || name.includes('furniture')) {
-    return <Home className="w-4 h-4" />;
-  }
-  if (name.includes('sofa') || name.includes('furnishing')) {
-    return <Sofa className="w-4 h-4" />;
-  }
-  if (name.includes('decor') || name.includes('decorative')) {
-    return <Palette className="w-4 h-4" />;
-  }
-  if (name.includes('garden') || name.includes('plants')) {
-    return <Trees className="w-4 h-4" />;
-  }
-  if (name.includes('kitchen') || name.includes('cooking')) {
-    return <ChefHat className="w-4 h-4" />;
-  }
-  if (name.includes('tools') || name.includes('diy')) {
-    return <Wrench className="w-4 h-4" />;
-  }
-  if (name.includes('pet') || name.includes('animal')) {
-    return <Dog className="w-4 h-4" />;
-  }
-  if (name.includes('jewellery') || name.includes('jewelry') || name.includes('gem')) {
-    return <Gem className="w-4 h-4" />;
-  }
-  if (name.includes('beauty') || name.includes('cosmetic') || name.includes('makeup')) {
-    return <Sparkles className="w-4 h-4" />;
-  }
-  if (name.includes('health') || name.includes('wellness') || name.includes('fitness')) {
-    return <Heart className="w-4 h-4" />;
-  }
-  if (name.includes('toy') || name.includes('game') || name.includes('gaming')) {
-    return <Gamepad2 className="w-4 h-4" />;
-  }
-  if (name.includes('mother') || name.includes('baby') || name.includes('kids') || name.includes('child')) {
-    return <Baby className="w-4 h-4" />;
-  }
-  if (name.includes('sport') || name.includes('fitness') || name.includes('outdoor')) {
-    return <Dumbbell className="w-4 h-4" />;
-  }
-  if (name.includes('book') || name.includes('stationery') || name.includes('study')) {
-    return <BookOpen className="w-4 h-4" />;
-  }
-  if (name.includes('car') || name.includes('auto') || name.includes('vehicle')) {
-    return <Car className="w-4 h-4" />;
-  }
-  if (name.includes('music') || name.includes('instrument')) {
-    return <Music className="w-4 h-4" />;
-  }
-  if (name.includes('food') || name.includes('beverage') || name.includes('drink')) {
-    return <Coffee className="w-4 h-4" />;
-  }
-  if (name.includes('grocery') || name.includes('utensil')) {
-    return <Utensils className="w-4 h-4" />;
-  }
-  
-  return <ShoppingBag className="w-4 h-4" />;
-};
+interface ExtractedStore {
+  id: string;
+  storeName: string;
+  avatar?: string | null;
+  verified: boolean;
+  productSamples: { id: string; name: string; image: string | null }[];
+}
 
+function categoryHref(cat: Pick<Category, "id" | "slug">): string {
+  return `/category/${cat.slug || cat.id}`;
+}
 
+function firstProductImage(product: ProductType): string | null {
+  const img = product.images?.[0] as { url?: string; imageUrl?: string } | undefined;
+  if (img?.url) return img.url;
+  if (img?.imageUrl) return img.imageUrl;
+  const variantImg = product.variants?.[0]?.images?.[0] as { url?: string; imageUrl?: string } | undefined;
+  return variantImg?.url ?? variantImg?.imageUrl ?? null;
+}
 
 export default function CategoryLayout3({
   categories = [],
   onSelectCategory,
-  selectedCategory,
+  heroNode,
+  containerWidth,
 }: Props) {
-  const [activeCategory, setActiveCategory] = useState<Category | null>(null);
-  const [isMobile, setIsMobile] = useState(false);
+  const [showAllDepts, setShowAllDepts] = useState(false);
 
-  useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-    
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    
-    return () => {
-      window.removeEventListener('resize', checkMobile);
-    };
-  }, []);
+  const { data: productsRes } = useGetProductsQuery({ page: 1, limit: 24 });
+  const { data: sliders = [] } = useGetSlidersQuery({ type: "HOMEPAGE" });
 
-  if (isMobile) {
-    return null; // Hidden on mobile as per original
-  }
+  const products = useMemo(
+    () => (Array.isArray(productsRes?.data) ? productsRes.data : []),
+    [productsRes],
+  );
+
+  // Extract unique real vendor stores from live storefront products and sliders.
+  // Never fabricates stores when the catalog/slider response contains none.
+  const featuredStores = useMemo<ExtractedStore[]>(() => {
+    const map = new Map<string, ExtractedStore>();
+
+    for (const product of products) {
+      const vendor = product.vendor;
+      const vendorId = vendor?.id || product.vendorId;
+      if (!vendorId || !vendor?.storeName) continue;
+
+      const existing = map.get(vendorId) ?? {
+        id: vendorId,
+        storeName: vendor.storeName,
+        avatar: (vendor as { avatar?: string | null }).avatar ?? null,
+        verified: (vendor as { verificationStatus?: string }).verificationStatus === "VERIFIED",
+        productSamples: [],
+      };
+
+      if (existing.productSamples.length < 3) {
+        existing.productSamples.push({
+          id: product.id,
+          name: product.name,
+          image: firstProductImage(product),
+        });
+      }
+
+      map.set(vendorId, existing);
+    }
+
+    for (const slide of sliders) {
+      if (!slide.vendor?.id || !slide.vendor?.storeName) continue;
+      if (!map.has(slide.vendor.id)) {
+        map.set(slide.vendor.id, {
+          id: slide.vendor.id,
+          storeName: slide.vendor.storeName,
+          avatar: slide.vendor.avatar ?? null,
+          verified: true,
+          productSamples: [],
+        });
+      }
+    }
+
+    return Array.from(map.values()).slice(0, 4);
+  }, [products, sliders]);
+
+  // Real discounted / promotional deal products extracted from live catalog slice.
+  const dealHighlights = useMemo(() => {
+    return products
+      .filter((product) => {
+        const variant = product.variants?.[0];
+        if (!variant) return false;
+        return (
+          (typeof variant.specialPrice === "number" && variant.specialPrice > 0 && variant.specialPrice < variant.price) ||
+          (typeof variant.discount === "number" && variant.discount > 0) ||
+          (Array.isArray(product.offerProducts) && product.offerProducts.length > 0)
+        );
+      })
+      .slice(0, 3);
+  }, [products]);
+
+  const activeCategories = useMemo(
+    () => categories.filter((c) => Boolean(c?.id && c?.name)),
+    [categories],
+  );
+
+  const visibleDepartments = showAllDepts ? activeCategories : activeCategories.slice(0, 6);
+  const effectiveWidth = containerWidth ?? "standard";
 
   return (
-    <div className=" w-full " >
-        <Container className="hidden md:flex bg-card shadow-lg overflow-hidden">
-
-      {/* Left Sidebar - Always Open */}
-      <div className="w-1/4 border-r border-border overflow-y-auto">
-        {categories.map((cat) => {
-          const Icon = getCategoryIcon(cat.name);
-          return (
-            <div
-              key={cat.id}
-              onMouseEnter={() => setActiveCategory(cat)}
-              onMouseLeave={() => setActiveCategory(null)}
-              className={cn(
-                "flex items-center justify-between px-4 py-3 cursor-pointer transition-all duration-200",
-                "hover:bg-primary-tint border-b border-border",
-                activeCategory?.id === cat.id
-                  ? "bg-primary-tint border-l-4 border-primary"
-                  : ""
-              )}
-            >
-              <div className="flex items-center gap-3">
-                <div className={cn(
-                  "transition-colors duration-200",
-                  activeCategory?.id === cat.id ? "text-primary" : "text-muted-foreground"
-                )}>
-                  {Icon}
-                </div>
-                <span className={cn(
-                  "text-sm font-medium transition-colors duration-200",
-                  activeCategory?.id === cat.id ? "text-primary" : "text-foreground"
-                )}>
-                  {cat.name}
-                </span>
-              </div>
-              {cat.children && cat.children.length > 0 && (
-                <ChevronRight className={cn(
-                  "w-4 h-4 transition-all duration-200",
-                  activeCategory?.id === cat.id ? "text-primary translate-x-1" : "text-muted-foreground"
-                )} />
-              )}
+    <div className="w-full space-y-6 py-3 md:space-y-8 md:py-5" data-fm-layout3="marketplace-explorer">
+      {/* 1. Marketplace Context Strip + Editorial Hero Stage */}
+      <section aria-label="Marketplace spotlight" className="space-y-3">
+        <Container bare width={effectiveWidth}>
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5 shadow-xs">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-tint px-2.5 py-1 text-[11px] font-semibold text-primary">
+                <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+                Marketplace Explorer
+              </span>
+              <span className="text-muted-foreground">
+                Curated departments, verified sellers, and live collections
+              </span>
             </div>
-          );
-        })}
-      </div>
-
-      {/* Right Content Area */}
-      <div className="w-3/4 relative">
-        {!activeCategory ? (
-          /* Show Hero Slider by default */
-          <HeroSlider />
-        ) : (
-          /* Show Category Content on hover */
-          <div className="relative w-full h-full">
-            {/* Background Image */}
-            {activeCategory.image && (
-              <div 
-                className="absolute inset-0 z-0"
-                style={{
-                  backgroundImage: `url(${activeCategory.image})`,
-                  backgroundSize: "cover",
-                  backgroundPosition: "center",
-                }}
+            <div className="flex flex-wrap items-center gap-3 text-xs font-medium">
+              {activeCategories.length > 0 && (
+                <a
+                  href="#marketplace-departments"
+                  className="inline-flex items-center gap-1 text-foreground transition-colors hover:text-primary"
+                >
+                  <Grid2x2 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                  {activeCategories.length} Departments
+                </a>
+              )}
+              {featuredStores.length > 0 && (
+                <a
+                  href="#marketplace-stores"
+                  className="inline-flex items-center gap-1 text-foreground transition-colors hover:text-primary"
+                >
+                  <Store className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                  {featuredStores.length}+ Active Stores
+                </a>
+              )}
+              <Link
+                href="/products"
+                className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
               >
-                <div className="absolute inset-0 bg-white/95"></div>
-              </div>
-            )}
-            
-            {/* Content */}
-            <div className="relative z-10 p-6 h-full overflow-y-auto">
-              <h3 className="text-2xl font-bold text-foreground mb-6 pb-3 border-b-2 border-primary">
-                {activeCategory.name}
-              </h3>
-              
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
-                {activeCategory.children?.map((sub) => (
-                  <div key={sub.id} className="group">
-                    <h4 className="font-semibold text-foreground mb-3 pb-2 border-b border-border group-hover:border-primary transition-colors duration-200">
-                      {sub.name}
-                    </h4>
-                    <ul className="space-y-2">
-                      {sub.children?.map((child) => (
-                        <li
-                          key={child.id}
-                          className="text-sm text-foreground hover:text-primary cursor-pointer transition-all duration-200 hover:translate-x-1"
-                          onClick={() => {
-                            onSelectCategory?.(child.id);
-                          }}
-                        >
-                          <span className="py-1 hover:underline inline-block">{child.name}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
+                All Products
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
             </div>
           </div>
-        )}
-      </div>
         </Container>
 
+        {/* Hero banner container — responsive across 360px to 1440px */}
+        <Container bare width={effectiveWidth}>
+          <div className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm">
+            {heroNode ?? <HeroSlider />}
+          </div>
+        </Container>
+
+        {/* Secondary Marketplace Quick-Entry Strip (Real Catalog / Seller Routes & Live Deals) */}
+        <Container bare width={effectiveWidth}>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <Link
+              href="/products"
+              className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3.5 transition-all hover:border-primary/60 hover:shadow-sm"
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary-tint text-primary">
+                  <ShoppingBag className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-foreground group-hover:text-primary">
+                    Explore Marketplace Catalog
+                  </p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {products.length > 0 ? `${products.length}+ curated items ready to ship` : "Browse multi-vendor inventory"}
+                  </p>
+                </div>
+              </div>
+              <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+            </Link>
+
+            <Link
+              href={dealHighlights[0] ? `/products/${dealHighlights[0].slug || dealHighlights[0].id}` : "/products"}
+              className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3.5 transition-all hover:border-primary/60 hover:shadow-sm"
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary-tint text-primary">
+                  <Tag className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-foreground group-hover:text-primary">
+                    {dealHighlights.length > 0 ? "Featured Deal Pick" : "Special Value Finds"}
+                  </p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {dealHighlights[0]?.name ?? "Save across multi-seller markdowns"}
+                  </p>
+                </div>
+              </div>
+              <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+            </Link>
+
+            <Link
+              href={featuredStores[0] ? `/store/${featuredStores[0].id}` : "/vendor-register"}
+              className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3.5 transition-all hover:border-primary/60 hover:shadow-sm sm:col-span-2 lg:col-span-1"
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary-tint text-primary">
+                  <Building2 className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-foreground group-hover:text-primary">
+                    {featuredStores[0] ? featuredStores[0].storeName : "Open a Seller Store"}
+                  </p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {featuredStores[0] ? "Visit featured verified storefront" : "Join verified multi-vendor sellers"}
+                  </p>
+                </div>
+              </div>
+              <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+            </Link>
+          </div>
+        </Container>
+      </section>
+
+      {/* 2. Structured Department Bento Directory (Replaces old sidebar & mobile pill carousel) */}
+      {activeCategories.length > 0 && (
+        <section id="marketplace-departments" aria-label="Marketplace departments">
+          <Container bare width={effectiveWidth}>
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  Departments
+                </div>
+                <h2 className="mt-0.5 text-lg font-bold tracking-tight text-foreground md:text-xl">
+                  Shop by Department
+                </h2>
+              </div>
+              {activeCategories.length > 6 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllDepts((prev) => !prev)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
+                >
+                  {showAllDepts ? (
+                    <>
+                      Show fewer
+                      <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                    </>
+                  ) : (
+                    <>
+                      All {activeCategories.length} departments
+                      <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+              {visibleDepartments.map((dept) => {
+                const subCategories = (dept.children ?? []).slice(0, 4);
+                return (
+                  <div
+                    key={dept.id}
+                    className="group flex flex-col justify-between rounded-xl border border-border bg-card p-4 transition-all hover:border-primary/50 hover:shadow-sm"
+                  >
+                    <div>
+                      <div className="flex items-start gap-3">
+                        <Link
+                          href={categoryHref(dept)}
+                          className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-border/70 bg-muted"
+                        >
+                          {dept.image ? (
+                            <Image
+                              src={dept.image}
+                              alt={dept.name}
+                              fill
+                              unoptimized
+                              className="object-cover transition-transform duration-300 group-hover:scale-105"
+                            />
+                          ) : (
+                            <span className="flex h-full w-full items-center justify-center text-muted-foreground">
+                              <Package className="h-6 w-6" aria-hidden="true" />
+                            </span>
+                          )}
+                        </Link>
+
+                        <div className="min-w-0 flex-1">
+                          <Link
+                            href={categoryHref(dept)}
+                            onClick={() => onSelectCategory?.(dept.id)}
+                            className="block truncate text-sm font-bold text-foreground transition-colors hover:text-primary md:text-base"
+                          >
+                            {dept.name}
+                          </Link>
+                          {typeof dept.productCount === "number" ? (
+                            <p className="mt-0.5 text-xs text-muted-foreground">
+                              {dept.productCount} {dept.productCount === 1 ? "product" : "products"}
+                            </p>
+                          ) : (
+                            <p className="mt-0.5 text-xs text-muted-foreground">
+                              {subCategories.length > 0
+                                ? `${dept.children?.length ?? subCategories.length} subcategories`
+                                : "Explore collection"}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      {subCategories.length > 0 && (
+                        <ul className="mt-3.5 grid grid-cols-2 gap-x-3 gap-y-1.5 border-t border-border/70 pt-3">
+                          {subCategories.map((sub) => (
+                            <li key={sub.id} className="min-w-0">
+                              <Link
+                                href={categoryHref(sub)}
+                                onClick={() => onSelectCategory?.(sub.id)}
+                                className="block truncate text-xs text-muted-foreground transition-colors hover:text-primary"
+                              >
+                                {sub.name}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+
+                    <div className="mt-4 border-t border-border/60 pt-2.5">
+                      <Link
+                        href={categoryHref(dept)}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                      >
+                        Browse {dept.name}
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </Container>
+        </section>
+      )}
+
+      {/* 3. Featured Verified Vendor Stores (Real Live Catalog & Slider Vendors Only) */}
+      {featuredStores.length > 0 && (
+        <section id="marketplace-stores" aria-label="Featured vendor stores">
+          <Container bare width={effectiveWidth}>
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
+                  <Store className="h-3.5 w-3.5" aria-hidden="true" />
+                  Sellers
+                </div>
+                <h2 className="mt-0.5 text-lg font-bold tracking-tight text-foreground md:text-xl">
+                  Popular Marketplace Stores
+                </h2>
+              </div>
+              <Link
+                href="/products"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline md:text-sm"
+              >
+                Explore store products
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+              {featuredStores.map((store) => (
+                <Link
+                  key={store.id}
+                  href={`/store/${store.id}`}
+                  className="group flex flex-col justify-between rounded-xl border border-border bg-card p-3.5 transition-all hover:border-primary/60 hover:shadow-sm"
+                >
+                  <div>
+                    <div className="flex items-center gap-2.5">
+                      <span className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-muted text-primary">
+                        {store.avatar ? (
+                          <Image
+                            src={store.avatar}
+                            alt={store.storeName}
+                            fill
+                            unoptimized
+                            className="object-cover"
+                          />
+                        ) : (
+                          <Store className="h-4 w-4" aria-hidden="true" />
+                        )}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1">
+                          <h3 className="truncate text-sm font-bold text-foreground group-hover:text-primary">
+                            {store.storeName}
+                          </h3>
+                          {store.verified && (
+                            <BadgeCheck className="h-4 w-4 shrink-0 text-primary" aria-label="Verified store" />
+                          )}
+                        </div>
+                        <p className="text-[11px] text-muted-foreground">
+                          {store.productSamples.length > 0
+                            ? `${store.productSamples.length}+ featured items`
+                            : "Official storefront"}
+                        </p>
+                      </div>
+                    </div>
+
+                    {store.productSamples.length > 0 && (
+                      <div className="mt-3 grid grid-cols-3 gap-1.5">
+                        {store.productSamples.map((sample) => (
+                          <div
+                            key={sample.id}
+                            className="relative aspect-square overflow-hidden rounded-md border border-border/70 bg-muted"
+                          >
+                            {sample.image ? (
+                              <Image
+                                src={sample.image}
+                                alt={sample.name}
+                                fill
+                                unoptimized
+                                className="object-cover transition-transform duration-300 group-hover:scale-105"
+                              />
+                            ) : (
+                              <span className="flex h-full w-full items-center justify-center text-muted-foreground">
+                                <Package className="h-4 w-4" aria-hidden="true" />
+                              </span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-primary group-hover:underline">
+                    Visit store
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </Container>
+        </section>
+      )}
     </div>
   );
 }

@@ -308,7 +308,7 @@ export function VendorStoresTable({ pathaoProvider, redxProvider, environment }:
               gap: 6,
             }}
           >
-            <Store size={15} color="#1D4ED8" />
+            <Store size={15} color="#1682D4" />
             Courier Pickup Stores
             <span
               style={{
@@ -317,7 +317,7 @@ export function VendorStoresTable({ pathaoProvider, redxProvider, environment }:
                 padding: "2px 7px",
                 borderRadius: 20,
                 background: "#EEF3FB",
-                color: "#1D4ED8",
+                color: "#1682D4",
               }}
             >
               {filtered.length}
@@ -384,7 +384,7 @@ export function VendorStoresTable({ pathaoProvider, redxProvider, environment }:
             display: "flex",
             alignItems: "center",
             gap: 8,
-            color: "#DC2626",
+            color: "#DC5252",
             fontSize: 12.5,
             padding: "14px 16px",
             background: "#FEF2F2",
@@ -483,7 +483,7 @@ export function VendorStoresTable({ pathaoProvider, redxProvider, environment }:
                               flexShrink: 0,
                               fontSize: 11,
                               fontWeight: 800,
-                              color: store.provider === "PATHAO" ? "#1D4ED8" : "#E11D48",
+                              color: store.provider === "PATHAO" ? "#1682D4" : "#E11D48",
                             }}
                           >
                             {store.name?.[0]?.toUpperCase() || "S"}

@@ -49,8 +49,8 @@ function getInitials(name: string): string {
 
 function getAvatarColor(name: string): string {
   const colors = [
-    "#4f46e5", "#7c3aed", "#0891b2", "#059669",
-    "#d97706", "#dc2626", "#db2777", "#6d28d9",
+    "#2997E8", "#7c3aed", "#0891b2", "#12805A",
+    "#E9A23B", "#DC5252", "#db2777", "#6d28d9",
   ];
   let hash = 0;
   for (let i = 0; i < name.length; i++) {
@@ -122,9 +122,9 @@ function ChatListItem({
         padding: "14px 18px",
         cursor: "pointer",
         background: isActive
-          ? "linear-gradient(135deg, #eef2ff, #f5f3ff)"
+          ? "linear-gradient(135deg, #EAF5FF, #f5f3ff)"
           : "transparent",
-        borderLeft: isActive ? "3px solid #4f46e5" : "3px solid transparent",
+        borderLeft: isActive ? "3px solid #2997E8" : "3px solid transparent",
         borderBottom: "1px solid #f8fafc",
         transition: "all 0.15s ease",
       }}
@@ -197,7 +197,7 @@ function ChatListItem({
             style={{
               fontSize: 11,
               fontWeight: isUnread ? 700 : 500,
-              color: isUnread ? "#4f46e5" : "#94a3b8",
+              color: isUnread ? "#2997E8" : "#94a3b8",
               whiteSpace: "nowrap",
               flexShrink: 0,
               marginLeft: 8,
@@ -235,7 +235,7 @@ function ChatListItem({
                 minWidth: 22,
                 height: 22,
                 borderRadius: "50%",
-                background: "linear-gradient(135deg, #4f46e5, #6366f1)",
+                background: "linear-gradient(135deg, #2997E8, #2997E8)",
                 color: "#fff",
                 fontSize: 11,
                 fontWeight: 800,
@@ -382,10 +382,10 @@ useEffect(() => {
       <div style={{ padding: "20px 18px 0", flexShrink: 0 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 18 }}>
           <h2 style={{ fontSize: 20, fontWeight: 800, color: "#0f172a", display: "flex", alignItems: "center", gap: 10 }}>
-            <MessageSquare size={22} color="#4f46e5" strokeWidth={2} />
+            <MessageSquare size={22} color="#2997E8" strokeWidth={2} />
             Messages
             {totalUnread > 0 && (
-              <span style={{ fontSize: 11, fontWeight: 800, padding: "2px 8px", borderRadius: 999, background: "linear-gradient(135deg, #4f46e5, #6366f1)", color: "#fff" }}>
+              <span style={{ fontSize: 11, fontWeight: 800, padding: "2px 8px", borderRadius: 999, background: "linear-gradient(135deg, #2997E8, #2997E8)", color: "#fff" }}>
                 {totalUnread > 99 ? "99+" : totalUnread}
               </span>
             )}
@@ -412,7 +412,7 @@ useEffect(() => {
             placeholder="Search name or message..."
             aria-label="Search conversations"
             style={{ width: "100%", padding: "11px 40px 11px 42px", border: "1.5px solid #e2e8f0", borderRadius: 12, fontSize: 13, fontFamily: "inherit", background: "#f8fafc", outline: "none", color: "#0f172a" }}
-            onFocus={(e) => { e.currentTarget.style.borderColor = "#c7d2fe"; e.currentTarget.style.boxShadow = "0 0 0 3px rgba(79,70,229,0.08)"; }}
+            onFocus={(e) => { e.currentTarget.style.borderColor = "#C9DEF2"; e.currentTarget.style.boxShadow = "0 0 0 3px rgba(79,70,229,0.08)"; }}
             onBlur={(e) => { e.currentTarget.style.borderColor = "#e2e8f0"; e.currentTarget.style.boxShadow = "none"; }}
           />
           {searchQuery && (
@@ -425,7 +425,7 @@ useEffect(() => {
         {/* Tabs */}
         <div style={{ display: "flex", gap: 2, marginBottom: 14, padding: "3px", background: "#f1f5f9", borderRadius: 10 }}>
           {(["all", "unread"] as const).map((tab) => (
-            <button key={tab} type="button" aria-pressed={filterTab === tab} onClick={() => setFilterTab(tab)} style={{ flex: 1, padding: "8px 0", borderRadius: 8, border: "none", background: filterTab === tab ? "#fff" : "transparent", cursor: "pointer", fontSize: 12, fontWeight: filterTab === tab ? 700 : 600, color: filterTab === tab ? "#4f46e5" : "#94a3b8", fontFamily: "inherit", boxShadow: filterTab === tab ? "0 1px 3px rgba(0,0,0,0.06)" : "none" }}>
+            <button key={tab} type="button" aria-pressed={filterTab === tab} onClick={() => setFilterTab(tab)} style={{ flex: 1, padding: "8px 0", borderRadius: 8, border: "none", background: filterTab === tab ? "#fff" : "transparent", cursor: "pointer", fontSize: 12, fontWeight: filterTab === tab ? 700 : 600, color: filterTab === tab ? "#2997E8" : "#94a3b8", fontFamily: "inherit", boxShadow: filterTab === tab ? "0 1px 3px rgba(0,0,0,0.06)" : "none" }}>
               {tab.charAt(0).toUpperCase() + tab.slice(1)}
             </button>
           ))}
@@ -433,7 +433,7 @@ useEffect(() => {
       </div>
 
       {connection !== "online" && (
-        <div role="status" style={{ display: "flex", alignItems: "flex-start", gap: 8, margin: "0 18px 10px", padding: "8px 12px", borderRadius: 10, fontSize: 12, lineHeight: 1.45, background: connection === "offline" ? "#fef2f2" : "#fffbeb", color: connection === "offline" ? "#b91c1c" : "#92400e" }}>
+        <div role="status" style={{ display: "flex", alignItems: "flex-start", gap: 8, margin: "0 18px 10px", padding: "8px 12px", borderRadius: 10, fontSize: 12, lineHeight: 1.45, background: connection === "offline" ? "#fef2f2" : "#fffbeb", color: connection === "offline" ? "#C03B3B" : "#92400e" }}>
           <WifiOff size={14} style={{ marginTop: 1, flexShrink: 0 }} aria-hidden />
           <span>{CONNECTION_COPY[connection]}</span>
         </div>
@@ -446,15 +446,15 @@ useEffect(() => {
             <AlertTriangle size={28} color="#f87171" strokeWidth={1.75} aria-hidden />
             <div style={{ fontSize: 14, fontWeight: 600, color: "#334155" }}>Couldn&apos;t load conversations</div>
             <div style={{ fontSize: 12 }}>Check your connection and try again.</div>
-            <button type="button" onClick={() => refetch()} className="chat-focus-ring" style={{ marginTop: 4, display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 14px", borderRadius: 8, border: "1px solid #e2e8f0", background: "#fff", cursor: "pointer", fontSize: 12, fontWeight: 600, color: "#4f46e5" }}>
+            <button type="button" onClick={() => refetch()} className="chat-focus-ring" style={{ marginTop: 4, display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 14px", borderRadius: 8, border: "1px solid #e2e8f0", background: "#fff", cursor: "pointer", fontSize: 12, fontWeight: 600, color: "#2997E8" }}>
               <RefreshCw size={13} aria-hidden /> Try again
             </button>
           </div>
         )}
         {isError && allConversations.length > 0 && (
-          <div role="alert" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, margin: "10px 18px 0", padding: "8px 12px", borderRadius: 10, background: "#fef2f2", color: "#b91c1c", fontSize: 12 }}>
+          <div role="alert" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, margin: "10px 18px 0", padding: "8px 12px", borderRadius: 10, background: "#fef2f2", color: "#C03B3B", fontSize: 12 }}>
             <span>Couldn&apos;t refresh the list.</span>
-            <button type="button" onClick={() => refetch()} style={{ border: "none", background: "transparent", color: "#b91c1c", fontWeight: 700, cursor: "pointer", fontSize: 12 }}>
+            <button type="button" onClick={() => refetch()} style={{ border: "none", background: "transparent", color: "#C03B3B", fontWeight: 700, cursor: "pointer", fontSize: 12 }}>
               Retry
             </button>
           </div>
@@ -497,7 +497,7 @@ useEffect(() => {
 
         {data?.hasMore && !isFetching && (
           <div style={{ padding: "16px", textAlign: "center" }}>
-            <button type="button" onClick={loadMore} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid #e2e8f0", background: "#fff", cursor: "pointer", fontSize: 12, fontWeight: 600, color: "#4f46e5" }}>
+            <button type="button" onClick={loadMore} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid #e2e8f0", background: "#fff", cursor: "pointer", fontSize: 12, fontWeight: 600, color: "#2997E8" }}>
               Load More
             </button>
           </div>
@@ -515,7 +515,7 @@ useEffect(() => {
         .chat-list-vertical-scroll { scrollbar-width: thin; scrollbar-color: #e2e8f0 transparent; }
         .chat-list-vertical-scroll::-webkit-scrollbar { width: 5px; }
         .chat-list-vertical-scroll::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
-        .chat-list-item:focus-visible, .chat-focus-ring:focus-visible { outline: 2px solid #6366f1; outline-offset: -2px; }
+        .chat-list-item:focus-visible, .chat-focus-ring:focus-visible { outline: 2px solid #2997E8; outline-offset: -2px; }
       `}</style>
     </div>
   );

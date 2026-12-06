@@ -15,10 +15,10 @@ function fmt(date: string | null | undefined) {
 /* ── Custom SVG status icons ─────────────────────────────────────────────── */
 
 function IconOrderPlaced({ active }: { active: boolean }) {
-  const c = active ? "#1d4ed8" : "#cbd5e1";
+  const c = active ? "#1682D4" : "#cbd5e1";
   return (
     <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
-      <rect x="8" y="10" width="24" height="22" rx="3" stroke={c} strokeWidth="2" fill={active ? "#eff6ff" : "#f8fafc"} />
+      <rect x="8" y="10" width="24" height="22" rx="3" stroke={c} strokeWidth="2" fill={active ? "#EAF5FF" : "#f8fafc"} />
       <path d="M14 18h12M14 23h8" stroke={c} strokeWidth="2" strokeLinecap="round" />
       <path d="M14 13h4a2 2 0 0 1 4 0h4" stroke={c} strokeWidth="2" strokeLinecap="round" />
       <circle cx="28" cy="10" r="1.5" fill={c} />
@@ -27,17 +27,17 @@ function IconOrderPlaced({ active }: { active: boolean }) {
 }
 
 function IconConfirmed({ active }: { active: boolean }) {
-  const c = active ? "#1d4ed8" : "#cbd5e1";
+  const c = active ? "#1682D4" : "#cbd5e1";
   return (
     <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
-      <circle cx="20" cy="20" r="12" stroke={c} strokeWidth="2" fill={active ? "#eff6ff" : "#f8fafc"} />
+      <circle cx="20" cy="20" r="12" stroke={c} strokeWidth="2" fill={active ? "#EAF5FF" : "#f8fafc"} />
       <path d="M14 20l4 4 8-8" stroke={c} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
 function IconProcessing({ active }: { active: boolean }) {
-  const c = active ? "#1d4ed8" : "#cbd5e1";
+  const c = active ? "#1682D4" : "#cbd5e1";
   return (
     <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
       <path d="M20 8v4M20 28v4M8 20h4M28 20h4" stroke={c} strokeWidth="2" strokeLinecap="round" />
@@ -48,10 +48,10 @@ function IconProcessing({ active }: { active: boolean }) {
 }
 
 function IconPackaging({ active }: { active: boolean }) {
-  const c = active ? "#1d4ed8" : "#cbd5e1";
+  const c = active ? "#1682D4" : "#cbd5e1";
   return (
     <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
-      <path d="M10 16l10-6 10 6v12l-10 6-10-6V16z" stroke={c} strokeWidth="2" fill={active ? "#eff6ff" : "#f8fafc"} />
+      <path d="M10 16l10-6 10 6v12l-10 6-10-6V16z" stroke={c} strokeWidth="2" fill={active ? "#EAF5FF" : "#f8fafc"} />
       <path d="M20 10v18M10 16l10 6 10-6" stroke={c} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M15 13l10 6" stroke={c} strokeWidth="1.5" strokeLinecap="round" />
     </svg>
@@ -59,11 +59,11 @@ function IconPackaging({ active }: { active: boolean }) {
 }
 
 function IconShipped({ active }: { active: boolean }) {
-  const c = active ? "#1d4ed8" : "#cbd5e1";
+  const c = active ? "#1682D4" : "#cbd5e1";
   return (
     <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
-      <rect x="7" y="16" width="18" height="12" rx="2" stroke={c} strokeWidth="2" fill={active ? "#eff6ff" : "#f8fafc"} />
-      <path d="M25 20h5l3 5v3h-8V20z" stroke={c} strokeWidth="2" fill={active ? "#dbeafe" : "#f1f5f9"} strokeLinejoin="round" />
+      <rect x="7" y="16" width="18" height="12" rx="2" stroke={c} strokeWidth="2" fill={active ? "#EAF5FF" : "#f8fafc"} />
+      <path d="M25 20h5l3 5v3h-8V20z" stroke={c} strokeWidth="2" fill={active ? "#D5EAFC" : "#f1f5f9"} strokeLinejoin="round" />
       <circle cx="13" cy="30" r="2.5" stroke={c} strokeWidth="2" fill="white" />
       <circle cx="29" cy="30" r="2.5" stroke={c} strokeWidth="2" fill="white" />
       <path d="M10 22h8" stroke={c} strokeWidth="1.5" strokeLinecap="round" />
@@ -90,8 +90,8 @@ function IconDelivered({ active }: { active: boolean }) {
 function IconCancelled() {
   return (
     <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
-      <circle cx="20" cy="20" r="12" stroke="#ef4444" strokeWidth="2" fill="#fef2f2" />
-      <path d="M15 15l10 10M25 15l-10 10" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
+      <circle cx="20" cy="20" r="12" stroke="#DC5252" strokeWidth="2" fill="#fef2f2" />
+      <path d="M15 15l10 10M25 15l-10 10" stroke="#DC5252" strokeWidth="2.5" strokeLinecap="round" />
     </svg>
   );
 }
@@ -99,8 +99,8 @@ function IconCancelled() {
 function IconFailed() {
   return (
     <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
-      <path d="M20 9l11 19H9L20 9z" stroke="#f59e0b" strokeWidth="2" fill="#fffbeb" strokeLinejoin="round" />
-      <path d="M20 19v-5M20 24v-1" stroke="#f59e0b" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M20 9l11 19H9L20 9z" stroke="#E9A23B" strokeWidth="2" fill="#fffbeb" strokeLinejoin="round" />
+      <path d="M20 19v-5M20 24v-1" stroke="#E9A23B" strokeWidth="2.5" strokeLinecap="round" />
     </svg>
   );
 }

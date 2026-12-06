@@ -52,11 +52,11 @@ const HeroSlider = () => {
     return <div className="text-center py-8">Failed to load slider</div>;
 
   return (
-    <Container>
-      <div className="grid grid-cols-1 lg:grid-cols-4 sm:gap-4">
+    <Container width="standard" className="my-3">
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Left Section - Hero Slider */}
         <div
-        className="lg:col-span-3 relative rounded-sm overflow-hidden aspect-video w-full max-h-[50vh]"
+        className="lg:col-span-3 relative rounded-xl overflow-hidden aspect-video w-full max-h-[50vh]"
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
         >
@@ -157,7 +157,7 @@ const HeroSlider = () => {
         {/* Right Section - Download App */}
         <div className="flex flex-col h-full bg-primary-tint rounded-sm">
           <div className="rounded-sm  h-full flex flex-col justify-center">
-            <DownloadApp />
+            <DownloadApp responsive />
           </div>
         </div>
       </div>

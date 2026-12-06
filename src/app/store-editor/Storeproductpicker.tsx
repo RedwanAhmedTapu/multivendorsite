@@ -201,8 +201,8 @@ export function StoreProductPicker({
         </div>
 
         {selectedCount > 0 && (
-          <div className="mx-4 mt-3 flex items-center gap-2 bg-emerald-50 border border-emerald-100 rounded-lg px-3 py-2 text-[12px] text-emerald-700 flex-shrink-0">
-            <Check size={13} className="shrink-0 text-emerald-500" />
+          <div className="mx-4 mt-3 flex items-center gap-2 bg-[#E9F8F0] border border-[#E9F8F0] rounded-lg px-3 py-2 text-[12px] text-[#12805A] flex-shrink-0">
+            <Check size={13} className="shrink-0 text-[#16A36A]" />
             <span>
               <strong>{selectedCount}</strong> product{selectedCount > 1 ? "s" : ""} selected
             </span>

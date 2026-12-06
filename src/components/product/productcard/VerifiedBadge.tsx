@@ -51,9 +51,9 @@ export function VerifiedBadge({
         className="relative z-10 h-5 w-5 sm:h-6 sm:w-6 drop-shadow-[0_1px_1.5px_rgba(13,148,136,0.45)]"
       >
         {/* Scalloped outer seal */}
-        <path d={SEAL_PATH} fill="#0d9488" stroke="#0f766e" strokeWidth="0.5" />
+        <path d={SEAL_PATH} fill="#2495E8" stroke="#1677C8" strokeWidth="0.5" />
         {/* Inner disc + thin white ring */}
-        <circle cx="12" cy="12" r="7.6" fill="#14b8a6" />
+        <circle cx="12" cy="12" r="7.6" fill="#1677C8" />
         <circle
           cx="12"
           cy="12"
@@ -85,7 +85,7 @@ export function VerifiedBadge({
 
       {/* Ribbon label — hidden on very small screens so the store name keeps its space */}
       {!iconOnly && (
-        <span className="-ml-2.5 hidden h-5 items-center rounded-r-full border border-teal-200 bg-teal-50 pl-3.5 pr-2.5 text-[11px] font-semibold leading-none text-teal-700 sm:inline-flex">
+        <span className="-ml-2.5 hidden h-5 items-center rounded-r-full border border-border-strong bg-primary-tint pl-3.5 pr-2.5 text-[11px] font-semibold leading-none text-primary-hover sm:inline-flex">
           {label}
         </span>
       )}

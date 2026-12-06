@@ -146,7 +146,7 @@ export default function EmployeeSelfServicePage() {
             value={leaveForm.days} onChange={(e) => setLeaveForm({ ...leaveForm, days: Number(e.target.value) })} />
           <textarea className="col-span-2 rounded-md border border-gray-300 px-3 py-2 text-sm" placeholder="Reason (optional)" rows={2}
             value={leaveForm.reason} onChange={(e) => setLeaveForm({ ...leaveForm, reason: e.target.value })} />
-          <button type="submit" disabled={applying} className="col-span-2 rounded-md bg-indigo-600 px-4 py-2 text-sm text-white disabled:opacity-50">
+          <button type="submit" disabled={applying} className="col-span-2 rounded-md bg-primary px-4 py-2 text-sm text-white disabled:opacity-50">
             {applying ? "Submitting…" : "Submit Leave Request"}
           </button>
         </form>

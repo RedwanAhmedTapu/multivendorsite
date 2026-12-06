@@ -48,16 +48,16 @@ const C = {
   hint: "#7A90AB",
   muted: "#9BAABB",
   slate: "#64748B",
-  primary: "#1D4ED8",
+  primary: "#1682D4",
   cyan: "#0891B2",
-  gradient: "linear-gradient(135deg,#1D4ED8,#0891B2)",
+  gradient: "linear-gradient(135deg,#1682D4,#0891B2)",
   green: "#16A34A",
   greenBg: "#F0F9F0",
   greenBorder: "#BBF7D0",
-  red: "#DC2626",
+  red: "#DC5252",
   redBg: "#FEF2F2",
   redBorder: "#FECACA",
-  amber: "#D97706",
+  amber: "#E9A23B",
 };
 
 // ── Sonner-based confirmation helper (replaces native window.confirm) ────

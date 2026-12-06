@@ -106,7 +106,7 @@ export default function HelpCenter() {
         </h1>
 
         {/* Hero Banner */}
-        <Card className="bg-gradient-to-r from-teal-500 to-teal-600 text-white p-8 rounded-sm mb-8 shadow-sm">
+        <Card className="bg-gradient-to-r from-primary to-primary text-white p-8 rounded-sm mb-8 shadow-sm">
           <div className="text-center">
             <h2 className="text-xl sm:text-2xl font-semibold mb-2">
               Welcome to Finixmart Help Center
@@ -129,12 +129,12 @@ export default function HelpCenter() {
             const Icon = action.icon;
             return (
               <Link key={index} href={action.href} className="group">
-                <Card className="p-3 text-center rounded-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1 cursor-pointer border-2 border-transparent hover:border-teal-500 h-full">
+                <Card className="p-3 text-center rounded-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1 cursor-pointer border-2 border-transparent hover:border-primary h-full">
                   <div className="flex flex-col items-center gap-2">
-                    <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center group-hover:bg-teal-50 transition-colors flex-shrink-0">
-                      <Icon className="w-5 h-5 text-gray-600 group-hover:text-teal-600 transition-colors" />
+                    <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center group-hover:bg-primary-tint transition-colors flex-shrink-0">
+                      <Icon className="w-5 h-5 text-gray-600 group-hover:text-primary transition-colors" />
                     </div>
-                    <span className="text-xs font-medium text-gray-700 group-hover:text-teal-600 transition-colors text-center leading-tight line-clamp-2">
+                    <span className="text-xs font-medium text-gray-700 group-hover:text-primary transition-colors text-center leading-tight line-clamp-2">
                       {action.label}
                     </span>
                   </div>
@@ -210,7 +210,7 @@ export default function HelpCenter() {
                                     <ChevronDown
                                       className={cn(
                                         "w-4 h-4 text-gray-500 flex-shrink-0 transition-transform duration-200",
-                                        isFaqOpen && "rotate-180 text-teal-600",
+                                        isFaqOpen && "rotate-180 text-primary",
                                       )}
                                     />
                                   </button>

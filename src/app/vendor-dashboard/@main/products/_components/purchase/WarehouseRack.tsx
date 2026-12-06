@@ -155,7 +155,7 @@ function FieldLabel({
       >
         {children}
         {required && (
-          <span style={{ color: "#DC2626", fontWeight: 800 }}>*</span>
+          <span style={{ color: "#DC5252", fontWeight: 800 }}>*</span>
         )}
       </label>
       {hint && (
@@ -175,7 +175,7 @@ function FieldError({ message }: { message?: string }) {
         gap: 5,
         marginTop: 5,
         fontSize: 11.5,
-        color: "#DC2626",
+        color: "#DC5252",
       }}
     >
       <AlertCircle size={12} />
@@ -189,8 +189,8 @@ function SubSection({
   title,
   children,
   headerRight,
-  accent = "#1D4ED8",
-  accentBg = "#EFF6FF",
+  accent = "#1682D4",
+  accentBg = "#EAF5FF",
   accentBorder = "#BFDBFE",
 }: {
   icon: React.ReactNode;
@@ -278,9 +278,9 @@ function WarehousePill({
         textTransform: "uppercase",
         padding: "1px 7px",
         borderRadius: 20,
-        background: isPickup ? "#EFF6FF" : "#F0F9FF",
-        color: isPickup ? "#1D4ED8" : "#0369A1",
-        border: `0.5px solid ${isPickup ? "#93C5FD" : "#7DD3FC"}`,
+        background: isPickup ? "#EAF5FF" : "#F0F9FF",
+        color: isPickup ? "#1682D4" : "#0369A1",
+        border: `0.5px solid ${isPickup ? "#A9D4F5" : "#7DD3FC"}`,
         marginLeft: 5,
         flexShrink: 0,
         whiteSpace: "nowrap",
@@ -315,7 +315,7 @@ function RemoveButton({
         borderRadius: 7,
         border: "1px solid #FECACA",
         background: "#FEF2F2",
-        color: "#DC2626",
+        color: "#DC5252",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -340,8 +340,8 @@ export function ResponsiveCreateButton({
   onClick,
   active = false,
   disabled = false,
-  accent = "#1D4ED8",
-  accentBg = "#EFF6FF",
+  accent = "#1682D4",
+  accentBg = "#EAF5FF",
   accentBorder = "#BFDBFE",
 }: {
   icon: React.ReactNode;
@@ -542,7 +542,7 @@ function ImagePreviewModal({ open, onClose, src, alt, title }: ImagePreviewModal
                 width: 28,
                 height: 28,
                 borderRadius: 8,
-                background: "#EFF6FF",
+                background: "#EAF5FF",
                 border: "0.5px solid #BFDBFE",
                 display: "flex",
                 alignItems: "center",
@@ -550,7 +550,7 @@ function ImagePreviewModal({ open, onClose, src, alt, title }: ImagePreviewModal
                 flexShrink: 0,
               }}
             >
-              <ImageIcon size={14} color="#1D4ED8" />
+              <ImageIcon size={14} color="#1682D4" />
             </div>
             <p style={{ fontSize: 13.5, fontWeight: 800, color: "#1E293B", margin: 0 }}>
               {title || "Warehouse layout example"}
@@ -576,7 +576,7 @@ function ImagePreviewModal({ open, onClose, src, alt, title }: ImagePreviewModal
             }}
             onMouseEnter={(e) => {
               e.currentTarget.style.background = "#FEE2E2";
-              e.currentTarget.style.color = "#DC2626";
+              e.currentTarget.style.color = "#DC5252";
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.background = "#F8FAFC";
@@ -853,14 +853,14 @@ export function CreateWarehouseModal({
                 width: 30,
                 height: 30,
                 borderRadius: 9,
-                background: "#EFF6FF",
+                background: "#EAF5FF",
                 border: "0.5px solid #BFDBFE",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <Warehouse size={15} color="#1D4ED8" />
+              <Warehouse size={15} color="#1682D4" />
             </div>
             <div>
               <p style={{ fontSize: 14, fontWeight: 800, color: "#1E293B", margin: 0 }}>
@@ -890,7 +890,7 @@ export function CreateWarehouseModal({
             }}
             onMouseEnter={(e) => {
               e.currentTarget.style.background = "#FEE2E2";
-              e.currentTarget.style.color = "#DC2626";
+              e.currentTarget.style.color = "#DC5252";
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.background = "#F8FAFC";
@@ -939,8 +939,8 @@ export function CreateWarehouseModal({
                     width: 36,
                     borderRadius: 8,
                     border: "1px solid #BFDBFE",
-                    background: "#EFF6FF",
-                    color: "#1D4ED8",
+                    background: "#EAF5FF",
+                    color: "#1682D4",
                     cursor: "pointer",
                     flexShrink: 0,
                   }}
@@ -1001,9 +1001,9 @@ export function CreateWarehouseModal({
                         flex: 1,
                         padding: "8px 10px",
                         borderRadius: 8,
-                        border: `1.5px solid ${active ? "#1D4ED8" : "#CBD5E1"}`,
-                        background: active ? "#EFF6FF" : "#fff",
-                        color: active ? "#1D4ED8" : "#64748B",
+                        border: `1.5px solid ${active ? "#1682D4" : "#CBD5E1"}`,
+                        background: active ? "#EAF5FF" : "#fff",
+                        color: active ? "#1682D4" : "#64748B",
                         fontWeight: 700,
                         fontSize: 12.5,
                         cursor: "pointer",
@@ -1090,7 +1090,7 @@ export function CreateWarehouseModal({
                 border: "0.5px solid #FCA5A5",
                 borderRadius: 8,
                 fontSize: 11.5,
-                color: "#DC2626",
+                color: "#DC5252",
               }}
             >
               <AlertCircle size={12} />
@@ -1144,7 +1144,7 @@ export function CreateWarehouseModal({
               border: "none",
               background: isLoading
                 ? "#94A3B8"
-                : "linear-gradient(135deg,#1D4ED8,#2563EB)",
+                : "linear-gradient(135deg,#1682D4,#2997E8)",
               color: "#fff",
               fontSize: 12.5,
               fontWeight: 700,
@@ -1168,8 +1168,8 @@ export function CreateWarehouseModal({
         selectedId={form.locationId}
         title="Choose warehouse location"
         description="Only leaf-level areas are shown"
-        accent="#1D4ED8"
-        accentBg="#EFF6FF"
+        accent="#1682D4"
+        accentBg="#EAF5FF"
         accentBorder="#BFDBFE"
         onSelect={(loc: PickedLocation) => {
           setField("locationId", loc.id);
@@ -1511,7 +1511,7 @@ export function CreateRackModal({
                 border: "0.5px solid #FCA5A5",
                 borderRadius: 8,
                 fontSize: 11.5,
-                color: "#DC2626",
+                color: "#DC5252",
               }}
             >
               <AlertCircle size={12} />
@@ -1794,10 +1794,10 @@ function WarehouseCard({
 
   return (
     <SubSection
-      icon={<Warehouse size={13} color="#1D4ED8" />}
+      icon={<Warehouse size={13} color="#1682D4" />}
       title={entry.warehouseName}
-      accent="#1D4ED8"
-      accentBg="#EFF6FF"
+      accent="#1682D4"
+      accentBg="#EAF5FF"
       accentBorder="#BFDBFE"
       headerRight={
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
@@ -1967,7 +1967,7 @@ export default function WarehouseRackSelector({
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
         <div>
           <p style={{ margin: 0, fontSize: 13, fontWeight: 800, color: "#1E293B", display: "flex", alignItems: "center", gap: 6 }}>
-            <Boxes size={14} color="#1D4ED8" />
+            <Boxes size={14} color="#1682D4" />
             Warehouses
           </p>
           <p style={{ margin: 0, fontSize: 11, color: "#94A3B8" }}>
@@ -1982,8 +1982,8 @@ export default function WarehouseRackSelector({
           icon={<ImageIcon size={13} />}
           label="View layout example"
           onClick={() => setShowLayoutImage(true)}
-          accent="#1D4ED8"
-          accentBg="#EFF6FF"
+          accent="#1682D4"
+          accentBg="#EAF5FF"
           accentBorder="#BFDBFE"
         />
       </div>
@@ -2000,7 +2000,7 @@ export default function WarehouseRackSelector({
             border: "0.5px solid #FCA5A5",
             borderRadius: 8,
             fontSize: 12,
-            color: "#DC2626",
+            color: "#DC5252",
           }}
         >
           <AlertCircle size={14} />
@@ -2020,18 +2020,18 @@ export default function WarehouseRackSelector({
 
       {/* ── Add warehouse ── */}
       <SubSection
-        icon={<Plus size={13} color="#1D4ED8" />}
+        icon={<Plus size={13} color="#1682D4" />}
         title="Add a warehouse"
-        accent="#1D4ED8"
-        accentBg="#EFF6FF"
+        accent="#1682D4"
+        accentBg="#EAF5FF"
         accentBorder="#BFDBFE"
         headerRight={
           <ResponsiveCreateButton
             icon={<Plus size={13} />}
             label="Create warehouse"
             onClick={() => setShowCreateWarehouse(true)}
-            accent="#1D4ED8"
-            accentBg="#EFF6FF"
+            accent="#1682D4"
+            accentBg="#EAF5FF"
             accentBorder="#BFDBFE"
           />
         }

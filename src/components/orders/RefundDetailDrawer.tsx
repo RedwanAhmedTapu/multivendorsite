@@ -63,8 +63,8 @@ export const REFUND_STATUS_CONFIG: Record<
 > = {
   PENDING: { label: "Pending", cls: "bg-amber-50 text-amber-700 border-amber-200", icon: "pending" },
   APPROVED: { label: "Approved", cls: "bg-blue-50 text-blue-700 border-blue-200", icon: "approved" },
-  PROCESSING: { label: "Processing", cls: "bg-indigo-50 text-indigo-700 border-indigo-200", icon: "processing" },
-  REFUNDED: { label: "Refunded", cls: "bg-emerald-50 text-emerald-700 border-emerald-200", icon: "refunded" },
+  PROCESSING: { label: "Processing", cls: "bg-primary-tint text-primary border-border-strong", icon: "processing" },
+  REFUNDED: { label: "Refunded", cls: "bg-[#E9F8F0] text-[#12805A] border-[#A7E3C7]", icon: "refunded" },
   FAILED: { label: "Failed", cls: "bg-red-50 text-red-700 border-red-200", icon: "failed" },
   REJECTED: { label: "Rejected", cls: "bg-slate-100 text-slate-600 border-slate-200", icon: "rejected" },
   CANCELLED: { label: "Cancelled", cls: "bg-slate-100 text-slate-500 border-slate-200", icon: "cancelled" },
@@ -82,7 +82,7 @@ export function RefundStatusBadge({ status }: { status: RefundStatus }) {
 function ConditionBadge({ condition }: { condition: string }) {
   const sellable = condition === "SELLABLE";
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[11px] font-medium ${sellable ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-red-50 text-red-700 border-red-200"}`}>
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[11px] font-medium ${sellable ? "bg-[#E9F8F0] text-[#12805A] border-[#A7E3C7]" : "bg-red-50 text-red-700 border-red-200"}`}>
       {sellable ? "Sellable" : "Damaged"}
     </span>
   );
@@ -118,7 +118,7 @@ export function VendorReturnCard({ vr }: { vr: RefundVendorReturn }) {
       </div>
       <Row label="Vendor order" value={`…${vr.vendorOrderId.slice(-12)}`} mono />
       {vr.refundId ? (
-        <Row label="Linked refund" value={<span className="inline-flex items-center gap-1 text-emerald-700"><CheckCircle2 className="w-3 h-3" />consumed by this refund</span>} />
+        <Row label="Linked refund" value={<span className="inline-flex items-center gap-1 text-[#12805A]"><CheckCircle2 className="w-3 h-3" />consumed by this refund</span>} />
       ) : (
         <Row label="Linked refund" value={<span className="text-slate-400">not linked to a refund</span>} />
       )}
@@ -172,17 +172,17 @@ export function GatewayStateBlock({ detail }: { detail?: RefundDetail["detail"] 
             </div>
           )}
           {detail.status === "PROCESSING" && (
-            <div className="rounded-lg border border-indigo-200 bg-indigo-50 p-3 mb-2 flex items-start gap-2">
-              <Clock className="w-4 h-4 text-indigo-600 mt-0.5 flex-shrink-0" />
-              <p className="text-xs text-indigo-700">
+            <div className="rounded-lg border border-border-strong bg-primary-tint p-3 mb-2 flex items-start gap-2">
+              <Clock className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
+              <p className="text-xs text-primary">
                 The gateway outcome is not confirmed yet. The refund amount remains reserved.
               </p>
             </div>
           )}
           {detail.status === "REFUNDED" && (
-            <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 mb-2 flex items-start gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
-              <p className="text-xs text-emerald-700">The gateway confirmed this refund.</p>
+            <div className="rounded-lg border border-[#A7E3C7] bg-[#E9F8F0] p-3 mb-2 flex items-start gap-2">
+              <CheckCircle2 className="w-4 h-4 text-[#12805A] mt-0.5 flex-shrink-0" />
+              <p className="text-xs text-[#12805A]">The gateway confirmed this refund.</p>
             </div>
           )}
           <Row label="Record status" value={detail.status} />
@@ -412,7 +412,7 @@ export function RefundDetailDrawer({
               </Button>
               <Button
                 size="sm"
-                className="h-8 text-xs bg-emerald-600 hover:bg-emerald-700"
+                className="h-8 text-xs bg-[#16A36A] hover:bg-[#12805A]"
                 disabled={mutating || !canDecide}
                 onClick={() => setConfirmAction("approve")}
               >
@@ -440,7 +440,7 @@ export function RefundDetailDrawer({
             <AlertDialogFooter>
               <AlertDialogCancel>Cancel</AlertDialogCancel>
               <AlertDialogAction
-                className="bg-emerald-600 hover:bg-emerald-700"
+                className="bg-[#16A36A] hover:bg-[#12805A]"
                 disabled={mutating}
                 onClick={(e) => {
                   e.preventDefault();

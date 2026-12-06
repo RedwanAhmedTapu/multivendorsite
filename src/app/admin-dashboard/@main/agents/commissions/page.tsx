@@ -262,7 +262,7 @@ function RerunAccrualPanel() {
         <Btn variant="outline" onClick={onRun} loading={state.isLoading} disabled={deliveryId.trim().length < 3}>
           <RefreshCw className="size-4" /> Re-run
         </Btn>
-        {message && <p className={`w-full text-xs ${message.ok ? "text-emerald-700" : "text-red-600"}`}>{message.text}</p>}
+        {message && <p className={`w-full text-xs ${message.ok ? "text-[#12805A]" : "text-red-600"}`}>{message.text}</p>}
       </div>
     </Panel>
   );

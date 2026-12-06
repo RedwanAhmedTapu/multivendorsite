@@ -230,7 +230,7 @@ export function AdminNavbar({
                   onClick={() => handleSuggestionClick(item.href)}
                   className={`w-full flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-3 text-left transition-all ${
                     idx === selectedIndex
-                      ? "bg-teal-50 text-teal-700 shadow-sm"
+                      ? "bg-primary-tint text-primary shadow-sm"
                       : "hover:bg-gray-50 text-gray-700"
                   }`}
                 >
@@ -272,7 +272,7 @@ export function AdminNavbar({
                 className="w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-full object-cover"
               />
             ) : (
-              <div className="w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-full bg-teal-500 flex items-center justify-center text-white font-semibold text-xs sm:text-sm">
+              <div className="w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-full bg-primary flex items-center justify-center text-white font-semibold text-xs sm:text-sm">
                 {getUserInitials(user?.name)}
               </div>
             )}
@@ -300,7 +300,7 @@ export function AdminNavbar({
                       className="w-10 h-10 sm:w-12 sm:h-12 rounded-full object-cover flex-shrink-0"
                     />
                   ) : (
-                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-teal-500 flex items-center justify-center text-white font-semibold text-base sm:text-lg flex-shrink-0">
+                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-primary flex items-center justify-center text-white font-semibold text-base sm:text-lg flex-shrink-0">
                       {getUserInitials(user?.name)}
                     </div>
                   )}

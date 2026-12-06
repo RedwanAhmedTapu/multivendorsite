@@ -34,7 +34,7 @@ const transactions = [
 ];
 
 const statusStyles: Record<string, string> = {
-  success: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200",
+  success: "bg-[#E9F8F0] text-[#12805A] ring-1 ring-[#A7E3C7]",
   pending: "bg-amber-50 text-amber-700 ring-1 ring-amber-200",
   failed: "bg-red-50 text-red-600 ring-1 ring-red-200",
 };
@@ -82,7 +82,7 @@ export default function WalletPage() {
         {/* ── Hero Balance Card ── */}
         <div
           className="relative rounded-3xl overflow-hidden p-6 sm:p-8"
-          style={{ background: "linear-gradient(135deg, #1d4ed8 0%, #2563eb 60%, #3b82f6 100%)" }}
+          style={{ background: "linear-gradient(135deg, #1682D4 0%, #2997E8 60%, #3b82f6 100%)" }}
         >
           {/* Decorative circles */}
           <div className="absolute -right-8 -top-8 w-48 h-48 rounded-full bg-white/5 pointer-events-none" />
@@ -118,11 +118,11 @@ export default function WalletPage() {
         <div className="grid grid-cols-3 gap-3">
           {[
             {
-              icon: <TrendingUp className="w-3.5 h-3.5 text-emerald-600" />,
+              icon: <TrendingUp className="w-3.5 h-3.5 text-[#12805A]" />,
               label: "Received",
               value: "৳8,720",
-              valueClass: "text-emerald-600",
-              bg: "bg-emerald-50",
+              valueClass: "text-[#12805A]",
+              bg: "bg-[#E9F8F0]",
             },
             {
               icon: <TrendingDown className="w-3.5 h-3.5 text-red-500" />,
@@ -163,7 +163,7 @@ export default function WalletPage() {
               const isFailed = tx.status === "failed";
 
               const iconBg = isCredit
-                ? "bg-emerald-50"
+                ? "bg-[#E9F8F0]"
                 : isPending
                 ? "bg-amber-50"
                 : isFailed
@@ -177,7 +177,7 @@ export default function WalletPage() {
                 : ArrowUpCircle;
 
               const iconColor = isCredit
-                ? "text-emerald-500"
+                ? "text-[#16A36A]"
                 : isPending
                 ? "text-amber-500"
                 : "text-red-500";
@@ -196,7 +196,7 @@ export default function WalletPage() {
                   <div className="flex flex-col items-end gap-1.5 shrink-0">
                     <span
                       className={`text-sm font-semibold tabular-nums ${
-                        isCredit ? "text-emerald-600" : "text-red-500"
+                        isCredit ? "text-[#12805A]" : "text-red-500"
                       }`}
                     >
                       {isCredit ? "+" : "−"} ৳
@@ -341,8 +341,8 @@ export default function WalletPage() {
                 </div>
               ) : (
                 <div className="text-center py-2">
-                  <div className="w-16 h-16 rounded-3xl bg-emerald-50 flex items-center justify-center mx-auto mb-4">
-                    <CheckCircle className="w-8 h-8 text-emerald-500" />
+                  <div className="w-16 h-16 rounded-3xl bg-[#E9F8F0] flex items-center justify-center mx-auto mb-4">
+                    <CheckCircle className="w-8 h-8 text-[#16A36A]" />
                   </div>
                   <h4 className="text-lg font-bold text-slate-800 mb-1">
                     Withdrawal initiated!

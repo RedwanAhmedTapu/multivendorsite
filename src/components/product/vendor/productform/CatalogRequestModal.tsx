@@ -419,7 +419,7 @@ export default function CatalogRequestModal({
                   borderRadius: 4,
                   background:
                     i <= currentIdx
-                      ? "linear-gradient(135deg,#1D4ED8,#0891B2)"
+                      ? "linear-gradient(135deg,#1682D4,#0891B2)"
                       : "#E5EAF2",
                   transition: "background 0.2s",
                 }}
@@ -456,7 +456,7 @@ export default function CatalogRequestModal({
                 onClick={() => handleTypeSelect("CATEGORY")}
               />
               <ChoiceCard
-                icon={<Layers size={18} color="#D97706" />}
+                icon={<Layers size={18} color="#E9A23B" />}
                 iconBg="#FFFBEB"
                 title="An attribute or value is missing"
                 subtitle="A category exists, but a spec field or option is missing"
@@ -526,7 +526,7 @@ export default function CatalogRequestModal({
                         fontFamily: "inherit",
                       }}
                       onMouseEnter={(e) =>
-                        (e.currentTarget.style.background = "#EFF6FF")
+                        (e.currentTarget.style.background = "#EAF5FF")
                       }
                       onMouseLeave={(e) =>
                         (e.currentTarget.style.background = "none")
@@ -581,7 +581,7 @@ export default function CatalogRequestModal({
                 What exactly is missing?
               </p>
               <ChoiceCard
-                icon={<Layers size={18} color="#D97706" />}
+                icon={<Layers size={18} color="#E9A23B" />}
                 iconBg="#FFFBEB"
                 title="Attribute is missing"
                 subtitle="This category has no field for what you need to specify"
@@ -639,7 +639,7 @@ export default function CatalogRequestModal({
                       justifyContent: "space-between",
                     }}
                     onMouseEnter={(e) =>
-                      (e.currentTarget.style.background = "#EFF6FF")
+                      (e.currentTarget.style.background = "#EAF5FF")
                     }
                     onMouseLeave={(e) =>
                       (e.currentTarget.style.background = "none")
@@ -714,7 +714,7 @@ export default function CatalogRequestModal({
                     : attrSubType === "ATTRIBUTE_VALUE"
                       ? "Value / option name"
                       : "Attribute name"}
-                  <span style={{ color: "#DC2626", marginLeft: 3 }}>*</span>
+                  <span style={{ color: "#DC5252", marginLeft: 3 }}>*</span>
                 </label>
                 <input
                   value={requestedName}
@@ -776,7 +776,7 @@ export default function CatalogRequestModal({
                     alignItems: "center",
                     gap: 6,
                     fontSize: 11.5,
-                    color: "#DC2626",
+                    color: "#DC5252",
                   }}
                 >
                   <AlertCircle size={12} /> {error}
@@ -793,7 +793,7 @@ export default function CatalogRequestModal({
                   border: "none",
                   background: isLoading
                     ? "#CBD5E1"
-                    : "linear-gradient(135deg,#1D4ED8,#0891B2)",
+                    : "linear-gradient(135deg,#1682D4,#0891B2)",
                   color: "#fff",
                   fontSize: 13,
                   fontWeight: 700,
@@ -842,7 +842,7 @@ function CategoryPathBanner({
       style={{
         marginTop: 10,
         padding: "8px 12px",
-        background: "#EFF6FF",
+        background: "#EAF5FF",
         border: "1px solid #BFDBFE",
         borderRadius: 8,
         display: "flex",
@@ -871,12 +871,12 @@ function CategoryPathBanner({
       >
         {path.map((seg, i) => (
           <React.Fragment key={i}>
-            {i > 0 && <ChevronRight size={11} color="#93C5FD" />}
+            {i > 0 && <ChevronRight size={11} color="#A9D4F5" />}
             <span
               style={{
                 fontSize: 12,
                 fontWeight: i === path.length - 1 ? 800 : 600,
-                color: i === path.length - 1 ? "#1D4ED8" : "#3D5068",
+                color: i === path.length - 1 ? "#1682D4" : "#3D5068",
               }}
             >
               {seg}
@@ -925,7 +925,7 @@ function ChoiceCard({
         transition: "border-color 0.15s, box-shadow 0.15s",
       }}
       onMouseEnter={(e) => {
-        if (!disabled) e.currentTarget.style.borderColor = "#93C5FD";
+        if (!disabled) e.currentTarget.style.borderColor = "#A9D4F5";
       }}
       onMouseLeave={(e) => {
         if (!disabled) e.currentTarget.style.borderColor = "#E5EAF2";

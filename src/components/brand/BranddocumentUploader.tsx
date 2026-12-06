@@ -182,11 +182,11 @@ export default function BrandDocumentUploader({
             }}
             style={{
               border: `1.5px dashed ${
-                isDragging ? "#1D4ED8" : displayPreview ? "#16A34A" : "#CBD5E1"
+                isDragging ? "#1682D4" : displayPreview ? "#16A34A" : "#CBD5E1"
               }`,
               borderRadius: 12,
               background: isDragging
-                ? "#EFF6FF"
+                ? "#EAF5FF"
                 : displayPreview
                 ? "#F0FDF4"
                 : "#FAFBFD",
@@ -220,7 +220,7 @@ export default function BrandDocumentUploader({
               <>
                 <Loader2
                   size={26}
-                  color="#1D4ED8"
+                  color="#1682D4"
                   style={{ animation: "spin 1s linear infinite" }}
                 />
                 <span
@@ -302,7 +302,7 @@ export default function BrandDocumentUploader({
                         gap: 4,
                         fontSize: 11,
                         fontWeight: 600,
-                        color: "#1D4ED8",
+                        color: "#1682D4",
                         background: "none",
                         border: "none",
                         cursor: isBusy ? "not-allowed" : "pointer",
@@ -322,7 +322,7 @@ export default function BrandDocumentUploader({
                       gap: 4,
                       fontSize: 11,
                       fontWeight: 600,
-                      color: isBusy ? "#F3A5A5" : "#DC2626",
+                      color: isBusy ? "#F3A5A5" : "#DC5252",
                       background: "none",
                       border: "none",
                       cursor: isBusy ? "not-allowed" : "pointer",
@@ -358,7 +358,7 @@ export default function BrandDocumentUploader({
                     justifyContent: "center",
                   }}
                 >
-                  <UploadCloud size={22} color="#1D4ED8" />
+                  <UploadCloud size={22} color="#1682D4" />
                 </div>
                 <span
                   style={{

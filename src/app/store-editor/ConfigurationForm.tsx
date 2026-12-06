@@ -4,7 +4,10 @@ import { useState, useRef, useEffect } from "react";
 import {
   ChevronLeft, Save, Trash2, ChevronRight,
   Loader2, CheckCircle, AlertCircle, Lock, Upload, X, Plus, Package,
+  CircleIcon,
 } from "lucide-react";
+import * as RadioGroupPrimitive from "@radix-ui/react-radio-group";
+import { Switch } from "@/components/ui/switch";
 import { ActiveModule, ModuleItem } from "./page";
 import {
   useUpdateComponentMutation,
@@ -12,6 +15,8 @@ import {
   useSetComponentProductsMutation,
   useSetComponentCategoriesMutation,
   useUploadStoreImageMutation,
+  useClaimStoreImageMutation,
+  useDeleteStoreImageMutation,
   ComponentConfigInput,
 } from "@/features/storeEditorApi";
 import { StoreProductPicker, PickedProduct } from "./Storeproductpicker";
@@ -29,35 +34,24 @@ interface ConfigurationFormProps {
 }
 
 // ─── Design tokens ──────────────────────────────────────────────────────────
-// Matches AddProductForm.tsx's palette (SectionCard / FieldLabel / VAT card
-// etc. in components/product/AddProductForm.tsx) so the store editor's
-// config panel doesn't look like a visually distinct app from the rest of
-// the vendor dashboard: soft blue-grey surfaces, navy text, a blue→purple
-// accent, and the same 'Plus Jakarta Sans' type scale. Also noticeably more
-// compact than before — smaller type, tighter padding — since this panel is
-// only 384px wide and was fighting itself for space.
-const PANEL_BG      = "#F7F9FC";
-const CARD_BORDER   = "#E5EAF2";
-const CARD_HEADER_BG= "#FAFBFD";
-const TEXT_DARK      = "#0D1B2E";
-const TEXT_LABEL     = "#3D5068";
-const TEXT_MUTED     = "#7A90AB";
-const TEXT_HINT      = "#9BAABB";
-const ACCENT_BLUE    = "#1D4ED8";
-const ACCENT_BLUE_HOVER = "#2563EB";
-const ACCENT_PURPLE  = "#7C3AED";
-const ICON_TINT_BG   = "#EEF3FB";
-const ERROR_RED      = "#DC2626";
-const SUCCESS_GREEN  = "#16A34A";
+// Theme tokens only — no private palette. Every surface below resolves from
+// globals.css so Admin → Theme Management can re-theme the editor without a
+// code change. Near-miss duplicates (#0D1B2E → --foreground, #7A90AB →
+// --muted-foreground, #1682D4 → --primary, etc.) were removed.
+// Matches AddProductForm.tsx's palette so the store editor's config panel
+// doesn't look like a visually distinct app from the rest of the vendor
+// dashboard: soft blue-grey surfaces, navy text, a blue accent, Plus Jakarta
+// Sans type scale. More compact — smaller type, tighter padding — since this
+// panel is only 384px wide.
 
-const FONT_FAMILY = "'Plus Jakarta Sans', system-ui, sans-serif";
+const FONT_FAMILY = "system-ui, sans-serif";
 
 const INPUT_CLASS =
-  "w-full px-2.5 py-2 border border-[#E5EAF2] rounded-lg text-[13px] text-[#0D1B2E] " +
-  "placeholder:text-[#9BAABB] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/15 " +
-  "focus:border-[#1D4ED8] transition-colors bg-white";
+  "w-full px-2.5 py-2 border border-input rounded-lg text-sm text-foreground " +
+  "placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/15 " +
+  "focus:border-primary transition-colors bg-card";
 
-const LABEL_CLASS = "text-[12px] font-semibold text-[#3D5068] mb-1 block";
+const LABEL_CLASS = "text-xs font-semibold text-foreground mb-1 block";
 
 type Toast = { type: "success" | "error"; message: string } | null;
 
@@ -102,20 +96,20 @@ const ColorField = ({
     if (/^#[0-9a-fA-F]{6}$/.test(raw)) onChange(raw);
   };
 
-  return (
+    return (
     <div className="flex items-center justify-between gap-3 py-0.5" ref={ref}>
-      <span className="text-[12.5px] font-medium text-[#3D5068] leading-none">{label}</span>
+      <span className="text-xs font-medium text-foreground leading-none">{label}</span>
       <div className="relative flex items-center gap-1.5 shrink-0">
         {/* Swatch button */}
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="w-6 h-6 rounded-md border border-[#E5EAF2] shadow-sm hover:scale-105 transition-transform"
+          className="w-6 h-6 rounded-lg border border-border shadow-sm hover:scale-105 transition-transform"
           style={{ backgroundColor: value }}
           title={value}
         />
         <span
-          className="text-[11px] font-mono text-[#7A90AB] cursor-pointer hover:text-[#3D5068] w-14 text-right"
+          className="text-[11px] font-mono text-muted-foreground cursor-pointer w-14 text-right"
           onClick={() => setOpen((v) => !v)}
         >
           {value}
@@ -123,7 +117,7 @@ const ColorField = ({
 
         {/* Popover */}
         {open && (
-          <div className="absolute right-0 top-8 z-50 bg-white border border-[#E5EAF2] rounded-xl shadow-xl p-2.5 flex flex-col gap-2 w-40">
+          <div className="absolute right-0 top-8 z-50 bg-card border border-border rounded-xl shadow-xl p-2.5 flex flex-col gap-2 w-40">
             <input
               type="color"
               value={draft}
@@ -136,11 +130,11 @@ const ColorField = ({
               onChange={(e) => handleHexInput(e.target.value)}
               maxLength={7}
               placeholder="#000000"
-              className="w-full text-[11px] font-mono border border-[#E5EAF2] rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/15 focus:border-[#1D4ED8]"
+              className="w-full text-[11px] font-mono border border-border rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-primary/15 focus:border-primary"
             />
             <button
               onClick={() => setOpen(false)}
-              className="text-[11px] font-semibold text-[#1D4ED8] hover:text-[#2563EB] text-right"
+              className="text-[11px] font-semibold text-primary hover:text-primary text-right"
             >
               Done
             </button>
@@ -186,18 +180,29 @@ const ImageUploadSlot = ({
   label,
   value,
   onChange,
+  onRemove,
   hint,
 }: {
   label: string;
   value?: string;
-  onChange: (v: string | undefined) => void;
+  /** Receives the new image URL. Resolves false when the change could not be
+   *  persisted — the slot then keeps showing the previous image. */
+  onChange: (v: string) => void | Promise<boolean | void>;
+  /** Removes the image: clears the reference, persists it, then asks the
+   *  server to delete the R2 object. Resolves false when nothing was saved. */
+  onRemove: () => void | Promise<boolean | void>;
   hint?: string;
 }) => {
   const [uploadImage, { isLoading: isUploading }] = useUploadStoreImageMutation();
+  const [claimImage] = useClaimStoreImageMutation();
+  const [deleteImage] = useDeleteStoreImageMutation();
   const [error, setError] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const [isRemoving, setIsRemoving] = useState(false);
 
   const handleFile = async (file: File) => {
     setError(null);
+    setNote(null);
     try {
       const body = new FormData();
       body.append("file", file);
@@ -219,25 +224,86 @@ const ImageUploadSlot = ({
         );
         console.warn("[ImageUploadSlot] Missing NEXT_PUBLIC_R2_PUBLIC_DOMAIN — raw R2 key:", res.file.url);
       }
-      onChange(resolved);
+      const saved = await onChange(resolved);
+      if (saved === false) return;
+
+      // Bind the object to this vendor's editor so it becomes deletable later.
+      // Without the claim, the server refuses to delete it — uploading alone
+      // must never be enough to authorise a delete.
+      try {
+        await claimImage({ url: resolved }).unwrap();
+      } catch {
+        // Non-fatal: the image still renders; it simply stays unclaimed until
+        // the next upload of the same object. Never block the edit on this.
+      }
+
+      // Replacing an image leaves the previous object unreferenced. Release it
+      // only after the new reference is safely persisted, so a failed save
+      // can never destroy the image that is still on screen.
+      if (value && value !== resolved) {
+        deleteImage({ url: value }).unwrap().catch(() => {
+          /* queued/retained/deferred — the server owns the follow-up */
+        });
+      }
     } catch (err: any) {
       setError(err?.data?.message ?? "Upload failed. Try again.");
     }
   };
 
+  const handleRemove = async () => {
+    if (!value || isRemoving) return;
+    setError(null);
+    setNote(null);
+    setIsRemoving(true);
+    try {
+      // 1–3. Reference removed + persisted (the parent owns both).
+      const saved = await onRemove();
+      if (saved === false) {
+        setError("Couldn't save the change — the image was kept.");
+        return;
+      }
+
+      // 4–8. Ask the server to delete the object. It verifies ownership and
+      // re-checks every reference; a shared image is kept and reported as
+      // "retained" rather than silently destroyed.
+      try {
+        const res = await deleteImage({ url: value }).unwrap();
+        if (res.outcome === "deferred") {
+          // Reference is gone, object is not. Say so — never pretend success.
+          setNote(res.message ?? "Removed here, but storage cleanup is still pending.");
+        } else if (res.outcome === "retained") {
+          setNote("Removed from this module — the file is still used elsewhere, so it was kept.");
+        }
+      } catch (err: any) {
+        // 409 (retained) arrives as an error from RTK Query; anything else is
+        // a real failure to *confirm* deletion, not a failure to remove it.
+        const outcome = err?.data?.outcome;
+        if (outcome === "retained") {
+          setNote("Removed from this module — the file is still used elsewhere, so it was kept.");
+        } else {
+          setNote("Removed here. The file could not be confirmed deleted and will be retried.");
+        }
+      }
+    } finally {
+      setIsRemoving(false);
+    }
+  };
+
+  const busy = isUploading || isRemoving;
+
   return (
     <div>
       <div className="flex items-center justify-between mb-1">
-        <span className="text-[12.5px] font-medium text-[#3D5068]">{label}</span>
-        {hint && <span className="text-[10.5px] text-[#9BAABB]">{hint}</span>}
+        <span className="text-xs font-medium text-foreground">{label}</span>
+        {hint && <span className="text-[10.5px] text-muted-foreground">{hint}</span>}
       </div>
-      {isUploading ? (
-        <div className="flex items-center justify-center gap-2 h-14 border-2 border-dashed border-[#C7D7F5] rounded-lg bg-[#EEF3FB]/60">
-          <Loader2 size={13} className="animate-spin text-[#1D4ED8]" />
-          <span className="text-[11.5px] text-[#1D4ED8]">Uploading…</span>
+      {busy ? (
+        <div className="flex items-center justify-center gap-2 h-14 border-2 border-dashed border-primary-tint rounded-lg bg-primary-tint/30">
+          <Loader2 size={13} className="animate-spin text-primary" />
+          <span className="text-[11.5px] text-primary">{isUploading ? "Uploading…" : "Removing…"}</span>
         </div>
       ) : value ? (
-        <div className="relative rounded-lg overflow-hidden border border-[#E5EAF2] group">
+        <div className="relative rounded-lg overflow-hidden border border-border group">
           <img src={value} alt={label} className="w-full h-16 object-cover" />
           <label className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/30 transition-colors cursor-pointer">
             <span className="opacity-0 group-hover:opacity-100 text-white text-[11px] font-semibold transition-opacity">Replace</span>
@@ -247,33 +313,38 @@ const ImageUploadSlot = ({
               className="hidden"
               onChange={(e) => {
                 const file = e.target.files?.[0];
+                e.currentTarget.value = "";
                 if (file) handleFile(file);
               }}
             />
           </label>
           <button
-            onClick={() => onChange(undefined)}
-            className="absolute top-1 right-1 w-5 h-5 bg-white/90 rounded-full flex items-center justify-center shadow opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-50 z-10"
+            type="button"
+            onClick={handleRemove}
+            title="Remove image"
+            className="absolute top-1 right-1 w-5 h-5 bg-white/90 rounded-full flex items-center justify-center shadow opacity-0 group-hover:opacity-100 transition-opacity hover:bg-destructive/10 z-10"
           >
-            <X size={11} className="text-[#DC2626]" />
+            <X size={11} className="text-destructive" />
           </button>
         </div>
       ) : (
-        <label className="flex items-center justify-center gap-2 h-14 border-2 border-dashed border-[#E5EAF2] rounded-lg cursor-pointer hover:border-[#1D4ED8] hover:bg-[#EEF3FB]/50 transition-all group">
-          <Upload size={13} className="text-[#9BAABB] group-hover:text-[#1D4ED8] transition-colors" />
-          <span className="text-[11.5px] text-[#9BAABB] group-hover:text-[#1D4ED8]">Upload image</span>
+        <label className="flex items-center justify-center gap-2 h-14 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary hover:bg-primary-tint/50 transition-all group">
+          <Upload size={13} className="text-muted-foreground group-hover:text-primary transition-colors" />
+          <span className="text-[11.5px] text-muted-foreground group-hover:text-primary">Upload image</span>
           <input
             type="file"
             accept="image/*"
             className="hidden"
             onChange={(e) => {
               const file = e.target.files?.[0];
+              e.currentTarget.value = "";
               if (file) handleFile(file);
             }}
           />
         </label>
       )}
-      {error && <p className="text-[11px] text-[#DC2626] mt-1">{error}</p>}
+      {error && <p className="text-[11px] text-destructive mt-1">{error}</p>}
+      {note && !error && <p className="text-[11px] text-muted-foreground mt-1">{note}</p>}
     </div>
   );
 };
@@ -290,38 +361,34 @@ const ToggleRow = ({
   onChange: (v: boolean) => void;
 }) => (
   <label className="flex items-center justify-between gap-3 cursor-pointer select-none py-0.5">
-    <span className="text-[12.5px] font-medium text-[#3D5068]">{label}</span>
-    <div
-      onClick={() => onChange(!checked)}
-      className={`relative w-8 h-[18px] rounded-full transition-colors shrink-0 ${checked ? "bg-[#1D4ED8]" : "bg-[#D8E1EE]"}`}
-    >
-      <div
-        className={`absolute top-0.5 left-0.5 w-[14px] h-[14px] bg-white rounded-full shadow transition-transform ${
-          checked ? "translate-x-[14px]" : "translate-x-0"
-        }`}
-      />
-    </div>
+    <span className="text-xs font-medium text-foreground">{label}</span>
+    <Switch checked={checked} onCheckedChange={onChange} />
   </label>
 );
 
 // ─── RadioGroup ───────────────────────────────────────────────────────────────
-
+// Shared Radix-based primitive instead of a hand-rolled radio circle.
+// Accepts name/options/value/onChange like the old hand-rolled version.
 const RadioGroup = ({
   name, options, value, onChange,
 }: {
   name: string; options: string[]; value: string; onChange: (v: string) => void;
 }) => (
-  <div className="flex flex-wrap gap-3">
+  <RadioGroupPrimitive.Root
+    name={name}
+    value={value}
+    onValueChange={onChange}
+    className="grid gap-2"
+  >
     {options.map((opt) => (
-      <label key={opt} className="flex items-center gap-1.5 cursor-pointer">
-        <input type="radio" name={name} checked={value === opt} onChange={() => onChange(opt)} className="hidden" />
-        <div className={`w-3.5 h-3.5 border rounded-full flex items-center justify-center transition-colors ${value === opt ? "border-[#1D4ED8]" : "border-[#C7D3E0]"}`}>
-          {value === opt && <div className="w-1.5 h-1.5 bg-[#1D4ED8] rounded-full" />}
-        </div>
-        <span className="text-[12.5px] text-[#3D5068]">{opt}</span>
-      </label>
+      <RadioGroupPrimitive.Item key={opt} value={opt} className="border-input text-primary focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:bg-input/30 aspect-square size-4 shrink-0 rounded-full border shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50">
+        <RadioGroupPrimitive.Indicator className="relative flex items-center justify-center">
+          <CircleIcon className="fill-primary absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2" />
+        </RadioGroupPrimitive.Indicator>
+        <span className="text-xs font-medium text-foreground ml-2">{opt}</span>
+      </RadioGroupPrimitive.Item>
     ))}
-  </div>
+  </RadioGroupPrimitive.Root>
 );
 
 // ─── Section divider ──────────────────────────────────────────────────────────
@@ -331,9 +398,9 @@ const RadioGroup = ({
 // component.
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <div className="rounded-xl border border-[#E5EAF2] bg-white overflow-hidden">
-    <div className="px-3 py-2 bg-[#FAFBFD] border-b border-[#F0F4FA]">
-      <h5 className="text-[10.5px] font-bold text-[#7A90AB] uppercase tracking-wider">{title}</h5>
+  <div className="rounded-xl border border-border bg-card overflow-hidden">
+    <div className="px-3 py-2 bg-muted/50 border-b border-border">
+      <h5 className="text-[10.5px] font-bold text-muted-foreground uppercase tracking-wider">{title}</h5>
     </div>
     <div className="px-3 py-3 space-y-2.5">{children}</div>
   </div>
@@ -360,21 +427,16 @@ const BannerImagesEditor = ({
   max,
 }: {
   images: string[];
-  onChange: (images: string[]) => void;
+  onChange: (images: string[]) => void | Promise<boolean | void>;
   max?: number;
 }) => {
   const slotCount = max ?? images.length + 1;
   const slots = Array.from({ length: slotCount }, (_, i) => images[i]);
 
-  const updateSlot = (index: number, url: string | undefined) => {
-    const next = [...images];
-    if (url) {
-      next[index] = url;
-    } else {
-      next.splice(index, 1);
-    }
-    onChange(next.filter(Boolean));
-  };
+  // Carousel slides: order among equals is fine to compact, so removing a
+  // slide drops it from the array and the remaining slides shift up.
+  const setSlot = (index: number, url: string | undefined) =>
+    onChange([...images.slice(0, index), ...(url ? [url] : []), ...images.slice(index + 1)].filter(Boolean));
 
   return (
     <div className="space-y-3">
@@ -383,7 +445,8 @@ const BannerImagesEditor = ({
           key={i}
           label={`Slide ${i + 1}`}
           value={url}
-          onChange={(v) => updateSlot(i, v)}
+          onChange={(v) => setSlot(i, v)}
+          onRemove={() => setSlot(i, undefined)}
         />
       ))}
     </div>
@@ -435,38 +498,38 @@ const ProductsTargetSection = ({
     }
   };
 
-  return (
+      return (
     <Section title={label}>
       {products.length > 0 ? (
         <div className="grid grid-cols-3 gap-2 mb-2">
           {products.map((p) => (
-            <div key={p.id} className="relative rounded-lg overflow-hidden border border-[#E5EAF2] group">
-              <div className="w-full aspect-square bg-[#F7F9FC] flex items-center justify-center">
+            <div key={p.id} className="relative rounded-lg overflow-hidden border border-border group">
+              <div className="w-full aspect-square bg-muted flex items-center justify-center">
                 {p.image ? (
                   <img src={p.image} alt={p.name} className="w-full h-full object-cover" />
                 ) : (
-                  <Package size={18} className="text-[#C7D3E0]" />
+                  <Package size={18} className="text-muted-foreground" />
                 )}
               </div>
-              <p className="text-[10px] text-[#5B6B82] px-1 py-0.5 truncate">{p.name || "…"}</p>
+              <p className="text-[10px] text-muted-foreground px-1 py-0.5 truncate">{p.name || "…"}</p>
               <button
                 onClick={() => removeOne(p.id)}
-                className="absolute top-1 right-1 w-5 h-5 bg-white/90 rounded-full flex items-center justify-center shadow opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-50"
+                className="absolute top-1 right-1 w-5 h-5 bg-card/90 rounded-full flex items-center justify-center shadow opacity-0 group-hover:opacity-100 transition-opacity hover:bg-destructive/10"
                 title="Remove"
               >
-                <X size={10} className="text-[#DC2626]" />
+                <X size={10} className="text-destructive" />
               </button>
             </div>
           ))}
         </div>
       ) : (
-        <p className="text-xs text-[#9BAABB] mb-2">No products targeted yet — this will show placeholder products in the meantime.</p>
+        <p className="text-xs text-muted-foreground mb-2">No products targeted yet — this will show placeholder products in the meantime.</p>
       )}
 
       <button
         onClick={() => setPickerOpen(true)}
         disabled={isSaving}
-        className="w-full flex items-center justify-center gap-1.5 py-2 border border-dashed border-[#E5EAF2] rounded-lg text-xs font-medium text-[#5B6B82] hover:border-[#1D4ED8] hover:text-[#1D4ED8] hover:bg-[#EEF3FB]/60 transition-all disabled:opacity-50"
+        className="w-full flex items-center justify-center gap-1.5 py-2 border border-dashed border-border rounded-lg text-xs font-medium text-muted-foreground hover:border-primary hover:text-primary hover:bg-primary-tint/60 transition-all disabled:opacity-50"
       >
         {isSaving ? <Loader2 size={12} className="animate-spin" /> : <Plus size={12} />}
         {products.length > 0 ? "Change products" : "Select products"}
@@ -498,7 +561,7 @@ const PositionalImagesEditor = ({
 }: {
   labels: string[];
   images: (string | undefined)[];
-  onChange: (images: (string | undefined)[]) => void;
+  onChange: (images: (string | undefined)[]) => void | Promise<boolean | void>;
 }) => {
   const updateSlot = (index: number, url: string | undefined) => {
     const next = [...images];
@@ -510,7 +573,13 @@ const PositionalImagesEditor = ({
   return (
     <div className="space-y-3">
       {labels.map((label, i) => (
-        <ImageUploadSlot key={i} label={label} value={images[i]} onChange={(v) => updateSlot(i, v)} />
+        <ImageUploadSlot
+          key={i}
+          label={label}
+          value={images[i]}
+          onChange={(v) => updateSlot(i, v)}
+          onRemove={() => updateSlot(i, undefined)}
+        />
       ))}
     </div>
   );
@@ -548,32 +617,32 @@ const CategoriesTargetSection = ({
     try { await onPersist(next.map((c) => c.id)); } finally { setIsSaving(false); }
   };
 
-  return (
+      return (
     <Section title="Categories">
       {categories.length > 0 ? (
         <div className="grid grid-cols-3 gap-2 mb-2">
           {categories.map((c) => (
-            <div key={c.id} className="relative rounded-lg overflow-hidden border border-[#E5EAF2] group">
-              <div className="w-full aspect-square bg-[#F7F9FC] flex items-center justify-center">
-                {c.image ? <img src={c.image} alt={c.name} className="w-full h-full object-cover" /> : <Package size={18} className="text-[#C7D3E0]" />}
+            <div key={c.id} className="relative rounded-lg overflow-hidden border border-border group">
+              <div className="w-full aspect-square bg-muted flex items-center justify-center">
+                {c.image ? <img src={c.image} alt={c.name} className="w-full h-full object-cover" /> : <Package size={18} className="text-muted-foreground" />}
               </div>
-              <p className="text-[10px] text-[#5B6B82] px-1 py-0.5 truncate">{c.name || "…"}</p>
+              <p className="text-[10px] text-muted-foreground px-1 py-0.5 truncate">{c.name || "…"}</p>
               <button
                 onClick={() => removeOne(c.id)}
-                className="absolute top-1 right-1 w-5 h-5 bg-white/90 rounded-full flex items-center justify-center shadow opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-50"
+                className="absolute top-1 right-1 w-5 h-5 bg-card/90 rounded-full flex items-center justify-center shadow opacity-0 group-hover:opacity-100 transition-opacity hover:bg-destructive/10"
               >
-                <X size={10} className="text-[#DC2626]" />
+                <X size={10} className="text-destructive" />
               </button>
             </div>
           ))}
         </div>
       ) : (
-        <p className="text-xs text-[#9BAABB] mb-2">No categories picked yet — showing placeholder categories in the meantime.</p>
+        <p className="text-xs text-muted-foreground mb-2">No categories picked yet — showing placeholder categories in the meantime.</p>
       )}
       <button
         onClick={() => setPickerOpen(true)}
         disabled={isSaving}
-        className="w-full flex items-center justify-center gap-1.5 py-2 border border-dashed border-[#E5EAF2] rounded-lg text-xs font-medium text-[#5B6B82] hover:border-[#7C3AED] hover:text-[#7C3AED] hover:bg-[#F5F0FE]/60 transition-all disabled:opacity-50"
+        className="w-full flex items-center justify-center gap-1.5 py-2 border border-dashed border-border rounded-lg text-xs font-medium text-muted-foreground hover:border-primary hover:text-primary hover:bg-primary-tint/60 transition-all disabled:opacity-50"
       >
         {isSaving ? <Loader2 size={12} className="animate-spin" /> : <Plus size={12} />}
         {categories.length > 0 ? "Change categories" : "Select categories"}
@@ -596,8 +665,8 @@ const CategoriesTargetSection = ({
 // IMPORTANT: the fallback values below (the third element of each tuple, and
 // the literal defaults passed to ColorField/ToggleRow) intentionally mirror
 // StoreHeader's own internal defaults exactly (componentspreview/StoreHeader.tsx):
-// a dark navy band (#0f172a), white text (#ffffff), amber icons (#f59e0b),
-// and an orange chat button (#f97316). Previously this form defaulted to a
+// a dark navy band (#0f172a), white text (#ffffff), amber icons (#E9A23B),
+// and an orange chat button (#2997E8). Previously this form defaulted to a
 // teal/white theme while StoreHeader itself defaulted to dark navy — so the
 // configurator's swatches didn't match what a brand-new, unconfigured header
 // actually looked like in the preview. Keep these three files in sync.
@@ -606,20 +675,23 @@ const HeaderConfigForm = ({
   formData,
   onInputChange,
   onImageChange,
+  onImageRemove,
 }: {
   formData: any;
   onInputChange: (field: string, value: any) => void;
   /** Same shape as onInputChange, but also persists to the backend right
    *  away (see persistField in the parent) — used for image fields so an
    *  upload survives a refresh without requiring "Save changes" first. */
-  onImageChange: (field: string, value: any) => void;
+  onImageChange: (field: string, value: any) => void | Promise<boolean | void>;
+  /** Persists the removal of an image field. Resolves false when it failed. */
+  onImageRemove: (field: string) => void | Promise<boolean | void>;
 }) => (
   <div className="space-y-4">
 
     {/* Locked notice */}
-    <div className="flex items-center gap-2 bg-[#F7F9FC] border border-[#E5EAF2] rounded-xl px-3 py-2.5">
-      <Lock size={12} className="text-[#9BAABB] shrink-0" />
-      <p className="text-xs text-[#7A90AB]">
+    <div className="flex items-center gap-2 bg-muted/50 border border-border rounded-xl px-3 py-2.5">
+      <Lock size={12} className="text-muted-foreground shrink-0" />
+      <p className="text-xs text-muted-foreground">
         Store Header is always pinned to the top and cannot be moved or removed.
       </p>
     </div>
@@ -636,12 +708,14 @@ const HeaderConfigForm = ({
         hint="Optional — falls back to desktop image if empty"
         value={formData.headerBgImageMobile}
         onChange={(v) => onImageChange("headerBgImageMobile", v)}
+        onRemove={() => onImageRemove("headerBgImageMobile")}
       />
       <ImageUploadSlot
         label="Desktop image"
         hint="Set just this one to use it for both screen sizes"
         value={formData.headerBgImageDesktop}
         onChange={(v) => onImageChange("headerBgImageDesktop", v)}
+        onRemove={() => onImageRemove("headerBgImageDesktop")}
       />
       {/* Overlay opacity — only relevant when an image is set */}
       {(formData.headerBgImageMobile || formData.headerBgImageDesktop) && (
@@ -654,7 +728,7 @@ const HeaderConfigForm = ({
             type="range" min={0} max={100}
             value={formData.headerOverlayOpacity ?? 0}
             onChange={(e) => onInputChange("headerOverlayOpacity", Number(e.target.value))}
-            className="w-full accent-[#1D4ED8]"
+            className="w-full accent-primary"
           />
         </div>
       )}
@@ -666,9 +740,9 @@ const HeaderConfigForm = ({
         [
           ["storeNameColor",      "Store name",          "#ffffff"],
           ["followersColor",      "Followers & labels",  "#cbd5e1"],
-          ["iconsColor",          "Rating & badge icons","#f59e0b"],
+          ["iconsColor",          "Rating & badge icons","#E9A23B"],
           ["logoRingColor",       "Logo border",         "#ffffff"],
-          ["chatButtonColor",     "Chat button",         "#f97316"],
+          ["chatButtonColor",     "Chat button",         "#2997E8"],
           ["chatButtonTextColor", "Chat button text",    "#ffffff"],
         ] as [string, string, string][]
       ).map(([field, label, def]) => (
@@ -857,9 +931,9 @@ export const ConfigurationForm = ({
             headerOverlayOpacity:   data.headerOverlayOpacity ?? 0,
             storeNameColor:      data.storeNameColor ?? "#ffffff",
             followersColor:      data.followersColor ?? "#cbd5e1",
-            iconsColor:          data.iconsColor ?? "#f59e0b",
+            iconsColor:          data.iconsColor ?? "#E9A23B",
             logoRingColor:       data.logoRingColor ?? "#ffffff",
-            chatButtonColor:     data.chatButtonColor ?? "#f97316",
+            chatButtonColor:     data.chatButtonColor ?? "#2997E8",
             chatButtonTextColor: data.chatButtonTextColor ?? "#ffffff",
           },
         };
@@ -909,7 +983,7 @@ export const ConfigurationForm = ({
             minOrderAmount:           data.minOrderAmount ? Number(data.minOrderAmount) : undefined,
             voucherValidFrom:         toISO(data.voucherValidFrom),
             voucherValidTo:           toISO(data.voucherValidTo),
-            voucherBackgroundColor:   data.voucherBackgroundColor ?? "#0d9488",
+            voucherBackgroundColor:   data.voucherBackgroundColor ?? "#2997E8",
             voucherTextColor:         data.voucherTextColor ?? "#ffffff",
             showVoucherCode:          data.showVoucherCode ?? true,
           },
@@ -986,9 +1060,10 @@ export const ConfigurationForm = ({
   // buildConfigPayload() right after onInputChange(), because the
   // onInputChange state update hasn't re-rendered yet and buildConfigPayload
   // would still read the OLD formData out of this closure.
-  const persistField = async (patch: Record<string, any>) => {
+  const persistField = async (patch: Record<string, any>): Promise<boolean> => {
+    // The patch is applied locally first so the preview updates immediately.
     Object.entries(patch).forEach(([key, value]) => onInputChange(key, value));
-    if (!canSave) return; // nothing to persist yet (new/unsynced component) — patch still applied locally
+    if (!canSave) return false; // nothing to persist yet (new/unsynced component)
     try {
       await updateComponent({
         decorationId,
@@ -998,10 +1073,17 @@ export const ConfigurationForm = ({
           config: buildConfigPayload({ ...formData, ...patch }),
         },
       }).unwrap();
+      return true;
     } catch (err: any) {
       showToast("error", err?.data?.message ?? "Failed to save image.");
+      return false;
     }
   };
+
+  // Image field removal: persists the empty value, then the ImageUploadSlot
+  // asks the server to delete the object. Kept separate from persistField so
+  // the intent (and the "was it saved?" answer) is explicit at the call site.
+  const removeImageField = (field: string) => persistField({ [field]: undefined });
 
   const handleSave = async () => {
     if (!canSave) { showToast("error", missingComponentReason ?? "Cannot save."); return; }
@@ -1037,7 +1119,7 @@ export const ConfigurationForm = ({
     if (selectedModule && !canSave) {
       return (
         <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
-          <Loader2 size={22} className="animate-spin text-[#1D4ED8]" />
+          <Loader2 size={22} className="animate-spin text-primary" />
           <p className="text-sm text-[#7A90AB]">
             {missingComponentReason ?? "Syncing this component to the server…"}
           </p>
@@ -1061,7 +1143,7 @@ export const ConfigurationForm = ({
                 images={formData.bannerImages ?? []}
                 onChange={(imgs) => persistField({ bannerImages: imgs })}
               />
-              <p className="text-xs text-[#9BAABB]">JPG, PNG, GIF · max 5 MB each</p>
+              <p className="text-xs text-muted-foreground">JPG, PNG, GIF · max 5 MB each</p>
             </Section>
             <Section title="Carousel speed">
               <RadioGroup name="carouselSpeed" options={["3 seconds", "5 seconds", "10 seconds", "15 seconds"]} value={formData.carouselSpeed ?? "5 seconds"} onChange={(v) => onInputChange("carouselSpeed", v)} />
@@ -1074,7 +1156,7 @@ export const ConfigurationForm = ({
           <div className="space-y-4">
             <Section title="Timer">
               <div>
-                <label className={LABEL_CLASS}>End time <span className="text-[#DC2626]">*</span></label>
+                <label className={LABEL_CLASS}>End time <span className="text-destructive">*</span></label>
                 <input type="datetime-local" value={formData.countdownEndDate ?? ""} onChange={(e) => onInputChange("countdownEndDate", e.target.value)}
                   className={INPUT_CLASS} />
               </div>
@@ -1083,7 +1165,7 @@ export const ConfigurationForm = ({
                 <input type="text" placeholder="e.g. Flash Sale!" value={formData.countdownTitle ?? ""} onChange={(e) => onInputChange("countdownTitle", e.target.value)}
                   className={INPUT_CLASS} />
               </div>
-              <ColorField label="Background colour" value={formData.countdownBackgroundColor ?? "#0d9488"} onChange={(v) => onInputChange("countdownBackgroundColor", v)} />
+              <ColorField label="Background colour" value={formData.countdownBackgroundColor ?? "#2997E8"} onChange={(v) => onInputChange("countdownBackgroundColor", v)} />
               <div>
                 <label className={LABEL_CLASS}>Timer position</label>
                 <select value={formData.timerPosition ?? "TOP_RIGHT"} onChange={(e) => onInputChange("timerPosition", e.target.value)}
@@ -1156,6 +1238,7 @@ export const ConfigurationForm = ({
                   hint="Shown in the left panel next to the products"
                   value={formData.sideImage}
                   onChange={(v) => persistField({ sideImage: v })}
+                  onRemove={() => removeImageField("sideImage")}
                 />
               </Section>
             )}
@@ -1236,7 +1319,7 @@ export const ConfigurationForm = ({
                 </p>
               ) : (
                 <>
-                  <p className={`text-xs mb-2 ${pickedCount === 4 ? "text-emerald-600" : "text-amber-600"}`}>
+                  <p className={`text-xs mb-2 ${pickedCount === 4 ? "text-success" : "text-warning"}`}>
                     {pickedCount === 4
                       ? "4 products picked."
                       : `Pick exactly 4 products — you currently have ${pickedCount}. Not 4? It won't display correctly.`}
@@ -1303,7 +1386,7 @@ export const ConfigurationForm = ({
                     className={INPUT_CLASS} />
                 </div>
               </div>
-              <ColorField label="Background colour" value={formData.voucherBackgroundColor ?? "#0d9488"} onChange={(v) => onInputChange("voucherBackgroundColor", v)} />
+              <ColorField label="Background colour" value={formData.voucherBackgroundColor ?? "#2997E8"} onChange={(v) => onInputChange("voucherBackgroundColor", v)} />
               <ColorField label="Text colour" value={formData.voucherTextColor ?? "#ffffff"} onChange={(v) => onInputChange("voucherTextColor", v)} />
               <ToggleRow label="Show voucher code" checked={formData.showVoucherCode ?? true} onChange={(v) => onInputChange("showVoucherCode", v)} />
             </Section>
@@ -1317,7 +1400,7 @@ export const ConfigurationForm = ({
               <div className="grid grid-cols-2 gap-3">
                 {["Layout 1","Layout 2","Layout 3","Layout 4"].map((l) => (
                   <button key={l} onClick={() => onInputChange("bannerLayout", l)}
-                    className={`p-3 border rounded text-sm transition-colors ${formData.bannerLayout === l ? "border-[#1D4ED8] bg-[#EEF3FB] text-[#1D4ED8]" : "border-[#E5EAF2] hover:border-[#1D4ED8]"}`}>
+                    className={`p-3 border rounded text-sm transition-colors ${formData.bannerLayout === l ? "border-primary bg-primary-tint text-primary" : "border-border hover:border-primary"}`}>
                     {l}
                   </button>
                 ))}
@@ -1339,6 +1422,7 @@ export const ConfigurationForm = ({
             formData={formData}
             onInputChange={onInputChange}
             onImageChange={(field, value) => persistField({ [field]: value })}
+            onImageRemove={(field) => removeImageField(field)}
           />
         );
 
@@ -1386,11 +1470,13 @@ export const ConfigurationForm = ({
                 label="Mobile image"
                 value={formData.bannerImageMobile}
                 onChange={(v) => persistField({ bannerImageMobile: v })}
+                onRemove={() => removeImageField("bannerImageMobile")}
               />
               <ImageUploadSlot
                 label="Desktop image"
                 value={formData.bannerImageDesktop}
                 onChange={(v) => persistField({ bannerImageDesktop: v })}
+                onRemove={() => removeImageField("bannerImageDesktop")}
               />
             </Section>
           </div>
@@ -1420,12 +1506,12 @@ export const ConfigurationForm = ({
             </Section>
             <Section title="Text">
               {FOUR_LABELS.map((label, i) => (
-                <div key={i} className="border border-[#F0F4FA] rounded-xl p-2.5 space-y-2 mb-2">
-                  <p className="text-xs font-medium text-[#7A90AB]">{label}</p>
+                <div key={i} className="border border-border rounded-xl p-2.5 space-y-2 mb-2">
+                  <p className="text-xs font-medium text-muted-foreground">{label}</p>
                   <input type="text" placeholder="Title" value={titles[i] ?? ""} onChange={(e) => onInputChange("titles", updateAt(titles, i, e.target.value))}
-                    className="w-full p-1.5 border border-[#E5EAF2] rounded text-xs focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20 focus:border-[#1D4ED8]" />
+                    className="w-full p-1.5 border border-border rounded text-xs focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
                   <input type="text" placeholder="Subtitle" value={subtitles[i] ?? ""} onChange={(e) => onInputChange("subtitles", updateAt(subtitles, i, e.target.value))}
-                    className="w-full p-1.5 border border-[#E5EAF2] rounded text-xs focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20 focus:border-[#1D4ED8]" />
+                    className="w-full p-1.5 border border-border rounded text-xs focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
                 </div>
               ))}
             </Section>
@@ -1474,52 +1560,52 @@ export const ConfigurationForm = ({
 
   if (!displayModule) {
     return (
-      <div className="w-96 bg-[#F7F9FC] border-l border-[#E5EAF2] flex items-center justify-center h-screen" style={{ fontFamily: FONT_FAMILY }}>
-        <p className="text-[#7A90AB] text-[13px]">Select a module to configure</p>
+      <div className="w-96 bg-muted/30 border-l border-border flex items-center justify-center h-screen">
+        <p className="text-muted-foreground text-[13px]">Select a module to configure</p>
       </div>
     );
   }
 
   return (
-    <div className="w-96 bg-[#F7F9FC] border-l border-[#E5EAF2] relative" style={{ fontFamily: FONT_FAMILY }}>
+    <div className="w-96 bg-card border-l border-border relative">
       <button onClick={onClose}
-        className="absolute -left-6 top-1/2 -translate-y-1/2 bg-gradient-to-b from-[#1D4ED8] to-[#7C3AED] text-white p-1 rounded-l-lg shadow-lg hover:brightness-110 transition-all z-10"
+        className="absolute -left-6 top-1/2 -translate-y-1/2 bg-primary text-primary-foreground p-1 rounded-l-lg shadow-lg hover:bg-primary-hover transition-all z-10"
         title="Close configuration">
         <ChevronRight size={16} />
       </button>
 
       <div className="h-screen overflow-y-auto flex flex-col">
         {/* Header */}
-        <div className="px-3.5 py-3 border-b border-[#E5EAF2] flex items-center justify-between flex-shrink-0 bg-white">
+        <div className="px-3.5 py-3 border-b border-border flex items-center justify-between flex-shrink-0 bg-card">
           <div className="flex items-center gap-1.5">
-            <ChevronLeft size={15} className="text-[#7A90AB] cursor-pointer hover:text-[#0D1B2E]" onClick={onClose} />
-            <span className="text-[13.5px] font-bold text-[#0D1B2E] tracking-[-0.2px]">{displayModule.name}</span>
+            <ChevronLeft size={15} className="text-muted-foreground cursor-pointer hover:text-foreground" onClick={onClose} />
+            <span className="text-sm font-bold text-foreground tracking-[-0.2px]">{displayModule.name}</span>
             {isHeader && (
-              <span className="flex items-center gap-1 bg-[#EEF3FB] text-[#7A90AB] text-[9.5px] font-bold px-1.5 py-0.5 rounded-full">
+              <span className="flex items-center gap-1 bg-primary-tint text-primary font-bold text-[9.5px] px-1.5 py-0.5 rounded-full">
                 <Lock size={9} /> Pinned
               </span>
             )}
           </div>
           {selectedModule && onDeleteModule && !isHeader && (
-            <button onClick={() => onDeleteModule(selectedModule.id)} className="p-1 hover:bg-red-50 rounded-md transition-colors" title="Delete">
-              <Trash2 size={14} className="text-[#DC2626]" />
+            <button onClick={() => onDeleteModule(selectedModule.id)} className="p-1 hover:bg-destructive/10 rounded-md transition-colors" title="Delete">
+              <Trash2 size={14} className="text-destructive" />
             </button>
           )}
         </div>
 
         {/* Sync strip */}
-        <div className="px-3.5 py-1.5 text-[10.5px] text-[#9BAABB] border-b border-[#F0F4FA] bg-[#FAFBFD] flex-shrink-0 flex items-center gap-1.5">
+        <div className="px-3.5 py-1.5 text-[10.5px] text-muted-foreground border-b border-border/50 bg-muted/30 flex-shrink-0 flex items-center gap-1.5">
           {selectedModule?.dbComponentId ? (
-            <><span className="w-1.5 h-1.5 rounded-full bg-[#16A34A] inline-block" />ID: {selectedModule.dbComponentId}</>
+            <><span className="w-1.5 h-1.5 rounded-full bg-success inline-block" />ID: {selectedModule.dbComponentId}</>
           ) : selectedModule ? (
-            <><span className="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block animate-pulse" />Syncing…</>
+            <><span className="w-1.5 h-1.5 rounded-full bg-warning/20 inline-block animate-pulse" />Syncing…</>
           ) : `Type: ${selectedSidebarModule?.id ?? "—"}`}
         </div>
 
         {/* Toast */}
         {toast && (
           <div className={`mx-3.5 mt-2.5 px-3 py-2 rounded-lg flex items-center gap-2 text-[12.5px] font-medium flex-shrink-0 ${
-            toast.type === "success" ? "bg-[#F0F9F0] border border-[#BBF7D0] text-[#16A34A]" : "bg-[#FEF2F2] border border-[#FCA5A5] text-[#DC2626]"
+            toast.type === "success" ? "bg-success/10 border border-success/20 text-success" : "bg-destructive/10 border border-destructive/20 text-destructive"
           }`}>
             {toast.type === "success" ? <CheckCircle size={13} /> : <AlertCircle size={13} />}
             {toast.message}
@@ -1528,17 +1614,17 @@ export const ConfigurationForm = ({
 
         {/* Not-added notice */}
         {!selectedModule && selectedSidebarModule && (
-          <div className="mx-3.5 mt-2.5 p-2.5 bg-[#EEF3FB] border border-[#C7D7F5] rounded-lg flex items-center gap-2.5 flex-shrink-0">
+          <div className="mx-3.5 mt-2.5 p-2.5 bg-primary-tint border border-primary/30 rounded-lg flex items-center gap-2.5 flex-shrink-0">
             <img src={selectedSidebarModule.icon} alt="" className="w-8 h-8" />
-            <p className="text-[11.5px] text-[#1D4ED8] font-medium">Drag to the canvas to enable configuration.</p>
+            <p className="text-[11.5px] text-primary font-medium">Drag to the canvas to enable configuration.</p>
           </div>
         )}
 
         {/* Pending-sync notice */}
         {selectedModule && !selectedModule.dbComponentId && (
-          <div className="mx-3.5 mt-2.5 p-2.5 bg-amber-50 border border-amber-200 rounded-lg flex items-center gap-2 flex-shrink-0">
-            <Loader2 size={12} className="animate-spin text-amber-500" />
-            <p className="text-[11.5px] text-amber-700 font-medium">Saving to server — configure in a moment.</p>
+          <div className="mx-3.5 mt-2.5 p-2.5 bg-warning/10 border border-warning/20 rounded-lg flex items-center gap-2 flex-shrink-0">
+            <Loader2 size={12} className="animate-spin text-warning" />
+            <p className="text-[11.5px] text-warning font-medium">Saving to server — configure in a moment.</p>
           </div>
         )}
 
@@ -1556,14 +1642,14 @@ export const ConfigurationForm = ({
         </div>
 
         {/* Save footer */}
-        <div className="p-3.5 border-t border-[#E5EAF2] flex-shrink-0 bg-white">
+        <div className="p-3.5 border-t border-border flex-shrink-0 bg-card">
           <button
             onClick={handleSave}
             disabled={!canSave || isAnySaving}
-            className={`w-full py-2.5 rounded-lg text-[13px] font-bold transition-all flex items-center justify-center gap-2 ${
+            className={`w-full py-2.5 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-2 ${
               canSave && !isAnySaving
-                ? "bg-gradient-to-r from-[#1D4ED8] to-[#7C3AED] text-white hover:brightness-110 shadow-sm shadow-[#7C3AED]/25"
-                : "bg-[#F0F4FA] text-[#9BAABB] cursor-not-allowed"
+                ? "bg-primary text-primary-foreground hover:bg-primary-hover shadow-[0_1px_2px_rgba(21,50,75,0.08)] hover:shadow-[0_6px_18px_-6px_rgba(41,151,232,0.65)]"
+                : "bg-muted/50 text-muted-foreground cursor-not-allowed"
             }`}
           >
             {isAnySaving
@@ -1571,7 +1657,7 @@ export const ConfigurationForm = ({
               : <><Save size={14} /> {canSave ? "Save changes" : "Waiting for server…"}</>}
           </button>
           {missingComponentReason && (
-            <p className="text-[10.5px] text-[#9BAABB] text-center mt-2">{missingComponentReason}</p>
+            <p className="text-[10.5px] text-muted-foreground text-center mt-2">{missingComponentReason}</p>
           )}
         </div>
       </div>

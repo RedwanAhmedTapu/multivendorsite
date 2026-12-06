@@ -217,7 +217,7 @@ export function OrderDetailDrawer({ orderId, onClose }: Props) {
                     </div>
                   )}
                   {(order.discountAmount ?? 0) > 0 && (
-                    <div className="flex justify-between text-emerald-600">
+                    <div className="flex justify-between text-[#12805A]">
                       <span>Discount</span>
                       <span className="font-mono">-{formatCurrency(order.discountAmount)}</span>
                     </div>
@@ -289,7 +289,7 @@ export function OrderDetailDrawer({ orderId, onClose }: Props) {
                       {/* Vendor header */}
                       <div className="flex items-center justify-between px-4 py-3 bg-slate-50 border-b border-slate-200">
                         <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-teal-400 to-teal-600 text-white flex items-center justify-center text-xs font-bold flex-shrink-0">
+                          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#4FA9EC] to-primary text-white flex items-center justify-center text-xs font-bold flex-shrink-0">
                             {vo.vendor.storeName[0].toUpperCase()}
                           </div>
                           <div>

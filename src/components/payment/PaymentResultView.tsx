@@ -43,12 +43,12 @@ import {
 
 const PAGE = "mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8";
 const BTN_BASE =
-  "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:cursor-not-allowed sm:w-auto";
-const PRIMARY_BTN = `${BTN_BASE} bg-teal-700 text-white hover:bg-teal-800 disabled:bg-stone-300 disabled:text-stone-500`;
+  "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-hover disabled:cursor-not-allowed sm:w-auto";
+const PRIMARY_BTN = `${BTN_BASE} bg-primary text-white hover:bg-primary-hover disabled:bg-stone-300 disabled:text-stone-500`;
 const SECONDARY_BTN = `${BTN_BASE} border border-stone-300 bg-white text-stone-700 hover:border-stone-400 hover:bg-stone-50`;
 
 const TONE: Record<ResultTone, { icon: string; bar: string; badge: string }> = {
-  success: { icon: "bg-teal-50 text-teal-700 ring-teal-100", bar: "bg-teal-600", badge: "bg-teal-50 text-teal-800 ring-teal-200" },
+  success: { icon: "bg-primary-tint text-primary ring-primary-tint", bar: "bg-primary", badge: "bg-primary-tint text-primary-hover ring-border-strong" },
   attention: { icon: "bg-amber-50 text-amber-600 ring-amber-100", bar: "bg-amber-500", badge: "bg-amber-50 text-amber-800 ring-amber-200" },
   danger: { icon: "bg-rose-50 text-rose-600 ring-rose-100", bar: "bg-rose-500", badge: "bg-rose-50 text-rose-700 ring-rose-200" },
   neutral: { icon: "bg-stone-100 text-stone-600 ring-stone-200", bar: "bg-stone-300", badge: "bg-stone-100 text-stone-700 ring-stone-200" },
@@ -155,7 +155,7 @@ export function PaymentResultView({
 
           <p className="mt-5 px-2 text-center text-xs leading-relaxed text-stone-500">
             Need help?{" "}
-            <Link href="/help-center" className="font-medium text-teal-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
+            <Link href="/help-center" className="font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-hover">
               Contact FinixMart support
             </Link>
             {transactionId && (
@@ -174,7 +174,7 @@ function ResultDetails({ result, badge, badgeClass }: { result: PaymentResult; b
   return (
     <dl className="grid grid-cols-1 gap-x-6 gap-y-3 border-t border-stone-100 bg-stone-50/70 px-5 py-5 sm:grid-cols-2 sm:px-10">
       <Detail label="Order">
-        <Link href={orderHref(result)} className="font-semibold tabular-nums text-stone-900 underline-offset-4 hover:text-teal-700 hover:underline">
+        <Link href={orderHref(result)} className="font-semibold tabular-nums text-stone-900 underline-offset-4 hover:text-primary hover:underline">
           {orderLabel(result)}
         </Link>
       </Detail>

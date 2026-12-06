@@ -1,8 +1,8 @@
 // src/components/ui/section-buttons.tsx
 //
-// Primary/secondary buttons carrying the FinixMart ProductForm visual
-// language (extracted from ProductForm.tsx — same gradients, radii,
-// shadows, and interaction states). "use client" because of the
+// Primary/secondary buttons carrying the shared FinixMart dashboard visual
+// language (reference: uidesignreferrence.html — solid brand blue actions,
+// hairline outlines, soft elevation). "use client" because of the
 // hover/press state hooks.
 
 "use client";
@@ -43,12 +43,10 @@ export function GradientButton({
       onMouseDown={() => setIsPressed(true)}
       onMouseUp={() => setIsPressed(false)}
       style={{
-        padding: "11px 32px",
-        borderRadius: 11,
-        border: "none",
-        background: isHovered
-          ? "linear-gradient(135deg,#2563EB,#8B5CF6)"
-          : "linear-gradient(135deg,#1D4ED8,#7C3AED)",
+        padding: "10px 26px",
+        borderRadius: 10,
+        border: "1px solid transparent",
+        background: isHovered ? "#1682D4" : "#2997E8",
         color: "#fff",
         fontSize: 13.5,
         fontWeight: 700,
@@ -61,13 +59,9 @@ export function GradientButton({
         justifyContent: "center",
         gap: 8,
         boxShadow: isHovered
-          ? "0 10px 24px rgba(124,58,237,0.35), 0 2px 6px rgba(29,78,216,0.25)"
-          : "0 4px 14px rgba(124,58,237,0.25)",
-        transform: isPressed
-          ? "scale(0.97)"
-          : isHovered
-            ? "translateY(-1px)"
-            : "translateY(0)",
+          ? "0 10px 24px -8px rgba(41,151,232,0.6)"
+          : "0 2px 8px -2px rgba(41,151,232,0.4)",
+        transform: isPressed ? "scale(0.98)" : isHovered ? "translateY(-1px)" : "translateY(0)",
         transition: "all 0.18s ease",
         ...style,
       }}
@@ -102,19 +96,23 @@ export function OutlineButton({
   style?: React.CSSProperties;
   icon?: React.ReactNode;
 }) {
+  const [isHovered, setIsHovered] = React.useState(false);
+
   return (
     <button
       type={type}
       onClick={onClick}
       disabled={disabled}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
       style={{
         padding: "9px 20px",
         borderRadius: 9,
-        border: "1.5px solid #E5EAF2",
-        background: "#fff",
+        border: `1px solid ${isHovered ? "#D5EAFC" : "#E2EAF1"}`,
+        background: isHovered ? "#EAF5FF" : "#fff",
         fontSize: 13,
         fontWeight: 600,
-        color: "#64748B",
+        color: isHovered ? "#1682D4" : "#647789",
         cursor: disabled ? "not-allowed" : "pointer",
         opacity: disabled ? 0.6 : 1,
         fontFamily: "inherit",
@@ -122,6 +120,7 @@ export function OutlineButton({
         alignItems: "center",
         justifyContent: "center",
         gap: 6,
+        transition: "all 0.18s ease",
         ...style,
       }}
     >

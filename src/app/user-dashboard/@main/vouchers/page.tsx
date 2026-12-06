@@ -99,11 +99,11 @@ function VoucherCard({ offer, isCollected, onCollect }: VoucherCardProps) {
   const isPlatform = offer.createdByType === "ADMIN" || offer.createdByType === "SYSTEM";
 
   const accentColor = isPlatform
-    ? "bg-[#0052cc]"
+    ? "bg-primary"
     : "bg-violet-500";
 
   const badgeBg = isPlatform
-    ? "bg-[#0052cc]/10 text-[#0052cc]"
+    ? "bg-primary/10 text-primary"
     : "bg-violet-50 text-violet-700";
 
   const usagePercent =
@@ -139,12 +139,12 @@ function VoucherCard({ offer, isCollected, onCollect }: VoucherCardProps) {
           {/* Icon */}
           <div
             className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${
-              isPlatform ? "bg-[#0052cc]/10" : "bg-violet-50"
+              isPlatform ? "bg-primary/10" : "bg-violet-50"
             }`}
           >
             {isPlatform ? (
               <ShieldCheck
-                className="w-5 h-5 text-[#0052cc]"
+                className="w-5 h-5 text-primary"
                 strokeWidth={1.8}
               />
             ) : (
@@ -170,7 +170,7 @@ function VoucherCard({ offer, isCollected, onCollect }: VoucherCardProps) {
                 </span>
               )}
               {isCollected && (
-                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 flex-shrink-0 flex items-center gap-1">
+                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary-tint text-primary flex-shrink-0 flex items-center gap-1">
                   <Check className="w-3 h-3" />
                   Collected
                 </span>
@@ -185,7 +185,7 @@ function VoucherCard({ offer, isCollected, onCollect }: VoucherCardProps) {
           <div
             className={`flex-shrink-0 text-sm font-bold px-3 py-1 rounded-xl ${
               isPlatform
-                ? "bg-[#0052cc] text-white"
+                ? "bg-primary text-white"
                 : "bg-violet-500 text-white"
             }`}
           >
@@ -225,7 +225,7 @@ function VoucherCard({ offer, isCollected, onCollect }: VoucherCardProps) {
             <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
               <div
                 className={`h-full rounded-full transition-all ${
-                  usagePercent > 80 ? "bg-red-400" : isPlatform ? "bg-[#0052cc]" : "bg-violet-500"
+                  usagePercent > 80 ? "bg-red-400" : isPlatform ? "bg-primary" : "bg-violet-500"
                 }`}
                 style={{ width: `${usagePercent}%` }}
               />
@@ -253,7 +253,7 @@ function VoucherCard({ offer, isCollected, onCollect }: VoucherCardProps) {
               >
                 {copied ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-teal-500" />
+                    <Check className="w-3.5 h-3.5 text-primary" />
                     <span className="font-mono">{code}</span>
                   </>
                 ) : (
@@ -273,7 +273,7 @@ function VoucherCard({ offer, isCollected, onCollect }: VoucherCardProps) {
                 isCollected
                   ? "bg-slate-100 text-slate-400 cursor-not-allowed"
                   : isPlatform
-                  ? "bg-[#0052cc] hover:bg-[#0044aa] text-white"
+                  ? "bg-primary hover:bg-[#0044aa] text-white"
                   : "bg-violet-500 hover:bg-violet-600 text-white"
               }`}
             >
@@ -416,7 +416,7 @@ export default function VouchersPage() {
           </p>
         </div>
         {collectedIds.size > 0 && (
-          <span className="text-xs font-semibold text-teal-700 bg-teal-50 border border-teal-200 px-3 py-1.5 rounded-full flex items-center gap-1.5">
+          <span className="text-xs font-semibold text-primary bg-primary-tint border border-border-strong px-3 py-1.5 rounded-full flex items-center gap-1.5">
             <Check className="w-3.5 h-3.5" />
             {collectedIds.size} collected
           </span>
@@ -427,9 +427,9 @@ export default function VouchersPage() {
       {!isLoading && allVouchers.length > 0 && (
         <div className="grid grid-cols-3 gap-3">
           {[
-            { label: "Platform vouchers", count: platformVouchers.length, icon: ShieldCheck, color: "text-[#0052cc] bg-[#0052cc]/10" },
+            { label: "Platform vouchers", count: platformVouchers.length, icon: ShieldCheck, color: "text-primary bg-primary/10" },
             { label: "Store vouchers", count: storeVouchers.length, icon: Store, color: "text-violet-600 bg-violet-50" },
-            { label: "Collected", count: collectedIds.size, icon: Ticket, color: "text-teal-700 bg-teal-50" },
+            { label: "Collected", count: collectedIds.size, icon: Ticket, color: "text-primary bg-primary-tint" },
           ].map(({ label, count, icon: Icon, color }) => (
             <div
               key={label}
@@ -466,7 +466,7 @@ export default function VouchersPage() {
                 <span
                   className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
                     activeTab === tab.id
-                      ? "bg-[#0052cc] text-white"
+                      ? "bg-primary text-white"
                       : "bg-slate-200 text-slate-600"
                   }`}
                 >
@@ -487,14 +487,14 @@ export default function VouchersPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search vouchers or codes..."
-            className="w-full pl-9 pr-4 h-10 border border-slate-200 rounded-xl text-sm text-slate-700 placeholder:text-slate-400 outline-none focus:border-[#0052cc] focus:ring-2 focus:ring-[#0052cc]/10 transition-all"
+            className="w-full pl-9 pr-4 h-10 border border-slate-200 rounded-xl text-sm text-slate-700 placeholder:text-slate-400 outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all"
           />
         </div>
         <div className="relative">
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as SortKey)}
-            className="h-10 pl-3 pr-8 border border-slate-200 rounded-xl text-sm text-slate-700 outline-none focus:border-[#0052cc] appearance-none bg-white cursor-pointer"
+            className="h-10 pl-3 pr-8 border border-slate-200 rounded-xl text-sm text-slate-700 outline-none focus:border-primary appearance-none bg-white cursor-pointer"
           >
             {SORT_LABELS.map((s) => (
               <option key={s.id} value={s.id}>

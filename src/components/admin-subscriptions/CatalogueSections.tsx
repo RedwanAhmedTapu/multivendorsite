@@ -239,7 +239,7 @@ export function PlansSection() {
             const feats = (p.features ?? []).filter((f) => f.enabled && f.feature?.isActive);
             const [hero, ...rest] = active;
             const subscribers = p._count?.subscribers ?? 0;
-            const accent = p.color || "#4338CA";
+            const accent = p.color || "#1682D4";
             return (
               <article
                 key={p.id}
@@ -278,7 +278,7 @@ export function PlansSection() {
                         <div className="flex items-center gap-1.5">
                           {hero.promoPrice && <s className="text-[11px] text-slate-400 tabular-nums">{takaShort(hero.price)}</s>}
                           {hero.discountPercent && (
-                            <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">−{Number(hero.discountPercent)}%</span>
+                            <span className="rounded bg-[#E9F8F0] px-1.5 py-0.5 text-[10px] font-bold text-[#12805A]">−{Number(hero.discountPercent)}%</span>
                           )}
                         </div>
                       </div>
@@ -301,7 +301,7 @@ export function PlansSection() {
                     {feats.length ? (
                       <>
                         {feats.slice(0, 3).map((f) => (
-                          <span key={f.id} className="rounded border border-indigo-100 bg-indigo-50/70 px-1.5 py-0.5 text-[10.5px] font-medium text-indigo-700">{f.feature?.name}</span>
+                          <span key={f.id} className="rounded border border-primary-tint bg-primary-tint/70 px-1.5 py-0.5 text-[10.5px] font-medium text-primary">{f.feature?.name}</span>
                         ))}
                         {feats.length > 3 && (
                           <span className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10.5px] font-semibold text-slate-500" title={feats.slice(3).map((f) => f.feature?.name).join(", ")}>+{feats.length - 3} more</span>

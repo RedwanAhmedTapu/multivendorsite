@@ -45,9 +45,9 @@ const DEFAULT_HEADER_FORM_DATA: Record<string, any> = {
   headerOverlayOpacity: 0,
   storeNameColor: "#ffffff",
   followersColor: "#cbd5e1",
-  iconsColor: "#f59e0b",
+  iconsColor: "#E9A23B",
   logoRingColor: "#ffffff",
-  chatButtonColor: "#f97316",
+  chatButtonColor: "#2997E8",
   chatButtonTextColor: "#ffffff",
   showLogo: true,
   showStoreName: true,
@@ -138,7 +138,7 @@ function HideScrollbarStyle() {
 
 function StatusBadge({ status }: { status: DecorationStatus }) {
   const map: Record<DecorationStatus, { dot: string; text: string; cls: string }> = {
-    [DecorationStatus.PUBLISHED]: { dot: "bg-emerald-500", text: "Published",  cls: "bg-emerald-50  text-emerald-700 border-emerald-200" },
+    [DecorationStatus.PUBLISHED]: { dot: "bg-[#16A36A]", text: "Published",  cls: "bg-[#E9F8F0]  text-[#12805A] border-[#A7E3C7]" },
     [DecorationStatus.DRAFT]:     { dot: "bg-slate-400",   text: "Draft",      cls: "bg-slate-50   text-slate-600   border-slate-200"   },
     [DecorationStatus.ARCHIVED]:  { dot: "bg-amber-400",   text: "Archived",   cls: "bg-amber-50   text-amber-700   border-amber-200"   },
     [DecorationStatus.SCHEDULED]: { dot: "bg-violet-500",  text: "Scheduled",  cls: "bg-violet-50  text-violet-700  border-violet-200"  },
@@ -437,7 +437,7 @@ function Toast({ toast }: { toast: ToastState | null }) {
       ${toast.type === "success" ? "bg-slate-800 text-white" : "bg-rose-50 text-rose-700 border border-rose-200"}`}
     >
       {toast.type === "success"
-        ? <Check size={14} className="text-emerald-400" />
+        ? <Check size={14} className="text-[#4FC293]" />
         : <AlertTriangle size={14} />}
       {toast.msg}
     </div>

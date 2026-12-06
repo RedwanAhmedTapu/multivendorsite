@@ -128,6 +128,8 @@ export interface CreateCredentialsRequest {
 
 export interface UpdateCredentialsRequest {
   credentialId: string;
+  /** Identifies the row being edited; the backend refuses a mismatch. */
+  environment: Environment;
   clientId?: string;
   clientSecret?: string;
   username?: string;
@@ -835,11 +837,12 @@ export const courierApi = createApi({
      */
     getCredentialById: builder.query<
       ApiResponse<CourierCredential>,
-      { credentialId: string }
+      { credentialId: string; environment: Environment }
     >({
-      query: ({ credentialId }) => ({
+      query: ({ credentialId, environment }) => ({
         url: `/courier/admin/credentials/${credentialId}`,
         method: "GET",
+        params: { environment },
       }),
       providesTags: (result, error, { credentialId }) => [
         { type: "CourierCredential", id: credentialId },
@@ -895,11 +898,12 @@ export const courierApi = createApi({
      */
     deleteCourierCredentials: builder.mutation<
       ApiResponse,
-      { credentialId: string }
+      { credentialId: string; environment: Environment }
     >({
-      query: ({ credentialId }) => ({
+      query: ({ credentialId, environment }) => ({
         url: `/courier/admin/credentials/${credentialId}`,
         method: "DELETE",
+        params: { environment },
       }),
       invalidatesTags: [
         { type: "CourierProviders", id: "LIST" },
@@ -913,11 +917,12 @@ export const courierApi = createApi({
      */
     toggleCredentialStatus: builder.mutation<
       ApiResponse<CourierCredential>,
-      { credentialId: string }
+      { credentialId: string; environment: Environment }
     >({
-      query: ({ credentialId }) => ({
+      query: ({ credentialId, environment }) => ({
         url: `/courier/admin/credentials/${credentialId}/toggle`,
         method: "PATCH",
+        params: { environment },
       }),
       invalidatesTags: (result, error, { credentialId }) => [
         { type: "CourierCredentials", id: "LIST" },
@@ -939,11 +944,12 @@ export const courierApi = createApi({
      */
     testCourierCredentials: builder.mutation<
       ApiResponse<{ courierName: string; environment: string }>,
-      { credentialId: string }
+      { credentialId: string; environment: Environment }
     >({
-      query: ({ credentialId }) => ({
+      query: ({ credentialId, environment }) => ({
         url: `/courier/admin/credentials/${credentialId}/test`,
         method: "POST",
+        params: { environment },
       }),
     }),
 
@@ -956,11 +962,12 @@ export const courierApi = createApi({
      */
     refreshCredentialToken: builder.mutation<
       ApiResponse<{ expiresIn: number }>,
-      { credentialId: string }
+      { credentialId: string; environment: Environment }
     >({
-      query: ({ credentialId }) => ({
+      query: ({ credentialId, environment }) => ({
         url: `/courier/admin/credentials/${credentialId}/refresh-token`,
         method: "POST",
+        params: { environment },
       }),
       invalidatesTags: (result, error, { credentialId }) => [
         { type: "CourierCredential", id: credentialId },

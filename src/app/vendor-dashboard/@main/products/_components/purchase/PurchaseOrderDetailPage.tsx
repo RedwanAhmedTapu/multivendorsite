@@ -132,9 +132,9 @@ const RECEIVING_CONFIG: Record<
   },
   FULLY_RECEIVED: {
     label: "Fully Received",
-    bg: "bg-emerald-50",
-    text: "text-emerald-700",
-    border: "border-emerald-200",
+    bg: "bg-[#E9F8F0]",
+    text: "text-[#12805A]",
+    border: "border-[#A7E3C7]",
     icon: <CheckCircle size={11} />,
   },
   SHORT_CLOSED: {
@@ -179,9 +179,9 @@ const PAYMENT_CONFIG: Record<
   },
   PAID: {
     label: "Paid",
-    bg: "bg-emerald-50",
-    text: "text-emerald-700",
-    border: "border-emerald-200",
+    bg: "bg-[#E9F8F0]",
+    text: "text-[#12805A]",
+    border: "border-[#A7E3C7]",
     icon: <CheckCircle size={11} />,
   },
 };
@@ -198,9 +198,9 @@ const SUPPLIER_STATUS_CONFIG: Record<
 > = {
   ACTIVE: {
     label: "Active",
-    bg: "bg-emerald-50",
-    text: "text-emerald-700",
-    border: "border-emerald-200",
+    bg: "bg-[#E9F8F0]",
+    text: "text-[#12805A]",
+    border: "border-[#A7E3C7]",
     icon: <CheckCircle size={11} />,
   },
   INACTIVE: {
@@ -901,7 +901,7 @@ function PayDueModal({
               </div>
               <div className="mt-2 pt-2 border-t border-blue-100 flex items-center justify-between">
                 <span className="text-[10px] text-slate-400">Remaining after payment</span>
-                <span className={`font-mono text-xs font-bold ${remaining > 0 ? "text-amber-600" : "text-emerald-600"}`}>
+                <span className={`font-mono text-xs font-bold ${remaining > 0 ? "text-amber-600" : "text-[#12805A]"}`}>
                   {fmt(remaining)}
                 </span>
               </div>
@@ -1267,7 +1267,7 @@ function ReceiveItemCard({
           <span
             className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
               matches
-                ? "bg-emerald-50 text-emerald-600 border-emerald-200"
+                ? "bg-[#E9F8F0] text-[#12805A] border-[#A7E3C7]"
                 : "bg-amber-50 text-amber-600 border-amber-200"
             }`}
           >
@@ -2201,7 +2201,7 @@ function DetailPanel({
                         </td>
                         <td className="px-3 py-2.5 text-sm font-bold text-slate-700">{item.quantity}</td>
                         <td className="px-3 py-2.5">
-                          <span className={`font-mono text-xs px-1.5 py-0.5 rounded ${item.receivedQuantity >= item.quantity ? "text-emerald-700 bg-emerald-50" : item.receivedQuantity > 0 ? "text-amber-700 bg-amber-50" : "text-slate-500 bg-slate-50"}`}>
+                          <span className={`font-mono text-xs px-1.5 py-0.5 rounded ${item.receivedQuantity >= item.quantity ? "text-[#12805A] bg-[#E9F8F0]" : item.receivedQuantity > 0 ? "text-amber-700 bg-amber-50" : "text-slate-500 bg-slate-50"}`}>
                             {item.receivedQuantity}
                           </span>
                         </td>
@@ -2267,13 +2267,13 @@ function DetailPanel({
               ) : (
                 <div className="space-y-2">
                   {po.payments.map((p) => (
-                    <div key={p.id} className="flex items-center justify-between bg-white border border-emerald-100 rounded-xl px-4 py-2.5">
+                    <div key={p.id} className="flex items-center justify-between bg-white border border-[#E9F8F0] rounded-xl px-4 py-2.5">
                       <div>
                         <div className="text-xs font-semibold text-slate-600">{p.method}</div>
                         {p.reference && <div className="text-xs text-slate-400 font-mono">{p.reference}</div>}
                         <div className="text-xs text-slate-400">{fmtDate(p.paidAt)}</div>
                       </div>
-                      <div className="font-mono text-sm font-bold text-emerald-600">{fmt(p.amount)}</div>
+                      <div className="font-mono text-sm font-bold text-[#12805A]">{fmt(p.amount)}</div>
                     </div>
                   ))}
                 </div>
@@ -2334,7 +2334,7 @@ function DetailPanel({
               <div className="flex justify-between"><span className="text-slate-400">VAT</span><span className="font-mono font-semibold text-slate-600">{fmt(po.vatAmount)}</span></div>
               <div className="flex justify-between col-span-2 pt-1.5 border-t border-slate-200">
                 <span className="font-bold text-slate-700">{po.dueAmount > 0 ? "Total Due" : "Settled"}</span>
-                <span className={`font-mono font-extrabold ${po.dueAmount > 0 ? "text-amber-600" : "text-emerald-600"}`}>
+                <span className={`font-mono font-extrabold ${po.dueAmount > 0 ? "text-amber-600" : "text-[#12805A]"}`}>
                   {fmt(po.dueAmount)}
                 </span>
               </div>
@@ -2726,7 +2726,7 @@ export default function PurchaseOrderDetailPage() {
 
         {/* Banner */}
         {banner && (
-          <div className="mb-4 flex items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 text-sm text-emerald-700">
+          <div className="mb-4 flex items-center gap-2 bg-[#E9F8F0] border border-[#A7E3C7] rounded-xl px-4 py-3 text-sm text-[#12805A]">
             <CheckCircle size={15} className="shrink-0" />
             {banner}
           </div>
@@ -3060,7 +3060,7 @@ export default function PurchaseOrderDetailPage() {
                       </td>
                       <td className="px-3 py-3">
                         <span
-                          className={`font-mono text-xs font-bold ${order.dueAmount > 0 ? "text-amber-600" : "text-emerald-600"}`}
+                          className={`font-mono text-xs font-bold ${order.dueAmount > 0 ? "text-amber-600" : "text-[#12805A]"}`}
                         >
                           {fmt(order.dueAmount)}
                         </span>

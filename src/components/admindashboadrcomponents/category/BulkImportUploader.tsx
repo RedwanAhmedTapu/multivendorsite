@@ -164,7 +164,7 @@ function FieldError({ message }: { message?: string }) {
         gap: 5,
         marginTop: 5,
         fontSize: 11.5,
-        color: "#DC2626",
+        color: "#DC5252",
       }}
     >
       <AlertCircle size={12} />
@@ -210,7 +210,7 @@ function RangeSlider({
             [&::-webkit-slider-thumb]:h-4 
             [&::-webkit-slider-thumb]:w-4 
             [&::-webkit-slider-thumb]:rounded-full 
-            [&::-webkit-slider-thumb]:bg-[#1D4ED8]
+            [&::-webkit-slider-thumb]:bg-primary
             [&::-webkit-slider-thumb]:shadow-md"
         />
         <span className="text-xs text-gray-500 font-medium">{max}</span>
@@ -220,7 +220,7 @@ function RangeSlider({
           className="inline-block px-3 py-1 rounded-full text-xs font-semibold"
           style={{
             background: "#EEF3FB",
-            color: "#1D4ED8",
+            color: "#1682D4",
           }}
         >
           {displayValue} {displaySuffix}
@@ -267,13 +267,13 @@ function ActionButton({
       style={{
         padding: "11px 24px",
         borderRadius: 11,
-        border: isPrimary ? "none" : "1.5px solid #C7D2FE",
+        border: isPrimary ? "none" : "1.5px solid #C9DEF2",
         background: isPrimary
           ? isHovered
-            ? "linear-gradient(135deg,#2563EB,#8B5CF6)"
-            : "linear-gradient(135deg,#1D4ED8,#7C3AED)"
+            ? "linear-gradient(135deg,#2997E8,#8B5CF6)"
+            : "linear-gradient(135deg,#1682D4,#7C3AED)"
           : "#fff",
-        color: isPrimary ? "#fff" : "#1D4ED8",
+        color: isPrimary ? "#fff" : "#1682D4",
         fontSize: 13,
         fontWeight: 700,
         letterSpacing: "0.01em",
@@ -340,7 +340,7 @@ function RowDetailCard({ detail }: { detail: RowDetail }) {
             flexShrink: 0,
             fontSize: 10,
             fontWeight: 700,
-            color: isImported ? "#15803D" : "#DC2626",
+            color: isImported ? "#15803D" : "#DC5252",
           }}
         >
           {detail.row}
@@ -364,14 +364,14 @@ function RowDetailCard({ detail }: { detail: RowDetail }) {
                 padding: "1px 8px",
                 borderRadius: 12,
                 background: isImported ? "#DCFCE7" : "#FEE2E2",
-                color: isImported ? "#15803D" : "#DC2626",
+                color: isImported ? "#15803D" : "#DC5252",
               }}
             >
               {isImported ? "✓ Saved" : "✗ Failed"}
             </span>
           </div>
           {detail.message && (
-            <p style={{ fontSize: 11, color: "#B91C1C", marginTop: 3 }}>
+            <p style={{ fontSize: 11, color: "#C03B3B", marginTop: 3 }}>
               {detail.message}
             </p>
           )}
@@ -596,7 +596,7 @@ export default function BulkImportUploader() {
           {/* ════ Template Download Section ════ */}
           <SectionCard
             id="templateDownload"
-            icon={<Download size={15} color="#1D4ED8" />}
+            icon={<Download size={15} color="#1682D4" />}
             title="Download Template"
             subtitle="Configure and download Excel templates for bulk import"
           >
@@ -606,8 +606,8 @@ export default function BulkImportUploader() {
                 size="sm"
                 onClick={() => setShowTemplateOptions(!showTemplateOptions)}
                 style={{
-                  border: "1.5px solid #C7D2FE",
-                  color: "#1D4ED8",
+                  border: "1.5px solid #C9DEF2",
+                  color: "#1682D4",
                   background: "#fff",
                   fontSize: 12,
                   fontWeight: 600,
@@ -646,7 +646,7 @@ export default function BulkImportUploader() {
                     <div
                       style={{
                         background: "#EEF3FB",
-                        border: "1px solid #C7D2FE",
+                        border: "1px solid #C9DEF2",
                         borderRadius: 10,
                         padding: "14px 16px",
                       }}
@@ -659,7 +659,7 @@ export default function BulkImportUploader() {
                           marginBottom: 8,
                         }}
                       >
-                        <Info size={16} color="#1D4ED8" />
+                        <Info size={16} color="#1682D4" />
                         <span
                           style={{
                             fontSize: 13,
@@ -672,21 +672,21 @@ export default function BulkImportUploader() {
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <p style={{ fontSize: 12, color: "#3D5068" }}>
-                          <strong style={{ color: "#1D4ED8" }}>Image:</strong>{" "}
+                          <strong style={{ color: "#1682D4" }}>Image:</strong>{" "}
                           {templateInfo.data.rules.image}
                         </p>
                         <p style={{ fontSize: 12, color: "#3D5068" }}>
-                          <strong style={{ color: "#1D4ED8" }}>
+                          <strong style={{ color: "#1682D4" }}>
                             Keywords:
                           </strong>{" "}
                           {templateInfo.data.rules.keywords}
                         </p>
                         <p style={{ fontSize: 12, color: "#3D5068" }}>
-                          <strong style={{ color: "#1D4ED8" }}>Tags:</strong>{" "}
+                          <strong style={{ color: "#1682D4" }}>Tags:</strong>{" "}
                           {templateInfo.data.rules.tags}
                         </p>
                         <p style={{ fontSize: 12, color: "#3D5068" }}>
-                          <strong style={{ color: "#1D4ED8" }}>
+                          <strong style={{ color: "#1682D4" }}>
                             Attributes:
                           </strong>{" "}
                           {templateInfo.data.rules.attributes}
@@ -766,8 +766,8 @@ export default function BulkImportUploader() {
                 size="sm"
                 onClick={() => setShowInstructions(!showInstructions)}
                 style={{
-                  border: "1.5px solid #C7D2FE",
-                  color: "#1D4ED8",
+                  border: "1.5px solid #C9DEF2",
+                  color: "#1682D4",
                   background: "#fff",
                   fontSize: 12,
                   fontWeight: 600,
@@ -811,7 +811,7 @@ export default function BulkImportUploader() {
                             ? "#FEF2F2"
                             : "#FFFBEB",
                       border: `1px solid ${importResult.failed === 0 ? "#BBF7D0" : importResult.imported === 0 ? "#FECACA" : "#FDE68A"}`,
-                      borderLeft: `4px solid ${importResult.failed === 0 ? "#22C55E" : importResult.imported === 0 ? "#DC2626" : "#D97706"}`,
+                      borderLeft: `4px solid ${importResult.failed === 0 ? "#22C55E" : importResult.imported === 0 ? "#DC5252" : "#E9A23B"}`,
                       borderRadius: 10,
                       padding: "14px 16px",
                     }}
@@ -837,9 +837,9 @@ export default function BulkImportUploader() {
                         {importResult.failed === 0 ? (
                           <CheckCircle2 size={16} color="#16A34A" />
                         ) : importResult.imported === 0 ? (
-                          <XCircle size={16} color="#DC2626" />
+                          <XCircle size={16} color="#DC5252" />
                         ) : (
-                          <AlertTriangle size={16} color="#D97706" />
+                          <AlertTriangle size={16} color="#E9A23B" />
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
@@ -937,7 +937,7 @@ export default function BulkImportUploader() {
                                 fontSize: 10,
                                 color:
                                   importResult.failed > 0
-                                    ? "#B91C1C"
+                                    ? "#C03B3B"
                                     : "#7A90AB",
                                 marginBottom: 2,
                               }}
@@ -998,9 +998,9 @@ export default function BulkImportUploader() {
                                 gap: 6,
                                 fontSize: 12,
                                 fontWeight: 600,
-                                color: "#1D4ED8",
+                                color: "#1682D4",
                                 background: "#EEF3FB",
-                                border: "1px solid #C7D2FE",
+                                border: "1px solid #C9DEF2",
                                 borderRadius: 8,
                                 padding: "6px 12px",
                                 cursor: "pointer",
@@ -1114,7 +1114,7 @@ export default function BulkImportUploader() {
                                       border: "1px solid #FECACA",
                                       borderRadius: 6,
                                       padding: "6px 10px",
-                                      color: "#B91C1C",
+                                      color: "#C03B3B",
                                     }}
                                   >
                                     <strong style={{ color: "#7F1D1D" }}>
@@ -1194,7 +1194,7 @@ export default function BulkImportUploader() {
                         marginBottom: 8,
                       }}
                     >
-                      <AlertCircle size={16} color="#D97706" />
+                      <AlertCircle size={16} color="#E9A23B" />
                       <span
                         style={{
                           fontSize: 13,
@@ -1535,7 +1535,7 @@ export default function BulkImportUploader() {
                     style={{
                       marginTop: 16,
                       background: "#EEF3FB",
-                      border: "1px solid #C7D2FE",
+                      border: "1px solid #C9DEF2",
                       borderRadius: 10,
                       padding: "14px 16px",
                     }}
@@ -1551,7 +1551,7 @@ export default function BulkImportUploader() {
                         gap: 6,
                       }}
                     >
-                      <Sparkles size={14} color="#1D4ED8" />
+                      <Sparkles size={14} color="#1682D4" />
                       Pro Tips:
                     </p>
                     <ul
@@ -1602,14 +1602,14 @@ export default function BulkImportUploader() {
                     />
                     <div
                       style={{
-                        border: "2px dashed #C7D2FE",
+                        border: "2px dashed #C9DEF2",
                         borderRadius: 12,
                         padding: "28px 24px",
                         textAlign: "center",
                         background: "#FAFBFD",
                         transition: "all 0.2s ease",
                       }}
-                      className="hover:border-[#1D4ED8] hover:bg-[#EEF3FB]"
+                      className="hover:border-primary hover:bg-[#EEF3FB]"
                     >
                       <div className="flex flex-col items-center justify-center gap-3">
                         <div
@@ -1623,7 +1623,7 @@ export default function BulkImportUploader() {
                             justifyContent: "center",
                           }}
                         >
-                          <Upload size={22} color="#1D4ED8" />
+                          <Upload size={22} color="#1682D4" />
                         </div>
                         <div>
                           <p

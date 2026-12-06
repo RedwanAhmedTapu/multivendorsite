@@ -163,7 +163,7 @@ function CountdownBlock({ component }: { component: CampaignComponent }) {
         position: "relative",
         background: component.config?.bannerImage
           ? `linear-gradient(rgba(13,27,46,0.55), rgba(13,27,46,0.55)), url(${component.config.bannerImage}) center/cover`
-          : "linear-gradient(135deg,#1D4ED8,#7C3AED)",
+          : "linear-gradient(135deg,#1682D4,#7C3AED)",
         padding: "24px 20px",
         display: "flex",
         flexWrap: "wrap",
@@ -257,7 +257,7 @@ export default function CampaignClient({ slug }: { slug: string }) {
   if (isLoading) {
     return (
       <div style={{ display: "flex", justifyContent: "center", padding: 80 }}>
-        <Loader2 size={26} className="animate-spin" color="#1D4ED8" />
+        <Loader2 size={26} className="animate-spin" color="#1682D4" />
       </div>
     );
   }
@@ -265,7 +265,7 @@ export default function CampaignClient({ slug }: { slug: string }) {
   if (isError || !campaign) {
     return (
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: 80, gap: 10 }}>
-        <AlertTriangle size={30} color="#DC2626" />
+        <AlertTriangle size={30} color="#DC5252" />
         <p style={{ fontSize: 14, fontWeight: 700, color: "#0D1B2E" }}>This campaign isn&apos;t available</p>
         <p style={{ fontSize: 12, color: "#7A90AB" }}>It may have ended or hasn&apos;t started yet.</p>
       </div>

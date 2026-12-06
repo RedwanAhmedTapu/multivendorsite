@@ -102,7 +102,7 @@ export default function HrmLayout({ children }: { children: React.ReactNode }) {
       <div className="flex h-screen items-center justify-center p-6">
         <div className="hrm-card max-w-md p-8 text-center">
           <div style={{ width: 48, height: 48, borderRadius: 14, background: "#FEF2F2", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 14px" }}>
-            <ShieldCheck size={22} style={{ color: "#DC2626" }} />
+            <ShieldCheck size={22} style={{ color: "#DC5252" }} />
           </div>
           <p style={{ fontSize: 15, fontWeight: 700, color: "#0D1B2E", margin: 0 }}>HRM workspace access denied</p>
           <p style={{ fontSize: 12.5, color: "#7A90AB", marginTop: 6 }}>
@@ -255,7 +255,7 @@ export default function HrmLayout({ children }: { children: React.ReactNode }) {
                 aria-pressed={darkPreview}
                 title={darkPreview ? "Dark preview: on (full theme in a later phase)" : "Dark preview: off"}
               >
-                <Moon size={17} style={darkPreview ? { color: "#059669" } : undefined} />
+                <Moon size={17} style={darkPreview ? { color: "#12805A" } : undefined} />
               </button>
               <Link href="/hrm/notifications" className="hrm-header-icon" title="Notification Center">
                 <Bell size={17} />
@@ -319,8 +319,8 @@ const HRM_STYLES = `
      /hrm only; nothing here affects the existing dashboards. */
   --hrm-navy: #0D1B2E;
   --hrm-navy-2: #14293F;
-  --hrm-emerald: #10B981;
-  --hrm-emerald-deep: #059669;
+  --hrm-emerald: #16A36A;
+  --hrm-emerald-deep: #12805A;
   --hrm-bg: #F6F8FB;
   --hrm-border: #E5EAF2;
   --hrm-header: #FFFFFF;
@@ -350,7 +350,7 @@ const HRM_STYLES = `
 .hrm-brand { display: flex; align-items: center; gap: 10px; padding: 6px 18px 16px; }
 .hrm-brand-tile {
   width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
-  background: linear-gradient(135deg, #10B981, #059669);
+  background: linear-gradient(135deg, #16A36A, #12805A);
   display: flex; align-items: center; justify-content: center; color: #fff;
   box-shadow: 0 4px 10px rgba(16,185,129,0.35);
 }
@@ -369,7 +369,7 @@ const HRM_STYLES = `
 }
 .hrm-nav-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
 .hrm-nav-item[data-active="true"] {
-  background: linear-gradient(135deg, #10B981, #059669);
+  background: linear-gradient(135deg, #16A36A, #12805A);
   color: #fff;
   box-shadow: 0 4px 12px rgba(16,185,129,0.3);
 }
@@ -414,11 +414,11 @@ const HRM_STYLES = `
   font-size: 12.5px; font-weight: 700; color: var(--hrm-text);
   text-decoration: none; cursor: pointer;
 }
-.hrm-portal-btn:hover { border-color: #C7D2FE; }
+.hrm-portal-btn:hover { border-color: #C9DEF2; }
 .hrm-user-chip { display: flex; align-items: center; gap: 9px; padding-left: 6px; }
 .hrm-avatar {
   width: 36px; height: 36px; border-radius: 50%;
-  background: linear-gradient(135deg, #10B981, #059669);
+  background: linear-gradient(135deg, #16A36A, #12805A);
   color: #fff; font-size: 13px; font-weight: 800;
   display: flex; align-items: center; justify-content: center;
 }
@@ -443,9 +443,9 @@ const HRM_STYLES = `
   width: 46px; height: 46px; border-radius: 13px; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center; color: #fff;
 }
-.hrm-tile-emerald { background: linear-gradient(135deg, #34D399, #059669); }
-.hrm-tile-orange { background: linear-gradient(135deg, #FB923C, #EA580C); }
-.hrm-tile-teal { background: linear-gradient(135deg, #2DD4BF, #0D9488); }
+.hrm-tile-emerald { background: linear-gradient(135deg, #7FD3AE, #12805A); }
+.hrm-tile-orange { background: linear-gradient(135deg, #4FA9EC, #1682D4); }
+.hrm-tile-teal { background: linear-gradient(135deg, #1682D4, #2997E8); }
 .hrm-tile-purple { background: linear-gradient(135deg, #A78BFA, #7C3AED); }
 .hrm-tile-slate { background: linear-gradient(135deg, #94A3B8, #475569); }
 .hrm-tile-rose { background: linear-gradient(135deg, #FB7185, #E11D48); }
@@ -461,15 +461,15 @@ const HRM_STYLES = `
 .hrm-btn-primary {
   display: inline-flex; align-items: center; gap: 8px;
   padding: 10px 22px; border-radius: 11px; border: none;
-  background: linear-gradient(135deg, #1D4ED8, #7C3AED);
+  background: linear-gradient(135deg, #1682D4, #7C3AED);
   color: #fff; font-size: 13px; font-weight: 700; cursor: pointer;
 }
 .hrm-chip { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 10.5px; font-weight: 700; }
 .hrm-chip-active { background: #D1FAE5; color: #047857; }
 .hrm-chip-probation { background: #FEF3C7; color: #B45309; }
 .hrm-chip-late { background: #FFEDD5; color: #C2410C; }
-.hrm-chip-absent { background: #FEE2E2; color: #B91C1C; }
-.hrm-chip-terminated { background: #FEE2E2; color: #B91C1C; }
+.hrm-chip-absent { background: #FEE2E2; color: #C03B3B; }
+.hrm-chip-terminated { background: #FEE2E2; color: #C03B3B; }
 .hrm-chip-resigned { background: #E2E8F0; color: #475569; }
 
 .hrm-mini-tile { border-radius: 12px; padding: 12px 16px; }
@@ -501,7 +501,7 @@ const HRM_STYLES = `
 .hrm-row-link { font-size: 12px; font-weight: 700; color: var(--hrm-emerald-deep); margin-right: 12px; text-decoration: none; }
 .hrm-row-link:hover { text-decoration: underline; }
 .hrm-row-action { color: #94A3B8; background: none; border: none; cursor: pointer; padding: 2px; vertical-align: middle; }
-.hrm-row-action:hover { color: #DC2626; }
+.hrm-row-action:hover { color: #DC5252; }
 .hrm-type-badge {
   display: inline-block; border: 1px solid var(--hrm-border); border-radius: 7px;
   padding: 2px 9px; font-size: 11px; font-weight: 600; color: #475569; background: #fff;
@@ -510,18 +510,18 @@ const HRM_STYLES = `
 /* ── Scoped accent re-tint: legacy HR pages embedded in the workspace
       (Employee 360, self-service, forms) keep their structure but adopt the
       HRM emerald accents. Applies ONLY under .hrm-root. ── */
-.hrm-root .bg-indigo-600 { background: #059669; }
-.hrm-root .hover\:bg-indigo-700:hover { background: #047857; }
-.hrm-root .hover\:bg-indigo-50:hover { background: #ECFDF5; }
-.hrm-root .text-indigo-600 { color: #059669; }
-.hrm-root .text-indigo-500 { color: #10B981; }
-.hrm-root .hover\:text-indigo-600:hover { color: #059669; }
-.hrm-root .border-indigo-600 { border-color: #059669; }
-.hrm-root .border-b-2.border-indigo-600 { border-bottom-color: #059669; }
-.hrm-root .focus\:border-indigo-500:focus { border-color: #10B981; }
-.hrm-root .focus\:ring-indigo-500:focus { --tw-ring-color: rgba(16,185,129,0.3); }
-.hrm-root .bg-indigo-100 { background: #D1FAE5; }
-.hrm-root .text-indigo-700 { color: #047857; }
+.hrm-root .bg-primary { background: #12805A; }
+.hrm-root .hover\:bg-primary:hover { background: #047857; }
+.hrm-root .hover\:bg-primary-tint:hover { background: #ECFDF5; }
+.hrm-root .text-primary { color: #12805A; }
+.hrm-root .text-primary { color: #16A36A; }
+.hrm-root .hover\:text-primary:hover { color: #12805A; }
+.hrm-root .border-primary { border-color: #12805A; }
+.hrm-root .border-b-2.border-primary { border-bottom-color: #12805A; }
+.hrm-root .focus\:border-primary:focus { border-color: #16A36A; }
+.hrm-root .focus\:ring-primary:focus { --tw-ring-color: rgba(16,185,129,0.3); }
+.hrm-root .bg-primary-tint { background: #D1FAE5; }
+.hrm-root .text-primary { color: #047857; }
 
 @media (max-width: 900px) {
   .hrm-main { padding: 16px 14px 28px; }

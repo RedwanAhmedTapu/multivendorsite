@@ -27,7 +27,7 @@ const STEP_ICON: Record<JourneyStep["type"], React.ElementType> = {
   ORDER_PLACED: PackageCheck,
 };
 const TONE: Record<OutcomeTone, string> = {
-  success: "bg-emerald-50 text-emerald-700 ring-emerald-200",
+  success: "bg-[#E9F8F0] text-[#12805A] ring-[#A7E3C7]",
   warning: "bg-amber-50 text-amber-800 ring-amber-200",
   danger: "bg-rose-50 text-rose-700 ring-rose-200",
   info: "bg-sky-50 text-sky-700 ring-sky-200",
@@ -86,7 +86,7 @@ export function JourneyReplay({ journey }: { journey: Journey }) {
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
-            <Clapperboard className="h-4 w-4 text-indigo-600" aria-hidden /> Journey {journey.id}
+            <Clapperboard className="h-4 w-4 text-primary" aria-hidden /> Journey {journey.id}
           </p>
           <p className="text-[11px] text-slate-500">
             {formatDateTime(journey.startedAt)} · {formatDuration(journey.durationSeconds)} · {PATH_COPY[journey.path] ?? journey.path}
@@ -97,7 +97,7 @@ export function JourneyReplay({ journey }: { journey: Journey }) {
 
       {/* transport */}
       <div className="mb-3 flex items-center gap-2">
-        <button type="button" aria-label="Previous step" disabled={index === 0} onClick={() => { setPlaying(false); setIndex((i) => Math.max(i - 1, 0)); }} className="rounded-lg bg-white p-2 text-slate-600 shadow-sm ring-1 ring-slate-200 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+        <button type="button" aria-label="Previous step" disabled={index === 0} onClick={() => { setPlaying(false); setIndex((i) => Math.max(i - 1, 0)); }} className="rounded-lg bg-white p-2 text-slate-600 shadow-sm ring-1 ring-slate-200 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <SkipBack className="h-4 w-4" aria-hidden />
         </button>
         <button
@@ -107,12 +107,12 @@ export function JourneyReplay({ journey }: { journey: Journey }) {
             if (!playing && index >= last) setIndex(0);
             setPlaying((p) => !p);
           }}
-          className="rounded-xl p-2.5 text-white shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
-          style={{ background: "linear-gradient(135deg,#1D4ED8,#7C3AED)" }}
+          className="rounded-xl p-2.5 text-white shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          style={{ background: "linear-gradient(135deg,#1682D4,#7C3AED)" }}
         >
           {playing ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />}
         </button>
-        <button type="button" aria-label="Next step" disabled={index >= last} onClick={() => { setPlaying(false); setIndex((i) => Math.min(i + 1, last)); }} className="rounded-lg bg-white p-2 text-slate-600 shadow-sm ring-1 ring-slate-200 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+        <button type="button" aria-label="Next step" disabled={index >= last} onClick={() => { setPlaying(false); setIndex((i) => Math.min(i + 1, last)); }} className="rounded-lg bg-white p-2 text-slate-600 shadow-sm ring-1 ring-slate-200 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <SkipForward className="h-4 w-4" aria-hidden />
         </button>
         <label className="flex flex-1 items-center gap-2">
@@ -127,14 +127,14 @@ export function JourneyReplay({ journey }: { journey: Journey }) {
               setIndex(Number(e.target.value));
             }}
             aria-valuetext={step ? `Step ${index + 1} of ${journey.steps.length}: ${STEP_COPY[step.type]?.label}` : undefined}
-            className="w-full accent-indigo-600"
+            className="w-full accent-primary"
           />
         </label>
         <span className="w-12 text-right text-[11px] tabular-nums text-slate-500">
           {index + 1}/{journey.steps.length}
         </span>
       </div>
-      <div className="mb-3 h-1 overflow-hidden rounded-full bg-indigo-100" aria-hidden>
+      <div className="mb-3 h-1 overflow-hidden rounded-full bg-primary-tint" aria-hidden>
         <div className="h-full rounded-full bg-gradient-to-r from-blue-600 to-violet-600 transition-[width] duration-300" style={{ width: `${progress}%` }} />
       </div>
 
@@ -150,10 +150,10 @@ export function JourneyReplay({ journey }: { journey: Journey }) {
               key={`${s.at}-${i}`}
               aria-current={state === "current" ? "step" : undefined}
               className={`flex items-start gap-2.5 rounded-xl px-2.5 py-2 transition-all duration-300 ${
-                state === "current" ? "bg-white shadow-md ring-1 ring-indigo-200" : state === "done" ? "opacity-80" : "opacity-45"
+                state === "current" ? "bg-white shadow-md ring-1 ring-border-strong" : state === "done" ? "opacity-80" : "opacity-45"
               }`}
             >
-              <span className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${failed ? "bg-rose-100 text-rose-600" : s.type === "ORDER_PLACED" ? "bg-emerald-100 text-emerald-700" : "bg-indigo-100 text-indigo-700"} ${state === "current" ? "scale-110" : ""} transition-transform`}>
+              <span className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${failed ? "bg-rose-100 text-rose-600" : s.type === "ORDER_PLACED" ? "bg-[#E9F8F0] text-[#12805A]" : "bg-primary-tint text-primary"} ${state === "current" ? "scale-110" : ""} transition-transform`}>
                 <Icon className="h-3.5 w-3.5" aria-hidden />
               </span>
               <div className="min-w-0 flex-1">
@@ -214,7 +214,7 @@ export function AdvisorJourneys({ filters, visualReplay = false }: { filters: Ad
                     type="button"
                     onClick={() => setSelected(j.id)}
                     aria-pressed={journey?.id === j.id}
-                    className={`w-full rounded-xl border px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${journey?.id === j.id ? "border-indigo-200 bg-indigo-50/60" : "border-slate-100 hover:bg-slate-50"}`}
+                    className={`w-full rounded-xl border px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${journey?.id === j.id ? "border-border-strong bg-primary-tint/60" : "border-slate-100 hover:bg-slate-50"}`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono text-xs font-semibold text-slate-700">{j.id}</span>
@@ -223,7 +223,7 @@ export function AdvisorJourneys({ filters, visualReplay = false }: { filters: Ad
                     <div className="mt-1 flex items-center gap-1" aria-label={`Steps: ${j.steps.map((s) => STEP_COPY[s.type]?.short ?? s.type).join(", ")}`}>
                       {j.steps.slice(0, 8).map((s, i) => {
                         const Icon = STEP_ICON[s.type] ?? Route;
-                        return <Icon key={i} className={`h-3.5 w-3.5 ${s.type === "CHECKOUT_FAILED" ? "text-rose-500" : s.type === "ORDER_PLACED" ? "text-emerald-600" : "text-indigo-500"}`} aria-hidden />;
+                        return <Icon key={i} className={`h-3.5 w-3.5 ${s.type === "CHECKOUT_FAILED" ? "text-rose-500" : s.type === "ORDER_PLACED" ? "text-[#12805A]" : "text-primary"}`} aria-hidden />;
                       })}
                       {j.steps.length > 8 ? <span className="text-[10px] text-slate-400">+{j.steps.length - 8}</span> : null}
                     </div>

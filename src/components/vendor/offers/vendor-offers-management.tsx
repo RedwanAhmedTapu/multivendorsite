@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Clock } from "lucide-react";
+import { Clock, Gift } from "lucide-react";
 import {
   useGetVendorOffersQuery,
   useGetVendorPermissionsInfoQuery,
@@ -25,8 +25,10 @@ import {
   OfferBanner,
   OfferPagination,
   OfferSearchInput,
+  OfferSectionHeading,
   OfferSelect,
   OfferStatusTabs,
+  offerAccentBar,
   offerCard,
   offerErrorMessage,
   offerPrimaryButton,
@@ -118,7 +120,14 @@ export function VendorOffersManagement() {
       <VendorOffersAnalytics offers={statOffers} windowSize={STATS_WINDOW} isLoading={stats.isLoading} permissions={permissions} />
 
       <section className={cn(offerCard, "overflow-hidden")} aria-label="Your offers">
-        <div className="flex flex-col gap-3 border-b border-[#EEF2F7] p-3 sm:p-4 lg:flex-row lg:items-center lg:justify-between">
+        <div aria-hidden className={offerAccentBar} />
+        <OfferSectionHeading
+          icon={Gift}
+          title="Your offers"
+          description="Discounts, vouchers and sales for your store"
+          count={rows.length}
+        />
+        <div className="flex flex-col gap-3 border-b border-[#EEF2F7] bg-[#FCFDFF] p-3 sm:p-4 lg:flex-row lg:items-center lg:justify-between">
           <OfferStatusTabs label="Filter offers by status" value={tab} onChange={changeTab} tabs={OFFER_STATUS_TABS} />
           <div className="flex w-full flex-col gap-2 sm:flex-row lg:w-auto lg:min-w-[26rem]">
             <OfferSearchInput label="Search offers on this page" value={search} onChange={setSearch} placeholder="Search title, description or code" />

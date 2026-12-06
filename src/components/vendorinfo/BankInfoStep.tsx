@@ -69,7 +69,7 @@ const InfoCard = ({
   tone: 'blue' | 'green';
 }) => {
   const styles = {
-    blue: { bg: '#eef2ff', border: '#c7d2fe', fg: '#3730a3', title: '#312e81' },
+    blue: { bg: '#EAF5FF', border: '#C9DEF2', fg: '#1573BD', title: '#312e81' },
     green: { bg: '#f0fdf4', border: '#bbf7d0', fg: '#166534', title: '#14532d' },
   } as const;
   const s = styles[tone];

@@ -230,8 +230,8 @@ function ToggleButton({
       onClick={onClick}
       disabled={disabled}
       style={{
-        border: "1.5px solid #C7D2FE",
-        color: "#1D4ED8",
+        border: "1.5px solid #C9DEF2",
+        color: "#1682D4",
         background: "#fff",
         fontSize: 12,
         fontWeight: 600,
@@ -289,13 +289,13 @@ function ActionButton({
       style={{
         padding: "11px 24px",
         borderRadius: 11,
-        border: isPrimary ? "none" : "1.5px solid #C7D2FE",
+        border: isPrimary ? "none" : "1.5px solid #C9DEF2",
         background: isPrimary
           ? isHovered
-            ? "linear-gradient(135deg,#2563EB,#8B5CF6)"
-            : "linear-gradient(135deg,#1D4ED8,#7C3AED)"
+            ? "linear-gradient(135deg,#2997E8,#8B5CF6)"
+            : "linear-gradient(135deg,#1682D4,#7C3AED)"
           : "#fff",
-        color: isPrimary ? "#fff" : "#1D4ED8",
+        color: isPrimary ? "#fff" : "#1682D4",
         fontSize: 13,
         fontWeight: 700,
         letterSpacing: "0.01em",
@@ -343,7 +343,7 @@ function StatBox({
   const tones = {
     neutral: { bg: "#fff", border: "#E5EAF2", label: "#7A90AB", value: "#0D1B2E" },
     good: { bg: "#F0FDF4", border: "#BBF7D0", label: "#15803D", value: "#14532D" },
-    bad: { bg: "#FEF2F2", border: "#FECACA", label: "#B91C1C", value: "#7F1D1D" },
+    bad: { bg: "#FEF2F2", border: "#FECACA", label: "#C03B3B", value: "#7F1D1D" },
   }[tone];
   return (
     <div style={{ background: tones.bg, border: `1px solid ${tones.border}`, borderRadius: 8, padding: "10px 12px" }}>
@@ -395,7 +395,7 @@ function GroupResultCard({ group }: { group: BulkImportGroupResult }) {
             flexShrink: 0,
             fontSize: 10,
             fontWeight: 700,
-            color: ok ? "#15803D" : "#DC2626",
+            color: ok ? "#15803D" : "#DC5252",
             whiteSpace: "nowrap",
           }}
         >
@@ -414,7 +414,7 @@ function GroupResultCard({ group }: { group: BulkImportGroupResult }) {
                 padding: "1px 8px",
                 borderRadius: 12,
                 background: ok ? "#DCFCE7" : "#FEE2E2",
-                color: ok ? "#15803D" : "#DC2626",
+                color: ok ? "#15803D" : "#DC5252",
               }}
             >
               {ok ? "✓ Saved" : "✗ Failed"}
@@ -428,7 +428,7 @@ function GroupResultCard({ group }: { group: BulkImportGroupResult }) {
 
           {!ok && (
             <div style={{ marginTop: 5 }}>
-              <p style={{ fontSize: 11.5, color: "#B91C1C", fontWeight: 500, wordBreak: "break-word" }}>
+              <p style={{ fontSize: 11.5, color: "#C03B3B", fontWeight: 500, wordBreak: "break-word" }}>
                 <strong style={{ color: "#7F1D1D" }}>Reason: </strong>
                 {short}
               </p>
@@ -437,7 +437,7 @@ function GroupResultCard({ group }: { group: BulkImportGroupResult }) {
                   <button
                     type="button"
                     onClick={() => setShowFull((v) => !v)}
-                    style={{ marginTop: 3, fontSize: 10.5, fontWeight: 600, color: "#1D4ED8", background: "none", border: "none", padding: 0, cursor: "pointer" }}
+                    style={{ marginTop: 3, fontSize: 10.5, fontWeight: 600, color: "#1682D4", background: "none", border: "none", padding: 0, cursor: "pointer" }}
                   >
                     {showFull ? "Hide technical details" : "Show technical details"}
                   </button>
@@ -635,8 +635,8 @@ const BulkProductTemplate: React.FC = () => {
     : result.failed === 0
       ? ({ bg: "#F0FDF4", border: "#BBF7D0", bar: "#22C55E", icon: "#DCFCE7", title: "Import Successful 🎉" } as const)
       : result.created === 0
-        ? ({ bg: "#FEF2F2", border: "#FECACA", bar: "#DC2626", icon: "#FEE2E2", title: "Import Failed ⚠️" } as const)
-        : ({ bg: "#FFFBEB", border: "#FDE68A", bar: "#D97706", icon: "#FEF3C7", title: "Partial Import ⚠️" } as const);
+        ? ({ bg: "#FEF2F2", border: "#FECACA", bar: "#DC5252", icon: "#FEE2E2", title: "Import Failed ⚠️" } as const)
+        : ({ bg: "#FFFBEB", border: "#FDE68A", bar: "#E9A23B", icon: "#FEF3C7", title: "Partial Import ⚠️" } as const);
 
   return (
     <div
@@ -652,7 +652,7 @@ const BulkProductTemplate: React.FC = () => {
           {/* ════ 1. Category ════ */}
           <SectionCard
             id="bulkCategory"
-            icon={<Layers size={15} color="#1D4ED8" />}
+            icon={<Layers size={15} color="#1682D4" />}
             title="Choose a Category"
             subtitle="This decides which attributes your template includes — it is used for both download and upload"
           >
@@ -674,7 +674,7 @@ const BulkProductTemplate: React.FC = () => {
                   {isLeafCategory ? (
                     <CheckCircle2 size={13} color="#16A34A" style={{ flexShrink: 0 }} />
                   ) : (
-                    <AlertTriangle size={13} color="#D97706" style={{ flexShrink: 0 }} />
+                    <AlertTriangle size={13} color="#E9A23B" style={{ flexShrink: 0 }} />
                   )}
                   <p style={{ fontSize: 11.5, fontWeight: 500, color: "#0D1B2E", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                     {selectedPath}
@@ -690,7 +690,7 @@ const BulkProductTemplate: React.FC = () => {
                 {isLeafCategory && categoryAttributes.length > 0 && (
                   <div className="grid grid-cols-3 gap-2 sm:max-w-md">
                     <MiniStat label="Attributes" value={categoryAttributes.length} color="#0D1B2E" />
-                    <MiniStat label="Required" value={requiredCount} color="#DC2626" />
+                    <MiniStat label="Required" value={requiredCount} color="#DC5252" />
                     <MiniStat label="Variant" value={variantAttrCount} color="#7C3AED" />
                   </div>
                 )}
@@ -701,7 +701,7 @@ const BulkProductTemplate: React.FC = () => {
           {/* ════ 2. Download template (collapsible) ════ */}
           <SectionCard
             id="templateDownload"
-            icon={<Download size={15} color="#1D4ED8" />}
+            icon={<Download size={15} color="#1682D4" />}
             title="Download Template"
             subtitle="An .xlsx pre-built for the category above"
           >
@@ -739,7 +739,7 @@ const BulkProductTemplate: React.FC = () => {
                         padding: "10px 14px",
                       }}
                     >
-                      <AlertTriangle size={14} color="#D97706" style={{ marginTop: 1, flexShrink: 0 }} />
+                      <AlertTriangle size={14} color="#E9A23B" style={{ marginTop: 1, flexShrink: 0 }} />
                       <p style={{ fontSize: 11.5, color: "#92400E", lineHeight: 1.6, fontWeight: 500 }}>{STOCK_NOTE}</p>
                     </div>
 
@@ -767,8 +767,8 @@ const BulkProductTemplate: React.FC = () => {
                           padding: "8px 12px",
                         }}
                       >
-                        <AlertTriangle size={13} color="#DC2626" style={{ marginTop: 1, flexShrink: 0 }} />
-                        <p style={{ fontSize: 11.5, color: "#B91C1C", fontWeight: 500 }}>{downloadError}</p>
+                        <AlertTriangle size={13} color="#DC5252" style={{ marginTop: 1, flexShrink: 0 }} />
+                        <p style={{ fontSize: 11.5, color: "#C03B3B", fontWeight: 500 }}>{downloadError}</p>
                       </div>
                     )}
                   </div>
@@ -828,9 +828,9 @@ const BulkProductTemplate: React.FC = () => {
                         {result.failed === 0 ? (
                           <CheckCircle2 size={16} color="#16A34A" />
                         ) : result.created === 0 ? (
-                          <XCircle size={16} color="#DC2626" />
+                          <XCircle size={16} color="#DC5252" />
                         ) : (
-                          <AlertTriangle size={16} color="#D97706" />
+                          <AlertTriangle size={16} color="#E9A23B" />
                         )}
                       </div>
 
@@ -860,9 +860,9 @@ const BulkProductTemplate: React.FC = () => {
                                 gap: 6,
                                 fontSize: 12,
                                 fontWeight: 600,
-                                color: "#1D4ED8",
+                                color: "#1682D4",
                                 background: "#EEF3FB",
-                                border: "1px solid #C7D2FE",
+                                border: "1px solid #C9DEF2",
                                 borderRadius: 8,
                                 padding: "6px 12px",
                                 cursor: "pointer",
@@ -961,7 +961,7 @@ const BulkProductTemplate: React.FC = () => {
                     }}
                   >
                     <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-                      <AlertCircle size={16} color="#D97706" />
+                      <AlertCircle size={16} color="#E9A23B" />
                       <span style={{ fontSize: 13, fontWeight: 700, color: "#78350F" }}>How the template works</span>
                     </div>
                     <ul style={{ fontSize: 12, color: "#92400E", lineHeight: 1.7, paddingLeft: 16, listStyle: "disc" }}>
@@ -1016,7 +1016,7 @@ const BulkProductTemplate: React.FC = () => {
                                     padding: "2px 8px",
                                     borderRadius: 12,
                                     background: c.required === "Yes" ? "#FEF2F2" : c.required === "Ignored" ? "#F1F5F9" : "#F0FDF4",
-                                    color: c.required === "Yes" ? "#DC2626" : c.required === "Ignored" ? "#64748B" : "#15803D",
+                                    color: c.required === "Yes" ? "#DC5252" : c.required === "Ignored" ? "#64748B" : "#15803D",
                                   }}
                                 >
                                   {c.required === "Yes" ? "Required" : c.required === "Ignored" ? "Not imported" : "Optional"}
@@ -1041,7 +1041,7 @@ const BulkProductTemplate: React.FC = () => {
                                     padding: "2px 8px",
                                     borderRadius: 12,
                                     background: a.isRequired ? "#FEF2F2" : "#F0FDF4",
-                                    color: a.isRequired ? "#DC2626" : "#15803D",
+                                    color: a.isRequired ? "#DC5252" : "#15803D",
                                   }}
                                 >
                                   {a.isRequired ? "Required" : "Optional"}
@@ -1067,13 +1067,13 @@ const BulkProductTemplate: React.FC = () => {
                     style={{
                       marginBottom: 16,
                       background: "#EEF3FB",
-                      border: "1px solid #C7D2FE",
+                      border: "1px solid #C9DEF2",
                       borderRadius: 10,
                       padding: "14px 16px",
                     }}
                   >
                     <p style={{ fontSize: 12, fontWeight: 700, color: "#0D1B2E", marginBottom: 8, display: "flex", alignItems: "center", gap: 6 }}>
-                      <Sparkles size={14} color="#1D4ED8" />
+                      <Sparkles size={14} color="#1682D4" />
                       Common reasons a product fails
                     </p>
                     <ul style={{ fontSize: 12, color: "#3D5068", lineHeight: 1.7, paddingLeft: 16, listStyle: "disc" }}>
@@ -1104,7 +1104,7 @@ const BulkProductTemplate: React.FC = () => {
                   }}
                   onClick={() => fileInputRef.current?.click()}
                   style={{
-                    border: `2px dashed ${isDragging || file ? "#1D4ED8" : "#C7D2FE"}`,
+                    border: `2px dashed ${isDragging || file ? "#1682D4" : "#C9DEF2"}`,
                     borderRadius: 12,
                     padding: "28px 24px",
                     textAlign: "center",
@@ -1132,7 +1132,7 @@ const BulkProductTemplate: React.FC = () => {
                         justifyContent: "center",
                       }}
                     >
-                      {file ? <FileSpreadsheet size={22} color="#16A34A" /> : <UploadCloud size={22} color="#1D4ED8" />}
+                      {file ? <FileSpreadsheet size={22} color="#16A34A" /> : <UploadCloud size={22} color="#1682D4" />}
                     </div>
                     <div>
                       <p style={{ fontSize: 13, fontWeight: 600, color: "#0D1B2E", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, flexWrap: "wrap" }}>
@@ -1170,10 +1170,10 @@ const BulkProductTemplate: React.FC = () => {
                       padding: "10px 12px",
                     }}
                   >
-                    <AlertTriangle size={14} color="#DC2626" style={{ marginTop: 1, flexShrink: 0 }} />
+                    <AlertTriangle size={14} color="#DC5252" style={{ marginTop: 1, flexShrink: 0 }} />
                     <div>
-                      <p style={{ fontSize: 12, color: "#B91C1C", fontWeight: 600 }}>Nothing was imported</p>
-                      <p style={{ fontSize: 11.5, color: "#B91C1C", marginTop: 2, wordBreak: "break-word" }}>{uploadError}</p>
+                      <p style={{ fontSize: 12, color: "#C03B3B", fontWeight: 600 }}>Nothing was imported</p>
+                      <p style={{ fontSize: 11.5, color: "#C03B3B", marginTop: 2, wordBreak: "break-word" }}>{uploadError}</p>
                     </div>
                   </div>
                 )}

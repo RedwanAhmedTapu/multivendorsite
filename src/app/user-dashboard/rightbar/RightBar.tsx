@@ -112,7 +112,7 @@ export default function Rightbar({ isRightbarOpen, toggleRightbar, closeRightbar
         </div>
 
         {/* Support Status */}
-        <div className="p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl border border-blue-100">
+        <div className="p-4 bg-gradient-to-r from-blue-50 to-primary-tint rounded-2xl border border-blue-100">
           <div className="flex items-center mb-3">
             <div className="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center text-white mr-3">
               💬

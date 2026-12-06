@@ -36,8 +36,8 @@ export default function MainDashboardPage() {
       label: "Total orders",
       value: totalOrders,
       icon: Package,
-      iconBg: "bg-[#0052cc]/10",
-      iconColor: "text-[#0052cc]",
+      iconBg: "bg-primary/10",
+      iconColor: "text-primary",
       sub: `${pendingOrders} pending`,
       subColor: "text-amber-600",
       href: "/user-dashboard/orders",
@@ -69,13 +69,13 @@ export default function MainDashboardPage() {
       iconBg: "bg-green-50",
       iconColor: "text-green-600",
       sub: `${loyaltyPoints.toLocaleString()} points`,
-      subColor: "text-[#0052cc]",
+      subColor: "text-primary",
       href: "/user-dashboard/wallet",
     },
   ];
 
   const quickActions = [
-    { label: "Track order", desc: "Check your order status", icon: Package, href: "/user-dashboard/orders", bg: "bg-[#0052cc]/10", color: "text-[#0052cc]" },
+    { label: "Track order", desc: "Check your order status", icon: Package, href: "/user-dashboard/orders", bg: "bg-primary/10", color: "text-primary" },
     { label: "My wishlist", desc: "View saved products", icon: Heart, href: "/user-dashboard/wishlist", bg: "bg-red-50", color: "text-red-500" },
     { label: "My cart", desc: `${cartCount} item${cartCount !== 1 ? "s" : ""} waiting`, icon: ShoppingBag, href: "/cart", bg: "bg-amber-50", color: "text-amber-600" },
     { label: "Write a review", desc: "Share your experience", icon: Star, href: "/user-dashboard/reviews/write", bg: "bg-purple-50", color: "text-purple-600" },
@@ -102,7 +102,7 @@ export default function MainDashboardPage() {
           <Link
             key={s.label}
             href={s.href}
-            className="bg-white border border-slate-200 rounded-2xl px-4 py-4 hover:border-[#0052cc]/30 transition-colors group"
+            className="bg-white border border-slate-200 rounded-2xl px-4 py-4 hover:border-primary/30 transition-colors group"
           >
             <div className="flex items-start justify-between mb-3">
               <p className="text-xs font-medium text-slate-400 uppercase tracking-wide">{s.label}</p>
@@ -122,7 +122,7 @@ export default function MainDashboardPage() {
           <h2 className="text-sm font-semibold text-slate-800">Recent orders</h2>
           <Link
             href="/user-dashboard/orders"
-            className="flex items-center gap-1 text-xs text-[#0052cc] font-medium hover:underline"
+            className="flex items-center gap-1 text-xs text-primary font-medium hover:underline"
           >
             View all <ArrowRight className="w-3.5 h-3.5" />
           </Link>
@@ -138,7 +138,7 @@ export default function MainDashboardPage() {
             <Link
               key={a.label}
               href={a.href}
-              className="bg-white border border-slate-200 rounded-2xl p-4 flex items-center gap-3 hover:border-[#0052cc]/30 transition-colors group"
+              className="bg-white border border-slate-200 rounded-2xl p-4 flex items-center gap-3 hover:border-primary/30 transition-colors group"
             >
               <div className={`w-10 h-10 rounded-xl ${a.bg} flex items-center justify-center flex-shrink-0`}>
                 <a.icon className={`w-5 h-5 ${a.color}`} />

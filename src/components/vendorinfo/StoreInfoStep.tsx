@@ -121,7 +121,7 @@ const StoreInfoStep: React.FC<StoreInfoStepProps> = ({
           {/* Header strip */}
           <div
             className="relative overflow-hidden px-8 py-5 flex items-center justify-between"
-            style={{ background: 'linear-gradient(135deg,#2563eb,#7c3aed)' }}
+            style={{ background: 'linear-gradient(135deg,#2997E8,#7c3aed)' }}
           >
             <div className="pointer-events-none absolute -top-6 -right-4 h-24 w-24 rounded-full bg-white/10" />
             <div className="pointer-events-none absolute -bottom-8 right-16 h-16 w-16 rounded-full bg-white/[0.06]" />
@@ -184,7 +184,7 @@ const StoreInfoStep: React.FC<StoreInfoStepProps> = ({
       <div className="text-center">
         <div
           className="mx-auto mb-3 w-11 h-11 rounded-2xl flex items-center justify-center shadow-md"
-          style={{ background: 'linear-gradient(135deg,#2563eb,#7c3aed)' }}
+          style={{ background: 'linear-gradient(135deg,#2997E8,#7c3aed)' }}
         >
           <StoreIcon className="w-5 h-5 text-white" />
         </div>
@@ -196,7 +196,7 @@ const StoreInfoStep: React.FC<StoreInfoStepProps> = ({
       <div
         className="rounded-2xl border-2 border-dashed p-8 text-center transition-all duration-200 cursor-pointer"
         style={{
-          borderColor: dragOver ? '#2563eb' : '#c3c6d7',
+          borderColor: dragOver ? '#2997E8' : '#c3c6d7',
           backgroundColor: dragOver ? '#eaedff' : '#f2f3ff',
         }}
         onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
@@ -237,7 +237,7 @@ const StoreInfoStep: React.FC<StoreInfoStepProps> = ({
           <div className="flex flex-col items-center gap-3">
             <div
               className="w-16 h-16 rounded-2xl flex items-center justify-center shadow-sm"
-              style={{ background: 'linear-gradient(135deg,#dbeafe,#ede9fe)' }}
+              style={{ background: 'linear-gradient(135deg,#D5EAFC,#ede9fe)' }}
             >
               <svg className="w-7 h-7 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -258,7 +258,7 @@ const StoreInfoStep: React.FC<StoreInfoStepProps> = ({
         <div className="flex items-center gap-3 px-6 py-4 border-b border-slate-100" style={{ backgroundColor: '#f2f3ff' }}>
           <div
             className="w-8 h-8 rounded-lg flex items-center justify-center"
-            style={{ background: 'linear-gradient(135deg,#2563eb,#7c3aed)' }}
+            style={{ background: 'linear-gradient(135deg,#2997E8,#7c3aed)' }}
           >
             <StoreIcon />
           </div>

@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { OrderPayNowButton, OrderPaymentWindowStatus } from "@/components/orders/customer/OrderListPayNow";
 
 /* ─────────────────────────── constants ─────────────────────────── */
 
@@ -42,21 +43,21 @@ const STATUS_STYLE: Record<OrderStatus, string> = {
   PENDING:           "bg-amber-50  text-amber-600  border-amber-200",
   CONFIRMED:         "bg-blue-50   text-blue-600   border-blue-200",
   PROCESSING:        "bg-violet-50 text-violet-600 border-violet-200",
-  PACKAGING:         "bg-indigo-50 text-indigo-600 border-indigo-200",
+  PACKAGING:         "bg-primary-tint text-primary border-border-strong",
   SHIPPED:           "bg-sky-50    text-sky-600    border-sky-200",
   DELIVERED:         "bg-green-50  text-green-600  border-green-200",
   CANCELLED:         "bg-blue-50   text-blue-500   border-blue-200",
   RETURNED:          "bg-orange-50 text-orange-600 border-orange-200",
   FAILED_TO_DELIVER: "bg-red-50    text-red-600    border-red-200",
-  REFUNDED:          "bg-teal-50   text-teal-600   border-teal-200",
+  REFUNDED:          "bg-primary-tint   text-primary   border-border-strong",
 };
 
 const PAYMENT_STYLE: Record<PaymentStatus, string> = {
   PENDING:  "text-amber-500",
   PAID:     "text-green-600",
-  PARTIALLY_REFUNDED: "text-teal-600",
+  PARTIALLY_REFUNDED: "text-primary",
   FAILED:   "text-red-500",
-  REFUNDED: "text-teal-600",
+  REFUNDED: "text-primary",
 };
 
 const TAB_GROUPS = [
@@ -74,6 +75,16 @@ function fmt(date: string | null | undefined) {
   return new Date(date).toLocaleDateString("en-GB", {
     day: "2-digit", month: "short", year: "numeric",
   });
+}
+
+/** Unpaid online order still inside its payment rules — mirrors payNowEligible (COD excluded). */
+function isPayableOnlineOrder(o: OrderSummary) {
+  return (
+    o.status === "PENDING" &&
+    o.paymentStatus === "PENDING" &&
+    !!o.paymentmethod &&
+    o.paymentmethod !== "COD"
+  );
 }
 
 /* ─────────────────────────── component ─────────────────────────── */
@@ -469,9 +480,13 @@ export default function OrdersPage() {
 
                       {/* Payment */}
                       <td className="px-4 py-4 text-center">
-                        <span className={`text-xs font-semibold ${PAYMENT_STYLE[order.paymentStatus]}`}>
-                          {order.paymentStatus === "PENDING" ? "Unpaid" : order.paymentStatus}
-                        </span>
+                        {isPayableOnlineOrder(order) ? (
+                          <OrderPaymentWindowStatus deadlineAt={order.paymentDeadlineAt} />
+                        ) : (
+                          <span className={`text-xs font-semibold ${PAYMENT_STYLE[order.paymentStatus]}`}>
+                            {order.paymentStatus === "PENDING" ? "Unpaid" : order.paymentStatus}
+                          </span>
+                        )}
                       </td>
 
                       {/* Order status */}
@@ -484,6 +499,9 @@ export default function OrdersPage() {
                       {/* Actions - Only show Details and Track buttons */}
                       <td className="px-5 py-4">
                         <div className="flex items-center justify-center gap-2">
+                          {isPayableOnlineOrder(order) && (
+                            <OrderPayNowButton orderId={order.id} deadlineAt={order.paymentDeadlineAt} />
+                          )}
                           <Link
                             href={`/user-dashboard/orders/${order.id}`}
                             className="flex items-center gap-1 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg transition-colors whitespace-nowrap"

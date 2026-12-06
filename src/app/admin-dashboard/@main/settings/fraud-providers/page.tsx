@@ -1,5 +1,6 @@
 // src/app/admin-dashboard/@main/settings/fraud-providers/page.tsx
 "use client";
+import { SettingsPageHeader } from "@/components/admin/settings-hub/SettingsPageHeader";
 import React, { useMemo, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -69,11 +70,11 @@ function IconButton({
         background: isDisabled
           ? "#E2E8F0"
           : primary
-            ? "linear-gradient(135deg,#1D4ED8,#7C3AED)"
+            ? "linear-gradient(135deg,#1682D4,#7C3AED)"
             : danger
               ? "#FEF2F2"
               : "#fff",
-        color: isDisabled ? "#94A3B8" : primary ? "#fff" : danger ? "#DC2626" : "#334155",
+        color: isDisabled ? "#94A3B8" : primary ? "#fff" : danger ? "#DC5252" : "#334155",
         fontSize: 12.5,
         fontWeight: 700,
         cursor: isDisabled ? "not-allowed" : "pointer",
@@ -158,7 +159,7 @@ function TextField({
   return (
     <div style={{ flex }}>
       <label style={{ fontSize: 11, fontWeight: 700, color: "#64748B" }}>
-        {label} {required && <span style={{ color: "#DC2626" }}>*</span>}
+        {label} {required && <span style={{ color: "#DC5252" }}>*</span>}
       </label>
       <input
         type={type}
@@ -188,7 +189,7 @@ function StatusPill({ active, onLabel = "Active", offLabel = "Inactive" }: { act
         padding: "2px 8px",
         borderRadius: 20,
         background: active ? "#F0F9F0" : "#FEF2F2",
-        color: active ? "#16A34A" : "#DC2626",
+        color: active ? "#16A34A" : "#DC5252",
         border: `1px solid ${active ? "#BBF7D0" : "#FECACA"}`,
       }}
     >
@@ -201,8 +202,8 @@ function RiskPill({ level }: { level: string }) {
   const map: Record<string, { bg: string; fg: string; border: string }> = {
     low: { bg: "#F0F9F0", fg: "#16A34A", border: "#BBF7D0" },
     medium: { bg: "#FFFBEB", fg: "#92400E", border: "#FDE68A" },
-    high: { bg: "#FFF1F0", fg: "#DC2626", border: "#FECACA" },
-    very_high: { bg: "#FEF2F2", fg: "#B91C1C", border: "#FECACA" },
+    high: { bg: "#FFF1F0", fg: "#DC5252", border: "#FECACA" },
+    very_high: { bg: "#FEF2F2", fg: "#C03B3B", border: "#FECACA" },
     unknown: { bg: "#F1F5F9", fg: "#64748B", border: "#E2E8F0" },
   };
   const c = map[level] || map.unknown;
@@ -236,7 +237,7 @@ function Switch({ checked, onChange, loading }: { checked: boolean; onChange: ()
         height: 20,
         borderRadius: 20,
         border: "none",
-        background: checked ? "linear-gradient(135deg,#1D4ED8,#7C3AED)" : "#E2E8F0",
+        background: checked ? "linear-gradient(135deg,#1682D4,#7C3AED)" : "#E2E8F0",
         position: "relative",
         cursor: loading ? "not-allowed" : "pointer",
         flexShrink: 0,
@@ -390,7 +391,7 @@ function AddProviderInlinePanel({
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <div style={{ flex: "1 1 220px" }}>
               <label style={{ fontSize: 11, fontWeight: 700, color: "#64748B" }}>
-                Provider <span style={{ color: "#DC2626" }}>*</span>
+                Provider <span style={{ color: "#DC5252" }}>*</span>
               </label>
               <select
                 value={slug}
@@ -698,7 +699,7 @@ function TestConnectionModal({ provider, onClose }: { provider: FraudProvider; o
                     padding: "2px 8px",
                     borderRadius: 20,
                     background: "#FEF2F2",
-                    color: "#B91C1C",
+                    color: "#C03B3B",
                     border: "1px solid #FECACA",
                     display: "inline-flex",
                     alignItems: "center",
@@ -736,8 +737,8 @@ function TestConnectionModal({ provider, onClose }: { provider: FraudProvider; o
             {hasFraudReports && (
               <div>
                 <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
-                  <ShieldAlert size={13} color="#DC2626" />
-                  <span style={{ fontSize: 11.5, fontWeight: 700, color: "#DC2626" }}>
+                  <ShieldAlert size={13} color="#DC5252" />
+                  <span style={{ fontSize: 11.5, fontWeight: 700, color: "#DC5252" }}>
                     Merchant-Reported Fraud
                   </span>
                 </div>
@@ -861,7 +862,7 @@ function LogsModal({ provider, onClose }: { provider: FraudProvider; onClose: ()
                 {log.success ? (
                   log.riskLevel && <RiskPill level={log.riskLevel} />
                 ) : (
-                  <span style={{ color: "#DC2626", fontWeight: 700, display: "flex", alignItems: "center", gap: 4 }}>
+                  <span style={{ color: "#DC5252", fontWeight: 700, display: "flex", alignItems: "center", gap: 4 }}>
                     <AlertCircle size={12} /> {log.errorMessage || "Failed"}
                   </span>
                 )}
@@ -935,6 +936,7 @@ export default function FraudProvidersPage() {
         boxSizing: "border-box",
       }}
     >
+      <SettingsPageHeader title="Fraud Providers" />
       <div style={{ width: "100%", margin: "0 auto" }}>
         <div
           style={{
@@ -947,7 +949,7 @@ export default function FraudProvidersPage() {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <ShieldCheck size={18} color="#1D4ED8" />
+            <ShieldCheck size={18} color="#1682D4" />
             <span style={{ fontSize: 16, fontWeight: 800, color: "#0D1B2E" }}>
               Fraud Checker Providers
             </span>
@@ -1053,7 +1055,7 @@ export default function FraudProvidersPage() {
                               flexShrink: 0,
                             }}
                           >
-                            <ShieldCheck size={13} color="#1D4ED8" />
+                            <ShieldCheck size={13} color="#1682D4" />
                           </div>
                           <div>
                             <div style={{ fontWeight: 700, color: "#0D1B2E" }}>{provider.name}</div>

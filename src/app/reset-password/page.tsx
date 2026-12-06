@@ -101,10 +101,10 @@ export default function ResetPasswordPage() {
   // Loading state while verifying token
   if (isVerifying) {
     return (
-      <div className="min-h-screen w-full flex bg-gradient-to-br from-gray-50 to-teal-50 items-center justify-center p-4">
+      <div className="min-h-screen w-full flex bg-gradient-to-br from-gray-50 to-primary-tint items-center justify-center p-4">
         <div className="bg-white rounded-2xl w-full max-w-md p-8 text-center shadow-2xl">
           <div className="flex justify-center mb-4">
-            <div className="w-12 h-12 border-4 border-teal-600 border-t-transparent rounded-full animate-spin"></div>
+            <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
           </div>
           <h2 className="text-xl font-semibold text-gray-900 mb-2">Verifying Reset Token</h2>
           <p className="text-gray-600">Please wait while we verify your reset token...</p>
@@ -116,15 +116,15 @@ export default function ResetPasswordPage() {
   // Invalid token state
   if (!isTokenValid) {
     return (
-      <div className="min-h-screen w-full flex bg-gradient-to-br from-gray-50 to-teal-50">
+      <div className="min-h-screen w-full flex bg-gradient-to-br from-gray-50 to-primary-tint">
         {/* Left Side */}
-        <div className="hidden lg:flex lg:w-2/5 xl:w-1/2 bg-gradient-to-br from-teal-600 via-teal-700 to-teal-800 items-center justify-center p-6 relative overflow-hidden">
+        <div className="hidden lg:flex lg:w-2/5 xl:w-1/2 bg-gradient-to-br from-primary via-primary-hover to-primary-hover items-center justify-center p-6 relative overflow-hidden">
           <div className="max-w-md w-full relative z-10 text-center">
             <div className="inline-flex items-center justify-center w-16 h-16 bg-white rounded-2xl mb-4 shadow-2xl">
-              <ShoppingCart className="w-8 h-8 text-teal-600" />
+              <ShoppingCart className="w-8 h-8 text-primary" />
             </div>
             <h1 className="text-2xl font-bold text-white mb-2">FinixMart</h1>
-            <p className="text-teal-100">Your trusted e-commerce platform</p>
+            <p className="text-[#EAF5FF]">Your trusted e-commerce platform</p>
           </div>
         </div>
 
@@ -133,10 +133,10 @@ export default function ResetPasswordPage() {
           <div className="w-full max-w-md">
             {/* Mobile Brand */}
             <div className="lg:hidden text-center mb-6">
-              <div className="inline-flex items-center justify-center w-12 h-12 bg-teal-600 rounded-xl mb-2">
+              <div className="inline-flex items-center justify-center w-12 h-12 bg-primary rounded-xl mb-2">
                 <ShoppingCart className="w-6 h-6 text-white" />
               </div>
-              <h1 className="text-xl font-bold text-teal-600">FinixMart</h1>
+              <h1 className="text-xl font-bold text-primary">FinixMart</h1>
             </div>
 
             <div className="bg-white rounded-2xl p-8 text-center shadow-2xl">
@@ -149,7 +149,7 @@ export default function ResetPasswordPage() {
               </p>
               <div className="space-y-3">
                 <Link href="/login" passHref>
-                  <button className="w-full bg-teal-600 hover:bg-teal-700 text-white font-medium py-3 rounded-lg transition-colors">
+                  <button className="w-full bg-primary hover:bg-primary text-white font-medium py-3 rounded-lg transition-colors">
                     Go to Login
                   </button>
                 </Link>
@@ -168,15 +168,15 @@ export default function ResetPasswordPage() {
 
   // Main reset password form
   return (
-    <div className="min-h-screen w-full flex bg-gradient-to-br from-gray-50 to-teal-50">
+    <div className="min-h-screen w-full flex bg-gradient-to-br from-gray-50 to-primary-tint">
       {/* Left Side */}
-      <div className="hidden lg:flex lg:w-2/5 xl:w-1/2 bg-gradient-to-br from-teal-600 via-teal-700 to-teal-800 items-center justify-center p-6 relative overflow-hidden">
+      <div className="hidden lg:flex lg:w-2/5 xl:w-1/2 bg-gradient-to-br from-primary via-primary-hover to-primary-hover items-center justify-center p-6 relative overflow-hidden">
         <div className="max-w-md w-full relative z-10 text-center">
           <div className="inline-flex items-center justify-center w-16 h-16 bg-white rounded-2xl mb-4 shadow-2xl">
-            <Lock className="w-8 h-8 text-teal-600" />
+            <Lock className="w-8 h-8 text-primary" />
           </div>
           <h1 className="text-2xl font-bold text-white mb-2">FinixMart</h1>
-          <p className="text-teal-100">Create your new secure password</p>
+          <p className="text-[#EAF5FF]">Create your new secure password</p>
         </div>
       </div>
 
@@ -185,10 +185,10 @@ export default function ResetPasswordPage() {
         <div className="w-full max-w-md">
           {/* Mobile Brand */}
           <div className="lg:hidden text-center mb-6">
-            <div className="inline-flex items-center justify-center w-12 h-12 bg-teal-600 rounded-xl mb-2">
+            <div className="inline-flex items-center justify-center w-12 h-12 bg-primary rounded-xl mb-2">
               <ShoppingCart className="w-6 h-6 text-white" />
             </div>
-            <h1 className="text-xl font-bold text-teal-600">FinixMart</h1>
+            <h1 className="text-xl font-bold text-primary">FinixMart</h1>
           </div>
 
           <div className="bg-white rounded-2xl p-8 shadow-2xl">
@@ -204,9 +204,9 @@ export default function ResetPasswordPage() {
             </div>
 
             {/* Password Requirements */}
-            <div className="bg-teal-50 border border-teal-200 rounded-lg p-4 mb-6">
-              <h3 className="text-sm font-semibold text-teal-800 mb-2">Password Requirements:</h3>
-              <ul className="text-xs text-teal-700 space-y-1">
+            <div className="bg-primary-tint border border-border-strong rounded-lg p-4 mb-6">
+              <h3 className="text-sm font-semibold text-primary-hover mb-2">Password Requirements:</h3>
+              <ul className="text-xs text-primary space-y-1">
                 <li className="flex items-center">
                   <div className={`w-2 h-2 rounded-full mr-2 ${formData.newPassword.length >= 6 ? 'bg-green-500' : 'bg-gray-300'}`} />
                   At least 6 characters long
@@ -239,7 +239,7 @@ export default function ResetPasswordPage() {
                     value={formData.newPassword}
                     onChange={handleInputChange}
                     placeholder="Enter your new password"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-colors disabled:opacity-50"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-colors disabled:opacity-50"
                     required
                     minLength={6}
                     disabled={isResetting}
@@ -267,7 +267,7 @@ export default function ResetPasswordPage() {
                     value={formData.confirmPassword}
                     onChange={handleInputChange}
                     placeholder="Confirm your new password"
-                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-colors disabled:opacity-50 ${
+                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-colors disabled:opacity-50 ${
                       formData.confirmPassword && formData.newPassword !== formData.confirmPassword
                         ? 'border-red-300'
                         : 'border-gray-300'
@@ -294,7 +294,7 @@ export default function ResetPasswordPage() {
               <button
                 type="submit"
                 disabled={isResetting || !!(formData.confirmPassword && formData.newPassword !== formData.confirmPassword)}
-                className="w-full bg-teal-600 hover:bg-teal-700 text-white font-medium py-3 rounded-lg transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                className="w-full bg-primary hover:bg-primary text-white font-medium py-3 rounded-lg transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {isResetting ? (
                   <>
@@ -312,7 +312,7 @@ export default function ResetPasswordPage() {
               <p className="text-sm text-gray-600">
                 Remember your password?{" "}
                 <Link href="/login" passHref>
-                  <button className="text-teal-600 hover:text-teal-700 font-medium">
+                  <button className="text-primary hover:text-primary font-medium">
                     Back to Login
                   </button>
                 </Link>

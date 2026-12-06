@@ -40,7 +40,7 @@ export function HrmWorkspaceEntry({ className }: { className?: string }) {
       }}
       title="Opens the HRM workspace in a new tab"
     >
-      <LayoutDashboard size={15} style={{ color: "#059669" }} />
+      <LayoutDashboard size={15} style={{ color: "#12805A" }} />
       HR Workspace
       <span style={{ fontSize: 10, color: "#94A3B8" }}>↗</span>
     </button>

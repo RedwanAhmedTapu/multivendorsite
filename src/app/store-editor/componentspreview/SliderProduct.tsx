@@ -48,12 +48,27 @@ const DEFAULT_PRODUCTS: SliderProductItem[] = [
 
 const ProductImage = ({ src, iconClass }: { src?: string; iconClass: string }) =>
   src ? (
-    <img src={src} alt="" className="w-full h-full object-cover" />
+    <img src={src} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
   ) : (
     <svg className={iconClass} fill="currentColor" viewBox="0 0 20 20">
       <path fillRule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clipRule="evenodd" />
     </svg>
   );
+
+const renderStars = (rating?: number, sizeClass: string = "w-2 h-2") => (
+  <div className="flex">
+    {[...Array(5)].map((_, i) => (
+      <Star
+        key={i}
+        className={`${sizeClass} ${
+          i < Math.floor(rating ?? 0)
+            ? 'fill-warning text-warning'
+            : 'fill-muted text-muted-foreground/30'
+        }`}
+      />
+    ))}
+  </div>
+);
 
 export const SliderProduct = ({
   isActive = false,
@@ -69,7 +84,7 @@ export const SliderProduct = ({
   const [currentIndex, setCurrentIndex] = useState(0);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  const title    = formData.title ?? 'Drag Module';
+  const title = formData.title ?? 'Drag Module';
 
   const hasManualProducts = !!formData.products && formData.products.length > 0;
   const productCount = Math.min(Math.max(formData.productCount ?? 8, 1), 54);
@@ -80,7 +95,6 @@ export const SliderProduct = ({
       ? autoProducts.slice(0, productCount)
       : DEFAULT_PRODUCTS;
 
-  // Always show 4 products per slide
   const itemsPerView = 4;
   const totalSlides = Math.ceil(products.length / itemsPerView);
 
@@ -89,11 +103,8 @@ export const SliderProduct = ({
       const container = scrollContainerRef.current;
       const scrollWidth = container.scrollWidth;
       const scrollPosition = (scrollWidth / totalSlides) * index;
-      
-      container.scrollTo({
-        left: scrollPosition,
-        behavior: 'smooth'
-      });
+
+      container.scrollTo({ left: scrollPosition, behavior: 'smooth' });
       setCurrentIndex(index);
     }
   };
@@ -118,51 +129,48 @@ export const SliderProduct = ({
     }
   };
 
-  // Mobile View Design - Show 2 products (since mobile screens are smaller)
+  // Mobile View — 2 products per slide
   const renderMobileView = () => {
     const mobileItemsPerView = 2;
     const mobileTotalSlides = Math.ceil(products.length / mobileItemsPerView);
-    
+
     return (
-      <div className="w-full bg-white p-3">
-        {/* Title */}
+      <div className="w-full bg-card p-3">
         <div className="mb-3">
           {formData.showTitle !== false && (
-          <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
-        )}
+            <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+          )}
         </div>
 
-        {/* Carousel Container */}
-        <div className="relative bg-white border border-gray-300 rounded-lg overflow-hidden">
+        <div className="relative bg-card border border-border rounded-md overflow-hidden">
           {/* Left Button */}
-          <button 
+          <button
             onClick={prevSlide}
-            className="absolute left-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 bg-white/90 hover:bg-white shadow-lg rounded-full flex items-center justify-center transition-all border border-gray-200"
+            aria-label="Previous products"
+            className="absolute left-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 bg-card border border-border rounded-full flex items-center justify-center transition-colors hover:text-primary text-muted-foreground"
           >
-            <ChevronLeft className="w-4 h-4 text-gray-700" />
+            <ChevronLeft className="w-4 h-4" />
           </button>
 
           {/* Products Scroll Section */}
-          <div 
+          <div
             ref={scrollContainerRef}
             onScroll={handleScroll}
             className="flex gap-3 overflow-x-auto scrollbar-hide px-10 py-3 snap-x snap-mandatory"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
-            {/* Group products for mobile */}
             {Array.from({ length: mobileTotalSlides }).map((_, slideIndex) => (
               <div key={slideIndex} className="flex-shrink-0 w-full snap-start">
                 <div className="grid grid-cols-2 gap-3 px-1">
                   {products.slice(slideIndex * mobileItemsPerView, slideIndex * mobileItemsPerView + mobileItemsPerView).map((product, productIndex) => (
-                    <div key={productIndex} className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+                    <div key={productIndex} className="group bg-card border border-border rounded-md overflow-hidden hover:border-border-strong transition-colors">
                       {/* Product Image */}
-                      <div className="relative bg-gray-100 p-2">
+                      <div className="relative bg-muted p-2">
                         <div className="w-full h-20 flex items-center justify-center">
-                          <ProductImage src={product.image} iconClass="w-12 h-12 text-gray-400" />
+                          <ProductImage src={product.image} iconClass="w-12 h-12 text-muted-foreground" />
                         </div>
-                        {/* Discount Badge */}
                         {product.discount && (
-                          <div className="absolute top-1 left-1 bg-red-500 text-white text-[8px] font-bold px-1 py-0.5 rounded">
+                          <div className="absolute top-1 left-1 bg-primary-tint text-primary-hover border border-border-strong text-[8px] font-bold px-1 py-0.5 rounded">
                             {product.discount}
                           </div>
                         )}
@@ -170,39 +178,26 @@ export const SliderProduct = ({
 
                       {/* Product Info */}
                       <div className="p-2">
-{formData.showProductName !== false && (
-                        <h4 className="text-[10px] text-gray-800 mb-1 line-clamp-2 leading-tight h-8">
-                          {product.name}
-                        </h4>
+                        {formData.showProductName !== false && (
+                          <h4 className="text-[10px] text-foreground mb-1 line-clamp-2 leading-tight h-8">
+                            {product.name}
+                          </h4>
                         )}
 
                         {/* Rating */}
                         <div className="flex items-center gap-0.5 mb-1">
-                          <div className="flex">
-                            {[...Array(5)].map((_, i) => (
-                              <Star 
-                                key={i} 
-                                className={`w-2 h-2 ${
-                                  i < Math.floor(product.rating ?? 0) 
-                                    ? 'fill-yellow-400 text-yellow-400' 
-                                    : 'fill-gray-200 text-gray-200'
-                                }`}
-                              />
-                            ))}
-                          </div>
-                          <span className="text-[8px] text-gray-500">({product.reviews ?? 0})</span>
+                          {renderStars(product.rating)}
+                          <span className="text-[8px] text-muted-foreground">({product.reviews ?? 0})</span>
                         </div>
 
                         {/* Prices */}
                         <div className="space-y-0.5">
-                          <div className="text-orange-600 font-bold text-xs">
+                          <div className="text-primary-hover font-bold text-xs">
                             {product.price}
                           </div>
-                          <div className="flex items-center gap-1">
-                            <span className="text-[8px] text-gray-400 line-through">
-                              {product.originalPrice}
-                            </span>
-                          </div>
+                          <span className="text-[8px] text-muted-foreground line-through">
+                            {product.originalPrice}
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -213,11 +208,12 @@ export const SliderProduct = ({
           </div>
 
           {/* Right Button */}
-          <button 
+          <button
             onClick={nextSlide}
-            className="absolute right-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 bg-white/90 hover:bg-white shadow-lg rounded-full flex items-center justify-center transition-all border border-gray-200"
+            aria-label="Next products"
+            className="absolute right-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 bg-card border border-border rounded-full flex items-center justify-center transition-colors hover:text-primary text-muted-foreground"
           >
-            <ChevronRight className="w-4 h-4 text-gray-700" />
+            <ChevronRight className="w-4 h-4" />
           </button>
 
           {/* Navigation Dots */}
@@ -226,8 +222,9 @@ export const SliderProduct = ({
               <button
                 key={index}
                 onClick={() => scrollToIndex(index)}
-                className={`w-1.5 h-1.5 rounded-full transition-all ${
-                  index === currentIndex ? 'bg-gray-700' : 'bg-gray-300'
+                aria-label={`Go to slide ${index + 1}`}
+                className={`w-1.5 h-1.5 rounded-full transition-colors ${
+                  index === currentIndex ? 'bg-primary' : 'bg-muted-foreground/30'
                 }`}
               />
             ))}
@@ -237,81 +234,66 @@ export const SliderProduct = ({
     );
   };
 
-  // Desktop View Design - Show exactly 4 products per slide
+  // Desktop View — 4 products per slide
   const renderDesktopView = () => {
     return (
-      <div className="w-full bg-white p-6">
-        {/* Carousel Container */}
-        <div className="relative bg-white border border-gray-300 rounded-xl overflow-hidden">
+      <div className="w-full bg-card p-6">
+        <div className="relative bg-card border border-border rounded-lg overflow-hidden">
           {/* Left Button */}
-          <button 
+          <button
             onClick={prevSlide}
-            className="absolute left-2 top-1/2 -translate-y-1/2 z-10 w-10 h-10 bg-white/90 hover:bg-white shadow-lg rounded-full flex items-center justify-center transition-all border border-gray-200"
+            aria-label="Previous products"
+            className="absolute left-2 top-1/2 -translate-y-1/2 z-10 w-10 h-10 bg-card border border-border rounded-full flex items-center justify-center transition-colors hover:text-primary text-muted-foreground"
           >
-            <ChevronLeft className="w-5 h-5 text-gray-700" />
+            <ChevronLeft className="w-5 h-5" />
           </button>
 
           {/* Products Scroll Section */}
-          <div 
+          <div
             ref={scrollContainerRef}
             onScroll={handleScroll}
             className="flex gap-4 overflow-x-auto scrollbar-hide px-12 py-4 snap-x snap-mandatory"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
-            {/* Group products in sets of 4 for desktop */}
             {Array.from({ length: totalSlides }).map((_, slideIndex) => (
               <div key={slideIndex} className="flex-shrink-0 w-full snap-start">
                 <div className="grid grid-cols-4 gap-4 px-2">
                   {products.slice(slideIndex * itemsPerView, slideIndex * itemsPerView + itemsPerView).map((product, productIndex) => (
-                    <div key={productIndex} className="bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-lg transition-shadow h-full">
+                    <div key={productIndex} className="group bg-card border border-border rounded-lg overflow-hidden hover:border-border-strong transition-colors h-full">
                       {/* Product Image */}
-                      <div className="relative bg-gray-100 p-4">
+                      <div className="relative bg-muted p-4">
                         <div className="w-full h-32 flex items-center justify-center">
-                          <ProductImage src={product.image} iconClass="w-16 h-16 text-gray-400" />
+                          <ProductImage src={product.image} iconClass="w-16 h-16 text-muted-foreground" />
                         </div>
-                        {/* Discount Badge */}
                         {product.discount && (
-                          <div className="absolute top-2 left-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">
+                          <div className="absolute top-2 left-2 bg-primary-tint text-primary-hover border border-border-strong text-xs font-bold px-2 py-1 rounded">
                             {product.discount}
                           </div>
                         )}
                       </div>
 
                       {/* Product Info */}
-                      <div className="p-3 border-t border-gray-100">
-{formData.showProductName !== false && (
-                        <h4 className="text-sm text-gray-800 mb-2 line-clamp-2 leading-tight h-12">
-                          {product.name}
-                        </h4>
+                      <div className="p-3 border-t border-border">
+                        {formData.showProductName !== false && (
+                          <h4 className="text-sm text-foreground mb-2 line-clamp-2 leading-tight h-12">
+                            {product.name}
+                          </h4>
                         )}
 
                         {/* Rating */}
                         <div className="flex items-center gap-1 mb-2">
-                          <div className="flex">
-                            {[...Array(5)].map((_, i) => (
-                              <Star 
-                                key={i} 
-                                className={`w-3 h-3 ${
-                                  i < Math.floor(product.rating ?? 0) 
-                                    ? 'fill-yellow-400 text-yellow-400' 
-                                    : 'fill-gray-200 text-gray-200'
-                                }`}
-                              />
-                            ))}
-                          </div>
-                          <span className="text-xs text-gray-500">({product.reviews ?? 0})</span>
+                          {renderStars(product.rating, "w-3 h-3")}
+                          <span className="text-xs text-muted-foreground">({product.reviews ?? 0})</span>
                         </div>
 
                         {/* Prices */}
                         <div className="space-y-1">
-                          <div className="text-orange-600 font-bold text-sm">
+                          <div className="text-primary-hover font-bold text-sm">
                             {product.price}
                           </div>
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-xs text-gray-400 line-through">
-                              {product.originalPrice}
-                            </span>
-                          </div>
+                          <span className="text-xs text-muted-foreground line-through">
+                            {product.originalPrice}
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -322,11 +304,12 @@ export const SliderProduct = ({
           </div>
 
           {/* Right Button */}
-          <button 
+          <button
             onClick={nextSlide}
-            className="absolute right-2 top-1/2 -translate-y-1/2 z-10 w-10 h-10 bg-white/90 hover:bg-white shadow-lg rounded-full flex items-center justify-center transition-all border border-gray-200"
+            aria-label="Next products"
+            className="absolute right-2 top-1/2 -translate-y-1/2 z-10 w-10 h-10 bg-card border border-border rounded-full flex items-center justify-center transition-colors hover:text-primary text-muted-foreground"
           >
-            <ChevronRight className="w-5 h-5 text-gray-700" />
+            <ChevronRight className="w-5 h-5" />
           </button>
 
           {/* Navigation Dots */}
@@ -336,8 +319,9 @@ export const SliderProduct = ({
                 <button
                   key={index}
                   onClick={() => scrollToIndex(index)}
-                  className={`w-2 h-2 rounded-full transition-all ${
-                    index === currentIndex ? 'bg-gray-700' : 'bg-gray-300'
+                  aria-label={`Go to slide ${index + 1}`}
+                  className={`w-2 h-2 rounded-full transition-colors ${
+                    index === currentIndex ? 'bg-primary' : 'bg-muted-foreground/30'
                   }`}
                 />
               ))}
@@ -353,8 +337,8 @@ export const SliderProduct = ({
   return (
     <div
       className={`relative ${
-        isActive ? "ring-2 ring-blue-500 ring-offset-2" : ""
-      } rounded-lg transition-all duration-200`}
+        isActive ? "ring-2 ring-ring ring-offset-2" : ""
+      } rounded-md transition-all duration-200`}
       onDragOver={onDragOver}
       onDrop={onDrop}
     >

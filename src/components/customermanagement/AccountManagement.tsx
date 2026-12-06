@@ -102,10 +102,10 @@ import {
 
 const card = 'rounded-2xl border border-[#E5EAF2] bg-white shadow-[0_1px_2px_rgba(13,27,46,0.04)]';
 const primaryBtn =
-  'border-0 bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm shadow-indigo-600/20 hover:from-indigo-500 hover:to-violet-500';
+  'border-0 bg-gradient-to-r from-primary to-violet-600 text-white shadow-sm shadow-primary/20 hover:from-primary hover:to-violet-500';
 const secondaryBtn = 'border-[#E5EAF2] bg-white text-[#0D1B2E] hover:bg-[#F5F8FD]';
 const field =
-  'h-9 w-full rounded-xl border border-[#E5EAF2] bg-white px-3 text-sm text-[#0D1B2E] placeholder:text-[#9AABC1] focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-100';
+  'h-9 w-full rounded-xl border border-[#E5EAF2] bg-white px-3 text-sm text-[#0D1B2E] placeholder:text-[#9AABC1] focus:border-border-strong focus:outline-none focus:ring-2 focus:ring-primary-tint';
 
 /** Minimal API error → message (never echoes server internals). */
 function errorMessage(error: unknown): string {
@@ -168,10 +168,10 @@ function StatusBadge({ status }: { status: 'active' | 'suspended' }) {
     <span
       className={cn(
         'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset',
-        status === 'active' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-rose-50 text-rose-700 ring-rose-200',
+        status === 'active' ? 'bg-[#E9F8F0] text-[#12805A] ring-[#A7E3C7]' : 'bg-rose-50 text-rose-700 ring-rose-200',
       )}
     >
-      <span aria-hidden className={cn('h-1.5 w-1.5 rounded-full', status === 'active' ? 'bg-emerald-500' : 'bg-rose-500')} />
+      <span aria-hidden className={cn('h-1.5 w-1.5 rounded-full', status === 'active' ? 'bg-[#16A36A]' : 'bg-rose-500')} />
       {status === 'active' ? 'Active' : 'Suspended'}
     </span>
   );
@@ -179,7 +179,7 @@ function StatusBadge({ status }: { status: 'active' | 'suspended' }) {
 
 function VerifiedChip({ verified }: { verified?: boolean }) {
   return verified ? (
-    <span className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-medium text-indigo-600">
+    <span className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-medium text-primary">
       <BadgeCheck className="h-3.5 w-3.5" aria-hidden /> Verified
     </span>
   ) : (
@@ -194,7 +194,7 @@ function CustomerAvatar({ customer, size = 'sm' }: { customer: Customer; size?: 
   return (
     <Avatar className={cn(size === 'lg' ? 'h-14 w-14' : 'h-9 w-9', 'ring-2 ring-white')}>
       {src && <AvatarImage src={src} alt="" />}
-      <AvatarFallback className="bg-gradient-to-br from-indigo-100 to-violet-100 text-xs font-semibold text-indigo-700">
+      <AvatarFallback className="bg-gradient-to-br from-primary-tint to-violet-100 text-xs font-semibold text-primary">
         {initials(customer)}
       </AvatarFallback>
     </Avatar>
@@ -219,12 +219,12 @@ function CopyId({ id }: { id: string }) {
           toast.error("Couldn't copy the customer ID");
         }
       }}
-      className="inline-flex items-center gap-1 rounded font-mono text-[11px] text-[#7A90AB] hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+      className="inline-flex items-center gap-1 rounded font-mono text-[11px] text-[#7A90AB] hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-strong"
       aria-label={copied ? 'Customer ID copied' : `Copy customer ID ${id}`}
       title={id}
     >
       {shortId(id)}
-      {copied ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
+      {copied ? <Check className="h-3 w-3 text-[#12805A]" /> : <Copy className="h-3 w-3" />}
     </button>
   );
 }
@@ -246,7 +246,7 @@ function SortHeader({
     <button
       type="button"
       onClick={() => onSort(f)}
-      className={cn('inline-flex items-center gap-1 uppercase tracking-wide hover:text-[#0D1B2E]', active && 'text-indigo-700')}
+      className={cn('inline-flex items-center gap-1 uppercase tracking-wide hover:text-[#0D1B2E]', active && 'text-primary')}
       aria-label={`Sort by ${label}${active ? (state.sortOrder === 'asc' ? ', ascending' : ', descending') : ''}`}
     >
       {label}
@@ -401,7 +401,7 @@ export default function AccountManagement() {
               <UserX className="mr-2 h-4 w-4" /> Suspend account
             </DropdownMenuItem>
           ) : (
-            <DropdownMenuItem className="text-emerald-700 focus:text-emerald-800" onClick={() => setReactivateTarget(c)}>
+            <DropdownMenuItem className="text-[#12805A] focus:text-[#12805A]" onClick={() => setReactivateTarget(c)}>
               <UserCheck className="mr-2 h-4 w-4" /> Reactivate account
             </DropdownMenuItem>
           )}
@@ -414,10 +414,10 @@ export default function AccountManagement() {
     <div className="space-y-4">
       {/* Header */}
       <header className={cn(card, 'relative overflow-hidden px-4 py-4 sm:px-5')}>
-        <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full bg-gradient-to-br from-indigo-200/50 via-violet-200/40 to-cyan-200/30 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full bg-gradient-to-br from-border-strong/50 via-violet-200/40 to-cyan-200/30 blur-3xl" />
         <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-start gap-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm shadow-indigo-600/25">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary to-violet-600 text-white shadow-sm shadow-primary/25">
               <Users className="h-5 w-5" aria-hidden />
             </span>
             <div className="min-w-0">
@@ -427,7 +427,7 @@ export default function AccountManagement() {
           </div>
           {/* No "Add customer": the API has no create route (POST /customermanagement isn't mounted). */}
           <Button type="button" variant="outline" className={cn('h-9 w-full sm:w-auto', secondaryBtn)} onClick={handleExport} disabled={exporting}>
-            <Download className="mr-1.5 h-4 w-4 text-indigo-600" />
+            <Download className="mr-1.5 h-4 w-4 text-primary" />
             {exporting ? 'Exporting…' : filtered ? 'Export filtered' : 'Export'}
           </Button>
         </div>
@@ -435,9 +435,9 @@ export default function AccountManagement() {
 
       {/* Summary */}
       <section aria-label="Customer summary" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Total Customers" icon={Users} tone="bg-indigo-50 text-indigo-600" loading={totalAll.isLoading}
+        <StatCard label="Total Customers" icon={Users} tone="bg-primary-tint text-primary" loading={totalAll.isLoading}
           value={totalAll.isError ? '—' : fmtCount(totalAll.data?.pagination.total)} hint="All customer accounts" />
-        <StatCard label="Active Accounts" icon={UserCheck} tone="bg-emerald-50 text-emerald-600" loading={totalActive.isLoading}
+        <StatCard label="Active Accounts" icon={UserCheck} tone="bg-[#E9F8F0] text-[#12805A]" loading={totalActive.isLoading}
           value={totalActive.isError ? '—' : fmtCount(totalActive.data?.pagination.total)} hint="Can sign in and order" />
         <StatCard label="Suspended Accounts" icon={UserX} tone="bg-rose-50 text-rose-600" loading={totalBlocked.isLoading}
           value={totalBlocked.isError ? '—' : fmtCount(totalBlocked.data?.pagination.total)} hint="Access blocked by an admin" />
@@ -520,7 +520,7 @@ export default function AccountManagement() {
               aria-label="Rows per page"
               value={applied.limit}
               onChange={(e) => setApplied((a) => ({ ...a, limit: Number(e.target.value), page: 1 }))}
-              className="h-8 rounded-lg border border-[#E5EAF2] bg-white px-2 text-xs text-[#0D1B2E] focus:outline-none focus:ring-2 focus:ring-indigo-100"
+              className="h-8 rounded-lg border border-[#E5EAF2] bg-white px-2 text-xs text-[#0D1B2E] focus:outline-none focus:ring-2 focus:ring-primary-tint"
             >
               {PAGE_SIZES.map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
@@ -553,7 +553,7 @@ export default function AccountManagement() {
           </div>
         ) : rows.length === 0 ? (
           <div className="flex flex-col items-center px-6 py-14 text-center">
-            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-indigo-50 to-violet-50 text-indigo-500 ring-1 ring-indigo-100">
+            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-primary-tint to-violet-50 text-primary ring-1 ring-primary-tint">
               <Users className="h-6 w-6" aria-hidden />
             </span>
             <p className="mt-3 text-sm font-semibold text-[#0D1B2E]">{filtered ? 'No customers match these filters' : 'No customers yet'}</p>
@@ -591,7 +591,7 @@ export default function AccountManagement() {
                           <div className="flex min-w-0 items-center gap-3">
                             <CustomerAvatar customer={c} />
                             <div className="min-w-0">
-                              <button type="button" onClick={() => setViewId(c.id)} className="block max-w-full truncate text-left font-semibold text-[#0D1B2E] hover:text-indigo-700">
+                              <button type="button" onClick={() => setViewId(c.id)} className="block max-w-full truncate text-left font-semibold text-[#0D1B2E] hover:text-primary">
                                 {displayName(c)}
                               </button>
                               <CopyId id={c.id} />
@@ -676,8 +676,8 @@ export default function AccountManagement() {
                     aria-current={p === applied.page ? 'page' : undefined}
                     disabled={list.isFetching}
                     className={cn(
-                      'h-8 min-w-8 rounded-lg px-2 text-xs font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300',
-                      p === applied.page ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm' : 'text-[#3D5068] hover:bg-[#F1F4F9]',
+                      'h-8 min-w-8 rounded-lg px-2 text-xs font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-strong',
+                      p === applied.page ? 'bg-gradient-to-r from-primary to-violet-600 text-white shadow-sm' : 'text-[#3D5068] hover:bg-[#F1F4F9]',
                     )}
                   >
                     {p}
@@ -730,7 +730,7 @@ export default function AccountManagement() {
         <DialogContent className="rounded-2xl sm:max-w-md">
           <DialogHeader>
             <div className="flex items-start gap-3">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100"><UserCheck className="h-4 w-4" /></span>
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#E9F8F0] text-[#12805A] ring-1 ring-[#E9F8F0]"><UserCheck className="h-4 w-4" /></span>
               <div className="space-y-1 text-left">
                 <DialogTitle className="text-base text-[#0D1B2E]">Reactivate account?</DialogTitle>
                 <DialogDescription className="text-sm text-[#3D5068]">
@@ -741,7 +741,7 @@ export default function AccountManagement() {
           </DialogHeader>
           <DialogFooter className="gap-2 sm:gap-2">
             <Button type="button" variant="outline" className={secondaryBtn} disabled={toggling} onClick={() => setReactivateTarget(null)}>Cancel</Button>
-            <Button type="button" className="bg-emerald-600 text-white hover:bg-emerald-500" disabled={toggling} onClick={reactivate}>
+            <Button type="button" className="bg-[#16A36A] text-white hover:bg-[#16A36A]" disabled={toggling} onClick={reactivate}>
               {toggling ? 'Reactivating…' : 'Reactivate'}
             </Button>
           </DialogFooter>

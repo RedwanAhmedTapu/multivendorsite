@@ -61,7 +61,7 @@ export function HrmAttendanceShifts() {
 
   const assignList = toArray(assignments.data?.items);
 
-  const inputCls = "w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:ring-emerald-500";
+  const inputCls = "w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-[#A7E3C7] focus:ring-[#16A36A]";
 
   const initialForm = editShift ?? {
     name: "", type: "FIXED", startTime: "09:00", endTime: "17:00",
@@ -133,7 +133,7 @@ export function HrmAttendanceShifts() {
                         <Pencil size={13} />
                       </button>
                       {!s.active && (
-                        <button className="hrm-row-action" style={{ color: "#059669", marginRight: 8 }} title="Activate"
+                        <button className="hrm-row-action" style={{ color: "#12805A", marginRight: 8 }} title="Activate"
                           onClick={async () => {
                             try {
                               await updateShift({ id: s.id, data: { active: true } }).unwrap();
@@ -235,7 +235,7 @@ function ShiftFormFields({ initial, branches }: { initial: any; branches: any[] 
   const [form, setForm] = useState(initial);
   initialForm = form;
 
-  const inputCls = "w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:ring-emerald-500";
+  const inputCls = "w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-[#A7E3C7] focus:ring-[#16A36A]";
   return (
     <>
       <input className={inputCls} placeholder="Shift name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />

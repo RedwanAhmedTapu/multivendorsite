@@ -112,7 +112,7 @@ function RatePreview() {
             <ol className="space-y-1 text-xs text-slate-500">
               {data.resolution.trace.map((t, i) => (
                 <li key={i}>
-                  <b className={t.outcome === "USED" ? "text-emerald-700" : "text-slate-600"}>{t.source}</b> — {t.detail}
+                  <b className={t.outcome === "USED" ? "text-[#12805A]" : "text-slate-600"}>{t.source}</b> — {t.detail}
                 </li>
               ))}
             </ol>

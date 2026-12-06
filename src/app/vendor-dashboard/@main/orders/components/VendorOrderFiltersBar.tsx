@@ -27,10 +27,10 @@ import type { VendorOrderUiFilters } from "./useVendorOrderFilters";
 
 const ORDER_STATUS_OPTIONS = [
   { value: "CONFIRMED",  label: "New Order",   dot: "bg-blue-500" },
-  { value: "PROCESSING", label: "Processing",  dot: "bg-indigo-500" },
+  { value: "PROCESSING", label: "Processing",  dot: "bg-primary" },
   { value: "PACKAGING",  label: "Packaging",   dot: "bg-violet-500" },
   { value: "SHIPPED",    label: "Shipped",     dot: "bg-sky-500" },
-  { value: "DELIVERED",  label: "Delivered",   dot: "bg-emerald-500" },
+  { value: "DELIVERED",  label: "Delivered",   dot: "bg-[#16A36A]" },
   { value: "CANCELLED",  label: "Cancelled",   dot: "bg-slate-400" },
   { value: "RETURNED",   label: "Returned",    dot: "bg-orange-500" },
 ] as const;
@@ -164,7 +164,7 @@ export function VendorOrderFiltersBar({
               size="sm"
               className={`h-8 text-xs border-slate-200 bg-slate-50 gap-1.5 ${
                 filters.dateFrom || filters.dateTo
-                  ? "border-teal-300 bg-teal-50 text-teal-700"
+                  ? "border-border-strong bg-primary-tint text-primary"
                   : ""
               }`}
             >
@@ -204,7 +204,7 @@ export function VendorOrderFiltersBar({
                 ].map(({ label, days }) => (
                   <button
                     key={label}
-                    className="px-2 py-1 text-[11px] rounded-md bg-slate-100 hover:bg-teal-100 hover:text-teal-700 text-slate-600 transition-colors"
+                    className="px-2 py-1 text-[11px] rounded-md bg-slate-100 hover:bg-primary-tint hover:text-primary text-slate-600 transition-colors"
                     onClick={() => {
                       const to = new Date();
                       const from = new Date();

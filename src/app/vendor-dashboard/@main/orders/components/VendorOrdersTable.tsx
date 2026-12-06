@@ -95,7 +95,7 @@ function NextAction({ order, onOpen, block = false }: { order: VendorOrder; onOp
           toast.error(vendorActionError(err, "Couldn't update the order status."));
         }
       }}
-      className={`${size} gap-1.5 border-teal-200 text-teal-700 hover:bg-teal-50`}
+      className={`${size} gap-1.5 border-border-strong text-primary hover:bg-primary-tint`}
     >
       {isLoading ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <ArrowRight className="size-3.5" aria-hidden />}
       {action.label}
@@ -186,7 +186,7 @@ export function VendorOrdersTable({ orders, pagination, isLoading, isError, filt
                   <button
                     type="button"
                     onClick={() => onViewOrder(order)}
-                    className="flex w-full flex-col gap-2 rounded-xl text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600/40 active:bg-slate-50/70"
+                    className="flex w-full flex-col gap-2 rounded-xl text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 active:bg-slate-50/70"
                     aria-label={`Open order ${orderRef(order)}`}
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -235,7 +235,7 @@ export function VendorOrdersTable({ orders, pagination, isLoading, isError, filt
                             e.stopPropagation();
                             onViewOrder(order);
                           }}
-                          className="rounded font-mono text-sm font-bold text-slate-800 hover:text-teal-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600/40"
+                          className="rounded font-mono text-sm font-bold text-slate-800 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                         >
                           {orderRef(order)}
                         </button>
@@ -320,7 +320,7 @@ export function VendorOrdersTable({ orders, pagination, isLoading, isError, filt
                     variant={page === currentPage ? "default" : "outline"}
                     size="sm"
                     aria-current={page === currentPage ? "page" : undefined}
-                    className={`size-8 p-0 text-xs tabular-nums ${page === currentPage ? "border-teal-600 bg-teal-600 text-white hover:bg-teal-700" : ""}`}
+                    className={`size-8 p-0 text-xs tabular-nums ${page === currentPage ? "border-primary bg-primary text-white hover:bg-primary" : ""}`}
                     onClick={() => setFilter("page", page)}
                   >
                     {page}

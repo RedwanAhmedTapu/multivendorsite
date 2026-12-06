@@ -410,7 +410,7 @@ export function PaletteEditor(props: { mode: "create" | "edit"; paletteId?: stri
     <div className="space-y-5 p-4 md:p-6">
       {/* header */}
       <header className="flex flex-col gap-1">
-        <button type="button" onClick={() => router.push("/admin-dashboard/themes")} className="w-fit text-xs text-indigo-600 hover:underline">
+        <button type="button" onClick={() => router.push("/admin-dashboard/themes")} className="w-fit text-xs text-primary hover:underline">
           ← All palettes
         </button>
         <div className="flex flex-wrap items-center gap-2">
@@ -418,7 +418,7 @@ export function PaletteEditor(props: { mode: "create" | "edit"; paletteId?: stri
           {detail && (
             <>
               <StatusBadge status={detail.status} />
-              <span className="rounded-full border border-indigo-200 px-2 py-0.5 text-xs font-medium text-indigo-700">
+              <span className="rounded-full border border-border-strong px-2 py-0.5 text-xs font-medium text-primary">
                 {detail.kind === "PRESET" ? "Built-in" : "Custom"}
               </span>
               {detail.status !== "DRAFT" && (
@@ -464,7 +464,7 @@ export function PaletteEditor(props: { mode: "create" | "edit"; paletteId?: stri
       <section aria-label="Palette actions" className="flex flex-wrap items-center gap-2 rounded-lg border border-gray-200 bg-white p-3">
         {isCreate ? (
           <>
-            <Button size="sm" className="bg-teal-600 hover:bg-teal-700" disabled={!formValid || busy} onClick={() => void handleCreate()}>
+            <Button size="sm" className="bg-primary hover:bg-primary" disabled={!formValid || busy} onClick={() => void handleCreate()}>
               {createState.isLoading ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : null}
               Create draft palette
             </Button>
@@ -475,7 +475,7 @@ export function PaletteEditor(props: { mode: "create" | "edit"; paletteId?: stri
             {!readOnly && (
               <Button
                 size="sm"
-                className="bg-teal-600 hover:bg-teal-700"
+                className="bg-primary hover:bg-primary"
                 disabled={!dirty || !formValid || busy}
                 title={!dirty ? "No changes to save" : !formValid ? "Fix the invalid fields first" : undefined}
                 onClick={() => void handleSave()}
@@ -521,7 +521,7 @@ export function PaletteEditor(props: { mode: "create" | "edit"; paletteId?: stri
               aria-selected={mainTab === tab}
               onClick={() => setMainTab(tab)}
               className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-                mainTab === tab ? "bg-indigo-600 text-white" : "text-gray-600 hover:bg-gray-100"
+                mainTab === tab ? "bg-primary text-white" : "text-gray-600 hover:bg-gray-100"
               }`}
             >
               {tab === "tokens" ? "Tokens" : `Version history${detail ? ` (${detail._count.versions})` : ""}`}
@@ -607,7 +607,7 @@ export function PaletteEditor(props: { mode: "create" | "edit"; paletteId?: stri
                       type="button"
                       onClick={() => setTokenTab(tab)}
                       className={`rounded px-2.5 py-1 text-xs font-medium transition-colors ${
-                        tokenTab === tab ? "bg-indigo-600 text-white" : "text-gray-600 hover:bg-gray-100"
+                        tokenTab === tab ? "bg-primary text-white" : "text-gray-600 hover:bg-gray-100"
                       }`}
                     >
                       {tab === "light" ? "Light" : "Dark overrides"}
@@ -755,7 +755,7 @@ export function PaletteEditor(props: { mode: "create" | "edit"; paletteId?: stri
             <Button variant="outline" size="sm" disabled={publishState.isLoading} onClick={() => setPublishOpen(false)}>
               Cancel
             </Button>
-            <Button size="sm" className="bg-teal-600 hover:bg-teal-700" disabled={publishState.isLoading} onClick={() => void runPublish()}>
+            <Button size="sm" className="bg-primary hover:bg-primary" disabled={publishState.isLoading} onClick={() => void runPublish()}>
               {publishState.isLoading ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : null}
               Publish
             </Button>
@@ -773,14 +773,14 @@ function StatusBadge({ status }: { status: "DRAFT" | "PUBLISHED" | "ARCHIVED" })
     status === "DRAFT"
       ? "bg-amber-100 text-amber-800"
       : status === "PUBLISHED"
-        ? "bg-teal-100 text-teal-800"
+        ? "bg-primary-tint text-primary-hover"
         : "bg-slate-200 text-slate-600";
   const label = status === "DRAFT" ? "Draft" : status === "PUBLISHED" ? "Published" : "Archived";
   return <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${style}`}>{label}</span>;
 }
 
 const NOTICE_STYLE = {
-  success: { box: "border-teal-200 bg-teal-50 text-teal-800", Icon: CheckCircle2 },
+  success: { box: "border-border-strong bg-primary-tint text-primary-hover", Icon: CheckCircle2 },
   warning: { box: "border-amber-200 bg-amber-50 text-amber-800", Icon: AlertTriangle },
   info: { box: "border-blue-200 bg-blue-50 text-blue-800", Icon: Info },
   error: { box: "border-red-200 bg-red-50 text-red-700", Icon: XCircle },

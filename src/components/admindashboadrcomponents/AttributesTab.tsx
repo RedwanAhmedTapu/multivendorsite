@@ -1130,7 +1130,7 @@ const AttributesTab: React.FC<AttributesTabProps> = ({ selectedChildId }) => {
                         <Button
                           onClick={handleAddBulkKeywords}
                           disabled={!bulkKeywords.trim() || isUpdatingCategory}
-                          className="flex-1 bg-teal-600 hover:bg-teal-700"
+                          className="flex-1 bg-primary hover:bg-primary"
                         >
                           {isUpdatingCategory ? (
                             <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
@@ -1293,7 +1293,7 @@ const AttributesTab: React.FC<AttributesTabProps> = ({ selectedChildId }) => {
                         <Button
                           onClick={handleAddBulkTags}
                           disabled={!bulkTags.trim() || isUpdatingCategory}
-                          className="flex-1 bg-teal-600 hover:bg-teal-700"
+                          className="flex-1 bg-primary hover:bg-primary"
                         >
                           {isUpdatingCategory ? (
                             <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
@@ -1324,7 +1324,7 @@ const AttributesTab: React.FC<AttributesTabProps> = ({ selectedChildId }) => {
                       {selectedCategory?.tags?.map((tag, index) => (
                         <div
                           key={index}
-                          className="inline-flex items-center gap-1.5 bg-teal-100 text-teal-800 hover:bg-red-100 hover:text-red-700 px-3 py-1.5 rounded-full text-sm transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1.5 bg-primary-tint text-primary-hover hover:bg-red-100 hover:text-red-700 px-3 py-1.5 rounded-full text-sm transition-colors cursor-pointer"
                           onClick={() => handleRemoveTag(tag)}
                         >
                           <Tag className="h-3 w-3" />
@@ -1445,7 +1445,7 @@ const AttributesTab: React.FC<AttributesTabProps> = ({ selectedChildId }) => {
                                     </span>
                                   )}
                                   {catAttr.filterable && (
-                                    <span className="px-2 py-0.5 rounded text-xs bg-teal-50 text-teal-700">
+                                    <span className="px-2 py-0.5 rounded text-xs bg-primary-tint text-primary">
                                       Filterable
                                     </span>
                                   )}
@@ -1523,7 +1523,7 @@ const AttributesTab: React.FC<AttributesTabProps> = ({ selectedChildId }) => {
                                     />
                                     <Button
                                       size="sm"
-                                      className="bg-teal-600 hover:bg-teal-700"
+                                      className="bg-primary hover:bg-primary"
                                       onClick={() =>
                                         handleAddAttributeValue(
                                           catAttr.id,
@@ -1561,7 +1561,7 @@ const AttributesTab: React.FC<AttributesTabProps> = ({ selectedChildId }) => {
                           size="sm"
                           className={`flex-1 ${
                             isCreatingNew
-                              ? "bg-teal-600 text-white"
+                              ? "bg-primary text-white"
                               : "text-gray-600"
                           }`}
                           onClick={() => handleToggleMode(true)}
@@ -1573,7 +1573,7 @@ const AttributesTab: React.FC<AttributesTabProps> = ({ selectedChildId }) => {
                           size="sm"
                           className={`flex-1 ${
                             !isCreatingNew
-                              ? "bg-teal-600 text-white"
+                              ? "bg-primary text-white"
                               : "text-gray-600"
                           }`}
                           onClick={() => handleToggleMode(false)}
@@ -1710,7 +1710,7 @@ const AttributesTab: React.FC<AttributesTabProps> = ({ selectedChildId }) => {
                                   />
                                   <Button
                                     onClick={handleAddValueToNewAttribute}
-                                    className="bg-teal-600 hover:bg-teal-700"
+                                    className="bg-primary hover:bg-primary"
                                     disabled={!newValue.trim()}
                                   >
                                     <Plus className="h-4 w-4" />
@@ -1827,7 +1827,7 @@ const AttributesTab: React.FC<AttributesTabProps> = ({ selectedChildId }) => {
                                     />
                                     <Button
                                       onClick={handleAddValueToNewAttribute}
-                                      className="bg-teal-600 hover:bg-teal-700"
+                                      className="bg-primary hover:bg-primary"
                                       disabled={!newValue.trim()}
                                     >
                                       <Plus className="h-4 w-4" />
@@ -1841,7 +1841,7 @@ const AttributesTab: React.FC<AttributesTabProps> = ({ selectedChildId }) => {
                       </div>
 
                       <Button
-                        className="w-full bg-teal-600 hover:bg-teal-700 h-11 mt-6"
+                        className="w-full bg-primary hover:bg-primary h-11 mt-6"
                         onClick={handleCreateOrLinkAttribute}
                         disabled={
                           isCreating ||
@@ -1909,7 +1909,7 @@ const AttributesTab: React.FC<AttributesTabProps> = ({ selectedChildId }) => {
                           {filteredAttributes.map((catAttr) => (
                             <div
                               key={catAttr.categoryAttributeId}
-                              className="border rounded-lg p-4 hover:border-teal-200 transition-colors"
+                              className="border rounded-lg p-4 hover:border-border-strong transition-colors"
                             >
                               <div className="flex items-start justify-between">
                                 <div className="flex-1">
@@ -1934,7 +1934,7 @@ const AttributesTab: React.FC<AttributesTabProps> = ({ selectedChildId }) => {
                                       </span>
                                     )}
                                     {catAttr.filterable && (
-                                      <span className="px-2 py-0.5 rounded text-xs bg-teal-50 text-teal-700">
+                                      <span className="px-2 py-0.5 rounded text-xs bg-primary-tint text-primary">
                                         Filterable
                                       </span>
                                     )}
@@ -2012,7 +2012,7 @@ const AttributesTab: React.FC<AttributesTabProps> = ({ selectedChildId }) => {
                                       />
                                       <Button
                                         size="sm"
-                                        className="bg-teal-600 hover:bg-teal-700"
+                                        className="bg-primary hover:bg-primary"
                                         onClick={() =>
                                           handleAddAttributeValue(
                                             catAttr.id,
@@ -2052,7 +2052,7 @@ const AttributesTab: React.FC<AttributesTabProps> = ({ selectedChildId }) => {
                             size="sm"
                             className={`flex-1 ${
                               isCreatingNew
-                                ? "bg-teal-600 text-white"
+                                ? "bg-primary text-white"
                                 : "text-gray-600"
                             }`}
                             onClick={() => handleToggleMode(true)}
@@ -2064,7 +2064,7 @@ const AttributesTab: React.FC<AttributesTabProps> = ({ selectedChildId }) => {
                             size="sm"
                             className={`flex-1 ${
                               !isCreatingNew
-                                ? "bg-teal-600 text-white"
+                                ? "bg-primary text-white"
                                 : "text-gray-600"
                             }`}
                             onClick={() => handleToggleMode(false)}
@@ -2198,7 +2198,7 @@ const AttributesTab: React.FC<AttributesTabProps> = ({ selectedChildId }) => {
                                     />
                                     <Button
                                       onClick={handleAddValueToNewAttribute}
-                                      className="bg-teal-600 hover:bg-teal-700"
+                                      className="bg-primary hover:bg-primary"
                                       disabled={!newValue.trim()}
                                     >
                                       <Plus className="h-4 w-4" />
@@ -2307,7 +2307,7 @@ const AttributesTab: React.FC<AttributesTabProps> = ({ selectedChildId }) => {
                                       />
                                       <Button
                                         onClick={handleAddValueToNewAttribute}
-                                        className="bg-teal-600 hover:bg-teal-700"
+                                        className="bg-primary hover:bg-primary"
                                         disabled={!newValue.trim()}
                                       >
                                         <Plus className="h-4 w-4" />
@@ -2321,7 +2321,7 @@ const AttributesTab: React.FC<AttributesTabProps> = ({ selectedChildId }) => {
                         </div>
 
                         <Button
-                          className="w-full bg-teal-600 hover:bg-teal-700 h-11"
+                          className="w-full bg-primary hover:bg-primary h-11"
                           onClick={handleCreateOrLinkAttribute}
                           disabled={
                             isCreating ||
@@ -2438,7 +2438,7 @@ const AttributesTab: React.FC<AttributesTabProps> = ({ selectedChildId }) => {
               <Button
                 onClick={handleUpdateAttribute}
                 disabled={isUpdating}
-                className="bg-teal-600 hover:bg-teal-700"
+                className="bg-primary hover:bg-primary"
               >
                 {isUpdating ? (
                   <>

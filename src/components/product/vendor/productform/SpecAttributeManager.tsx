@@ -164,7 +164,7 @@ function BrandSelector({
           }}
         >
           Brand
-          <span style={{ color: "#DC2626", marginLeft: 3 }}>*</span>
+          <span style={{ color: "#DC5252", marginLeft: 3 }}>*</span>
           <Info size={11} color="#A78BFA" />
         </span>
         {brandId && selectedBrand && (
@@ -328,7 +328,7 @@ function BrandSelector({
                       fontWeight: 700,
                       padding: "1px 6px",
                       borderRadius: 20,
-                      color: "#059669",
+                      color: "#12805A",
                       background: "#D1FAE5",
                       border: "0.5px solid #6EE7B7",
                       textTransform: "uppercase",
@@ -389,7 +389,7 @@ function BrandSelector({
             gap: 4,
             marginTop: 6,
             fontSize: 11,
-            color: "#DC2626",
+            color: "#DC5252",
           }}
         >
           <AlertCircle size={11} /> Please select a brand
@@ -458,7 +458,7 @@ const FieldRow = React.memo(function FieldRow({
         <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
           <span style={{ fontSize: 12, fontWeight: 700, color: "#3D5068" }}>
             {attribute.name}
-            {isRequired && <span style={{ color: "#DC2626", marginLeft: 3 }}>*</span>}
+            {isRequired && <span style={{ color: "#DC5252", marginLeft: 3 }}>*</span>}
           </span>
           <FieldHint text={hint} />
           {isFilled && (
@@ -466,7 +466,7 @@ const FieldRow = React.memo(function FieldRow({
               style={{
                 fontSize: 9,
                 fontWeight: 700,
-                color: "#059669",
+                color: "#12805A",
                 background: "#D1FAE5",
                 border: "0.5px solid #6EE7B7",
                 borderRadius: 20,
@@ -488,7 +488,7 @@ const FieldRow = React.memo(function FieldRow({
             style={{
               fontSize: 10.5,
               fontWeight: 500,
-              color: isIncludedInVariant ? "#1D4ED8" : "#94A3B8",
+              color: isIncludedInVariant ? "#1682D4" : "#94A3B8",
               transition: "color 0.15s",
             }}
           >
@@ -513,7 +513,7 @@ const FieldRow = React.memo(function FieldRow({
           <span
             style={{
               fontSize: 10.5,
-              color: isFilled ? "#059669" : "#DC2626",
+              color: isFilled ? "#12805A" : "#DC5252",
               display: "flex",
               alignItems: "center",
               gap: 3,
@@ -527,7 +527,7 @@ const FieldRow = React.memo(function FieldRow({
           <span
             style={{
               fontSize: 10.5,
-              color: "#DC2626",
+              color: "#DC5252",
               display: "flex",
               alignItems: "center",
               gap: 4,
@@ -542,9 +542,9 @@ const FieldRow = React.memo(function FieldRow({
             style={{
               fontSize: 10,
               fontWeight: 600,
-              color: "#1D4ED8",
-              background: "#DBEAFE",
-              border: "0.5px solid #93C5FD",
+              color: "#1682D4",
+              background: "#D5EAFC",
+              border: "0.5px solid #A9D4F5",
               borderRadius: 20,
               padding: "1px 7px",
               letterSpacing: "0.04em",
@@ -847,14 +847,14 @@ export default function SpecAttributeManager({
                 onCheckedChange={(checked) =>
                   handleValueChange(attribute.id, attribute.name, checked, attribute)
                 }
-                style={{ width: 16, height: 16, accentColor: "#1D4ED8" }}
+                style={{ width: 16, height: 16, accentColor: "#1682D4" }}
               />
               <label
                 htmlFor={`${attribute.id}-checkbox`}
                 style={{ fontSize: 13, color: "#0F172A", cursor: "pointer" }}
               >
                 {currentValue ? "Yes" : "No"}
-                {isRequired && <span style={{ color: "#DC2626", marginLeft: 3 }}>*</span>}
+                {isRequired && <span style={{ color: "#DC5252", marginLeft: 3 }}>*</span>}
               </label>
             </div>
           );
@@ -875,7 +875,7 @@ export default function SpecAttributeManager({
               {isFilled && (
                 <Check
                   size={12}
-                  color="#10B981"
+                  color="#16A36A"
                   style={{
                     position: "absolute",
                     right: 9,
@@ -906,7 +906,7 @@ export default function SpecAttributeManager({
                 {isFilled && !isSkuField && (
                   <Check
                     size={12}
-                    color="#10B981"
+                    color="#16A36A"
                     style={{
                       position: "absolute",
                       right: 9,
@@ -936,9 +936,9 @@ export default function SpecAttributeManager({
                     padding: "0 10px",
                     fontSize: 11.5,
                     fontWeight: 600,
-                    color: "#1D4ED8",
-                    background: "#DBEAFE",
-                    border: "0.5px solid #93C5FD",
+                    color: "#1682D4",
+                    background: "#D5EAFC",
+                    border: "0.5px solid #A9D4F5",
                     borderRadius: 8,
                     cursor: "pointer",
                     fontFamily: "inherit",
@@ -1033,15 +1033,15 @@ export default function SpecAttributeManager({
               width: 28,
               height: 28,
               borderRadius: 8,
-              background: "#DBEAFE",
-              border: "0.5px solid #93C5FD",
+              background: "#D5EAFC",
+              border: "0.5px solid #A9D4F5",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               flexShrink: 0,
             }}
           >
-            <Layers size={14} color="#1D4ED8" />
+            <Layers size={14} color="#1682D4" />
           </div>
           <span style={{ fontSize: 13.5, fontWeight: 700, color: "#0D1B2E", letterSpacing: "-0.2px" }}>
             Product specifications
@@ -1062,7 +1062,7 @@ export default function SpecAttributeManager({
               }`,
               fontSize: 11.5,
               fontWeight: 600,
-              color: filledRequiredCount === requiredAttributes.length ? "#059669" : "#DC2626",
+              color: filledRequiredCount === requiredAttributes.length ? "#12805A" : "#DC5252",
             }}
           >
             {filledRequiredCount === requiredAttributes.length ? (
@@ -1096,7 +1096,7 @@ export default function SpecAttributeManager({
             <div>
               <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 10 }}>
                 <div
-                  style={{ width: 6, height: 6, borderRadius: "50%", background: "#DC2626", flexShrink: 0 }}
+                  style={{ width: 6, height: 6, borderRadius: "50%", background: "#DC5252", flexShrink: 0 }}
                 />
                 <span
                   style={{
@@ -1139,7 +1139,7 @@ export default function SpecAttributeManager({
                 }}
               >
                 <div
-                  style={{ width: 6, height: 6, borderRadius: "50%", background: "#93C5FD", flexShrink: 0 }}
+                  style={{ width: 6, height: 6, borderRadius: "50%", background: "#A9D4F5", flexShrink: 0 }}
                 />
                 <span
                   style={{

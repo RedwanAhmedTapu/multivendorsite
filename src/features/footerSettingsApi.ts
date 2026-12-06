@@ -20,6 +20,7 @@ export interface CreateFooterColumnRequest {
 
 export interface CreateFooterSettingsRequest {
   companyName: string;
+  tagline?: string | null;
   address: string;
   email: string;
   phone1: string;
@@ -41,6 +42,7 @@ export interface CreateFooterSettingsRequest {
 
 export interface UpdateFooterSettingsRequest {
   companyName?: string;
+  tagline?: string | null;
   address?: string;
   email?: string;
   phone1?: string;
@@ -57,6 +59,9 @@ export interface UpdateFooterSettingsRequest {
   whatsappUrl?: string | null;
   copyrightText?: string;
   paymentBannerImage?: string;
+  variant?: string | null;
+  logoUrl?: string | null;
+  sectionVisibility?: Record<string, boolean> | null;
 }
 
 export interface UpdateFooterColumnRequest {
@@ -112,6 +117,7 @@ export interface FooterSettings {
   createdAt: string;
   updatedAt: string;
   companyName: string;
+  tagline: string | null;
   address: string;
   email: string;
   phone1: string;
@@ -129,6 +135,11 @@ export interface FooterSettings {
   copyrightText: string;
   paymentBannerImage: string;
   isActive: boolean;
+  /** Footer design id for the layout this row governs (e.g. "layout_2"). */
+  variant: string | null;
+  logoUrl: string | null;
+  /** Section key -> visible. Absent keys are visible. */
+  sectionVisibility: Record<string, boolean> | null;
   columns: FooterColumn[];
 }
 

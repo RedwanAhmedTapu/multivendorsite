@@ -96,7 +96,7 @@ export function PermissionEditorModal({
           ) : (
             <>
               {/* "N granted" summary + currently granted chips */}
-              <div className="rounded-lg border border-indigo-100 bg-indigo-50/60 p-3">
+              <div className="rounded-lg border border-primary-tint bg-primary-tint/60 p-3">
                 <p className="text-sm font-semibold text-gray-900">
                   {grantedKeys.length} granted
                 </p>
@@ -107,7 +107,7 @@ export function PermissionEditorModal({
                     grantedKeys.map((k) => (
                       <span
                         key={k}
-                        className="rounded-full border border-indigo-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-indigo-700"
+                        className="rounded-full border border-border-strong bg-white px-2 py-0.5 text-[11px] font-semibold text-primary-hover"
                       >
                         {PERMISSION_LABELS[k] ?? k}
                       </span>
@@ -130,7 +130,7 @@ export function PermissionEditorModal({
           <button
             onClick={handleSave}
             disabled={saving || fetching || isError || !data}
-            className="rounded-md bg-indigo-600 px-4 py-2 text-sm text-white disabled:opacity-50"
+            className="rounded-md bg-primary px-4 py-2 text-sm text-white disabled:opacity-50"
           >
             {saving ? "Saving…" : "Save Permissions"}
           </button>

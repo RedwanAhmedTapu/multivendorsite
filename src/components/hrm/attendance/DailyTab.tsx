@@ -273,7 +273,7 @@ function MarkModal({ row, employeeName, date, onClose, onSave }: {
     status: "",
     remarks: "",
   });
-  const inputCls = "w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:ring-emerald-500";
+  const inputCls = "w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-[#A7E3C7] focus:ring-[#16A36A]";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">

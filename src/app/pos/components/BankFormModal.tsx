@@ -62,7 +62,7 @@ export default function BankFormModal({
           {error && <div className="text-xs font-semibold text-red-600">⚠ {error}</div>}
           <div className="flex gap-2.5 pt-1">
             <button onClick={onClose} className="px-4 py-2 text-xs font-semibold text-slate-500 border border-slate-200 rounded-xl hover:bg-slate-50 transition-all">Cancel</button>
-            <button onClick={handleSave} disabled={isLoading} className="flex-1 py-2 text-xs font-bold bg-gradient-to-r from-blue-600 to-cyan-500 text-white rounded-xl shadow-md shadow-blue-200 transition-all flex items-center justify-center gap-1.5 disabled:opacity-60">
+            <button onClick={handleSave} disabled={isLoading} className="flex-1 py-2 text-xs font-bold bg-gradient-to-r from-violet-600 to-cyan-500 text-white rounded-xl shadow-md shadow-violet-200 transition-all flex items-center justify-center gap-1.5 disabled:opacity-60">
               <Save size={13} /> {isLoading ? "Saving..." : "Save Bank"}
             </button>
           </div>

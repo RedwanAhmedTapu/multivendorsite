@@ -221,22 +221,22 @@ export default function PosTerminalView({ staff, storeName, vendorId }: { staff:
   const loadError = products.isError ? errorText(products.error) : null;
 
   return (
-    <div className="flex flex-col h-full overflow-hidden">
-      <div className="flex flex-1 overflow-hidden">
+    <div className="flex flex-col lg:h-full lg:overflow-hidden">
+      <div className="flex flex-col lg:flex-1 lg:flex-row lg:overflow-hidden">
         {/* Products */}
-        <div className="flex-1 flex flex-col overflow-hidden">
-          <div className="bg-white px-4 py-3 border-b border-slate-100 shrink-0">
+        <div className="flex min-w-0 flex-col lg:flex-1 lg:overflow-hidden">
+          <div className="shrink-0 border-b border-slate-100 bg-white px-4 py-3">
             <div className="relative mb-3">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-cyan-400" />
-              <input aria-label="Search products" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by name, SKU or scan barcode..." className="w-full pl-9 pr-4 py-2.5 text-sm bg-slate-50 border border-cyan-100 rounded-xl focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-50 transition-all" />
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-violet-400" />
+              <input aria-label="Search products" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by name, SKU or scan barcode..." className="w-full rounded-xl border border-violet-100 bg-slate-50 py-2.5 pl-9 pr-4 text-sm transition-all focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-50" />
             </div>
             <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-hide">
               {cats.map((c) => (
-                <button key={c} onClick={() => setActiveCat(c)} className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-all border ${activeCat === c ? "bg-cyan-500 text-white border-cyan-500" : "bg-white text-slate-500 border-slate-200 hover:border-cyan-300 hover:text-cyan-600"}`}>{c}</button>
+                <button key={c} onClick={() => setActiveCat(c)} className={`whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold transition-all ${activeCat === c ? "border-transparent bg-gradient-to-r from-violet-600 to-cyan-500 text-white shadow-sm" : "border-slate-200 bg-white text-slate-500 hover:border-violet-300 hover:text-violet-600"}`}>{c}</button>
               ))}
             </div>
           </div>
-          <div className="flex-1 overflow-y-auto p-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 content-start">
+          <div className="grid max-h-[48vh] flex-1 grid-cols-2 content-start gap-2.5 overflow-y-auto p-3 sm:grid-cols-3 lg:max-h-none xl:grid-cols-4 2xl:grid-cols-5">
             {loading && <div className="col-span-full py-16 text-center text-sm text-slate-400">Loading products…</div>}
             {loadError && <div role="alert" className="col-span-full py-16 text-center text-sm text-red-600">{loadError}</div>}
             {!loading && !loadError && shown.map((p) => {
@@ -244,17 +244,17 @@ export default function PosTerminalView({ staff, storeName, vendorId }: { staff:
               const out = !loc;
               const low = !!loc && loc.available <= 5;
               return (
-                <button key={p.variantId} onClick={() => addToCart(p)} disabled={out} aria-label={`Add ${p.name}`} className={`relative bg-white border rounded-xl p-3 text-left transition-all group ${out ? "opacity-40 cursor-not-allowed border-slate-100" : "border-slate-200 hover:border-cyan-400 hover:shadow-md hover:shadow-cyan-50 hover:-translate-y-0.5"}`}>
-                  <div className="absolute top-2 right-2 w-5 h-5 bg-cyan-500 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all shadow-sm"><Plus size={11} className="text-white" /></div>
-                  <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-2 bg-slate-50 overflow-hidden">
+                <button key={p.variantId} onClick={() => addToCart(p)} disabled={out} aria-label={`Add ${p.name}`} className={`group relative rounded-xl border bg-white p-3 text-left transition-all ${out ? "cursor-not-allowed border-slate-100 opacity-40" : "border-slate-200 hover:-translate-y-0.5 hover:border-violet-400 hover:shadow-md hover:shadow-violet-100"}`}>
+                  <div className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 to-cyan-500 opacity-0 shadow-sm transition-all group-hover:opacity-100"><Plus size={11} className="text-white" /></div>
+                  <div className="mb-2 flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-violet-50 to-cyan-50">
                     {p.image ? (
                       <img src={p.image} alt="" className="h-full w-full object-cover" />
                     ) : (
-                      <Package size={16} className="text-slate-400" />
+                      <Package size={16} className="text-violet-300" />
                     )}
                   </div>
-                  <div className="text-[11px] font-bold text-slate-800 leading-tight mb-1 line-clamp-2">{p.name}</div>
-                  <div className="text-xs font-extrabold text-cyan-600">{fmt(p.price)}</div>
+                  <div className="mb-1 line-clamp-2 text-[11px] font-bold leading-tight text-slate-800">{p.name}</div>
+                  <div className="text-xs font-extrabold text-violet-600">{fmt(p.price)}</div>
                   <div className="flex items-center justify-between mt-1">
                     <span className={`text-[9px] font-semibold ${out ? "text-red-500" : low ? "text-amber-500" : "text-slate-400"}`}>{out ? "Out of stock" : low ? `⚠ ${loc!.available} left` : `${loc!.available} in stock`}</span>
                     <span className="text-[9px] text-slate-300 bg-slate-50 px-1 py-0.5 rounded">{p.taxRate}% VAT</span>
@@ -273,7 +273,7 @@ export default function PosTerminalView({ staff, storeName, vendorId }: { staff:
         </div>
 
         {/* Cart */}
-        <div className="w-80 xl:w-96 shrink-0 border-l border-slate-100 bg-white flex flex-col">
+        <div className="flex w-full shrink-0 flex-col border-t border-slate-100 bg-white lg:h-full lg:w-80 lg:border-l lg:border-t-0 xl:w-96">
           <div className="px-4 pt-3 pb-2 border-b border-slate-100">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-bold text-slate-700">🛒 Current Sale</span>
@@ -281,19 +281,19 @@ export default function PosTerminalView({ staff, storeName, vendorId }: { staff:
                 <Trash2 size={12} /> Clear
               </button>
             </div>
-            <button onClick={() => setShowPicker(true)} className="w-full flex items-center gap-2 bg-blue-50 border border-blue-100 rounded-xl px-3 py-2 text-left hover:bg-blue-100 transition-all">
-              <div className="w-7 h-7 rounded-full bg-blue-200 flex items-center justify-center text-xs font-bold text-blue-700 shrink-0">{customer ? customer.name[0] : "👤"}</div>
-              <div className="flex-1 min-w-0">
-                <div className="text-xs font-bold text-blue-700 truncate">{customer ? customer.name : "Walk-in Customer"}</div>
-                <div className="text-[10px] text-blue-400">
-                  {customer ? (customer.due > 0 ? `${customer.phone} · ⚠ Due: ${fmt(customer.due)}` : customer.phone) : <span className="text-amber-500 font-semibold">⚠ Full payment required for walk-in</span>}
+            <button onClick={() => setShowPicker(true)} className="flex w-full items-center gap-2 rounded-xl border border-violet-100 bg-gradient-to-r from-violet-50 to-cyan-50 px-3 py-2 text-left transition-all hover:from-violet-100 hover:to-cyan-100">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 to-cyan-500 text-xs font-bold text-white">{customer ? customer.name[0] : "👤"}</div>
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-xs font-bold text-violet-700">{customer ? customer.name : "Walk-in Customer"}</div>
+                <div className="text-[10px] text-violet-500">
+                  {customer ? (customer.due > 0 ? `${customer.phone} · ⚠ Due: ${fmt(customer.due)}` : customer.phone) : <span className="font-semibold text-amber-500">⚠ Full payment required for walk-in</span>}
                 </div>
               </div>
-              <ChevronRight size={13} className="text-blue-300 shrink-0" />
+              <ChevronRight size={13} className="shrink-0 text-violet-300" />
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto px-3 py-2">
+          <div className="max-h-[36vh] flex-1 overflow-y-auto px-3 py-2 lg:max-h-none">
             {!cart.length ? (
               <div className="flex flex-col items-center justify-center h-full gap-2 text-slate-300">
                 <span className="text-4xl opacity-20">🛍️</span>
@@ -307,9 +307,9 @@ export default function PosTerminalView({ staff, storeName, vendorId }: { staff:
                     <div className="text-[11px] font-bold text-slate-800 truncate">{item.name}</div>
                     <div className="text-[9px] text-slate-400">{fmt(item.price)} · {item.taxRate}% VAT{item.rackCode ? ` · 📍 ${item.rackCode}` : ""}</div>
                     <div className="flex items-center gap-1.5 mt-1">
-                      <button aria-label={`Less ${item.name}`} onClick={() => chgQty(item.variantId, -1)} className="w-5 h-5 flex items-center justify-center rounded-md border border-slate-200 hover:bg-cyan-50 hover:border-cyan-300 text-slate-500 hover:text-cyan-600 transition-all"><Minus size={10} /></button>
+                      <button aria-label={`Less ${item.name}`} onClick={() => chgQty(item.variantId, -1)} className="w-5 h-5 flex items-center justify-center rounded-md border border-slate-200 hover:border-violet-300 hover:bg-violet-50 text-slate-500 hover:text-violet-600 transition-all"><Minus size={10} /></button>
                       <span className="text-xs font-bold w-5 text-center">{item.qty}</span>
-                      <button aria-label={`More ${item.name}`} onClick={() => chgQty(item.variantId, 1)} className="w-5 h-5 flex items-center justify-center rounded-md border border-slate-200 hover:bg-cyan-50 hover:border-cyan-300 text-slate-500 hover:text-cyan-600 transition-all"><Plus size={10} /></button>
+                      <button aria-label={`More ${item.name}`} onClick={() => chgQty(item.variantId, 1)} className="w-5 h-5 flex items-center justify-center rounded-md border border-slate-200 hover:border-violet-300 hover:bg-violet-50 text-slate-500 hover:text-violet-600 transition-all"><Plus size={10} /></button>
                     </div>
                   </div>
                   <div className="text-right shrink-0">
@@ -329,16 +329,16 @@ export default function PosTerminalView({ staff, storeName, vendorId }: { staff:
             </div>
             <div className="flex justify-between items-center pt-1.5 border-t border-slate-200">
               <span className="text-xs font-extrabold text-slate-800">NET BILLING</span>
-              <span className="font-mono text-base font-extrabold text-cyan-600">{fmt(est.netBilling)}</span>
+              <span className="font-mono text-base font-extrabold text-violet-600">{fmt(est.netBilling)}</span>
             </div>
 
             {canDiscount ? (
               <div className="flex items-center gap-1.5">
-                <button onClick={() => setDiscType("PERCENT")} className={`px-2 py-1 rounded-lg text-[10px] font-bold border transition-all ${discType === "PERCENT" ? "bg-cyan-500 text-white border-cyan-500" : "bg-white text-slate-500 border-slate-200"}`}>% Disc</button>
-                <button onClick={() => setDiscType("FLAT")} className={`px-2 py-1 rounded-lg text-[10px] font-bold border transition-all ${discType === "FLAT" ? "bg-cyan-500 text-white border-cyan-500" : "bg-white text-slate-500 border-slate-200"}`}>৳ Flat</button>
+                <button onClick={() => setDiscType("PERCENT")} className={`px-2 py-1 rounded-lg text-[10px] font-bold border transition-all ${discType === "PERCENT" ? "border-transparent bg-gradient-to-r from-violet-600 to-cyan-500 text-white" : "bg-white text-slate-500 border-slate-200"}`}>% Disc</button>
+                <button onClick={() => setDiscType("FLAT")} className={`px-2 py-1 rounded-lg text-[10px] font-bold border transition-all ${discType === "FLAT" ? "border-transparent bg-gradient-to-r from-violet-600 to-cyan-500 text-white" : "bg-white text-slate-500 border-slate-200"}`}>৳ Flat</button>
                 <div className="relative flex-1">
                   <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400">{discType === "PERCENT" ? "%" : "৳"}</span>
-                  <input aria-label="Discount" type="number" min={0} value={discVal} onChange={(e) => setDiscVal(e.target.value)} placeholder="0" className="w-full pl-6 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-100 transition-all" />
+                  <input aria-label="Discount" type="number" min={0} value={discVal} onChange={(e) => setDiscVal(e.target.value)} placeholder="0" className="w-full rounded-lg border border-slate-200 py-1.5 pl-6 text-xs transition-all focus:border-violet-400 focus:outline-none focus:ring-1 focus:ring-violet-100" />
                 </div>
               </div>
             ) : (
@@ -349,7 +349,7 @@ export default function PosTerminalView({ staff, storeName, vendorId }: { staff:
               {methods.map((m) => {
                 const active = m.choices.some((c) => c.id === payMethod);
                 return (
-                  <button key={m.value} aria-pressed={active} onClick={() => !active && chooseMethod(m.choices[0].id)} className={`py-1.5 rounded-lg border text-[10px] font-bold transition-all ${active ? "bg-cyan-500 text-white border-cyan-500" : "bg-white text-slate-500 border-slate-200 hover:border-cyan-300"}`}>{m.label}</button>
+                  <button key={m.value} aria-pressed={active} onClick={() => !active && chooseMethod(m.choices[0].id)} className={`py-1.5 rounded-lg border text-[10px] font-bold transition-all ${active ? "border-transparent bg-gradient-to-r from-violet-600 to-cyan-500 text-white" : "bg-white text-slate-500 border-slate-200 hover:border-cyan-300"}`}>{m.label}</button>
                 );
               })}
             </div>
@@ -358,7 +358,7 @@ export default function PosTerminalView({ staff, storeName, vendorId }: { staff:
               return group ? (
                 <div role="group" aria-label={`${group.label} provider`} className="flex gap-1">
                   {group.choices.map((c) => (
-                    <button key={c.id} aria-pressed={payMethod === c.id} onClick={() => payMethod !== c.id && chooseMethod(c.id)} className={`flex-1 py-1 rounded-lg border text-[10px] font-bold transition-all ${payMethod === c.id ? "bg-cyan-50 text-cyan-700 border-cyan-400" : "bg-white text-slate-500 border-slate-200 hover:border-cyan-300"}`}>{c.label}</button>
+                    <button key={c.id} aria-pressed={payMethod === c.id} onClick={() => payMethod !== c.id && chooseMethod(c.id)} className={`flex-1 rounded-lg border py-1 text-[10px] font-bold transition-all ${payMethod === c.id ? "border-violet-400 bg-violet-50 text-violet-700" : "border-slate-200 bg-white text-slate-500 hover:border-violet-300"}`}>{c.label}</button>
                   ))}
                 </div>
               ) : null;
@@ -399,8 +399,8 @@ export default function PosTerminalView({ staff, storeName, vendorId }: { staff:
             ) : null}
 
             <div className="flex gap-1.5">
-              <input aria-label="Note" type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Coupon / Note" maxLength={500} className="flex-1 py-1.5 px-2.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-cyan-400 transition-all" />
-              <input aria-label="Paid amount" type="number" min={0} value={paidAmt} onChange={(e) => setPaidAmt(e.target.value)} placeholder="Paid ৳" className="w-24 py-1.5 px-2.5 text-xs font-mono border border-slate-200 rounded-lg focus:outline-none focus:border-cyan-400 transition-all" />
+              <input aria-label="Note" type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Coupon / Note" maxLength={500} className="flex-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs transition-all focus:border-violet-400 focus:outline-none" />
+              <input aria-label="Paid amount" type="number" min={0} value={paidAmt} onChange={(e) => setPaidAmt(e.target.value)} placeholder="Paid ৳" className="w-24 rounded-lg border border-slate-200 px-2.5 py-1.5 font-mono text-xs transition-all focus:border-violet-400 focus:outline-none" />
             </div>
 
             {!customer && cart.length > 0 && est.due > 0 && tendered > 0 && (
@@ -421,7 +421,7 @@ export default function PosTerminalView({ staff, storeName, vendorId }: { staff:
                   <div className="text-[9px] font-bold text-amber-600 mb-1.5">⚠ No Credit Facility</div>
                   <button
                     onClick={() => setCustomerModal({ editData: customer, focusLoan: true })}
-                    className="w-full py-1.5 bg-blue-600 text-white text-[10px] font-bold rounded-lg hover:bg-blue-700 transition-all"
+                    className="w-full rounded-lg bg-violet-600 py-1.5 text-[10px] font-bold text-white transition-all hover:bg-violet-700"
                   >
                     💳 Enable Loan for {customer.name}
                   </button>
@@ -439,14 +439,14 @@ export default function PosTerminalView({ staff, storeName, vendorId }: { staff:
               </div>
             )}
 
-            <button onClick={doCharge} disabled={submitting || !cart.length} aria-busy={submitting} className="w-full py-3 bg-gradient-to-r from-blue-600 to-cyan-500 text-white text-sm font-extrabold rounded-xl hover:from-blue-700 hover:to-cyan-600 shadow-lg shadow-blue-200 transition-all hover:shadow-xl active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-60">
+            <button onClick={doCharge} disabled={submitting || !cart.length} aria-busy={submitting} className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-500 to-cyan-500 py-3 text-sm font-extrabold text-white shadow-lg shadow-violet-200 transition-all hover:shadow-xl active:scale-[0.98] disabled:opacity-60">
               {submitting ? "Processing…" : `⚡ Charge ${fmt(est.netBilling)}`}
             </button>
           </div>
         </div>
       </div>
 
-      {toast && <div role="status" className="fixed bottom-20 left-1/2 -translate-x-1/2 z-[300] rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white shadow-lg">{toast}</div>}
+      {toast && <div role="status" className="fixed bottom-6 left-1/2 z-[300] -translate-x-1/2 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white shadow-lg">{toast}</div>}
 
       {showPicker && (
         <CustomerPickerModal
@@ -501,7 +501,7 @@ export default function PosTerminalView({ staff, storeName, vendorId }: { staff:
             </div>
             <div className="flex gap-2.5">
               <button onClick={() => setConfirm(null)} disabled={submitting} className="flex-1 py-2 text-xs font-semibold text-slate-500 border border-slate-200 rounded-xl hover:bg-slate-50 transition-all">Cancel</button>
-              <button onClick={submit} disabled={submitting || (confirm.kind === "due" && !!creditBlock)} className="flex-1 py-2 text-xs font-bold text-white bg-gradient-to-r from-blue-600 to-cyan-500 rounded-xl transition-all disabled:opacity-60">
+              <button onClick={submit} disabled={submitting || (confirm.kind === "due" && !!creditBlock)} className="flex-1 rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-500 to-cyan-500 py-2 text-xs font-bold text-white transition-all disabled:opacity-60">
                 {submitting ? "Processing…" : confirm.kind === "due" ? "Confirm Sale" : "Confirm & Return Change"}
               </button>
             </div>
@@ -519,7 +519,7 @@ export default function PosTerminalView({ staff, storeName, vendorId }: { staff:
         />
       )}
       {receipt && receipt.change > 0 && (
-        <div role="status" className="fixed top-4 left-1/2 -translate-x-1/2 z-[400] rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-lg">Return change: {fmt(receipt.change)}</div>
+        <div role="status" className="fixed left-1/2 top-4 z-[400] -translate-x-1/2 rounded-xl bg-violet-600 px-4 py-2 text-xs font-bold text-white shadow-lg">Return change: {fmt(receipt.change)}</div>
       )}
     </div>
   );

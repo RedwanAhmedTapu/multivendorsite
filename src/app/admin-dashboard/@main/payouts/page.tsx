@@ -1,129 +1,86 @@
 "use client";
 
-// Admin › Vendor payouts: schedules and approvals on top of the ledger.
+// Admin › Vendor payouts — Professional Blue console (Stage 2).
 // ADMIN only (the backend enforces it too). No payout provider is connected:
-// admins transfer money themselves and record the reference here.
+// admins transfer money themselves and record the reference here. Stage 2 is a
+// read-only UI pass; financial mutations are intentionally not wired.
 
-import { Suspense, useCallback } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { BarChart3, Clock, FileText, LayoutDashboard, ListChecks, Receipt, Settings, ShieldAlert, Wallet } from "lucide-react";
+import { Suspense, type ComponentType } from "react";
+import { useSearchParams } from "next/navigation";
 import { useGetMeQuery } from "@/features/authApi";
-import { Badge, Breadcrumb, Card, Notice, PageHeader, PageTabs, PayoutShell } from "@/components/payouts/ui";
-import { Sk, TableSkeleton } from "@/components/admin/ui/AdminSkeletons";
-import {
-  AuditSection, BatchesSection, PayoutOverviewSection, PayoutReportsSection, PayoutSettingsSection, PayoutTransactionsSection, PendingSection, RulesSection,
-} from "@/components/admin-payouts/PayoutSections";
+import "@/app/payout-console/payout-console.css";
+import "@/app/admin-dashboard/@main/vendormanage/vendor-approval/vendor-approval.css";
+import "./pb.css";
+import { PbShell, PAYOUT_TABS } from "@/components/admin-payouts/pb/PbShell";
+import { OverviewScreen } from "@/components/admin-payouts/pb/screens/Overview";
+import { PendingScreen } from "@/components/admin-payouts/pb/screens/Pending";
+import { BatchesScreen } from "@/components/admin-payouts/pb/screens/Batches";
+import { TransactionsScreen } from "@/components/admin-payouts/pb/screens/Transactions";
+import { EarningsScreen } from "@/components/admin-payouts/pb/screens/Earnings";
+import { RulesScreen } from "@/components/admin-payouts/pb/screens/Rules";
+import { SettingsScreen } from "@/components/admin-payouts/pb/screens/Settings";
+import { ReportsScreen } from "@/components/admin-payouts/pb/screens/Reports";
+import { AuditScreen } from "@/components/admin-payouts/pb/screens/Audit";
 
-const SECTIONS = ["overview", "pending", "batches", "transactions", "earnings", "rules", "settings", "reports", "audit"] as const;
-type Section = (typeof SECTIONS)[number];
+const SCREENS: Record<string, ComponentType> = {
+  overview: OverviewScreen,
+  pending: PendingScreen,
+  batches: BatchesScreen,
+  transactions: TransactionsScreen,
+  earnings: EarningsScreen,
+  rules: RulesScreen,
+  settings: SettingsScreen,
+  reports: ReportsScreen,
+  audit: AuditScreen,
+};
 
-function PayoutsSkeleton() {
+const TAB_KEYS = new Set<string>(PAYOUT_TABS.map((t) => t.key));
+
+function ConsoleSkeleton() {
   return (
-    <PayoutShell>
-      <div aria-busy="true" aria-label="Loading vendor payouts">
-        <div className="mb-2 flex items-center gap-1.5">
-          <Sk soft className="h-2.5 w-16" />
-          <Sk soft className="h-2.5 w-10" />
-          <Sk soft className="h-2.5 w-14" />
-        </div>
-        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <Sk className="h-8 w-8 rounded-lg bg-[#eef2ff]" />
-              <Sk className="h-6 w-48" />
-              <Sk soft className="h-5 w-24 rounded-full" />
-            </div>
-            <Sk soft className="h-3 w-80 max-w-full" />
-          </div>
-          <Sk className="h-9 w-32 rounded-lg" />
-        </div>
-        <div className="mb-4 flex gap-4 overflow-hidden border-b border-slate-200 pb-2.5">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <Sk key={i} className={i === 0 ? "h-4 w-20 bg-indigo-200/70" : "h-4 w-24"} />
-          ))}
-        </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="min-h-full bg-[#F5F8FC]" aria-busy="true" aria-label="Loading vendor payouts">
+      <div className="mx-auto w-full max-w-[1680px] px-3 pb-10 pt-4 sm:px-5 lg:px-6">
+        <div className="h-8 w-56 rounded-lg bg-[#E4EFF9]" />
+        <div className="mt-3 h-9 w-full rounded-lg bg-[#E4EFF9]" />
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="rounded-lg border border-slate-200 bg-white p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div className="space-y-2">
-                  <Sk soft className="h-2.5 w-24" />
-                  <Sk className="h-6 w-28" />
-                </div>
-                <Sk className="h-9 w-9 rounded-lg bg-[#eef2ff]" />
-              </div>
-              <Sk soft className="mt-3 h-2.5 w-32" />
-            </div>
+            <div key={i} className="h-32 rounded-xl bg-[#E4EFF9]" />
           ))}
         </div>
-        <div className="mt-3 overflow-hidden rounded-lg border border-slate-200 bg-white">
-          <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-            <Sk className="h-3.5 w-40" />
-            <Sk soft className="h-8 w-28 rounded-lg" />
-          </div>
-          <TableSkeleton rows={6} cols={6} head={false} />
-        </div>
+        <div className="mt-3 h-72 rounded-xl bg-[#E4EFF9]" />
       </div>
-    </PayoutShell>
+    </div>
   );
 }
 
 export default function AdminPayoutsPage() {
-  return <Suspense fallback={<PayoutsSkeleton />}><AdminPayouts /></Suspense>;
+  return <Suspense fallback={<ConsoleSkeleton />}><Console /></Suspense>;
 }
 
-function AdminPayouts() {
+function Console() {
   const { data: me, isLoading } = useGetMeQuery();
   const params = useSearchParams();
-  const router = useRouter();
-  const pathname = usePathname();
-  const raw = params.get("tab") as Section | null;
-  const tab: Section = raw && SECTIONS.includes(raw) ? raw : "overview";
-  const go = useCallback((t: string) => router.replace(`${pathname}?tab=${t}`, { scroll: false }), [router, pathname]);
+  const raw = params.get("tab") ?? "overview";
+  const tab = TAB_KEYS.has(raw) ? raw : "overview";
 
-  if (isLoading) return <PayoutsSkeleton />;
+  if (isLoading) return <ConsoleSkeleton />;
   if (me?.data?.role !== "ADMIN") {
     return (
-      <PayoutShell>
-        <Breadcrumb items={["FinixMart", "Admin", "Payouts"]} />
-        <Card title="Vendor payouts">
-          <Notice tone="amber">Vendor payouts are available to FinixMart administrators only.</Notice>
-        </Card>
-      </PayoutShell>
+      <div className="min-h-full bg-[#F5F8FC] px-4 py-10 text-foreground">
+        <div className="mx-auto max-w-xl rounded-xl border border-[#E2EAF1] bg-white p-6 shadow-[0_1px_3px_rgba(23,43,69,0.06)]">
+          <h1 className="text-[20px] font-bold">Vendor payouts</h1>
+          <p className="mt-2 text-[13px] leading-5 text-muted-foreground">
+            Vendor payouts are available to FinixMart administrators only.
+          </p>
+        </div>
+      </div>
     );
   }
-  const nav = [
-    { key: "overview", label: "Overview", icon: <LayoutDashboard /> },
-    { key: "pending", label: "Pending Payouts", icon: <Clock /> },
-    { key: "batches", label: "Batches", icon: <ListChecks /> },
-    { key: "transactions", label: "Transactions", icon: <Receipt /> },
-    { key: "earnings", label: "Vendor Earnings", icon: <Wallet /> },
-    { key: "rules", label: "Vendor Rules", icon: <ShieldAlert /> },
-    { key: "settings", label: "Cycle Settings", icon: <Settings /> },
-    { key: "reports", label: "Reports", icon: <BarChart3 /> },
-    { key: "audit", label: "Audit Log", icon: <FileText /> },
-  ];
+
+  const Screen = SCREENS[tab] ?? OverviewScreen;
   return (
-    <PayoutShell>
-      <Breadcrumb items={["FinixMart", "Admin", "Payouts"]} />
-      <PageHeader
-        title="Vendor Payouts"
-        subtitle="What FinixMart owes vendors, when it's due, and what has been paid"
-        icon={<Wallet />}
-        badge={<Badge tone="violet" dot>Ledger-based</Badge>}
-      />
-      <PageTabs items={nav} active={tab} onChange={go} />
-      <main className="min-w-0">
-        {tab === "overview" && <PayoutOverviewSection go={go} />}
-        {tab === "pending" && <PendingSection />}
-        {tab === "batches" && <BatchesSection go={go} />}
-        {tab === "transactions" && <PayoutTransactionsSection />}
-        {tab === "earnings" && <PendingSection earnings />}
-        {tab === "rules" && <RulesSection />}
-        {tab === "settings" && <PayoutSettingsSection />}
-        {tab === "reports" && <PayoutReportsSection />}
-        {tab === "audit" && <AuditSection />}
-      </main>
-    </PayoutShell>
+    <PbShell tab={tab}>
+      <Screen />
+    </PbShell>
   );
 }

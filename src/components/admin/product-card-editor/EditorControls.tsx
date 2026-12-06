@@ -77,7 +77,7 @@ function NumberField(props: {
       <div className="flex items-center justify-between gap-3">
         <label htmlFor={id} className="text-sm text-gray-700">
           {label}
-          {responsive ? <span className="ml-1.5 rounded bg-teal-50 px-1.5 py-0.5 text-[10px] font-medium text-teal-700">{BP_LABEL[responsive]}</span> : null}
+          {responsive ? <span className="ml-1.5 rounded bg-primary-tint px-1.5 py-0.5 text-[10px] font-medium text-primary">{BP_LABEL[responsive]}</span> : null}
         </label>
         <div className="flex items-center gap-1">
           <input
@@ -105,7 +105,7 @@ function NumberField(props: {
         value={Math.min(max, Math.max(min, value))}
         disabled={disabled}
         onChange={(e) => onChange(path, Number(e.target.value))}
-        className="mt-1 w-full accent-teal-600"
+        className="mt-1 w-full accent-primary"
       />
       {hint ? <p className="text-xs text-gray-400">{hint}</p> : null}
       <FieldError message={fieldErrors[path]} />
@@ -147,7 +147,7 @@ function Choice<T extends string | number>(props: {
             disabled={disabled}
             onClick={() => onChange(path, o.value)}
             className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors disabled:opacity-50 ${
-              value === o.value ? "border-teal-600 bg-teal-50 text-teal-700" : "border-gray-200 text-gray-600 hover:border-gray-300"
+              value === o.value ? "border-primary bg-primary-tint text-primary" : "border-gray-200 text-gray-600 hover:border-gray-300"
             }`}
           >
             {o.label}

@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 // Staff, Settings) so inputs/labels look identical everywhere.
 // ---------------------------------------------------------------------------
 export const inputCls =
-  "w-full bg-white border border-cyan-200 rounded-xl px-3 py-2.5 text-sm text-slate-700 placeholder-slate-300 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 transition-all";
+  "w-full bg-white border border-violet-200 rounded-xl px-3 py-2.5 text-sm text-slate-700 placeholder-slate-300 focus:outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100 transition-all";
 
 export const labelCls =
   "text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 block";
@@ -24,7 +24,7 @@ const BADGE_COLORS: Record<BadgeColor, string> = {
   amber: "bg-amber-50 text-amber-600 border-amber-100",
   blue: "bg-blue-50 text-blue-600 border-blue-100",
   purple: "bg-purple-50 text-purple-600 border-purple-100",
-  teal: "bg-teal-50 text-teal-600 border-teal-100",
+  teal: "bg-primary-tint text-primary border-primary-tint",
   gray: "bg-slate-100 text-slate-500 border-slate-200",
   cyan: "bg-cyan-50 text-cyan-600 border-cyan-100",
 };

@@ -21,7 +21,7 @@ const KIND_META: Record<Kind, { label: string; icon: React.ReactNode; fields: (o
 }) => FormFieldDef[] }> = {
   promotions: {
     label: "Promotion",
-    icon: <TrendingUp size={16} className="text-indigo-600" />,
+    icon: <TrendingUp size={16} className="text-primary" />,
     fields: (orgs) => [
       { name: "newDesignationId", label: "New designation", type: "select", required: true,
         options: orgs.designations.map((d) => ({ value: d.id, label: d.name })) },
@@ -32,7 +32,7 @@ const KIND_META: Record<Kind, { label: string; icon: React.ReactNode; fields: (o
   },
   transfers: {
     label: "Transfer",
-    icon: <ArrowLeftRight size={16} className="text-indigo-600" />,
+    icon: <ArrowLeftRight size={16} className="text-primary" />,
     fields: (orgs) => [
       { name: "toBranchId", label: "To branch", type: "select",
         options: orgs.branches.map((b) => ({ value: b.id, label: b.name })) },
@@ -44,7 +44,7 @@ const KIND_META: Record<Kind, { label: string; icon: React.ReactNode; fields: (o
   },
   "salary-revisions": {
     label: "Salary revision",
-    icon: <CircleDollarSign size={16} className="text-indigo-600" />,
+    icon: <CircleDollarSign size={16} className="text-primary" />,
     fields: () => [
       { name: "newSalary", label: "New gross salary (৳)", type: "number", required: true },
       { name: "effectiveDate", label: "Effective date", type: "date", required: true },
@@ -119,7 +119,7 @@ export function LifecycleSection({
 
   return (
     <SectionCard
-      icon={<TrendingUp size={16} className="text-indigo-600" />}
+      icon={<TrendingUp size={16} className="text-primary" />}
       title="Lifecycle"
       subtitle="Promotions, transfers, salary revisions — approve to apply"
       badge="optional"

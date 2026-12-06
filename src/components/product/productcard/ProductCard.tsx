@@ -113,7 +113,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 {/* Discount Badge */}
                 {discount && (
                   <div className="absolute top-2 right-2 sm:top-3 sm:right-3 z-10">
-                    <Badge className="bg-pink-50 text-pink-600 px-2 py-0.5 sm:px-3 sm:py-1 text-xs font-bold border border-pink-200">
+                    <Badge className="bg-amber-50 text-amber-700 px-2 py-0.5 sm:px-3 sm:py-1 text-xs font-bold border border-amber-200">
                       -{discount}%
                     </Badge>
                   </div>
@@ -129,7 +129,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                       {storeName}
                     </span>
                     {isVerified && (
-                      <Badge className="bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700 text-white px-2 py-0.5 text-xs font-semibold shadow-lg border-0 flex items-center gap-1 flex-shrink-0 transition-all duration-200 w-fit">
+                      <Badge className="bg-gradient-to-r from-primary to-[#16A36A] hover:from-primary-hover hover:to-[#12805A] text-white px-2 py-0.5 text-xs font-semibold shadow-lg border-0 flex items-center gap-1 flex-shrink-0 transition-all duration-200 w-fit">
                        <VerifiedBadge/>
                       </Badge>
                     )}
@@ -137,7 +137,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
                   {/* Product Name */}
                   <h3
-                    className={`font-medium text-base sm:text-lg text-gray-800 mb-2 sm:mb-3 leading-relaxed hover:text-teal-700 transition-colors ${
+                    className={`font-medium text-base sm:text-lg text-gray-800 mb-2 sm:mb-3 leading-relaxed hover:text-primary-hover transition-colors ${
                       isExpanded ? "" : "overflow-hidden"
                     }`}
                     style={{
@@ -155,13 +155,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                     {specialPrice ? (
                       <>
                         <div className="flex items-center gap-1">
-                          <TakaIcon className="text-teal-600 text-base sm:text-lg" />
-                          <span className="text-2xl sm:text-3xl font-bold text-teal-600">
+                          <TakaIcon className="text-primary-hover text-base sm:text-lg" />
+                          <span className="text-2xl sm:text-3xl font-bold text-primary-hover">
                             {specialPrice.toLocaleString()}
                           </span>
                         </div>
                         {discount && (
-                          <Badge className="bg-pink-50 text-teal-600 px-2 py-0.5 sm:px-3 sm:py-1 text-xs font-bold border border-teal-200 w-fit">
+                          <Badge className="bg-primary-tint text-primary-hover px-2 py-0.5 sm:px-3 sm:py-1 text-xs font-bold border border-border-strong w-fit">
                             -{discount}%
                           </Badge>
                         )}
@@ -219,7 +219,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 {/* Add to Cart Button */}
                 <Button
                   onClick={handleAddToCartClick}
-                  className="mt-3 sm:mt-4 bg-teal-900 hover:bg-teal-800 text-white flex items-center justify-center gap-2 h-10 sm:h-12 text-sm sm:text-base font-medium transition-all duration-200 hover:shadow-lg w-full"
+                  className="mt-3 sm:mt-4 bg-primary-hover hover:bg-primary-hover text-white flex items-center justify-center gap-2 h-10 sm:h-12 text-sm sm:text-base font-medium transition-all duration-200 hover:shadow-lg w-full"
                 >
                   <ShoppingCart size={16} className="sm:w-5 sm:h-5" />
                   Add to Cart
@@ -244,7 +244,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     <>
       <Card
         onClick={handleCardClick}
-        className="group relative border border-gray-200 rounded-lg p-0 shadow-sm hover:shadow-lg transition-all duration-300 h-full flex flex-col bg-white overflow-hidden cursor-pointer"
+        className="group relative border border-border rounded-lg p-0 shadow-sm hover:shadow-md transition-all duration-300 h-full flex flex-col bg-white overflow-hidden cursor-pointer"
       >
         {/* Image Container */}
         <div className="relative w-full h-44 overflow-hidden bg-gray-50">
@@ -280,7 +280,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         <CardContent className="flex flex-col px-4 py-1 flex-grow">
           {/* Product Name */}
           <h3
-            className={`text-sm font-medium text-gray-800 mb-2 leading-tight hover:text-teal-700 transition-colors ${
+            className={`text-sm font-medium text-gray-800 mb-2 leading-tight hover:text-primary-hover transition-colors ${
               isExpanded ? "" : "overflow-hidden text-ellipsis"
             }`}
             style={{
@@ -299,13 +299,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               <div className="flex flex-col">
                 <div className="flex items-center justify-between mb-1">
                   <div className="flex items-center gap-1">
-                    <TakaIcon className="text-teal-600 text-lg" />
-                    <span className="text-xl font-bold text-teal-600">
+                    <TakaIcon className="text-primary-hover text-lg" />
+                    <span className="text-xl font-bold text-primary-hover">
                       {specialPrice.toLocaleString()}
                     </span>
                   </div>
                   {discount && (
-                    <Badge className="bg-pink-50 text-teal-600 px-2 py-0.5 text-xs font-bold border border-teal-200">
+                    <Badge className="bg-primary-tint text-primary-hover px-2 py-0.5 text-xs font-bold border border-border-strong">
                       -{discount}%
                     </Badge>
                   )}

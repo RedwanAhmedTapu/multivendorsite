@@ -79,7 +79,7 @@ export function NewChatDialog({
               role="tab"
               aria-selected={kind === k}
               onClick={() => setKind(k)}
-              className={`flex-1 rounded-md py-1.5 text-xs font-semibold transition-colors ${kind === k ? "bg-white text-indigo-600 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
+              className={`flex-1 rounded-md py-1.5 text-xs font-semibold transition-colors ${kind === k ? "bg-white text-primary shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
             >
               {k === "VENDOR" ? "Vendor" : k === "CUSTOMER" ? "Customer" : "Agent"}
             </button>
@@ -93,7 +93,7 @@ export function NewChatDialog({
             onChange={(e) => setInput(e.target.value)}
             placeholder={kind === "CUSTOMER" ? "Search by name, e-mail or phone (2+ characters)" : kind === "VENDOR" ? "Search stores" : "Search agents"}
             aria-label="Search"
-            className="h-10 w-full rounded-lg border border-slate-200 pl-9 pr-3 text-sm focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+            className="h-10 w-full rounded-lg border border-slate-200 pl-9 pr-3 text-sm focus:border-[#4FA9EC] focus:outline-none focus:ring-2 focus:ring-primary-tint"
           />
         </div>
         <ul className="max-h-72 divide-y divide-slate-100 overflow-y-auto">

@@ -14,18 +14,18 @@ interface StepTheme {
 
 const STEP_THEME: Record<string, StepTheme> = {
   "basic-info": {
-    accent: "#1D4ED8",
-    glow: "#93C5FD",
-    bg: "#EFF6FF",
-    bgStrong: "#DBEAFE",
-    gradient: "linear-gradient(135deg, #1D4ED8 0%, #2563EB 100%)",
+    accent: "#1682D4",
+    glow: "#A9D4F5",
+    bg: "#EAF5FF",
+    bgStrong: "#D5EAFC",
+    gradient: "linear-gradient(135deg, #1682D4 0%, #2997E8 100%)",
   },
   media: {
-    accent: "#0F766E",
-    glow: "#5EEAD4",
-    bg: "#F0FDFA",
-    bgStrong: "#CCFBF1",
-    gradient: "linear-gradient(135deg, #0F766E 0%, #14B8A6 100%)",
+    accent: "#1682D4",
+    glow: "#A9D4F5",
+    bg: "#EAF5FF",
+    bgStrong: "#D5EAFC",
+    gradient: "linear-gradient(135deg, #1682D4 0%, #1682D4 100%)",
   },
   attributes: {
     accent: "#7C3AED",
@@ -360,8 +360,8 @@ export const ProductCreationWizard: React.FC<ProductCreationWizardProps> = ({
             height: "100%",
             width: `${progressPct}%`,
             background: isAllDone
-              ? "linear-gradient(90deg, #10B981, #34D399)"
-              : "linear-gradient(90deg, #1D4ED8, #7C3AED)",
+              ? "linear-gradient(90deg, #16A36A, #7FD3AE)"
+              : "linear-gradient(90deg, #1682D4, #7C3AED)",
             borderRadius: 20,
             transition: "width 0.5s cubic-bezier(.4,0,.2,1)",
             position: "relative",
@@ -397,7 +397,7 @@ export const ProductCreationWizard: React.FC<ProductCreationWizardProps> = ({
           style={{
             fontSize: 10.5,
             fontWeight: 700,
-            color: isAllDone ? "#059669" : "#64748B",
+            color: isAllDone ? "#12805A" : "#64748B",
             letterSpacing: "0.02em",
           }}
         >
@@ -407,7 +407,7 @@ export const ProductCreationWizard: React.FC<ProductCreationWizardProps> = ({
           style={{
             fontSize: 10.5,
             fontWeight: 700,
-            color: isAllDone ? "#059669" : "#94A3B8",
+            color: isAllDone ? "#12805A" : "#94A3B8",
             fontVariantNumeric: "tabular-nums",
           }}
         >
@@ -569,7 +569,7 @@ export const ProductCreationWizard: React.FC<ProductCreationWizardProps> = ({
                           padding: "2px 7px",
                           borderRadius: 20,
                           color: done
-                            ? "#059669"
+                            ? "#12805A"
                             : step.required
                               ? "#B45309"
                               : "#94A3B8",

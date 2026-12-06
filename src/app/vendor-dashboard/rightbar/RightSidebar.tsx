@@ -140,14 +140,14 @@ export const RightSidebar: React.FC<{ wizardComponent: React.ReactNode }> = ({
                   width: 34,
                   height: 34,
                   borderRadius: 10,
-                  background: "#DBEAFE",
-                  border: "0.5px solid #93C5FD",
+                  background: "#D5EAFC",
+                  border: "0.5px solid #A9D4F5",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                 }}
               >
-                <Sparkles size={16} color="#1D4ED8" />
+                <Sparkles size={16} color="#1682D4" />
               </div>
               <div style={{ textAlign: "left" }}>
                 <div style={{ fontSize: 13, fontWeight: 700, color: "#0F172A" }}>
@@ -163,7 +163,7 @@ export const RightSidebar: React.FC<{ wizardComponent: React.ReactNode }> = ({
                 style={{
                   fontSize: 13,
                   fontWeight: 800,
-                  color: isAllDone ? "#10B981" : "#2563EB",
+                  color: isAllDone ? "#16A36A" : "#2997E8",
                 }}
               >
                 {pct}%
@@ -179,7 +179,7 @@ export const RightSidebar: React.FC<{ wizardComponent: React.ReactNode }> = ({
             <div
               style={{
                 height: 4,
-                background: "#DBEAFE",
+                background: "#D5EAFC",
                 borderRadius: 2,
                 overflow: "hidden",
               }}
@@ -189,8 +189,8 @@ export const RightSidebar: React.FC<{ wizardComponent: React.ReactNode }> = ({
                   height: "100%",
                   width: `${pct}%`,
                   background: isAllDone
-                    ? "linear-gradient(90deg,#10B981,#059669)"
-                    : "linear-gradient(90deg,#2563EB,#3B82F6)",
+                    ? "linear-gradient(90deg,#16A36A,#12805A)"
+                    : "linear-gradient(90deg,#2997E8,#3B82F6)",
                   borderRadius: 2,
                   transition: "width 0.6s cubic-bezier(.4,0,.2,1)",
                 }}
@@ -232,7 +232,7 @@ export const RightSidebar: React.FC<{ wizardComponent: React.ReactNode }> = ({
             style={{
               padding: "18px 16px 14px",
               borderBottom: "0.5px solid #E2E8F0",
-              background: "#EFF6FF",
+              background: "#EAF5FF",
               position: "relative",
               overflow: "hidden",
             }}
@@ -268,8 +268,8 @@ export const RightSidebar: React.FC<{ wizardComponent: React.ReactNode }> = ({
                     width: 38,
                     height: 38,
                     borderRadius: 12,
-                    background: isAllDone ? "#D1FAE5" : "#DBEAFE",
-                    border: `0.5px solid ${isAllDone ? "#6EE7B7" : "#93C5FD"}`,
+                    background: isAllDone ? "#D1FAE5" : "#D5EAFC",
+                    border: `0.5px solid ${isAllDone ? "#6EE7B7" : "#A9D4F5"}`,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -278,8 +278,8 @@ export const RightSidebar: React.FC<{ wizardComponent: React.ReactNode }> = ({
                   }}
                 >
                   {isAllDone
-                    ? <Trophy size={18} color="#059669" />
-                    : <Sparkles size={18} color="#1D4ED8" />}
+                    ? <Trophy size={18} color="#12805A" />
+                    : <Sparkles size={18} color="#1682D4" />}
                 </div>
                 <div>
                   <div
@@ -307,14 +307,14 @@ export const RightSidebar: React.FC<{ wizardComponent: React.ReactNode }> = ({
                   <circle
                     cx="26" cy="26" r={R}
                     fill="none"
-                    stroke="#DBEAFE"
+                    stroke="#D5EAFC"
                     strokeWidth="3.5"
                   />
                   {/* Progress */}
                   <circle
                     cx="26" cy="26" r={R}
                     fill="none"
-                    stroke={isAllDone ? "#10B981" : "url(#prog-grad)"}
+                    stroke={isAllDone ? "#16A36A" : "url(#prog-grad)"}
                     strokeWidth="3.5"
                     strokeLinecap="round"
                     strokeDasharray={`${dash} ${C}`}
@@ -322,7 +322,7 @@ export const RightSidebar: React.FC<{ wizardComponent: React.ReactNode }> = ({
                   />
                   <defs>
                     <linearGradient id="prog-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="#1D4ED8" />
+                      <stop offset="0%" stopColor="#1682D4" />
                       <stop offset="100%" stopColor="#3B82F6" />
                     </linearGradient>
                   </defs>
@@ -336,7 +336,7 @@ export const RightSidebar: React.FC<{ wizardComponent: React.ReactNode }> = ({
                     justifyContent: "center",
                     fontSize: 11,
                     fontWeight: 800,
-                    color: isAllDone ? "#059669" : "#1D4ED8",
+                    color: isAllDone ? "#12805A" : "#1682D4",
                     transition: "color 0.4s",
                   }}
                 >
@@ -372,7 +372,7 @@ export const RightSidebar: React.FC<{ wizardComponent: React.ReactNode }> = ({
               <div
                 style={{
                   height: 5,
-                  background: "#DBEAFE",
+                  background: "#D5EAFC",
                   borderRadius: 3,
                   overflow: "hidden",
                 }}
@@ -382,8 +382,8 @@ export const RightSidebar: React.FC<{ wizardComponent: React.ReactNode }> = ({
                     height: "100%",
                     width: `${pct}%`,
                     background: isAllDone
-                      ? "linear-gradient(90deg,#10B981,#059669)"
-                      : "linear-gradient(90deg,#1D4ED8,#3B82F6,#60A5FA)",
+                      ? "linear-gradient(90deg,#16A36A,#12805A)"
+                      : "linear-gradient(90deg,#1682D4,#3B82F6,#60A5FA)",
                     borderRadius: 3,
                     transition: "width 0.6s cubic-bezier(.4,0,.2,1)",
                     boxShadow: isAllDone
@@ -436,7 +436,7 @@ export const RightSidebar: React.FC<{ wizardComponent: React.ReactNode }> = ({
                   width: 6,
                   height: 6,
                   borderRadius: "50%",
-                  background: isAllDone ? "#10B981" : "#2563EB",
+                  background: isAllDone ? "#16A36A" : "#2997E8",
                   boxShadow: isAllDone
                     ? "0 0 5px rgba(16,185,129,0.5)"
                     : "0 0 5px rgba(37,99,235,0.45)",

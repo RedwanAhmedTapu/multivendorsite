@@ -644,8 +644,8 @@ function ConversationRow({
         }
       }}
       className={cx(
-        "cursor-pointer border-b border-l-2 border-b-slate-50 px-3 py-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#4338CA]/40",
-        selected ? "border-l-[#4338CA] bg-[#eef2ff]" : "border-l-transparent hover:bg-slate-50",
+        "cursor-pointer border-b border-l-2 border-b-slate-50 px-3 py-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40",
+        selected ? "border-l-[#1682D4] bg-primary-tint" : "border-l-transparent hover:bg-slate-50",
       )}
     >
       <div className="flex items-start gap-3">
@@ -670,7 +670,7 @@ function ConversationRow({
               </span>
             )}
             {item.unread > 0 && (
-              <span className="ml-auto min-w-5 rounded-full bg-[#4338CA] px-1.5 text-center text-[10px] font-bold leading-5 text-white motion-safe:animate-pulse">
+              <span className="ml-auto min-w-5 rounded-full bg-primary px-1.5 text-center text-[10px] font-bold leading-5 text-white motion-safe:animate-pulse">
                 {item.kind === "AGENT" ? "reply" : item.unread > 99 ? "99+" : item.unread}
               </span>
             )}
@@ -682,7 +682,7 @@ function ConversationRow({
                 }}
                 disabled={isAssigning}
                 className={cx(
-                  "inline-flex items-center gap-1 text-[10px] font-semibold text-[#4338CA] hover:text-[#3730A3] disabled:opacity-50",
+                  "inline-flex items-center gap-1 text-[10px] font-semibold text-primary hover:text-primary-hover disabled:opacity-50",
                   item.unread > 0 ? "" : "ml-auto",
                 )}
               >

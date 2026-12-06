@@ -15,7 +15,7 @@ if (typeof document !== 'undefined' && !document.getElementById('loading-state-s
       50%      { transform: scale(1.12); opacity: 0.75; }
     }
     .ls-shimmer-block {
-      background: linear-gradient(90deg, #EEF2FF 0%, #E0E7FF 20%, #EEF2FF 40%, #EEF2FF 100%);
+      background: linear-gradient(90deg, #EAF5FF 0%, #E0E7FF 20%, #EAF5FF 40%, #EAF5FF 100%);
       background-size: 800px 100%;
       animation: ls-shimmer 1.6s linear infinite;
     }
@@ -34,7 +34,7 @@ const LoadingState: React.FC = () => {
       <div className="flex flex-col items-center mb-8">
         <div
           className="ls-icon-pulse w-14 h-14 rounded-2xl flex items-center justify-center mb-4"
-          style={{ background: 'linear-gradient(135deg,#4F46E5,#7C3AED)', boxShadow: '0 8px 24px rgba(124,58,237,0.3)' }}
+          style={{ background: 'linear-gradient(135deg,#2997E8,#7C3AED)', boxShadow: '0 8px 24px rgba(124,58,237,0.3)' }}
         >
           <Sparkles size={24} color="#fff" />
         </div>

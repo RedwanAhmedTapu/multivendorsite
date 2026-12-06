@@ -174,7 +174,7 @@ const AboutPage = () => {
         }
 
         .gradient-text {
-          background: linear-gradient(135deg, #0d9488 0%, #14b8a6 50%, #2dd4bf 100%);
+          background: linear-gradient(135deg, #2997E8 0%, #1682D4 50%, #1682D4 100%);
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
           background-clip: text;
@@ -196,12 +196,12 @@ const AboutPage = () => {
         }
       `}</style>
 
-      <div className="about-page min-h-screen bg-gradient-to-br from-gray-50 via-white to-teal-50/30">
+      <div className="about-page min-h-screen bg-gradient-to-br from-gray-50 via-white to-primary-tint/30">
         {/* Hero Section */}
-        <section className="relative overflow-hidden bg-gradient-to-br from-teal-600 via-teal-700 to-teal-800 text-white">
+        <section className="relative overflow-hidden bg-gradient-to-br from-primary via-primary-hover to-primary-hover text-white">
           {/* Decorative Elements */}
           <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-          <div className="absolute bottom-0 left-0 w-96 h-96 bg-teal-400/20 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2" />
+          <div className="absolute bottom-0 left-0 w-96 h-96 bg-[#4FA9EC]/20 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2" />
           
           {/* Floating Icons Background */}
           <div className="absolute inset-0 overflow-hidden opacity-10">
@@ -219,10 +219,10 @@ const AboutPage = () => {
               </div>
               
               <h1 className="display-font text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 animate-fade-in-up leading-tight">
-                Welcome to <span className="text-teal-200">Finix Mart</span>
+                Welcome to <span className="text-[#C9DEF2]">Finix Mart</span>
               </h1>
               
-              <p className="text-lg sm:text-xl text-teal-50 mb-8 max-w-3xl mx-auto leading-relaxed animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
+              <p className="text-lg sm:text-xl text-[#EAF5FF] mb-8 max-w-3xl mx-auto leading-relaxed animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
                 Bangladesh's fastest-growing online marketplace, bringing quality products 
                 and exceptional service directly to your doorstep.
               </p>
@@ -230,13 +230,13 @@ const AboutPage = () => {
               <div className="flex flex-wrap justify-center gap-4 animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
                 <a
                   href="#contact"
-                  className="bg-white text-teal-700 px-8 py-3 rounded-lg font-semibold hover:bg-teal-50 transition-all shadow-lg hover:shadow-xl hover:scale-105"
+                  className="bg-white text-primary px-8 py-3 rounded-lg font-semibold hover:bg-primary-tint transition-all shadow-lg hover:shadow-xl hover:scale-105"
                 >
                   Get in Touch
                 </a>
                 <a
                   href="#our-story"
-                  className="bg-teal-500/20 backdrop-blur-sm border-2 border-white/50 text-white px-8 py-3 rounded-lg font-semibold hover:bg-teal-500/30 transition-all"
+                  className="bg-primary/20 backdrop-blur-sm border-2 border-white/50 text-white px-8 py-3 rounded-lg font-semibold hover:bg-primary/30 transition-all"
                 >
                   Learn More
                 </a>
@@ -262,10 +262,10 @@ const AboutPage = () => {
               {stats.map((stat, index) => (
                 <div
                   key={index}
-                  className="glass-effect rounded-2xl p-6 text-center border border-teal-100 hover-lift animate-scale-in"
+                  className="glass-effect rounded-2xl p-6 text-center border border-primary-tint hover-lift animate-scale-in"
                   style={{ animationDelay: `${index * 0.1}s` }}
                 >
-                  <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-teal-500 to-teal-600 rounded-xl mb-3">
+                  <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-primary to-primary rounded-xl mb-3">
                     <stat.icon className="w-6 h-6 text-white" />
                   </div>
                   <div className="text-2xl lg:text-3xl font-bold text-gray-900 mb-1 display-font">
@@ -297,8 +297,8 @@ const AboutPage = () => {
                 <div className="space-y-6">
                   <div className="bg-white rounded-2xl p-6 lg:p-8 shadow-lg border border-gray-100">
                     <h3 className="text-2xl font-bold text-gray-900 mb-4 flex items-center gap-3">
-                      <div className="w-10 h-10 bg-teal-100 rounded-lg flex items-center justify-center">
-                        <Store className="w-5 h-5 text-teal-600" />
+                      <div className="w-10 h-10 bg-primary-tint rounded-lg flex items-center justify-center">
+                        <Store className="w-5 h-5 text-primary" />
                       </div>
                       About Finix Mart
                     </h3>
@@ -318,9 +318,9 @@ const AboutPage = () => {
                     </p>
                   </div>
 
-                  <div className="bg-gradient-to-br from-teal-50 to-teal-100/50 rounded-2xl p-6 lg:p-8 border border-teal-200">
+                  <div className="bg-gradient-to-br from-primary-tint to-primary-tint/50 rounded-2xl p-6 lg:p-8 border border-border-strong">
                     <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-3">
-                      <TrendingUp className="w-5 h-5 text-teal-600" />
+                      <TrendingUp className="w-5 h-5 text-primary" />
                       Our Mission
                     </h3>
                     <p className="text-gray-700 leading-relaxed">
@@ -333,7 +333,7 @@ const AboutPage = () => {
 
                 <div className="space-y-4">
                   <div className="bg-white rounded-2xl p-6 shadow-md border border-gray-100 hover-lift">
-                    <Globe className="w-8 h-8 text-teal-600 mb-3" />
+                    <Globe className="w-8 h-8 text-primary mb-3" />
                     <h4 className="text-lg font-bold text-gray-900 mb-2">Wide Selection</h4>
                     <p className="text-gray-600 text-sm leading-relaxed">
                       Explore thousands of products across 25+ categories, all carefully curated 
@@ -342,7 +342,7 @@ const AboutPage = () => {
                   </div>
 
                   <div className="bg-white rounded-2xl p-6 shadow-md border border-gray-100 hover-lift">
-                    <ShieldCheck className="w-8 h-8 text-teal-600 mb-3" />
+                    <ShieldCheck className="w-8 h-8 text-primary mb-3" />
                     <h4 className="text-lg font-bold text-gray-900 mb-2">Quality Assurance</h4>
                     <p className="text-gray-600 text-sm leading-relaxed">
                       Every product undergoes strict quality checks to ensure you receive 
@@ -351,7 +351,7 @@ const AboutPage = () => {
                   </div>
 
                   <div className="bg-white rounded-2xl p-6 shadow-md border border-gray-100 hover-lift">
-                    <Truck className="w-8 h-8 text-teal-600 mb-3" />
+                    <Truck className="w-8 h-8 text-primary mb-3" />
                     <h4 className="text-lg font-bold text-gray-900 mb-2">Nationwide Delivery</h4>
                     <p className="text-gray-600 text-sm leading-relaxed">
                       Fast and reliable delivery service covering all major cities and districts 
@@ -383,7 +383,7 @@ const AboutPage = () => {
                     key={index}
                     className="bg-white rounded-2xl p-6 lg:p-8 shadow-lg border border-gray-100 hover-lift text-center group"
                   >
-                    <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-teal-500 to-teal-600 rounded-2xl mb-4 group-hover:scale-110 transition-transform">
+                    <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-primary to-primary rounded-2xl mb-4 group-hover:scale-110 transition-transform">
                       <value.icon className="w-8 h-8 text-white" />
                     </div>
                     <h3 className="text-xl font-bold text-gray-900 mb-3">
@@ -403,9 +403,9 @@ const AboutPage = () => {
         <section className="py-16 lg:py-24">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto">
-              <div className="bg-gradient-to-br from-teal-600 to-teal-700 rounded-3xl p-8 lg:p-12 shadow-2xl relative overflow-hidden">
+              <div className="bg-gradient-to-br from-primary to-primary-hover rounded-3xl p-8 lg:p-12 shadow-2xl relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl" />
-                <div className="absolute bottom-0 left-0 w-64 h-64 bg-teal-400/20 rounded-full blur-3xl" />
+                <div className="absolute bottom-0 left-0 w-64 h-64 bg-[#4FA9EC]/20 rounded-full blur-3xl" />
                 
                 <div className="relative z-10">
                   <h2 className="display-font text-3xl lg:text-4xl font-bold text-white mb-8 text-center">
@@ -418,7 +418,7 @@ const AboutPage = () => {
                         key={index}
                         className="flex items-start gap-3 bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20"
                       >
-                        <feature.icon className="w-5 h-5 text-teal-200 flex-shrink-0 mt-0.5" />
+                        <feature.icon className="w-5 h-5 text-[#C9DEF2] flex-shrink-0 mt-0.5" />
                         <p className="text-white text-sm font-medium leading-relaxed">
                           {feature.text}
                         </p>
@@ -449,14 +449,14 @@ const AboutPage = () => {
                 <div className="space-y-6">
                   <div className="bg-white rounded-2xl p-6 lg:p-8 shadow-lg border border-gray-100">
                     <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-3">
-                      <HeadphonesIcon className="w-6 h-6 text-teal-600" />
+                      <HeadphonesIcon className="w-6 h-6 text-primary" />
                       Contact Information
                     </h3>
                     
                     <div className="space-y-5">
                       <div className="flex items-start gap-4">
-                        <div className="w-10 h-10 bg-teal-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                          <MapPin className="w-5 h-5 text-teal-600" />
+                        <div className="w-10 h-10 bg-primary-tint rounded-lg flex items-center justify-center flex-shrink-0">
+                          <MapPin className="w-5 h-5 text-primary" />
                         </div>
                         <div>
                           <h4 className="font-semibold text-gray-900 mb-1">Address</h4>
@@ -469,18 +469,18 @@ const AboutPage = () => {
                       </div>
 
                       <div className="flex items-start gap-4">
-                        <div className="w-10 h-10 bg-teal-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                          <Phone className="w-5 h-5 text-teal-600" />
+                        <div className="w-10 h-10 bg-primary-tint rounded-lg flex items-center justify-center flex-shrink-0">
+                          <Phone className="w-5 h-5 text-primary" />
                         </div>
                         <div>
                           <h4 className="font-semibold text-gray-900 mb-1">Phone</h4>
                           <p className="text-gray-600 text-sm">
-                            <a href="tel:+8809647415199" className="hover:text-teal-600 transition-colors">
+                            <a href="tel:+8809647415199" className="hover:text-primary transition-colors">
                               +880 9647-415199
                             </a>
                           </p>
                           <p className="text-gray-600 text-sm">
-                            <a href="tel:+8801911802804" className="hover:text-teal-600 transition-colors">
+                            <a href="tel:+8801911802804" className="hover:text-primary transition-colors">
                               +880 1911-802804
                             </a>
                           </p>
@@ -488,13 +488,13 @@ const AboutPage = () => {
                       </div>
 
                       <div className="flex items-start gap-4">
-                        <div className="w-10 h-10 bg-teal-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                          <Mail className="w-5 h-5 text-teal-600" />
+                        <div className="w-10 h-10 bg-primary-tint rounded-lg flex items-center justify-center flex-shrink-0">
+                          <Mail className="w-5 h-5 text-primary" />
                         </div>
                         <div>
                           <h4 className="font-semibold text-gray-900 mb-1">Email</h4>
                           <p className="text-gray-600 text-sm">
-                            <a href="mailto:support@finixmart.com.bd" className="hover:text-teal-600 transition-colors">
+                            <a href="mailto:support@finixmart.com.bd" className="hover:text-primary transition-colors">
                               support@finixmart.com.bd
                             </a>
                           </p>
@@ -503,7 +503,7 @@ const AboutPage = () => {
                     </div>
                   </div>
 
-                  <div className="bg-gradient-to-br from-teal-50 to-teal-100/50 rounded-2xl p-6 border border-teal-200">
+                  <div className="bg-gradient-to-br from-primary-tint to-primary-tint/50 rounded-2xl p-6 border border-border-strong">
                     <h4 className="font-bold text-gray-900 mb-3">Business Information</h4>
                     <div className="space-y-2 text-sm">
                       <p className="text-gray-700">
@@ -517,15 +517,15 @@ const AboutPage = () => {
                 </div>
 
                 {/* CTA Card */}
-                <div className="bg-gradient-to-br from-teal-600 to-teal-700 rounded-2xl p-8 lg:p-10 shadow-2xl text-white relative overflow-hidden">
+                <div className="bg-gradient-to-br from-primary to-primary-hover rounded-2xl p-8 lg:p-10 shadow-2xl text-white relative overflow-hidden">
                   <div className="absolute top-0 right-0 w-48 h-48 bg-white/10 rounded-full blur-3xl" />
-                  <div className="absolute bottom-0 left-0 w-48 h-48 bg-teal-400/20 rounded-full blur-3xl" />
+                  <div className="absolute bottom-0 left-0 w-48 h-48 bg-[#4FA9EC]/20 rounded-full blur-3xl" />
                   
                   <div className="relative z-10">
                     <h3 className="display-font text-3xl font-bold mb-4">
                       Ready to Start Shopping?
                     </h3>
-                    <p className="text-teal-50 mb-8 leading-relaxed">
+                    <p className="text-[#EAF5FF] mb-8 leading-relaxed">
                       Join thousands of satisfied customers and experience the best 
                       online shopping in Bangladesh. Browse our extensive collection 
                       of quality products today!
@@ -534,7 +534,7 @@ const AboutPage = () => {
                     <div className="space-y-4">
                       <Link
                         href="/products"
-                        className="block w-full bg-white text-teal-700 px-6 py-4 rounded-xl font-bold text-center hover:bg-teal-50 transition-all shadow-lg hover:shadow-xl hover:scale-105"
+                        className="block w-full bg-white text-primary px-6 py-4 rounded-xl font-bold text-center hover:bg-primary-tint transition-all shadow-lg hover:shadow-xl hover:scale-105"
                       >
                         Explore Products
                       </Link>
@@ -542,14 +542,14 @@ const AboutPage = () => {
                       <div className="grid grid-cols-2 gap-3">
                         <a
                           href="tel:+8809647415199"
-                          className="flex items-center justify-center gap-2 bg-teal-500/20 backdrop-blur-sm border-2 border-white/30 px-4 py-3 rounded-lg font-semibold text-sm hover:bg-teal-500/30 transition-all"
+                          className="flex items-center justify-center gap-2 bg-primary/20 backdrop-blur-sm border-2 border-white/30 px-4 py-3 rounded-lg font-semibold text-sm hover:bg-primary/30 transition-all"
                         >
                           <Phone className="w-4 h-4" />
                           Call Us
                         </a>
                         <a
                           href="mailto:support@finixmart.com.bd"
-                          className="flex items-center justify-center gap-2 bg-teal-500/20 backdrop-blur-sm border-2 border-white/30 px-4 py-3 rounded-lg font-semibold text-sm hover:bg-teal-500/30 transition-all"
+                          className="flex items-center justify-center gap-2 bg-primary/20 backdrop-blur-sm border-2 border-white/30 px-4 py-3 rounded-lg font-semibold text-sm hover:bg-primary/30 transition-all"
                         >
                           <Mail className="w-4 h-4" />
                           Email Us
@@ -558,7 +558,7 @@ const AboutPage = () => {
                     </div>
 
                     <div className="mt-8 pt-8 border-t border-white/20">
-                      <p className="text-teal-100 text-sm text-center">
+                      <p className="text-[#EAF5FF] text-sm text-center">
                         Customer support available 24/7
                       </p>
                     </div>

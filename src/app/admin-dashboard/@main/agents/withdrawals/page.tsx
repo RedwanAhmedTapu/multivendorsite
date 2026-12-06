@@ -261,7 +261,7 @@ function WithdrawalDialog({ id, onClose }: { id: string; onClose: () => void }) 
             </div>
             <div>
               <dt className="text-[11px] font-bold uppercase text-slate-400">Send to agent</dt>
-              <dd className="text-lg font-extrabold tabular-nums text-emerald-700">{bdt(w.netAmount)}</dd>
+              <dd className="text-lg font-extrabold tabular-nums text-[#12805A]">{bdt(w.netAmount)}</dd>
             </div>
           </dl>
 

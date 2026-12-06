@@ -57,7 +57,7 @@ function FieldLabel({
       >
         {children}
         {required && (
-          <span style={{ color: "#DC2626", fontWeight: 800 }}>*</span>
+          <span style={{ color: "#DC5252", fontWeight: 800 }}>*</span>
         )}
       </label>
       {hint && (
@@ -77,7 +77,7 @@ function FieldError({ message }: { message?: string }) {
         gap: 5,
         marginTop: 5,
         fontSize: 11.5,
-        color: "#DC2626",
+        color: "#DC5252",
       }}
     >
       <AlertCircle size={12} />
@@ -91,8 +91,8 @@ function SubSection({
   title,
   children,
   headerRight,
-  accent = "#1D4ED8",
-  accentBg = "#EFF6FF",
+  accent = "#1682D4",
+  accentBg = "#EAF5FF",
   accentBorder = "#BFDBFE",
 }: {
   icon: React.ReactNode;
@@ -267,7 +267,7 @@ function ImagePreviewModal({ open, onClose, src, alt, title }: ImagePreviewModal
                 width: 28,
                 height: 28,
                 borderRadius: 8,
-                background: "#EFF6FF",
+                background: "#EAF5FF",
                 border: "0.5px solid #BFDBFE",
                 display: "flex",
                 alignItems: "center",
@@ -275,7 +275,7 @@ function ImagePreviewModal({ open, onClose, src, alt, title }: ImagePreviewModal
                 flexShrink: 0,
               }}
             >
-              <Ruler size={14} color="#1D4ED8" />
+              <Ruler size={14} color="#1682D4" />
             </div>
             <p style={{ fontSize: 13.5, fontWeight: 800, color: "#1E293B", margin: 0 }}>
               {title || "Package dimensions guide"}
@@ -301,7 +301,7 @@ function ImagePreviewModal({ open, onClose, src, alt, title }: ImagePreviewModal
             }}
             onMouseEnter={(e) => {
               e.currentTarget.style.background = "#FEE2E2";
-              e.currentTarget.style.color = "#DC2626";
+              e.currentTarget.style.color = "#DC5252";
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.background = "#F8FAFC";
@@ -527,10 +527,10 @@ export default function ShippingWarrantyForm({
 
       {/* ── Package Details ── */}
       <SubSection
-        icon={<Package size={13} color="#1D4ED8" />}
+        icon={<Package size={13} color="#1682D4" />}
         title="Package details"
-        accent="#1D4ED8"
-        accentBg="#EFF6FF"
+        accent="#1682D4"
+        accentBg="#EAF5FF"
         accentBorder="#BFDBFE"
       >
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -570,7 +570,7 @@ export default function ShippingWarrantyForm({
                 {form.packageWeightValue > 0 && (
                   <Check
                     size={13}
-                    color="#10B981"
+                    color="#16A36A"
                     style={{
                       position: "absolute",
                       right: 9,
@@ -640,8 +640,8 @@ export default function ShippingWarrantyForm({
                   padding: "5px 10px",
                   borderRadius: 7,
                   border: "1px solid #BFDBFE",
-                  background: "#EFF6FF",
-                  color: "#1D4ED8",
+                  background: "#EAF5FF",
+                  color: "#1682D4",
                   fontSize: 11,
                   fontWeight: 700,
                   cursor: "pointer",
@@ -695,7 +695,7 @@ export default function ShippingWarrantyForm({
                     {(form[field] as number) > 0 && (
                       <Check
                         size={12}
-                        color="#10B981"
+                        color="#16A36A"
                         style={{
                           position: "absolute",
                           right: 8,
@@ -735,17 +735,17 @@ export default function ShippingWarrantyForm({
                     gap: 7,
                     padding: "7px 12px",
                     borderRadius: 8,
-                    border: `0.5px solid ${form.dangerousGoods === opt.value ? "#93C5FD" : "#CBD5E1"}`,
-                    background: form.dangerousGoods === opt.value ? "#EFF6FF" : "#F8FAFC",
+                    border: `0.5px solid ${form.dangerousGoods === opt.value ? "#A9D4F5" : "#CBD5E1"}`,
+                    background: form.dangerousGoods === opt.value ? "#EAF5FF" : "#F8FAFC",
                     cursor: "pointer",
                     fontSize: 12,
                     fontWeight: form.dangerousGoods === opt.value ? 600 : 400,
-                    color: form.dangerousGoods === opt.value ? "#1D4ED8" : "#64748B",
+                    color: form.dangerousGoods === opt.value ? "#1682D4" : "#64748B",
                     transition: "all 0.15s",
                     userSelect: "none",
                   }}
                 >
-                  <RadioGroupItem value={opt.value} style={{ accentColor: "#1D4ED8" }} />
+                  <RadioGroupItem value={opt.value} style={{ accentColor: "#1682D4" }} />
                   {opt.label}
                 </label>
               ))}
@@ -821,7 +821,7 @@ export default function ShippingWarrantyForm({
               <p
                 style={{
                   fontSize: 11,
-                  color: "#10B981",
+                  color: "#16A36A",
                   marginTop: 4,
                   display: "flex",
                   alignItems: "center",

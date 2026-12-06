@@ -51,9 +51,9 @@ const PALETTE = {
   panelBg: "#FAFBFD",
   pageBg: "#F0F4FA",
   iconBg: "#EEF3FB",
-  primary: "#1D4ED8",
+  primary: "#1682D4",
   primarySoft: "#EEF3FB",
-  danger: "#DC2626",
+  danger: "#DC5252",
   success: "#16A34A",
   successBg: "#F0F9F0",
   successBorder: "#BBF7D0",
@@ -181,7 +181,7 @@ function ProductPickerModal({
           </button>
           <button
             onClick={() => onSave(selected)}
-            style={{ flex: 2, padding: "9px 0", borderRadius: 10, border: "none", background: "linear-gradient(135deg,#1D4ED8,#7C3AED)", color: "#fff", fontWeight: 700, fontSize: 12.5, cursor: "pointer", fontFamily: "inherit" }}
+            style={{ flex: 2, padding: "9px 0", borderRadius: 10, border: "none", background: "linear-gradient(135deg,#1682D4,#7C3AED)", color: "#fff", fontWeight: 700, fontSize: 12.5, cursor: "pointer", fontFamily: "inherit" }}
           >
             Save Selection ({selected.length})
           </button>
@@ -434,7 +434,7 @@ function ComponentCard({
               padding: "9px 0",
               borderRadius: 9,
               border: "none",
-              background: "linear-gradient(135deg,#1D4ED8,#7C3AED)",
+              background: "linear-gradient(135deg,#1682D4,#7C3AED)",
               color: "#fff",
               fontWeight: 700,
               fontSize: 12.5,
@@ -656,7 +656,7 @@ export default function CampaignBuilderPage() {
                 fontWeight: 700,
                 cursor: "pointer",
                 fontFamily: "inherit",
-                background: campaign.status === "PUBLISHED" ? PALETTE.successBg : "linear-gradient(135deg,#1D4ED8,#7C3AED)",
+                background: campaign.status === "PUBLISHED" ? PALETTE.successBg : "linear-gradient(135deg,#1682D4,#7C3AED)",
                 color: campaign.status === "PUBLISHED" ? PALETTE.success : "#fff",
               }}
             >
@@ -705,7 +705,7 @@ export default function CampaignBuilderPage() {
           </div>
           <button
             onClick={saveMeta}
-            style={{ marginTop: 14, padding: "9px 20px", borderRadius: 10, border: "none", background: "linear-gradient(135deg,#1D4ED8,#7C3AED)", color: "#fff", fontWeight: 700, fontSize: 12.5, cursor: "pointer", fontFamily: "inherit" }}
+            style={{ marginTop: 14, padding: "9px 20px", borderRadius: 10, border: "none", background: "linear-gradient(135deg,#1682D4,#7C3AED)", color: "#fff", fontWeight: 700, fontSize: 12.5, cursor: "pointer", fontFamily: "inherit" }}
           >
             Save Campaign Details
           </button>

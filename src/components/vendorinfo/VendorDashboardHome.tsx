@@ -36,7 +36,7 @@ const C = {
   surfaceContainer: "#eaedff",
   surfaceHigh: "#e2e7ff",
   surfaceHighest: "#dae2fd",
-  primary: "#2563eb",        // blue-600
+  primary: "#2997E8",        // blue-600
   primaryContainer: "#7c3aed", // purple-600
   secondary: "#006c49",
   secondaryFixed: "#6ffbbe",
@@ -125,21 +125,21 @@ const SectionTitle = ({
 const insightColors = [
   { bg: "#fff7ed", border: "#fed7aa", icon: "#c2410c", action: "#c2410c" },
   { bg: "#f0fdf4", border: "#bbf7d0", icon: "#15803d", action: "#15803d" },
-  { bg: "#eff6ff", border: "#bfdbfe", icon: "#1d4ed8", action: "#1d4ed8" },
+  { bg: "#EAF5FF", border: "#bfdbfe", icon: "#1682D4", action: "#1682D4" },
 ];
 
 export default function VendorDashboardHome() {
   const [activeFilter, setActiveFilter] = useState("This Week");
 
   const kpis1 = [
-    { icon: <DollarSign size={20} />, iconBg: "#eff6ff", iconColor: "#2563eb", label: "Net Sales", value: "৳42,890.00", badge: "+12.5%", pos: true },
+    { icon: <DollarSign size={20} />, iconBg: "#EAF5FF", iconColor: "#2997E8", label: "Net Sales", value: "৳42,890.00", badge: "+12.5%", pos: true },
     { icon: <ShoppingCart size={20} />, iconBg: "#f0fdf4", iconColor: "#16a34a", label: "Total Orders", value: "1,204", badge: "+8.2%", pos: true },
-    { icon: <BarChart3 size={20} />, iconBg: "#fff7ed", iconColor: "#ea580c", label: "Revenue Growth", value: "৳12,450.00", badge: "-2.1%", pos: false },
+    { icon: <BarChart3 size={20} />, iconBg: "#fff7ed", iconColor: "#1682D4", label: "Revenue Growth", value: "৳12,450.00", badge: "-2.1%", pos: false },
     { icon: <TrendingUp size={20} />, iconBg: "#f5f3ff", iconColor: "#7c3aed", label: "Conversion Rate", value: "4.2%", badge: "+24%", pos: true },
   ];
 
   const kpis2 = [
-    { icon: <DollarSign size={20} />, iconBg: "#f0fdfa", iconColor: "#0d9488", label: "Gross Revenue", value: "৳58,230.00", badge: "+5.4%", pos: true },
+    { icon: <DollarSign size={20} />, iconBg: "#EAF5FF", iconColor: "#2997E8", label: "Gross Revenue", value: "৳58,230.00", badge: "+5.4%", pos: true },
     { icon: <FileText size={20} />, iconBg: "#fff1f2", iconColor: "#e11d48", label: "Operational Cost", value: "৳15,340.00", badge: "+1.2%", pos: false },
     { icon: <DollarSign size={20} />, iconBg: "#f0fdf4", iconColor: "#16a34a", label: "Net Profit", value: "৳42,890.00", badge: "+14%", pos: true },
     { icon: <BarChart3 size={20} />, iconBg: "#f5f3ff", iconColor: "#7c3aed", label: "Profit Margin", value: "73.6%", badge: "Target Met", pos: true },
@@ -165,29 +165,29 @@ export default function VendorDashboardHome() {
   const pendingActions = [
     { icon: <ShoppingCart size={18} />, label: "Orders to Ship", count: "24", bg: C.primary, fg: "#fff" },
     { icon: <RefreshCw size={18} />, label: "Pending Returns", count: "08", bg: "#f43f5e", fg: "#fff" },
-    { icon: <PenLine size={18} />, label: "Product Updates", count: "12", bg: "#f59e0b", fg: "#fff" },
-    { icon: <MessageSquare size={18} />, label: "Unread Messages", count: "05", bg: "#10b981", fg: "#fff" },
+    { icon: <PenLine size={18} />, label: "Product Updates", count: "12", bg: "#E9A23B", fg: "#fff" },
+    { icon: <MessageSquare size={18} />, label: "Unread Messages", count: "05", bg: "#16A36A", fg: "#fff" },
   ];
 
   const transactions = [
-    { id: "#ORD-90214", initials: "JD", initialsColor: "#1d4ed8", initialsBg: "#dbeafe", name: "Jane Doe", product: "Nordic Watch S7", type: "Online", typeBg: "#dbeafe", typeColor: "#1d4ed8", amount: "৳299.00", status: "SHIPPED", statusBg: C.secondaryFixed, statusColor: C.onSecondaryContainer },
+    { id: "#ORD-90214", initials: "JD", initialsColor: "#1682D4", initialsBg: "#D5EAFC", name: "Jane Doe", product: "Nordic Watch S7", type: "Online", typeBg: "#D5EAFC", typeColor: "#1682D4", amount: "৳299.00", status: "SHIPPED", statusBg: C.secondaryFixed, statusColor: C.onSecondaryContainer },
     { id: "#ORD-90215", initials: "MK", initialsColor: "#15803d", initialsBg: "#dcfce7", name: "Marcus Kane", product: "Acoustic Pro Max", type: "POS", typeBg: "#dcfce7", typeColor: "#15803d", amount: "৳189.00", status: "PROCESSING", statusBg: C.tertiaryFixed, statusColor: C.onTertiaryFixedVariant },
-    { id: "#ORD-90216", initials: "SC", initialsColor: "#be185d", initialsBg: "#fce7f3", name: "Sarah Connor", product: "Sprint Runner X-2", type: "Online", typeBg: "#dbeafe", typeColor: "#1d4ed8", amount: "৳120.00", status: "CANCELLED", statusBg: C.errorContainer, statusColor: C.onErrorContainer },
+    { id: "#ORD-90216", initials: "SC", initialsColor: "#be185d", initialsBg: "#fce7f3", name: "Sarah Connor", product: "Sprint Runner X-2", type: "Online", typeBg: "#D5EAFC", typeColor: "#1682D4", amount: "৳120.00", status: "CANCELLED", statusBg: C.errorContainer, statusColor: C.onErrorContainer },
   ];
 
   const activity = [
     { dot: C.primary, time: "2 mins ago", label: "New Order", desc: "#90217 from Jane Smith" },
-    { dot: "#f59e0b", time: "15 mins ago", label: "Stock Low:", desc: "Acoustic Pro Max (2 units left)" },
-    { dot: "#10b981", time: "1 hour ago", label: "Review:", desc: "Received 5-star rating for Nordic Watch" },
+    { dot: "#E9A23B", time: "15 mins ago", label: "Stock Low:", desc: "Acoustic Pro Max (2 units left)" },
+    { dot: "#16A36A", time: "1 hour ago", label: "Review:", desc: "Received 5-star rating for Nordic Watch" },
     { dot: C.primaryContainer, time: "2 hours ago", label: "Vendor:", desc: "Luxe Co. updated their profile" },
   ];
 
   const quickActions = [
-    { icon: <Plus size={20} />, label: "Add New Product", iconBg: "#eff6ff", iconColor: C.primary },
+    { icon: <Plus size={20} />, label: "Add New Product", iconBg: "#EAF5FF", iconColor: C.primary },
     { icon: <UserPlus size={20} />, label: "Add Customer", iconBg: "#f0fdf4", iconColor: C.secondary },
-    { icon: <Tag size={20} />, label: "Add New Voucher", iconBg: "#fff7ed", iconColor: "#f97316" },
+    { icon: <Tag size={20} />, label: "Add New Voucher", iconBg: "#fff7ed", iconColor: "#2997E8" },
     { icon: <FileText size={20} />, label: "Create Quotation", iconBg: "#f5f3ff", iconColor: C.primaryContainer },
-    { icon: <Truck size={20} />, label: "Add New Supplier", iconBg: "#eef2ff", iconColor: "#6366f1" },
+    { icon: <Truck size={20} />, label: "Add New Supplier", iconBg: "#EAF5FF", iconColor: "#2997E8" },
     { icon: <Package size={20} />, label: "Add Stock", iconBg: "#f0fdf4", iconColor: C.secondary },
   ];
 

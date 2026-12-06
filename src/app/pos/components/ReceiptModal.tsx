@@ -60,7 +60,7 @@ export default function ReceiptModal({
             <hr className="border-dashed border-slate-300 my-3" />
             <div className="space-y-1">
               <div className="flex justify-between"><span>Invoice #</span><b>{sale.invoiceNo}</b></div>
-              <div className="flex justify-between"><span>Voucher #</span><b className="text-teal-600">{sale.voucherNo}</b></div>
+              <div className="flex justify-between"><span>Voucher #</span><b className="text-primary">{sale.voucherNo}</b></div>
               <div className="flex justify-between"><span>Customer</span><span>{sale.customer?.name ?? "Walk-in"}</span></div>
               <div className="flex justify-between"><span>Payment</span><span>{sale.paymentMethod}</span></div>
             </div>
@@ -107,7 +107,7 @@ export default function ReceiptModal({
               <div className="overflow-x-auto">
                 <table className="w-full text-xs border border-slate-200 rounded-xl overflow-hidden">
                   <thead>
-                    <tr className="bg-slate-800 text-white">
+                    <tr className="bg-gradient-to-r from-violet-700 to-cyan-600 text-white">
                       <th className="px-3 py-2 text-left w-12">Type</th>
                       <th className="px-3 py-2 text-left">Account</th>
                       <th className="px-3 py-2 text-right w-24">Debit</th>
@@ -133,7 +133,7 @@ export default function ReceiptModal({
                     ))}
                   </tbody>
                   <tfoot>
-                    <tr className="bg-slate-800 text-white">
+                    <tr className="bg-gradient-to-r from-violet-700 to-cyan-600 text-white">
                       <td colSpan={2} className="px-3 py-2 font-bold">TOTAL</td>
                       <td className="px-3 py-2 text-right font-mono font-bold">{fmtD(totalDR)}</td>
                       <td className="px-3 py-2 text-right font-mono font-bold">{fmtD(totalCR)}</td>
@@ -151,7 +151,7 @@ export default function ReceiptModal({
           </button>
           <button
             onClick={onNewSale}
-            className="ml-auto flex items-center gap-1.5 px-5 py-2 bg-gradient-to-r from-blue-600 to-cyan-500 text-white text-xs font-bold rounded-xl shadow-md shadow-blue-200 transition-all"
+            className="ml-auto flex items-center gap-1.5 px-5 py-2 bg-gradient-to-r from-violet-600 to-cyan-500 text-white text-xs font-bold rounded-xl shadow-md shadow-violet-200 transition-all"
           >
             Done & New Sale <ChevronRight size={13} />
           </button>

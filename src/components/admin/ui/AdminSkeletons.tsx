@@ -51,7 +51,7 @@ export function TabsSkeleton({ count = 6 }: { count?: number }) {
     <div aria-hidden className="flex gap-1 overflow-hidden border-b border-slate-200">
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="flex items-center border-b-2 border-transparent px-3.5 py-2.5">
-          <Sk className={cn("h-3.5", i === 0 ? "w-16 bg-indigo-200/70" : "w-14")} />
+          <Sk className={cn("h-3.5", i === 0 ? "w-16 bg-border-strong/70" : "w-14")} />
         </div>
       ))}
     </div>
@@ -81,7 +81,7 @@ export function StatsSkeleton({ count = 4, cols = "sm:grid-cols-2 xl:grid-cols-4
               <Sk className="h-2.5 w-20" />
               <Sk className="h-6 w-28" />
             </div>
-            <Sk className="h-9 w-9 rounded-lg bg-indigo-50" />
+            <Sk className="h-9 w-9 rounded-lg bg-primary-tint" />
           </div>
           <Sk soft className="mt-3 h-2.5 w-32" />
         </div>
@@ -228,7 +228,7 @@ export function FormSkeleton({
       {footer && (
         <div className="flex justify-end gap-2 border-t border-slate-100 bg-slate-50/60 px-5 py-3">
           <Sk className="h-9 w-24 rounded-lg" />
-          <Sk className="h-9 w-32 rounded-lg bg-indigo-200/70" />
+          <Sk className="h-9 w-32 rounded-lg bg-border-strong/70" />
         </div>
       )}
     </div>
@@ -284,7 +284,7 @@ export function SidebarSkeleton() {
   return (
     <div aria-hidden className="flex h-full w-64 flex-col border-r border-slate-200 bg-white p-4">
       <div className="flex items-center gap-2.5 px-2 py-2">
-        <Sk className="h-9 w-9 rounded-lg bg-indigo-100" />
+        <Sk className="h-9 w-9 rounded-lg bg-primary-tint" />
         <div className="space-y-1.5">
           <Sk className="h-3.5 w-24" />
           <Sk soft className="h-2.5 w-16" />
@@ -324,7 +324,7 @@ export function ShellSkeleton() {
             <div className="space-y-4">
               <div className="rounded-xl border border-slate-200 bg-white p-4">
                 <div className="flex items-center gap-3">
-                  <Sk className="h-9 w-9 rounded-lg bg-indigo-50" />
+                  <Sk className="h-9 w-9 rounded-lg bg-primary-tint" />
                   <div className="space-y-2">
                     <Sk className="h-4 w-40" />
                     <Sk soft className="h-2.5 w-64 max-w-full" />

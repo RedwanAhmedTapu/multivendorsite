@@ -38,6 +38,16 @@ const nextConfig: NextConfig = {
 
   turbopack: {},
 
+  // Local development only: EPS rejects plain-http callback URLs and its demo
+  // account whitelists http://localhost:3000, so plan-checkout callbacks are
+  // sent to the Next dev server and proxied here to the API. Production uses
+  // an https BACKEND_URL and never takes this path.
+  async rewrites() {
+    if (process.env.NODE_ENV !== "development") return [];
+    const api = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api").replace(/\/+$/, "");
+    return [{ source: "/api/subscription-billing/:path*", destination: `${api}/subscription-billing/:path*` }];
+  },
+
 };
 
 export default nextConfig;

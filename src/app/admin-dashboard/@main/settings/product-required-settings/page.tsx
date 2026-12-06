@@ -1,4 +1,5 @@
 "use client";
+import { SettingsPageHeader } from "@/components/admin/settings-hub/SettingsPageHeader";
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import {
   Languages,
@@ -78,10 +79,10 @@ const FIELD_META: FieldMeta[] = [
 ];
 
 const FIELD_GROUPS = [
-  { key: "basic", label: "Basic Info", color: "#1D4ED8" },
+  { key: "basic", label: "Basic Info", color: "#1682D4" },
   { key: "media", label: "Media", color: "#7C3AED" },
   { key: "pricing", label: "Pricing", color: "#0891B2" },
-  { key: "inventory", label: "Inventory", color: "#059669" },
+  { key: "inventory", label: "Inventory", color: "#12805A" },
 ] as const;
 
 type FieldState = Record<ProductField, { isEnabled: boolean; isRequired: boolean }>;
@@ -144,7 +145,7 @@ function Toggle({
   const w = size === "sm" ? 32 : 38;
   const h = size === "sm" ? 18 : 22;
   const dot = size === "sm" ? 14 : 18;
-  const onColor = tone === "red" ? "#DC2626" : "#1D4ED8";
+  const onColor = tone === "red" ? "#DC5252" : "#1682D4";
   return (
     <button
       type="button"
@@ -203,7 +204,7 @@ function Chip({
       ? { bg: "#ECFEFF", border: "#A5F3FC", text: "#0E7490" }
       : tone === "gray"
       ? { bg: "#F1F5F9", border: "#E2E8F0", text: "#475569" }
-      : { bg: "#EEF3FB", border: "#BFD4F5", text: "#1D4ED8" };
+      : { bg: "#EEF3FB", border: "#BFD4F5", text: "#1682D4" };
   const fontSize = size === "sm" ? 10.5 : 11.5;
   const pad = size === "sm" ? "3px 5px 3px 8px" : "4px 6px 4px 10px";
   const btnSize = size === "sm" ? 13 : 15;
@@ -394,8 +395,8 @@ function VendorMultiSelect({
                       width: 17,
                       height: 17,
                       borderRadius: 5,
-                      border: `1.5px solid ${active ? "#1D4ED8" : "#CBD5E1"}`,
-                      background: active ? "#1D4ED8" : "#fff",
+                      border: `1.5px solid ${active ? "#1682D4" : "#CBD5E1"}`,
+                      background: active ? "#1682D4" : "#fff",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
@@ -448,9 +449,9 @@ function CategoryScopeSelect({
             gap: 6,
             padding: "7px 12px",
             borderRadius: 999,
-            border: `1.5px solid ${selected.includes(ALL_SCOPE) ? "#1D4ED8" : "#E5EAF2"}`,
+            border: `1.5px solid ${selected.includes(ALL_SCOPE) ? "#1682D4" : "#E5EAF2"}`,
             background: selected.includes(ALL_SCOPE) ? "#EEF3FB" : "#fff",
-            color: selected.includes(ALL_SCOPE) ? "#1D4ED8" : "#64748B",
+            color: selected.includes(ALL_SCOPE) ? "#1682D4" : "#64748B",
             fontSize: 12,
             fontWeight: 700,
             cursor: "pointer",
@@ -650,7 +651,7 @@ function AssignmentsList({
                   flexShrink: 0,
                 }}
               >
-                <Store size={15} color="#1D4ED8" />
+                <Store size={15} color="#1682D4" />
               </div>
 
               {/* Info */}
@@ -666,7 +667,7 @@ function AssignmentsList({
                       padding: "2px 7px",
                       borderRadius: 999,
                       background: scope.categoryId ? "#ECFEFF" : "#EEF3FB",
-                      color: scope.categoryId ? "#0E7490" : "#1D4ED8",
+                      color: scope.categoryId ? "#0E7490" : "#1682D4",
                       border: `1px solid ${scope.categoryId ? "#A5F3FC" : "#BFD4F5"}`,
                     }}
                   >
@@ -708,7 +709,7 @@ function AssignmentsList({
                   onMouseEnter={(e) => {
                     e.currentTarget.style.background = "#EEF3FB";
                     e.currentTarget.style.borderColor = "#BFD4F5";
-                    e.currentTarget.style.color = "#1D4ED8";
+                    e.currentTarget.style.color = "#1682D4";
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.background = "#fff";
@@ -739,7 +740,7 @@ function AssignmentsList({
                   onMouseEnter={(e) => {
                     e.currentTarget.style.background = "#FEF2F2";
                     e.currentTarget.style.borderColor = "#FECACA";
-                    e.currentTarget.style.color = "#DC2626";
+                    e.currentTarget.style.color = "#DC5252";
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.background = "#fff";
@@ -1131,6 +1132,7 @@ export default function AdminProductFieldPermissions() {
         paddingBottom: 40,
       }}
     >
+      <SettingsPageHeader title="Product Required Fields" />
       {/* ── Page header ── */}
       <div style={{ maxWidth: 1200, margin: "0 auto", padding: "22px 0 16px" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
@@ -1140,7 +1142,7 @@ export default function AdminProductFieldPermissions() {
                 width: 40,
                 height: 40,
                 borderRadius: 12,
-                background: "linear-gradient(135deg,#1D4ED8,#0891B2)",
+                background: "linear-gradient(135deg,#1682D4,#0891B2)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -1170,7 +1172,7 @@ export default function AdminProductFieldPermissions() {
                 padding: "9px 18px",
                 borderRadius: 10,
                 border: "none",
-                background: "linear-gradient(135deg,#1D4ED8,#0891B2)",
+                background: "linear-gradient(135deg,#1682D4,#0891B2)",
                 color: "#fff",
                 fontSize: 12.5,
                 fontWeight: 700,
@@ -1259,7 +1261,7 @@ export default function AdminProductFieldPermissions() {
                   justifyContent: "center",
                 }}
               >
-                <Store size={16} color="#1D4ED8" />
+                <Store size={16} color="#1682D4" />
               </div>
               <div>
                 <div style={{ fontSize: 10.5, color: "#9BAABB", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.04em" }}>
@@ -1321,7 +1323,7 @@ export default function AdminProductFieldPermissions() {
                   justifyContent: "center",
                 }}
               >
-                <Filter size={16} color="#059669" />
+                <Filter size={16} color="#12805A" />
               </div>
               <div>
                 <div style={{ fontSize: 10.5, color: "#9BAABB", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.04em" }}>
@@ -1357,7 +1359,7 @@ export default function AdminProductFieldPermissions() {
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
                 <div style={sectionLabel}>
                   <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                    <Users size={13} color="#1D4ED8" /> Vendors
+                    <Users size={13} color="#1682D4" /> Vendors
                   </span>
                 </div>
                 {selectedVendors.length > 0 && (
@@ -1425,10 +1427,10 @@ export default function AdminProductFieldPermissions() {
                       gap: 8,
                       padding: "10px 14px",
                       borderRadius: 10,
-                      background: "#EFF6FF",
+                      background: "#EAF5FF",
                       border: "1px solid #BFDBFE",
                       fontSize: 11.5,
-                      color: "#1D4ED8",
+                      color: "#1682D4",
                       fontWeight: 600,
                       animation: "fadeSlideIn 0.2s ease",
                     }}
@@ -1559,7 +1561,7 @@ export default function AdminProductFieldPermissions() {
                       <span style={{ color: "#3D5068", fontWeight: 600 }}>
                         {enabled}/{groupFields.length}
                         {required > 0 && (
-                          <span style={{ color: "#DC2626", marginLeft: 4, fontSize: 10 }}>
+                          <span style={{ color: "#DC5252", marginLeft: 4, fontSize: 10 }}>
                             {required} req
                           </span>
                         )}
@@ -1575,7 +1577,7 @@ export default function AdminProductFieldPermissions() {
                 </div>
                 <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5 }}>
                   <span style={{ color: "#64748B" }}>Total required</span>
-                  <strong style={{ color: "#DC2626" }}>{requiredCount}</strong>
+                  <strong style={{ color: "#DC5252" }}>{requiredCount}</strong>
                 </div>
               </div>
 
@@ -1632,7 +1634,7 @@ export default function AdminProductFieldPermissions() {
                       style={{
                         height: "100%",
                         width: `${(savingProgress.done / savingProgress.total) * 100}%`,
-                        background: "linear-gradient(90deg,#1D4ED8,#0891B2)",
+                        background: "linear-gradient(90deg,#1682D4,#0891B2)",
                         transition: "width 0.2s ease",
                         borderRadius: 999,
                       }}
@@ -1656,7 +1658,7 @@ export default function AdminProductFieldPermissions() {
                     background:
                       !readyToConfigure || !isDirty || saving
                         ? "#CBD5E1"
-                        : "linear-gradient(135deg,#1D4ED8,#0891B2)",
+                        : "linear-gradient(135deg,#1682D4,#0891B2)",
                     color: "#fff",
                     fontSize: 12.5,
                     fontWeight: 700,

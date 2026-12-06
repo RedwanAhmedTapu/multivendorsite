@@ -169,7 +169,7 @@ export interface PayNowResponse {
 /** Error body of Pay Now (stable codes). */
 export interface PayNowErrorBody {
   success: false;
-  code?: "NOT_FOUND" | "NOT_PAYABLE" | "COD_ORDER" | "PAYMENT_IN_PROGRESS" | "STOCK_UNAVAILABLE" | "RESERVATION_CHANGED" | "GATEWAY_ERROR" | "INVALID_GATEWAY" | "PAY_NOW_FAILED";
+  code?: "NOT_FOUND" | "NOT_PAYABLE" | "COD_ORDER" | "PAYMENT_IN_PROGRESS" | "PAYMENT_EXPIRED" | "STOCK_UNAVAILABLE" | "RESERVATION_CHANGED" | "GATEWAY_ERROR" | "INVALID_GATEWAY" | "PAY_NOW_FAILED";
   message?: string;
   retryAfterSeconds?: number;
 }
@@ -192,6 +192,11 @@ export interface OrderSummary {
   createdAt: string;
   /** Stays null until an actual confirm action happens (fraud-clear / COD confirm). */
   confirmedAt: string | null;
+  /**
+   * Server-stamped end of the 30-minute online payment window (online orders
+   * only). NULL for COD and orders placed before the window existed.
+   */
+  paymentDeadlineAt?: string | null;
   vendorOrders: VendorOrderSummary[];
   address: OrderAddress | null;
 }
@@ -272,6 +277,8 @@ export interface PlaceOrderRequest {
   quoteHash: string;
   /** The customer accepted prices that changed since the items were added. */
   acknowledgePriceChanges?: boolean;
+  /** Optional voucher code — validated inside the server quote. */
+  voucherCode?: string;
 }
 
 /**

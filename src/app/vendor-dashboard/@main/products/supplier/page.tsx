@@ -48,9 +48,9 @@ function SortIcon({ active, dir }: { active: boolean; dir: SortDir }) {
   if (!active)
     return <ChevronsUpDown size={12} color="#9BAABB" style={{ opacity: 0.5 }} />;
   return dir === "asc" ? (
-    <ChevronUp size={12} color="#1D4ED8" strokeWidth={2.5} />
+    <ChevronUp size={12} color="#1682D4" strokeWidth={2.5} />
   ) : (
-    <ChevronDown size={12} color="#1D4ED8" strokeWidth={2.5} />
+    <ChevronDown size={12} color="#1682D4" strokeWidth={2.5} />
   );
 }
 
@@ -166,7 +166,7 @@ function ActionMenu({
                 }}
                 className="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-[12.5px] text-[#0D1B2E] hover:bg-[#F0F4FA] transition-colors"
               >
-                <Eye size={13.5} color="#1D4ED8" />
+                <Eye size={13.5} color="#1682D4" />
                 View Details
               </button>
               <button
@@ -195,7 +195,7 @@ function ActionMenu({
                 }}
                 className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 text-[12.5px] transition-colors ${
                   supplier.status === "ACTIVE"
-                    ? "text-[#DC2626] hover:bg-[#FEF2F2]"
+                    ? "text-[#DC5252] hover:bg-[#FEF2F2]"
                     : "text-[#15803D] hover:bg-[#F0FDF4]"
                 }`}
               >
@@ -281,7 +281,7 @@ function ViewSupplierModal({
             <div
               className="w-9 h-9 rounded-[10px] bg-[#EEF3FB] flex items-center justify-center"
             >
-              <Users size={16} color="#1D4ED8" />
+              <Users size={16} color="#1682D4" />
             </div>
             <div>
               <div className="text-[15px] font-bold text-[#0D1B2E] tracking-[-0.2px]">
@@ -481,7 +481,7 @@ export default function SuppliersPage() {
             onClick={handleOpenAdd}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[9px] text-[13px] font-bold text-white transition-all duration-150 hover:shadow-lg hover:shadow-blue-200 active:scale-[0.97]"
             style={{
-              background: "linear-gradient(135deg, #1D4ED8, #7C3AED)",
+              background: "linear-gradient(135deg, #1682D4, #7C3AED)",
             }}
           >
             <Plus size={14} strokeWidth={2.5} />
@@ -495,7 +495,7 @@ export default function SuppliersPage() {
             {
               label: "Total Suppliers",
               value: suppliers.length,
-              color: "#1D4ED8",
+              color: "#1682D4",
               bg: "#EEF3FB",
             },
             {
@@ -507,7 +507,7 @@ export default function SuppliersPage() {
             {
               label: "With Dues",
               value: dueCount,
-              color: "#D97706",
+              color: "#E9A23B",
               bg: "#FFFBEB",
             },
             {
@@ -516,7 +516,7 @@ export default function SuppliersPage() {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,
               })}`,
-              color: "#DC2626",
+              color: "#DC5252",
               bg: "#FEF2F2",
             },
           ].map((s) => (
@@ -555,7 +555,7 @@ export default function SuppliersPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search suppliers by name, phone, email..."
-              className="w-full pl-9 pr-3 py-2.5 text-[13px] bg-[#F8FAFC] border border-[#E5EAF2] rounded-[9px] text-[#0D1B2E] placeholder:text-[#9BAABB] outline-none focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/10 transition-all"
+              className="w-full pl-9 pr-3 py-2.5 text-[13px] bg-[#F8FAFC] border border-[#E5EAF2] rounded-[9px] text-[#0D1B2E] placeholder:text-[#9BAABB] outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all"
             />
           </div>
 
@@ -571,7 +571,7 @@ export default function SuppliersPage() {
                       ? "bg-[#0D1B2E] text-white shadow-sm"
                       : s === "ACTIVE"
                       ? "bg-[#F0FDF4] text-[#15803D] border border-[#BBF7D0]"
-                      : "bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA]"
+                      : "bg-[#FEF2F2] text-[#DC5252] border border-[#FECACA]"
                     : "bg-[#F8FAFC] text-[#7A90AB] border border-[#E5EAF2] hover:bg-[#F0F4FA]"
                 }`}
               >
@@ -662,7 +662,7 @@ export default function SuppliersPage() {
                         </div>
                         <button
                           onClick={handleOpenAdd}
-                          className="text-[12px] font-semibold text-[#1D4ED8] hover:underline"
+                          className="text-[12px] font-semibold text-primary hover:underline"
                         >
                           Add your first supplier
                         </button>
@@ -689,10 +689,10 @@ export default function SuppliersPage() {
                                   : "#FFFBEB",
                               color:
                                 idx % 3 === 0
-                                  ? "#1D4ED8"
+                                  ? "#1682D4"
                                   : idx % 3 === 1
                                   ? "#15803D"
-                                  : "#D97706",
+                                  : "#E9A23B",
                             }}
                           >
                             {s.name.charAt(0).toUpperCase()}
@@ -772,7 +772,7 @@ export default function SuppliersPage() {
                           className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[20px] text-[11px] font-bold ${
                             s.status === "ACTIVE"
                               ? "bg-[#F0FDF4] text-[#15803D]"
-                              : "bg-[#FEF2F2] text-[#DC2626]"
+                              : "bg-[#FEF2F2] text-[#DC5252]"
                           }`}
                         >
                           <span
@@ -781,7 +781,7 @@ export default function SuppliersPage() {
                               background:
                                 s.status === "ACTIVE"
                                   ? "#22C55E"
-                                  : "#EF4444",
+                                  : "#DC5252",
                             }}
                           />
                           {s.status}

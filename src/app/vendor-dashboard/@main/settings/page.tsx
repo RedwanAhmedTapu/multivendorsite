@@ -94,14 +94,14 @@ const GROUPS: SettingsGroup[] = [
         subtitle: "Your delivery address",
         href: "/vendor-dashboard/settings/warehouse-settings",
         icon: Warehouse,
-        iconBg: "linear-gradient(135deg,#818CF8,#6366F1)",
+        iconBg: "linear-gradient(135deg,#818CF8,#2997E8)",
       },
       // {
       //   title: "Delivery Service",
       //   subtitle: "Manage delivery service",
       //   href: "/vendor-dashboard/settings/delivery-service",
       //   icon: Truck,
-      //   iconBg: "linear-gradient(135deg,#818CF8,#4F46E5)",
+      //   iconBg: "linear-gradient(135deg,#818CF8,#2997E8)",
       // },
       // {
       //   title: "Shipping Provider",
@@ -127,14 +127,14 @@ const GROUPS: SettingsGroup[] = [
         subtitle: "Manage sub accounts",
         href: "/vendor-dashboard/settings/users",
         icon: Users,
-        iconBg: "linear-gradient(135deg,#34D399,#10B981)",
+        iconBg: "linear-gradient(135deg,#7FD3AE,#16A36A)",
       },
       {
         title: "Manage Roles",
         subtitle: "Manage your login email/phone/password",
         href: "/vendor-dashboard/settings/authsettings",
         icon: ShieldCheck,
-        iconBg: "linear-gradient(135deg,#2DD4BF,#14B8A6)",
+        iconBg: "linear-gradient(135deg,#1682D4,#1682D4)",
       },
     ],
   },
@@ -160,7 +160,7 @@ const GROUPS: SettingsGroup[] = [
         subtitle: "Manage chat notification",
         href: "/vendor-dashboard/chat/notification",
         icon: Bell,
-        iconBg: "linear-gradient(135deg,#60A5FA,#2563EB)",
+        iconBg: "linear-gradient(135deg,#60A5FA,#2997E8)",
       },
       {
         title: "Chat Keyword Tag",
@@ -179,7 +179,7 @@ const GROUPS: SettingsGroup[] = [
         subtitle: "Receive notification according to your preferences",
         href: "/vendor-dashboard/settings/notifications",
         icon: BellRing,
-        iconBg: "linear-gradient(135deg,#FBBF24,#F59E0B)",
+        iconBg: "linear-gradient(135deg,#FBBF24,#E9A23B)",
       },
     ],
   },
@@ -191,7 +191,7 @@ const GROUPS: SettingsGroup[] = [
         subtitle: "Intellectual property complaints",
         href: "/vendor-dashboard/settings/ip-protection",
         icon: Trophy,
-        iconBg: "linear-gradient(135deg,#FB923C,#F97316)",
+        iconBg: "linear-gradient(135deg,#4FA9EC,#2997E8)",
       },
     ],
   },
@@ -222,7 +222,7 @@ function SettingsCardItem({ card }: { card: SettingsCard }) {
       }}
       onMouseEnter={(e) => {
         e.currentTarget.style.background = "#ECEEFB";
-        e.currentTarget.style.borderColor = "#C7D2FE";
+        e.currentTarget.style.borderColor = "#C9DEF2";
       }}
       onMouseLeave={(e) => {
         e.currentTarget.style.background = "#F5F6FB";

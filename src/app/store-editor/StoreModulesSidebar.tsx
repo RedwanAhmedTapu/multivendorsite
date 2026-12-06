@@ -42,23 +42,23 @@ export const StoreModulesSidebar = ({
   })).filter(category => category.items.length > 0);
 
   return (
-    <div className="w-80 bg-white border-r border-gray-200 h-screen overflow-y-auto "
+    <div className="w-80 bg-card border-r border-border h-screen overflow-y-auto "
     style={{
     scrollbarWidth: 'none',
     msOverflowStyle: 'none'
   }}
     >
       {/* Header */}
-      <div className="p-4 border-b border-gray-200">
+      <div className="p-4 border-b border-border">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <button
               onClick={() => setShowStoreModules(!showStoreModules)}
-              className="p-1 hover:bg-gray-100 rounded"
+              className="p-1 hover:bg-muted rounded"
             >
-              <ChevronLeft size={20} className="text-gray-600" />
+              <ChevronLeft size={20} className="text-muted-foreground" />
             </button>
-            <h2 className="text-lg font-semibold text-gray-800">Store Modules</h2>
+            <h2 className="text-lg font-semibold text-foreground">Store Modules</h2>
           </div>
         </div>
 
@@ -69,7 +69,7 @@ export const StoreModulesSidebar = ({
       <div className="p-4">
         {filteredCategories.map((category) => (
           <div key={category.name} className="mb-6">
-            <h3 className="text-sm font-semibold text-gray-800 mb-3">
+            <h3 className="text-sm font-semibold text-foreground mb-3">
               {category.name}
             </h3>
             <div className="grid grid-cols-2 gap-2">
@@ -86,7 +86,7 @@ export const StoreModulesSidebar = ({
         ))}
         
         {filteredCategories.length === 0 && (
-          <div className="text-center py-8 text-gray-500 text-sm">
+          <div className="text-center py-8 text-muted-foreground text-sm">
             No modules found matching "{searchQuery}"
           </div>
         )}

@@ -204,7 +204,7 @@ export function OrderFiltersBar({
               size="sm"
               className={`h-8 text-xs border-slate-200 bg-slate-50 gap-1.5 ${
                 filters.fromDate || filters.toDate
-                  ? "border-teal-300 bg-teal-50 text-teal-700"
+                  ? "border-border-strong bg-primary-tint text-primary"
                   : ""
               }`}
             >
@@ -245,7 +245,7 @@ export function OrderFiltersBar({
                 ].map(({ label, days }) => (
                   <button
                     key={label}
-                    className="px-2 py-1 text-[11px] rounded-md bg-slate-100 hover:bg-teal-100 hover:text-teal-700 text-slate-600 transition-colors"
+                    className="px-2 py-1 text-[11px] rounded-md bg-slate-100 hover:bg-primary-tint hover:text-primary text-slate-600 transition-colors"
                     onClick={() => {
                       const to = new Date();
                       const from = new Date();

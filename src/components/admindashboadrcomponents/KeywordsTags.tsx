@@ -204,7 +204,7 @@ const KeywordsTags: React.FC<KeywordsTagsProps> = ({
                     {tags.map((tag, index) => (
                       <Badge
                         key={index}
-                        className="px-3 py-1 flex items-center gap-2 bg-teal-100 text-teal-800 border-teal-200"
+                        className="px-3 py-1 flex items-center gap-2 bg-primary-tint text-primary-hover border-border-strong"
                       >
                         <TagIcon className="h-3 w-3" />
                         {tag}

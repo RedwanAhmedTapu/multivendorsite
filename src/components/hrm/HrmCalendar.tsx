@@ -29,8 +29,8 @@ const FILTERS: Array<{ key: Filter; label: string }> = [
 ];
 
 const DOT_COLORS: Record<string, string> = {
-  birthday: "#EC4899", anniversary: "#F59E0B", leave: "#10B981",
-  "doc-expiry": "#EF4444", holiday: "#EF4444", payroll: "#0D9488",
+  birthday: "#EC4899", anniversary: "#E9A23B", leave: "#16A36A",
+  "doc-expiry": "#DC5252", holiday: "#DC5252", payroll: "#2997E8",
   loan: "#0EA5E9", probation: "#8B5CF6",
 };
 
@@ -104,7 +104,7 @@ export function HrmCalendar() {
           <div className="hrm-card" style={{ overflow: "hidden" }}>
             <div className="grid grid-cols-7" style={{ borderBottom: "1px solid var(--hrm-border)", background: "#FAFBFD" }}>
               {DAY_LABELS.map((d, i) => (
-                <div key={d} style={{ padding: "8px 4px", fontSize: 10, fontWeight: 800, letterSpacing: "0.05em", color: i === 5 ? "#DC2626" : "var(--hrm-muted)", textAlign: "center" }}>
+                <div key={d} style={{ padding: "8px 4px", fontSize: 10, fontWeight: 800, letterSpacing: "0.05em", color: i === 5 ? "#DC5252" : "var(--hrm-muted)", textAlign: "center" }}>
                   {i === 5 ? "FRI - OFF" : d}
                 </div>
               ))}
@@ -122,9 +122,9 @@ export function HrmCalendar() {
                       minHeight: 96, padding: 6, cursor: "pointer",
                       border: isToday(day) ? "2px solid var(--hrm-emerald)" : "1px solid #F0F4FA",
                       background: friday ? "#FEF2F2" : "#fff",
-                      color: friday ? "#DC2626" : "var(--hrm-text)",
+                      color: friday ? "#DC5252" : "var(--hrm-text)",
                     }}>
-                    <div style={{ fontSize: 11, fontWeight: 700, color: friday ? "#DC2626" : "var(--hrm-text)" }}>{day}</div>
+                    <div style={{ fontSize: 11, fontWeight: 700, color: friday ? "#DC5252" : "var(--hrm-text)" }}>{day}</div>
                     {friday && <div style={{ fontSize: 8, fontWeight: 800, color: "#FCA5A5", letterSpacing: "0.05em" }}>FRL.OFF</div>}
                     {evs.slice(0, 3).map((e, j) => (
                       <div key={j} className="truncate" style={{ fontSize: 10, marginTop: 2, display: "flex", alignItems: "center", gap: 3 }}>
@@ -132,7 +132,7 @@ export function HrmCalendar() {
                         <span className="truncate">{e.title}</span>
                       </div>
                     ))}
-                    {evs.length > 3 && <div style={{ fontSize: 9.5, color: "#059669", fontWeight: 700 }}>+{evs.length - 3} more</div>}
+                    {evs.length > 3 && <div style={{ fontSize: 9.5, color: "#12805A", fontWeight: 700 }}>+{evs.length - 3} more</div>}
                   </div>
                 );
               })}

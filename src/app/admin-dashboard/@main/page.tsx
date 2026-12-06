@@ -17,13 +17,14 @@ import {
   RevenueTrendChart, StatusDonut, PaymentDonut, CategoryBars, CustomerGrowthChart,
   TopVendorsList, TopProductsList, RecentOrdersList, PendingOrdersList,
   LowStockList, RecentPaymentsList, NewCustomersList,
+  Card, Badge, type ChipTone,
 } from "@/components/admin/dashboard/DashboardWidgets";
 
 // ── delta chip ───────────────────────────────────────────────────────────────
 function Delta({ current, previous }: { current: number; previous: number }) {
   if (!previous) {
     return (
-      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400">
+      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#A7B6C6]">
         <Minus className="h-3 w-3" /> no prior data
       </span>
     );
@@ -31,28 +32,21 @@ function Delta({ current, previous }: { current: number; previous: number }) {
   const pct = ((current - previous) / previous) * 100;
   const up = pct >= 0;
   const Icon = pct === 0 ? Minus : up ? TrendingUp : TrendingDown;
+  const tone: ChipTone = pct === 0 ? "slate" : up ? "green" : "red";
   return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${
-        pct === 0 ? "bg-slate-100 text-slate-500" : up ? "bg-emerald-100/80 text-emerald-600" : "bg-rose-100/80 text-rose-600"
-      }`}
-    >
+    <Badge tone={tone}>
       <Icon className="h-3 w-3" />
       {up && pct > 0 ? "+" : ""}
       {pct.toFixed(1)}%
-    </span>
+    </Badge>
   );
 }
 
-// ── colorful stat card with a micro visual ───────────────────────────────────
-type Tint = {
-  card: string;      // card background + border
-  icon: string;      // icon chip gradient
-  color: string;     // accent hex (sparkline/gauge)
-};
+// ── compact KPI card (dashboard-scoped; the shared payouts kit is untouched) ──
+type Accent = "indigo" | "violet" | "cyan" | "amber" | "emerald" | "rose" | "purple";
 
 function StatCard({
-  icon: Icon, label, value, current, previous, href, tint, visual,
+  icon: Icon, label, value, current, previous, href, visual,
 }: {
   icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
   label: string;
@@ -60,47 +54,63 @@ function StatCard({
   current?: number;
   previous?: number;
   href?: string;
-  tint: Tint;
+  accent?: Accent;
   visual?: React.ReactNode;
 }) {
-  const body = (
-    <div
-      className={`group h-full rounded-2xl border p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all hover:-translate-y-0.5 hover:shadow-[0_6px_16px_-6px_rgba(79,70,229,0.18)] ${tint.card}`}
-    >
+  const card = (
+    <div className="rounded-lg border border-border bg-white p-3 motion-safe:transition-colors motion-safe:duration-150 hover:border-primary/50">
       <div className="flex items-start justify-between gap-2">
-        <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${tint.icon} shadow-sm`}>
-          <Icon className="h-[18px] w-[18px] text-white" />
+        <div className="min-w-0">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">{label}</p>
+          <p className="mt-0.5 text-[20px] font-bold leading-6 text-foreground tabular-nums sm:truncate">{value}</p>
         </div>
-        {visual}
+        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-primary-tint text-primary [&>svg]:h-3.5 [&>svg]:w-3.5">
+          <Icon />
+        </span>
       </div>
-      <p className="mt-2.5 text-[22px] font-black leading-none tracking-tight text-slate-900">{value}</p>
-      <div className="mt-1.5 flex items-center justify-between gap-2">
-        <p className="text-[12px] font-medium text-slate-500">{label}</p>
-        {current !== undefined && previous !== undefined && <Delta current={current} previous={previous} />}
+      <div className="mt-1.5 flex items-center gap-2">
+        {current !== undefined && previous !== undefined ? (
+          <Delta current={current} previous={previous} />
+        ) : (
+          <span className="flex-1" />
+        )}
+        {visual && <span className="ml-auto shrink-0">{visual}</span>}
       </div>
     </div>
   );
-  return href ? <Link href={href}>{body}</Link> : body;
+  return href ? <Link href={href} className="block">{card}</Link> : card;
+}
+
+function DashHeader({ title, subtitle, actions }: { title: string; subtitle?: React.ReactNode; actions?: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0">
+        <h1 className="text-[20px] font-bold leading-7 tracking-[-0.01em] text-foreground sm:text-[22px]">{title}</h1>
+        {subtitle && <p className="mt-0.5 text-[12px] leading-5 text-muted-foreground">{subtitle}</p>}
+      </div>
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+    </div>
+  );
 }
 
 function StatCardSkeleton() {
   return (
-    <div className="animate-pulse rounded-2xl border border-slate-100 bg-white p-3.5 shadow-sm">
+    <div className="animate-pulse rounded-lg border border-border bg-white p-4 shadow-[0_1px_2px_rgba(23,43,69,0.04)]">
       <div className="flex justify-between">
-        <div className="h-10 w-10 rounded-xl bg-slate-100" />
-        <div className="h-12 w-24 rounded-lg bg-slate-50" />
+        <div className="h-8 w-8 rounded-lg bg-primary-tint" />
+        <div className="h-12 w-24 rounded bg-[#F5F8FC]" />
       </div>
-      <div className="mt-2.5 h-6 w-24 rounded bg-slate-100" />
-      <div className="mt-2 h-3.5 w-32 rounded bg-slate-100" />
+      <div className="mt-2.5 h-6 w-24 rounded bg-primary-tint" />
+      <div className="mt-2 h-3.5 w-32 rounded bg-[#EDF2F8]" />
     </div>
   );
 }
 
 function ChartSkeleton({ className = "" }: { className?: string }) {
   return (
-    <div className={`animate-pulse rounded-2xl border border-slate-100 bg-white p-4 shadow-sm ${className}`}>
-      <div className="h-4 w-40 rounded bg-slate-100" />
-      <div className="mt-3 h-[200px] rounded-xl bg-slate-50" />
+    <div className={`animate-pulse rounded-lg border border-border bg-white p-4 shadow-[0_1px_2px_rgba(23,43,69,0.04)] ${className}`}>
+      <div className="h-4 w-40 rounded bg-primary-tint" />
+      <div className="mt-3 h-[200px] rounded-lg bg-[#F5F8FC]" />
     </div>
   );
 }
@@ -125,15 +135,15 @@ function FilterBar({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+      <div className="flex items-center gap-0.5 rounded-lg border border-border bg-white p-0.5 shadow-[0_1px_2px_rgba(23,43,69,0.04)]">
         {PRESETS.map((p) => (
           <button
             key={p.key}
             onClick={() => onPreset(p.key)}
-            className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
+            className={`rounded px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
               preset === p.key
-                ? "bg-gradient-to-r from-[#4f46e5] to-[#6366f1] text-white shadow-[0_4px_12px_-4px_rgba(79,70,229,0.5)]"
-                : "text-slate-500 hover:bg-indigo-50 hover:text-[#4f46e5]"
+                ? "bg-primary text-white"
+                : "text-muted-foreground hover:bg-primary-tint hover:text-primary"
             }`}
           >
             {p.label}
@@ -141,29 +151,29 @@ function FilterBar({
         ))}
         <button
           onClick={() => onPreset("custom")}
-          className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
+          className={`inline-flex items-center gap-1 rounded px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
             preset === "custom"
-              ? "bg-gradient-to-r from-[#4f46e5] to-[#6366f1] text-white shadow-[0_4px_12px_-4px_rgba(79,70,229,0.5)]"
-              : "text-slate-500 hover:bg-indigo-50 hover:text-[#4f46e5]"
+              ? "bg-primary text-white"
+              : "text-muted-foreground hover:bg-primary-tint hover:text-primary"
           }`}
         >
           <CalendarDays className="h-3.5 w-3.5" /> Custom
         </button>
       </div>
       {preset === "custom" && (
-        <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm">
+        <div className="flex items-center gap-2 rounded-lg border border-border bg-white p-1 shadow-[0_1px_2px_rgba(23,43,69,0.04)]">
           <input
             type="date"
             value={customFrom}
             onChange={(e) => onCustom(e.target.value, customTo)}
-            className="rounded-lg border border-slate-100 bg-slate-50 px-2 py-1 text-xs text-slate-600 outline-none focus:border-[#4f46e5]"
+            className="h-8 rounded border border-border bg-white px-2 text-[11px] text-foreground outline-none focus:border-primary"
           />
-          <span className="text-xs text-slate-400">→</span>
+          <span className="text-[11px] text-[#A7B6C6]">→</span>
           <input
             type="date"
             value={customTo}
             onChange={(e) => onCustom(customFrom, e.target.value)}
-            className="rounded-lg border border-slate-100 bg-slate-50 px-2 py-1 text-xs text-slate-600 outline-none focus:border-[#4f46e5]"
+            className="h-8 rounded border border-border bg-white px-2 text-[11px] text-foreground outline-none focus:border-primary"
           />
         </div>
       )}
@@ -171,15 +181,15 @@ function FilterBar({
   );
 }
 
-// ── tints ────────────────────────────────────────────────────────────────────
-const TINTS: Record<string, Tint> = {
-  indigo:  { card: "bg-indigo-50/60 border-indigo-100",   icon: "bg-gradient-to-br from-[#4f46e5] to-[#6366f1]", color: "#4f46e5" },
-  violet:  { card: "bg-violet-50/60 border-violet-100",   icon: "bg-gradient-to-br from-[#7c3aed] to-[#8b5cf6]", color: "#7c3aed" },
-  cyan:    { card: "bg-cyan-50/60 border-cyan-100",       icon: "bg-gradient-to-br from-[#06b6d4] to-[#0891b2]", color: "#06b6d4" },
-  amber:   { card: "bg-amber-50/60 border-amber-100",     icon: "bg-gradient-to-br from-[#f59e0b] to-[#f97316]", color: "#f59e0b" },
-  emerald: { card: "bg-emerald-50/60 border-emerald-100", icon: "bg-gradient-to-br from-[#10b981] to-[#059669]", color: "#10b981" },
-  rose:    { card: "bg-rose-50/60 border-rose-100",       icon: "bg-gradient-to-br from-[#f43f5e] to-[#e11d48]", color: "#f43f5e" },
-  purple:  { card: "bg-purple-50/60 border-purple-100",   icon: "bg-gradient-to-br from-[#8b5cf6] to-[#7c3aed]", color: "#8b5cf6" },
+// ── accents on the payout console icon tones ────────────────────────────────
+const ACCENT_HEX: Record<Accent, string> = {
+  indigo: "#2495E8",
+  violet: "#1677C8",
+  cyan: "#16A36A",
+  amber: "#E9A23B",
+  emerald: "#16A36A",
+  rose: "#E05252",
+  purple: "#2495E8",
 };
 
 // ── page ─────────────────────────────────────────────────────────────────────
@@ -211,45 +221,47 @@ export default function AdminDashboard() {
   const vendorShare = s && s.totalVendors > 0 ? Math.round((s.activeVendors / s.totalVendors) * 100) : 0;
 
   return (
-    <div className="min-h-screen">
-      <div className="mx-auto max-w-[1400px] space-y-3">
-        {/* header */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-xl font-black tracking-tight text-slate-900">Dashboard</h1>
-            <p className="text-xs text-slate-400">
-              {data
-                ? `${new Date(data.range.from).toLocaleDateString("en-GB", { day: "numeric", month: "short" })} – ${new Date(data.range.to).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })} · compared with the previous period`
-                : "Platform performance at a glance"}
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <HrmWorkspaceEntry />
-            <FilterBar
-              preset={preset}
-              onPreset={setPreset}
-              customFrom={customFrom}
-              customTo={customTo}
-              onCustom={(f, t) => { setCustomFrom(f); setCustomTo(t); }}
-            />
-          </div>
-        </div>
+    <div className="payout-scope min-h-screen">
+      <div className="mx-auto max-w-[1400px] space-y-2.5">
+        <DashHeader
+          title="Dashboard"
+          subtitle={
+            data
+              ? `${new Date(data.range.from).toLocaleDateString("en-GB", { day: "numeric", month: "short" })} – ${new Date(data.range.to).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })} · compared with the previous period`
+              : "Platform performance at a glance"
+          }
+          actions={
+            <>
+              <HrmWorkspaceEntry />
+              <FilterBar
+                preset={preset}
+                onPreset={setPreset}
+                customFrom={customFrom}
+                customTo={customTo}
+                onCustom={(f, t) => { setCustomFrom(f); setCustomTo(t); }}
+              />
+            </>
+          }
+        />
 
         {isError ? (
-          <div className="rounded-2xl border border-rose-100 bg-white p-10 text-center shadow-sm">
-            <p className="text-sm font-semibold text-rose-600">Couldn&apos;t load dashboard analytics.</p>
-            <p className="mt-1 text-xs text-slate-400">Admin access is required for this data.</p>
-            <button
-              onClick={() => refetch()}
-              className="mt-4 rounded-xl bg-gradient-to-r from-[#4f46e5] to-[#6366f1] px-4 py-2 text-xs font-bold text-white shadow-[0_4px_12px_-4px_rgba(79,70,229,0.5)]"
-            >
-              Retry
-            </button>
-          </div>
+          <Card>
+            <div className="mx-auto max-w-md py-6 text-center">
+              <p className="text-[13px] font-semibold text-[#E05252]">Couldn&apos;t load dashboard analytics.</p>
+              <p className="mt-1 text-[12px] text-muted-foreground">Admin access is required for this data.</p>
+              <button
+                type="button"
+                onClick={() => refetch()}
+                className="mt-4 rounded-md bg-primary px-3 py-1.5 text-[12px] font-semibold text-white transition-colors hover:bg-primary-hover"
+              >
+                Retry
+              </button>
+            </div>
+          </Card>
         ) : (
           <>
             {/* primary stats */}
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-2 sm:gap-3 sm:grid-cols-2 xl:grid-cols-4">
               {isLoading || !s ? (
                 <>
                   <StatCardSkeleton /><StatCardSkeleton /><StatCardSkeleton /><StatCardSkeleton />
@@ -259,32 +271,32 @@ export default function AdminDashboard() {
                   <StatCard
                     icon={DollarSign} label="Revenue (delivered)" value={fmtMoney(s.revenue)}
                     current={s.revenue} previous={s.previous.revenue}
-                    href="/admin-dashboard/order" tint={TINTS.indigo}
-                    visual={<Sparkline values={revenueSeries} color={TINTS.indigo.color} />}
+                    href="/admin-dashboard/order" accent="indigo"
+                    visual={<Sparkline values={revenueSeries} color={ACCENT_HEX.indigo} />}
                   />
                   <StatCard
                     icon={ShoppingCart} label="Orders" value={s.orders.toLocaleString()}
                     current={s.orders} previous={s.previous.orders}
-                    href="/admin-dashboard/order" tint={TINTS.violet}
-                    visual={<Sparkline values={ordersSeries} color={TINTS.violet.color} />}
+                    href="/admin-dashboard/order" accent="violet"
+                    visual={<Sparkline values={ordersSeries} color={ACCENT_HEX.violet} />}
                   />
                   <StatCard
                     icon={Users} label="New customers" value={s.newCustomers.toLocaleString()}
                     current={s.newCustomers} previous={s.previous.newCustomers}
-                    href="/admin-dashboard/customer-manage/accountmanage" tint={TINTS.cyan}
-                    visual={<Sparkline values={customerSeries} color={TINTS.cyan.color} />}
+                    href="/admin-dashboard/customer-manage/accountmanage" accent="cyan"
+                    visual={<Sparkline values={customerSeries} color={ACCENT_HEX.cyan} />}
                   />
                   <StatCard
                     icon={TrendingUp} label="Avg. order value" value={fmtMoney(s.aov)}
-                    href="/admin-dashboard/order" tint={TINTS.amber}
-                    visual={<Sparkline values={aovSeries} color={TINTS.amber.color} />}
+                    href="/admin-dashboard/order" accent="amber"
+                    visual={<Sparkline values={aovSeries} color={ACCENT_HEX.amber} />}
                   />
                 </>
               )}
             </div>
 
             {/* secondary stats */}
-            <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
               {isLoading || !s ? (
                 <>
                   <StatCardSkeleton /><StatCardSkeleton /><StatCardSkeleton /><StatCardSkeleton />
@@ -293,30 +305,30 @@ export default function AdminDashboard() {
                 <>
                   <StatCard
                     icon={Clock} label="Pending orders" value={s.pendingOrders.toLocaleString()}
-                    href="/admin-dashboard/order" tint={TINTS.amber}
-                    visual={<RadialGauge pct={pendingShare} color={TINTS.amber.color} label={`${pendingShare}%`} />}
+                    href="/admin-dashboard/order" accent="amber"
+                    visual={<RadialGauge pct={pendingShare} color={ACCENT_HEX.amber} label={`${pendingShare}%`} />}
                   />
                   <StatCard
                     icon={Store} label="Active vendors" value={s.activeVendors.toLocaleString()}
-                    href="/admin-dashboard/vendormanage/vendor-approval" tint={TINTS.emerald}
-                    visual={<RadialGauge pct={vendorShare} color={TINTS.emerald.color} label={`${vendorShare}%`} />}
+                    href="/admin-dashboard/vendormanage/vendor-approval" accent="emerald"
+                    visual={<RadialGauge pct={vendorShare} color={ACCENT_HEX.emerald} label={`${vendorShare}%`} />}
                   />
                   <StatCard
                     icon={PackageX} label="Low-stock variants" value={s.lowStockCount.toLocaleString()}
-                    href="/admin-dashboard/products" tint={TINTS.rose}
-                    visual={<MiniBars values={lowStockSeries} color={TINTS.rose.color} />}
+                    href="/admin-dashboard/products" accent="rose"
+                    visual={<MiniBars values={lowStockSeries} color={ACCENT_HEX.rose} />}
                   />
                   <StatCard
                     icon={Truck} label="Avg. fulfillment" value={`${s.fulfillment.avgHours}h`}
-                    href="/admin-dashboard/order" tint={TINTS.purple}
-                    visual={<RadialGauge pct={s.fulfillment.deliveredShare} color={TINTS.purple.color} label={`${Math.round(s.fulfillment.deliveredShare)}%`} />}
+                    href="/admin-dashboard/order" accent="purple"
+                    visual={<RadialGauge pct={s.fulfillment.deliveredShare} color={ACCENT_HEX.purple} label={`${Math.round(s.fulfillment.deliveredShare)}%`} />}
                   />
                 </>
               )}
             </div>
 
             {/* charts row 1 */}
-            <div className="grid grid-cols-1 gap-2.5 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-2 sm:gap-3 xl:grid-cols-3">
               {isLoading || !data ? (
                 <>
                   <ChartSkeleton className="xl:col-span-2" /><ChartSkeleton />
@@ -339,7 +351,7 @@ export default function AdminDashboard() {
             </div>
 
             {/* charts row 2 */}
-            <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-2 sm:gap-3 lg:grid-cols-2 xl:grid-cols-3">
               {isLoading || !data ? (
                 <>
                   <ChartSkeleton /><ChartSkeleton /><ChartSkeleton />
@@ -364,7 +376,7 @@ export default function AdminDashboard() {
             </div>
 
             {/* leaders row */}
-            <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:gap-3 lg:grid-cols-2">
               {isLoading || !data ? (
                 <>
                   <ChartSkeleton /><ChartSkeleton />
@@ -382,7 +394,7 @@ export default function AdminDashboard() {
             </div>
 
             {/* operations row */}
-            <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-2 sm:gap-3 md:grid-cols-2 xl:grid-cols-3">
               {isLoading || !data ? (
                 <>
                   <ChartSkeleton /><ChartSkeleton /><ChartSkeleton />
@@ -390,17 +402,17 @@ export default function AdminDashboard() {
               ) : (
                 <>
                   <ChartCard title="Pending orders" subtitle="Newest first" action={
-                    <Link href="/admin-dashboard/order" className="text-xs font-bold text-[#4f46e5] hover:underline">View all</Link>
+                    <Link href="/admin-dashboard/order" className="text-[11px] font-semibold text-primary hover:underline">View all</Link>
                   }>
                     <PendingOrdersList data={data.lists.pendingOrders} />
                   </ChartCard>
                   <ChartCard title="Low stock" subtitle="Variants at or below 5 available" action={
-                    <Link href="/admin-dashboard/products" className="text-xs font-bold text-[#4f46e5] hover:underline">Manage</Link>
+                    <Link href="/admin-dashboard/products" className="text-[11px] font-semibold text-primary hover:underline">Manage</Link>
                   }>
                     <LowStockList data={data.lists.lowStock} />
                   </ChartCard>
                   <ChartCard title="New customers" subtitle="Latest sign-ups" action={
-                    <Link href="/admin-dashboard/customer-manage/accountmanage" className="text-xs font-bold text-[#4f46e5] hover:underline">View all</Link>
+                    <Link href="/admin-dashboard/customer-manage/accountmanage" className="text-[11px] font-semibold text-primary hover:underline">View all</Link>
                   }>
                     <NewCustomersList data={data.lists.newCustomers} />
                   </ChartCard>
@@ -409,7 +421,7 @@ export default function AdminDashboard() {
             </div>
 
             {/* activity row */}
-            <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:gap-3 lg:grid-cols-2">
               {isLoading || !data ? (
                 <>
                   <ChartSkeleton /><ChartSkeleton />
@@ -417,7 +429,7 @@ export default function AdminDashboard() {
               ) : (
                 <>
                   <ChartCard title="Recent orders" subtitle="Latest across all statuses" action={
-                    <Link href="/admin-dashboard/order" className="text-xs font-bold text-[#4f46e5] hover:underline">View all</Link>
+                    <Link href="/admin-dashboard/order" className="text-[11px] font-semibold text-primary hover:underline">View all</Link>
                   }>
                     <RecentOrdersList data={data.lists.recentOrders} />
                   </ChartCard>
@@ -434,15 +446,15 @@ export default function AdminDashboard() {
                 {data.refunds.byStatus.length ? (
                   <div className="flex flex-wrap items-center gap-5">
                     <div>
-                      <p className="text-2xl font-black text-slate-900">{fmtMoney(s.refundAmount)}</p>
-                      <p className="text-xs text-slate-400">{s.refundCount} requests · {s.refundRate}% of revenue</p>
+                      <p className="text-[22px] font-bold leading-7 tracking-[-0.01em] text-foreground tabular-nums">{fmtMoney(s.refundAmount)}</p>
+                      <p className="mt-1 text-[11px] text-muted-foreground">{s.refundCount} requests · {s.refundRate}% of revenue</p>
                     </div>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-1.5">
                       {data.refunds.byStatus.map((r) => (
-                        <span key={r.status} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600">
-                          <RotateCcw className="h-3 w-3 text-slate-400" />
+                        <Badge key={r.status} tone="slate">
+                          <RotateCcw className="h-3 w-3" />
                           {r.status}: {r.count} ({fmtMoney(r.amount)})
-                        </span>
+                        </Badge>
                       ))}
                     </div>
                   </div>
@@ -455,7 +467,7 @@ export default function AdminDashboard() {
         )}
 
         {isFetching && !isLoading && (
-          <p className="text-right text-[11px] font-medium text-slate-400">Refreshing…</p>
+          <p className="text-right text-[11px] font-medium text-[#A7B6C6]">Refreshing…</p>
         )}
       </div>
     </div>

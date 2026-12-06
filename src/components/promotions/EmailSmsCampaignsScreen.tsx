@@ -62,7 +62,7 @@ export default function EmailSmsCampaignsScreen() {
             type="button"
             disabled
             title="Unavailable: no campaign model or send queue exists yet"
-            className="inline-flex h-10 cursor-not-allowed items-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-medium text-white opacity-50"
+            className="inline-flex h-10 cursor-not-allowed items-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-white opacity-50"
           >
             <Plus size={15} /> Create Campaign
           </button>
@@ -73,7 +73,7 @@ export default function EmailSmsCampaignsScreen() {
           {METRICS.map((m) => (
             <div key={m.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
               <div className="flex items-center gap-2.5">
-                <span className="grid h-9 w-9 place-items-center rounded-xl bg-indigo-50 text-indigo-600"><m.icon size={15} /></span>
+                <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary-tint text-primary"><m.icon size={15} /></span>
                 <p className="text-xs font-medium text-slate-500">{m.label}</p>
               </div>
               <p className="mt-3 text-2xl font-semibold tabular-nums text-slate-400" aria-label={`${m.label} unavailable`}>—</p>
@@ -97,7 +97,7 @@ export default function EmailSmsCampaignsScreen() {
                     aria-pressed={active}
                     onClick={() => setTab(t.id)}
                     className={`-mb-px shrink-0 border-b-2 px-0.5 py-2.5 text-sm transition disabled:cursor-not-allowed disabled:opacity-40 ${
-                      active ? "border-indigo-600 font-semibold text-indigo-700" : "border-transparent font-medium text-slate-500 hover:text-slate-800"
+                      active ? "border-primary font-semibold text-primary" : "border-transparent font-medium text-slate-500 hover:text-slate-800"
                     }`}
                   >
                     {t.label}
@@ -115,23 +115,23 @@ export default function EmailSmsCampaignsScreen() {
                   placeholder="Search campaign name, subject or description…"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-sm placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                  className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-sm placeholder:text-slate-500 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
                 />
               </div>
-              <select aria-label="Campaign type" value={type} onChange={(e) => setType(e.target.value)} className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+              <select aria-label="Campaign type" value={type} onChange={(e) => setType(e.target.value)} className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30">
                 <option value="all">All Types</option><option value="welcome">Welcome</option><option value="promotional">Promotional</option><option value="transactional">Transactional</option><option value="reminder">Reminder</option>
               </select>
-              <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+              <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30">
                 <option value="all">All Status</option><option value="completed">Completed</option><option value="running">Running</option><option value="paused">Paused</option><option value="draft">Draft</option>
               </select>
-              <select aria-label="Date range" value={range} onChange={(e) => setRange(e.target.value)} className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+              <select aria-label="Date range" value={range} onChange={(e) => setRange(e.target.value)} className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30">
                 <option value="7d">Last 7 days</option><option value="30d">Last 30 days</option><option value="90d">Last 90 days</option><option value="all">All time</option>
               </select>
               <div className="flex items-center gap-2">
-                <button type="button" disabled title="No campaign data to filter" className="inline-flex h-10 cursor-not-allowed items-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-sm font-medium text-white opacity-50">
+                <button type="button" disabled title="No campaign data to filter" className="inline-flex h-10 cursor-not-allowed items-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-medium text-white opacity-50">
                   <Filter size={13} /> Apply
                 </button>
-                <button type="button" onClick={reset} className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/30">
+                <button type="button" onClick={reset} className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30">
                   <RotateCcw size={13} /> Reset
                 </button>
               </div>
@@ -184,7 +184,7 @@ export default function EmailSmsCampaignsScreen() {
                 {QUICK_ACTIONS.map((a) => (
                   <li key={a.label}>
                     <button type="button" disabled title={`Unavailable: ${a.hint}`} className="flex w-full cursor-not-allowed items-center gap-2.5 rounded-xl border border-slate-200 px-2.5 py-2 text-left opacity-60">
-                      <span className="grid h-7 w-7 place-items-center rounded-lg bg-indigo-50 text-indigo-600"><a.icon size={13} /></span>
+                      <span className="grid h-7 w-7 place-items-center rounded-lg bg-primary-tint text-primary"><a.icon size={13} /></span>
                       <span className="min-w-0">
                         <span className="block truncate text-sm font-medium text-slate-800">{a.label}</span>
                         <span className="block text-xs text-slate-500">{a.hint}</span>
@@ -203,7 +203,7 @@ export default function EmailSmsCampaignsScreen() {
               </div>
             </section>
 
-            <Link href="/admin-dashboard/promotions/programmes" className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/30">
+            <Link href="/admin-dashboard/promotions/programmes" className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30">
               Promotions &amp; Programmes
             </Link>
           </div>

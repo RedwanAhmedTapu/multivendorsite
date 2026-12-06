@@ -292,7 +292,7 @@ const CategoryPathSelector: React.FC<Props> = ({
             width: 16,
             height: 16,
             border: "2px solid #BFDBFE",
-            borderTopColor: "#1D4ED8",
+            borderTopColor: "#1682D4",
             borderRadius: "50%",
             animation: "spin 0.8s linear infinite",
           }}
@@ -396,15 +396,15 @@ const CategoryPathSelector: React.FC<Props> = ({
           <div
             style={{
               padding: "10px 14px",
-              background: "#EFF6FF",
+              background: "#EAF5FF",
               borderBottom: "0.5px solid #BFDBFE",
               display: "flex",
               alignItems: "center",
               gap: 7,
             }}
           >
-            <Sparkles size={13} color="#1D4ED8" />
-            <span style={{ fontSize: 11.5, fontWeight: 600, color: "#1D4ED8" }}>
+            <Sparkles size={13} color="#1682D4" />
+            <span style={{ fontSize: 11.5, fontWeight: 600, color: "#1682D4" }}>
               Smart suggestions based on your product
             </span>
             <span
@@ -442,7 +442,7 @@ const CategoryPathSelector: React.FC<Props> = ({
                   gap: 10,
                   transition: "background 0.12s",
                 }}
-                onMouseEnter={(e) => (e.currentTarget.style.background = "#EFF6FF")}
+                onMouseEnter={(e) => (e.currentTarget.style.background = "#EAF5FF")}
                 onMouseLeave={(e) => (e.currentTarget.style.background = "none")}
               >
                 <div
@@ -450,15 +450,15 @@ const CategoryPathSelector: React.FC<Props> = ({
                     width: 28,
                     height: 28,
                     borderRadius: 8,
-                    background: "#DBEAFE",
-                    border: "0.5px solid #93C5FD",
+                    background: "#D5EAFC",
+                    border: "0.5px solid #A9D4F5",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
                     flexShrink: 0,
                   }}
                 >
-                  <Sparkles size={12} color="#1D4ED8" />
+                  <Sparkles size={12} color="#1682D4" />
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 12.5, fontWeight: 600, color: "#0F172A" }}>
@@ -477,7 +477,7 @@ const CategoryPathSelector: React.FC<Props> = ({
                     {cat.fullPath}
                   </div>
                 </div>
-                <ChevronRight size={13} color="#93C5FD" />
+                <ChevronRight size={13} color="#A9D4F5" />
               </button>
             ))}
           </div>
@@ -553,7 +553,7 @@ const CategoryPathSelector: React.FC<Props> = ({
                       fontFamily: "inherit",
                       transition: "background 0.12s",
                     }}
-                    onMouseEnter={(e) => (e.currentTarget.style.background = "#EFF6FF")}
+                    onMouseEnter={(e) => (e.currentTarget.style.background = "#EAF5FF")}
                     onMouseLeave={(e) => (e.currentTarget.style.background = "none")}
                   >
                     <div style={{ fontSize: 12.5, fontWeight: 600, color: "#0F172A" }}>
@@ -620,7 +620,7 @@ const CategoryPathSelector: React.FC<Props> = ({
                         width: "100%",
                         padding: "9px 12px",
                         textAlign: "left",
-                        background: active ? "#EFF6FF" : "none",
+                        background: active ? "#EAF5FF" : "none",
                         border: "none",
                         borderBottom: "0.5px solid #F0F4FA",
                         cursor: "pointer",
@@ -638,7 +638,7 @@ const CategoryPathSelector: React.FC<Props> = ({
                         style={{
                           fontSize: 12.5,
                           fontWeight: active ? 600 : 400,
-                          color: active ? "#1D4ED8" : "#0F172A",
+                          color: active ? "#1682D4" : "#0F172A",
                           overflow: "hidden",
                           textOverflow: "ellipsis",
                           whiteSpace: "nowrap",
@@ -650,7 +650,7 @@ const CategoryPathSelector: React.FC<Props> = ({
                       {cat.children && cat.children.length > 0 && (
                         <ChevronRight
                           size={13}
-                          color={active ? "#1D4ED8" : "#94A3B8"}
+                          color={active ? "#1682D4" : "#94A3B8"}
                           style={{ flexShrink: 0, transform: active ? "rotate(90deg)" : "none", transition: "transform 0.15s" }}
                         />
                       )}
@@ -682,7 +682,7 @@ const CategoryPathSelector: React.FC<Props> = ({
                           width: "100%",
                           padding: "9px 12px",
                           textAlign: "left",
-                          background: active ? "#EFF6FF" : "none",
+                          background: active ? "#EAF5FF" : "none",
                           border: "none",
                           borderBottom: "0.5px solid #F0F4FA",
                           cursor: "pointer",
@@ -700,7 +700,7 @@ const CategoryPathSelector: React.FC<Props> = ({
                           style={{
                             fontSize: 12.5,
                             fontWeight: active ? 600 : 400,
-                            color: active ? "#1D4ED8" : "#0F172A",
+                            color: active ? "#1682D4" : "#0F172A",
                             overflow: "hidden",
                             textOverflow: "ellipsis",
                             whiteSpace: "nowrap",
@@ -712,7 +712,7 @@ const CategoryPathSelector: React.FC<Props> = ({
                         {hasChildren && (
                           <ChevronRight
                             size={13}
-                            color={active ? "#1D4ED8" : "#94A3B8"}
+                            color={active ? "#1682D4" : "#94A3B8"}
                             style={{ flexShrink: 0, transform: active ? "rotate(90deg)" : "none", transition: "transform 0.15s" }}
                           />
                         )}
@@ -754,13 +754,13 @@ const CategoryPathSelector: React.FC<Props> = ({
                         justifyContent: "space-between",
                         gap: 6,
                       }}
-                      onMouseEnter={(e) => (e.currentTarget.style.background = "#EFF6FF")}
+                      onMouseEnter={(e) => (e.currentTarget.style.background = "#EAF5FF")}
                       onMouseLeave={(e) => (e.currentTarget.style.background = "none")}
                     >
                       <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1 }}>
                         {cat.name}
                       </span>
-                      <Check size={11} color="#93C5FD" style={{ flexShrink: 0, opacity: 0.6 }} />
+                      <Check size={11} color="#A9D4F5" style={{ flexShrink: 0, opacity: 0.6 }} />
                     </button>
                   ))}
                 </div>
@@ -840,7 +840,7 @@ const CategoryPathSelector: React.FC<Props> = ({
             border: "none",
             cursor: "pointer",
             fontSize: 11.5,
-            color: "#1D4ED8",
+            color: "#1682D4",
             fontFamily: "inherit",
             display: "flex",
             alignItems: "center",
@@ -848,7 +848,7 @@ const CategoryPathSelector: React.FC<Props> = ({
             padding: 0,
           }}
         >
-          <Sparkles size={12} color="#1D4ED8" />
+          <Sparkles size={12} color="#1682D4" />
           See smart category suggestions for your product
           <ChevronRight size={12} />
         </button>
