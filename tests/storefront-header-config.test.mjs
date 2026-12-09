@@ -125,7 +125,7 @@ test("the shell wires the published theme into the plan and the configured heade
 test("configured header renders every topbar/navbar/drawer variant", () => {
   const src = read("src/components/publicnavbar/ConfiguredHeader.tsx");
   for (const s of [
-    'topbar.variant === "announcement"', 'topbar.variant === "contact"', "// classic",
+    'effectiveTopbar.variant === "announcement"', 'effectiveTopbar.variant === "contact"', "// classic",
     'plan.variant === "modern"', 'plan.variant === "minimal"',
     'drawer.variant === "fullscreen"', 'drawer.variant === "accordion"',
     "visibleDrawerItems", "Show all {plan.items.length} links",

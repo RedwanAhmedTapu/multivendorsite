@@ -116,7 +116,6 @@ export function EarningsScreen() {
     <>
       <PageHeader
         title="Vendor earnings"
-        subtitle="Current marketplace balance, the portion inside the refund settlement window, and what is payable to each vendor. Lifetime payouts are shown separately from this cycle's payable."
         badge={<Badge tone="slate">{rows.length} vendors</Badge>}
       />
 
@@ -128,10 +127,10 @@ export function EarningsScreen() {
       </div>
 
       <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-3">
-        <Card className="lg:col-span-2" title="Payouts cleared per month" subtitle="Last 6 months of recorded disbursements">
+        <Card className="lg:col-span-2" title="Payouts cleared per month">
           <MonthlyBars data={chart} label="Paid to vendors" />
         </Card>
-        <Card title="Lifetime vs current cycle" subtitle="Kept separate so the two are not confused">
+        <Card title="Lifetime vs current cycle">
           <dl className="divide-y divide-[#EFF4F9]">
             <KeyValue label="Payable this run">{money(totals?.payableNow)}</KeyValue>
             <KeyValue label="Vendors payable">{totals?.payableVendors ?? 0}</KeyValue>
@@ -139,9 +138,6 @@ export function EarningsScreen() {
             <KeyValue label="Commission / AIT split"><Unavailable /></KeyValue>
             <KeyValue label="Reserve held by platform"><Unavailable /></KeyValue>
           </dl>
-          <p className="mt-2 text-[11px] leading-4 text-[#8AA0B2]">
-            Lifetime totals aggregate every cleared transfer; the payable figure is only what is eligible on the next run.
-          </p>
         </Card>
       </div>
 

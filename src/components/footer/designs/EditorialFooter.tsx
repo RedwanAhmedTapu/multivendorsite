@@ -9,6 +9,7 @@
 
 import Link from "next/link";
 import type { FooterDesignProps } from "./types";
+import { footerWidthClass } from "../footer-designs";
 import { BrandMark, ContactList, LinkColumn, NewsletterForm, PaymentBanner, SocialRow } from "../footer-parts";
 
 export default function EditorialFooter({
@@ -17,6 +18,8 @@ export default function EditorialFooter({
   social,
   contact,
   sections,
+  containerWidth,
+  brandPromo,
 }: FooterDesignProps) {
   const has = (k: (typeof sections)[number]) => sections.includes(k);
   const showBrand = has("brand");
@@ -26,17 +29,21 @@ export default function EditorialFooter({
   const showSocial = has("social") && social.length > 0;
   const showPayments = has("payments");
   const showLegal = has("legal");
+  const widthClass = footerWidthClass(containerWidth);
 
   return (
     <footer className="bg-background text-foreground">
-      <div className="mx-auto w-full max-w-7xl px-4 pt-16 pb-10 md:px-6 lg:px-8 lg:pt-24">
+      <div data-fm-page-x className={`${widthClass} px-4 pt-16 pb-10 md:px-6 lg:px-8 lg:pt-24`}>
         {/* Masthead: oversized wordmark + newsletter lead */}
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-7">
+          <div className="min-w-0 lg:col-span-7">
             {showBrand ? (
-              <Link href="/" className="inline-block" aria-label={`${settings.companyName} home`}>
-                <BrandMark name={settings.companyName} logoUrl={settings.logoUrl} size="xl" />
-              </Link>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+                <Link href="/" className="inline-block" aria-label={`${settings.companyName} home`}>
+                  <BrandMark name={settings.companyName} logoUrl={settings.logoUrl} size="xl" />
+                </Link>
+                {brandPromo}
+              </div>
             ) : null}
             {settings.tagline ? (
               <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
@@ -47,7 +54,7 @@ export default function EditorialFooter({
           </div>
 
           {showNewsletter ? (
-            <div className="lg:col-span-5 lg:pl-10">
+            <div className="min-w-0 lg:col-span-5 lg:pl-10">
               <h3 className="text-[17px] font-semibold leading-snug text-foreground">
                 {settings.newsletterTitle}
               </h3>
@@ -66,7 +73,7 @@ export default function EditorialFooter({
 
         {/* Link columns — wide grid, generous vertical air, no rules */}
         {showColumns ? (
-          <div className="mt-16 grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3 lg:mt-20 lg:grid-cols-4">
+          <div className="mt-16 grid grid-cols-1 gap-x-8 gap-y-10 min-[400px]:grid-cols-2 sm:grid-cols-3 lg:mt-20 lg:grid-cols-4">
             {columns.map((col) => (
               <LinkColumn
                 key={col.id}
@@ -77,7 +84,7 @@ export default function EditorialFooter({
             ))}
 
             {showContact ? (
-              <div>
+              <div className="min-w-0">
                 <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/70">
                   Contact
                 </h3>

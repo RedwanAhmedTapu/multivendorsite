@@ -46,7 +46,7 @@ export function WishlistView(props: WishlistViewProps) {
 
   return (
     <div className="min-h-[70vh] bg-stone-50" data-fm-wishlist={status}>
-      <div className="mx-auto w-full max-w-[1280px] px-4 pb-16 pt-8 sm:px-6 md:pt-10 lg:px-8">
+      <div className="mx-auto w-full max-w-[1280px] px-4 pb-16 pt-8 sm:px-6 md:pt-10 lg:px-8" data-fm-page-x="">
         <header className="flex flex-col gap-5 border-b border-stone-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
             <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">

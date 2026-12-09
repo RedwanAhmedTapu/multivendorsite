@@ -20,6 +20,7 @@ export interface CreateChartOfAccountRequest {
 export interface UpdateChartOfAccountRequest {
   name?: string;
   group?: string;
+  description?: string | null;
   isActive?: boolean;
 }
 
@@ -178,6 +179,10 @@ export interface ChartOfAccount {
   isSystem: boolean;
   isActive: boolean;
   canDelete: boolean;
+  /** Signed closing balance from ledger postings (nature-aware); absent on older payloads. */
+  balance?: string;
+  /** True when the account is referenced by at least one locked voucher — content edits are blocked server-side. */
+  hasLockedVoucher?: boolean;
   createdAt: string;
   updatedAt: string;
   ledgerEntries?: LedgerEntry[];
@@ -312,6 +317,77 @@ export interface BalanceSheet {
   totalAssets: string;
   totalLiabilitiesAndEquity: string;
   asOf: string;
+}
+
+// ── Admin overview dashboard (GET /accounting/admin/overview) ──────────
+// All ledger-derived figures are ADMIN-book only; payout/payable figures
+// come from operational tables. Strings preserve Decimal precision.
+
+export interface AdminOverviewMonthlyPoint {
+  /** "YYYY-MM" (UTC) */
+  month: string;
+  revenue: string;
+  expenses: string;
+  commission: string;
+  ait: string;
+  payoutPaid: string;
+}
+
+export interface AdminOverviewRecentEntry {
+  id: string;
+  entryDate: string;
+  description?: string | null;
+  debitAmount: string;
+  creditAmount: string;
+  account?: { code: string; name: string } | null;
+  voucher?: { voucherNumber: string } | null;
+}
+
+export interface AdminOverviewRecentPayout {
+  id: string;
+  amount: string;
+  status: string;
+  paidAt?: string | null;
+  createdAt: string;
+  vendor?: { storeName: string } | null;
+  batch?: { batchNumber: string } | null;
+}
+
+export interface AdminOverview {
+  period: { startDate: string; endDate: string };
+  kpis: {
+    totalRevenue: string;
+    totalExpenses: string;
+    netProfit: string;
+    totalVendorPayable: string;
+    totalCommission: string;
+    totalAITDeducted: string;
+  };
+  commission: {
+    grossCommission: string;
+    aitDeducted: string;
+    netCommission: string;
+  };
+  payouts: {
+    paidAmount: string;
+    paidCount: number;
+    pendingAmount: string;
+    pendingCount: number;
+  };
+  monthly: AdminOverviewMonthlyPoint[];
+  position: {
+    totalAssets: string;
+    totalLiabilities: string;
+    totalEquity: string;
+    totalLiabilitiesAndEquity: string;
+    isBalanced: boolean;
+  };
+  vendorPayables: { totalBalance: string; vendorCount: number };
+  recent: {
+    vouchers: Voucher[];
+    ledgerEntries: AdminOverviewRecentEntry[];
+    payouts: AdminOverviewRecentPayout[];
+  };
 }
 
 export interface VendorPayable {
@@ -534,11 +610,11 @@ export const accountingApi = createApi({
 
     getChartOfAccounts: builder.query<
       ApiResponse<ChartOfAccount[]>,
-      { entityType: string; entityId?: string }
+      { entityType: string; entityId?: string; includeInactive?: boolean }
     >({
-      query: ({ entityType, entityId }) => ({
+      query: ({ entityType, entityId, includeInactive }) => ({
         url: "/accounting/chart-of-accounts",
-        params: { entityType, entityId },
+        params: { entityType, entityId, ...(includeInactive ? { includeInactive: "true" } : {}) },
       }),
       providesTags: ["ChartOfAccounts"],
     }),
@@ -1028,6 +1104,17 @@ export const accountingApi = createApi({
       providesTags: ["Reports", "VendorPayables"],
     }),
 
+    getAdminOverview: builder.query<
+      ApiResponse<AdminOverview>,
+      { startDate?: string; endDate?: string }
+    >({
+      query: (params) => ({
+        url: "/accounting/admin/overview",
+        params,
+      }),
+      providesTags: ["Reports", "VendorPayables", "Ledger", "Vouchers"],
+    }),
+
     getVendorPayablesDetailed: builder.query<
       ApiResponse<(VendorPayable & { recentVouchers: Voucher[] })[]>,
       void
@@ -1164,6 +1251,8 @@ export const {
   // Admin Endpoints
   useGetAdminDashboardQuery,
   useLazyGetAdminDashboardQuery,
+  useGetAdminOverviewQuery,
+  useLazyGetAdminOverviewQuery,
   useGetVendorPayablesDetailedQuery,
   useLazyGetVendorPayablesDetailedQuery,
   useGetSettlementsQuery,

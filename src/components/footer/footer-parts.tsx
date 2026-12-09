@@ -110,7 +110,7 @@ export function ContactList({
         return (
           <li key={`${line.kind}-${i}`} className="flex items-start gap-2.5 text-[13px] leading-relaxed">
             <Icon className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-            <span className="min-w-0 overflow-wrap-anywhere">
+            <span className="min-w-0 [overflow-wrap:anywhere]">
               {line.href ? (
                 <a href={line.href} className="transition-colors hover:text-primary">
                   {body}
@@ -226,7 +226,7 @@ export function LinkColumn({
   headingClassName?: string;
 }) {
   return (
-    <div>
+    <div className="min-w-0">
       <h3 className={headingClassName}>{title}</h3>
       <ul className="mt-4 space-y-2.5">
         {elements.map((el) => (
@@ -237,7 +237,7 @@ export function LinkColumn({
               rel={el.openInNewTab ? "noopener noreferrer" : undefined}
               className="group inline-flex items-center gap-1 text-[13px] text-muted-foreground transition-colors hover:text-primary"
             >
-              <span className="min-w-0 overflow-wrap-anywhere">{el.label}</span>
+              <span className="min-w-0 [overflow-wrap:anywhere]">{el.label}</span>
               {el.openInNewTab ? (
                 <span className="text-[10px] opacity-60 transition-opacity group-hover:opacity-100" aria-hidden="true">
                   ↗
@@ -288,9 +288,9 @@ export function BrandMark({
 
   return (
     <span
-      className={`inline-flex items-baseline gap-0.5 font-extrabold tracking-tight text-foreground ${type}`}
+      className={`inline-flex max-w-full items-baseline gap-0.5 font-extrabold tracking-tight text-foreground ${type}`}
     >
-      <span>{name}</span>
+      <span className="min-w-0 [overflow-wrap:anywhere]">{name}</span>
       <span className="text-primary" aria-hidden="true">
         .
       </span>
@@ -306,7 +306,7 @@ export function PaymentBanner({ src, alt = "Accepted payment methods" }: { src?:
       src={src}
       alt={alt}
       loading="lazy"
-      className="h-8 w-auto max-w-[240px] object-contain opacity-90 sm:h-9"
+      className="h-auto w-auto max-h-9 max-w-full object-contain opacity-90"
     />
   );
 }

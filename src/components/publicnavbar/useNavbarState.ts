@@ -190,7 +190,7 @@ export function useNavbarState(): NavbarController {
   };
 
   const handleUserDashboardClick = () => {
-    if (user?.role === "CUSTOMER") router.push(`/user-dashboard?userid=${user.id}`);
+    if (user?.role === "CUSTOMER") router.push(`/user-dashboard`);
     else if (user?.role === "VENDOR") router.push("/vendor-dashboard");
     else if (user?.role === "ADMIN") router.push("/admin-dashboard");
   };

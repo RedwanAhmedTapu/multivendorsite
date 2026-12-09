@@ -62,7 +62,6 @@ export function AuditScreen() {
     <>
       <PageHeader
         title="Audit log"
-        subtitle="Every recorded change to payout batches, items, rules and settings. Read-only — the trail is append-only and cannot be edited here."
         badge={<Badge tone="slate">{rows.length} entries</Badge>}
       />
 

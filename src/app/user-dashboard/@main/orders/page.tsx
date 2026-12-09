@@ -17,6 +17,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { OrderPayNowButton, OrderPaymentWindowStatus } from "@/components/orders/customer/OrderListPayNow";
+import { OrderDetail } from "../../_components/OrderDetail";
 
 /* ─────────────────────────── constants ─────────────────────────── */
 
@@ -114,6 +115,13 @@ export default function OrdersPage() {
   const [sortField, setSortField] = useState<"date" | "total">("date");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
   const [showFilters, setShowFilters] = useState(false);
+  const [openOrders, setOpenOrders] = useState<Set<string>>(new Set());
+  const toggleOrder = (id: string) =>
+    setOpenOrders((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
   const [statusFilter, setStatusFilter] = useState<OrderStatus | "">("");
 
   /* derived */
@@ -342,10 +350,12 @@ export default function OrdersPage() {
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <div className="hidden sm:block overflow-x-auto">
             <table className="w-full text-sm min-w-[760px]">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200">
+                  <th className="px-2 py-3 w-10" />
                   <th className="text-left px-5 py-3 text-xs font-semibold text-slate-400 uppercase tracking-wider">
                     Order
                   </th>
@@ -396,10 +406,15 @@ export default function OrdersPage() {
                   const totalQty = allItems.reduce((s: number, i: OrderItem) => s + i.quantity, 0);
 
                   return (
+                    <>
                     <tr
                       key={order.id}
-                      className="hover:bg-slate-50/60 transition-colors group"
+                      onClick={() => toggleOrder(order.id)}
+                      className="hover:bg-slate-50/60 transition-colors group cursor-pointer"
                     >
+                      <td className="px-2 py-4">
+                        <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${openOrders.has(order.id) ? "rotate-180" : ""}`} />
+                      </td>
                       {/* Order number */}
                       <td className="px-5 py-4">
                         <Link
@@ -521,11 +536,125 @@ export default function OrdersPage() {
                         </div>
                       </td>
                     </tr>
+                    {openOrders.has(order.id) && (
+                      <tr key={`${order.id}-detail`}>
+                        <td colSpan={9} className="p-0">
+                          <OrderDetail order={order} />
+                        </td>
+                      </tr>
+                    )}
+                    </>
                   );
                 })}
               </tbody>
             </table>
           </div>
+
+          {/* ── Mobile: order cards ── */}
+          <div className="sm:hidden divide-y divide-slate-100">
+            {paginated.map((order: OrderSummary) => {
+              const allItems: OrderItem[] = order.vendorOrders.flatMap((vo: VendorOrderSummary) => vo.items);
+              const previewImgs = allItems.slice(0, 3).map(
+                (item: OrderItem) => item.variant?.images?.[0]?.url ?? null
+              );
+              const extraItems = allItems.length - 3;
+              const sellers = [...new Set(
+                order.vendorOrders.map((vo: VendorOrderSummary) => vo.vendor?.storeName).filter(Boolean)
+              )] as string[];
+              const totalQty = allItems.reduce((s: number, i: OrderItem) => s + i.quantity, 0);
+
+              return (
+                <div key={order.id} className="p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <Link
+                        href={`/user-dashboard/orders/${order.id}`}
+                        className="font-semibold text-slate-800 text-sm hover:text-blue-500 transition-colors"
+                      >
+                        {order.orderNumber ?? `#${order.id.slice(-12).toUpperCase()}`}
+                      </Link>
+                      <p className="text-xs text-slate-400 mt-0.5">
+                        {fmt(order.createdAt)} · {totalQty} item{totalQty !== 1 ? "s" : ""}
+                        {sellers.length > 0 && ` · ${sellers.slice(0, 2).join(", ")}${sellers.length > 2 ? ` +${sellers.length - 2}` : ""}`}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5 flex-shrink-0">
+                      <span className={`inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full border whitespace-nowrap ${STATUS_STYLE[order.status]}`}>
+                        {STATUS_LABEL[order.status] ?? order.status}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => toggleOrder(order.id)}
+                        aria-label="Toggle order details"
+                        className="p-1 text-slate-400"
+                      >
+                        <ChevronDown className={`w-4 h-4 transition-transform ${openOrders.has(order.id) ? "rotate-180" : ""}`} />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 mt-3">
+                    {previewImgs.map((src: string | null, idx: number) => (
+                      <div key={idx} className="w-9 h-9 rounded-lg border border-slate-200 bg-slate-50 overflow-hidden flex-shrink-0">
+                        {src ? (
+                          <Image src={src} alt="Product" width={36} height={36} className="w-full h-full object-cover" />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center">
+                            <Package className="w-3.5 h-3.5 text-slate-300" />
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                    {extraItems > 0 && (
+                      <div className="w-9 h-9 rounded-lg border border-dashed border-slate-200 bg-slate-50 flex items-center justify-center text-[11px] font-semibold text-slate-400">
+                        +{extraItems}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-between mt-3 gap-2">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-slate-800 text-sm whitespace-nowrap">
+                        ৳ {order.totalAmount.toLocaleString("en-BD", { minimumFractionDigits: 0 })}
+                      </p>
+                      {isPayableOnlineOrder(order) ? (
+                        <OrderPaymentWindowStatus deadlineAt={order.paymentDeadlineAt} />
+                      ) : (
+                        <span className={`text-[11px] font-semibold ${PAYMENT_STYLE[order.paymentStatus]}`}>
+                          {order.paymentStatus === "PENDING" ? "Unpaid" : order.paymentStatus}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1.5 flex-shrink-0">
+                      {isPayableOnlineOrder(order) && (
+                        <OrderPayNowButton orderId={order.id} deadlineAt={order.paymentDeadlineAt} />
+                      )}
+                      <Link
+                        href={`/user-dashboard/orders/${order.id}`}
+                        className="flex items-center gap-1 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg transition-colors whitespace-nowrap"
+                      >
+                        Details <ChevronRight className="w-3 h-3" />
+                      </Link>
+                      {(order.status === "SHIPPED" || order.status === "DELIVERED") && (
+                        <Link
+                          href={`/user-dashboard/orders/${order.id}/tracking`}
+                          className="flex items-center gap-1 text-xs font-medium text-sky-600 bg-sky-50 hover:bg-sky-100 px-2.5 py-1.5 rounded-lg transition-colors whitespace-nowrap border border-sky-200"
+                        >
+                          <Truck className="w-3 h-3" /> Track
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                  {openOrders.has(order.id) && (
+                    <div className="mt-3 -mx-4 -mb-4">
+                      <OrderDetail order={order} />
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          </>
         )}
       </div>
 

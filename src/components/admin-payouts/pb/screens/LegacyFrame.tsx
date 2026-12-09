@@ -13,7 +13,7 @@ import type { ReactNode } from "react";
 export function LegacyFrame({ children }: { children: ReactNode }) {
   return (
     <div className="payout-console pb-legacy min-h-full bg-[var(--s-surface)]">
-      <div className="p-3 sm:p-5 lg:p-6">{children}</div>
+      <div className="px-3 pb-4 pt-2 sm:px-5 sm:pb-5 sm:pt-3 lg:px-6 lg:pb-6 lg:pt-4">{children}</div>
     </div>
   );
 }

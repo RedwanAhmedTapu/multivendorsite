@@ -13,13 +13,14 @@ import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis
 import {
   Banknote, CircleDollarSign, CreditCard, FileText, Landmark, Loader2, Search, Smartphone, X,
 } from "lucide-react";
+import { twMerge } from "tailwind-merge";
 import { monthLabel, taka } from "@/lib/billing/format";
 import {
   HIDDEN_INSTRUMENTS, INSTRUMENT_LABEL, statusMeta,
   type ChipTone, type PayoutInstrument, type PayoutStatusKind,
 } from "./status";
 
-export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
+export const cx = (...c: (string | false | null | undefined)[]) => twMerge(c.filter(Boolean).join(" "));
 
 /** Primary action brand blue (matches --primary). */
 export const INDIGO = "#2997E8";

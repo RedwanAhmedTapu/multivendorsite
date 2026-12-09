@@ -13,6 +13,8 @@
 import { z } from "zod";
 import type { StorefrontThemeConfig } from "./model";
 import {
+  APP_PROMO_ORIENTATIONS,
+  APP_PROMO_VARIANTS,
   CART_LAYOUTS,
   CATEGORY_SOURCES,
   CATEGORY_STRIP_VARIANTS,
@@ -31,6 +33,7 @@ import {
   PRODUCT_LAYOUTS,
   PRODUCT_LISTING_LAYOUTS,
   PRODUCT_SOURCES,
+  PROMO_SLOTS,
   SECTION_SPACINGS,
   STOREFRONT_THEME_SCHEMA_VERSION,
   TOPBAR_VARIANTS,
@@ -56,6 +59,33 @@ const href = z
     "Use a relative path (/…), #anchor, https://…, mailto: or tel:",
   );
 const int = (min: number, max: number) => z.number().int().min(min).max(max);
+const px = int(0, 128);
+
+// Responsive spacing scale: admin px values per breakpoint bucket. Every key
+// optional — unset breakpoints inherit the next-lower configured value.
+const spacingScale = z.strictObject({
+  mobileSmall: px.optional(),
+  mobile: px.optional(),
+  largeMobile: px.optional(),
+  tablet: px.optional(),
+  laptop: px.optional(),
+  desktop: px.optional(),
+});
+
+/** Global spacing grid (layout.grid / layoutOverrides.*.home.grid). */
+const layoutGrid = z.strictObject({
+  pagePaddingX: spacingScale.optional(),
+  sectionGapY: spacingScale.optional(),
+  sectionPaddingY: spacingScale.optional(),
+  footerGapY: spacingScale.optional(),
+});
+
+/** Component-level spacing override; inherits page → global → default. */
+const sectionSpacingOverride = z.strictObject({
+  paddingX: spacingScale.optional(),
+  paddingY: spacingScale.optional(),
+  gap: spacingScale.optional(),
+});
 
 export const simpleLinkSchema = z.strictObject({
   id,
@@ -103,6 +133,24 @@ export const navItemSchema = z.strictObject({
 
 const visibility = z.strictObject({ mobile: z.boolean(), tablet: z.boolean(), desktop: z.boolean() });
 
+// App-promo placement (chrome slots). Optional so every existing config stays
+// valid; `slot` is required once the object is present. `responsive` overrides
+// the slot per device bucket; `visibility` hides the promo per device.
+// Twin of multivendorbackend/src/validators/storefront-theme.validator.ts.
+const promoSlot = z.enum(PROMO_SLOTS);
+const promoPlacementSchema = z.strictObject({
+  enabled: z.boolean().optional(),
+  slot: promoSlot,
+  responsive: z
+    .strictObject({
+      mobile: promoSlot.optional(),
+      tablet: promoSlot.optional(),
+    })
+    .optional(),
+  visibility: visibility.optional(),
+  compactPosition: z.enum(["navbar", "footer"]).optional(),
+});
+
 // enabled/visibility are optional so every Phase 1 config (and every published
 // draft) stays valid; omitted means enabled and visible on all devices.
 export const trustCardSchema = z.strictObject({
@@ -116,7 +164,7 @@ export const trustCardSchema = z.strictObject({
   visibility: visibility.optional(),
 });
 
-const sectionBase = { id, enabled: z.boolean(), visibility };
+const sectionBase = { id, enabled: z.boolean(), visibility, spacing: sectionSpacingOverride.optional() };
 const emptySettings = z.record(z.string(), z.never());
 
 export const homeSectionSchema = z.discriminatedUnion("type", [
@@ -174,6 +222,26 @@ export const homeSectionSchema = z.discriminatedUnion("type", [
   }),
   z.strictObject({
     ...sectionBase,
+    type: z.literal("appPromo"),
+    variant: z.enum(APP_PROMO_VARIANTS),
+    settings: z.strictObject({
+      title: requiredText(60),
+      subtitle: plainText(120).nullable(),
+      imageUrl: z
+        .string()
+        .trim()
+        .max(500)
+        .regex(/^(\/(?!\/)[^\s<>"']*|https:\/\/[^\s<>"']+)$/, "Use a site path (/…) or https://…")
+        .nullable(),
+      iosUrl: href.nullable(),
+      androidUrl: href.nullable(),
+      showQr: z.boolean(),
+      showButtons: z.boolean(),
+      orientation: z.enum(APP_PROMO_ORIENTATIONS).optional(),
+    }),
+  }),
+  z.strictObject({
+    ...sectionBase,
     type: z.literal("footer"),
     variant: z.enum(FOOTER_VARIANTS),
     settings: emptySettings,
@@ -208,7 +276,11 @@ export const storefrontThemeConfigSchema = z
       }),
     pages: z.strictObject({
       home: z
-        .strictObject({ layout: z.enum(HOME_LAYOUTS), sections: z.array(homeSectionSchema).max(LIMITS.homeSections) })
+        .strictObject({
+          layout: z.enum(HOME_LAYOUTS),
+          sections: z.array(homeSectionSchema).max(LIMITS.homeSections),
+          promoPlacement: promoPlacementSchema.optional(),
+        })
         .superRefine((home, ctx) => {
           const dupe = uniqueIds(home.sections, "section");
           if (dupe) ctx.addIssue({ code: "custom", path: ["sections", ...dupe.path], message: dupe.message });
@@ -227,6 +299,7 @@ export const storefrontThemeConfigSchema = z
       .strictObject({
         container: optionalPreset(CONTAINER_WIDTHS),
         spacing: optionalPreset(SECTION_SPACINGS),
+        grid: layoutGrid.optional(),
       })
       .optional(),
     layoutOverrides: z
@@ -259,6 +332,8 @@ function layoutOverrideSchema() {
           .optional(),
         container: optionalPreset(CONTAINER_WIDTHS),
         spacing: optionalPreset(SECTION_SPACINGS),
+        grid: layoutGrid.optional(),
+        promoPlacement: promoPlacementSchema.optional(),
       })
       .optional(),
   });

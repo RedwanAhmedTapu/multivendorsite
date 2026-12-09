@@ -4,7 +4,7 @@
 // (Stitch), then hand-wired to the real payout policy / preview / per-vendor rule
 // endpoints. Bank rails, weekend auto-routing and dry-run simulation keep their
 // visual slots but read "Not enabled" because no such engine is connected.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   usePayoutOverviewQuery,
@@ -17,6 +17,7 @@ import {
   type PreviewRow,
 } from "@/features/billingApi";
 import { CYCLE_LABEL, WEEKDAYS, dateText, downloadBlob, taka, takaShort } from "@/lib/billing/format";
+import { ReasonDialog } from "@/components/payouts/ui";
 
 const AVATAR = [
   "bg-primary text-on-primary",
@@ -88,6 +89,26 @@ export function SettingsScreen() {
   const [drawer, setDrawer] = useState<Drawer | null>(null);
   const [note, setNote] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  // Payout policy/cycle changes require a mandatory audit reason (>=30 chars,
+  // enforced again server-side — this dialog is the frontend gate).
+  const [reasonPrompt, setReasonPrompt] = useState<null | { kind: "save" } | { kind: "hold"; next: boolean }>(null);
+
+  useEffect(() => {
+    if (!drawer) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer(null); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [drawer]);
+
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => setStuck(!entry.isIntersecting), { threshold: 0 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const nextRun = overview?.nextPayoutDate ?? preview?.date ?? "";
   const customRows = rows.filter((r) => r.rule.overridden.length > 0);
@@ -133,11 +154,13 @@ export function SettingsScreen() {
     return out;
   };
 
-  const saveGlobal = async () => {
+  const saveGlobal = () => setReasonPrompt({ kind: "save" });
+
+  const doSave = async (reason: string) => {
     setBusy(true);
     setNote(null);
     try {
-      const res = await setPolicy(normalize(p)).unwrap();
+      const res = await setPolicy({ ...normalize(p), reason }).unwrap();
       setDraft(res.data);
       setNote({ tone: "ok", text: "Cycle configurations saved. Every vendor inherits this baseline unless overridden." });
     } catch (e) {
@@ -147,13 +170,13 @@ export function SettingsScreen() {
     }
   };
 
-  const toggleHold = async () => {
-    const next = !p.holdAll;
-    if (next && !window.confirm("Pause every automated payout run platform-wide?")) return;
+  const toggleHold = () => setReasonPrompt({ kind: "hold", next: !p.holdAll });
+
+  const doToggleHold = async (next: boolean, reason: string) => {
     setBusy(true);
     setNote(null);
     try {
-      const res = await setPolicy({ ...normalize(p), holdAll: next }).unwrap();
+      const res = await setPolicy({ ...normalize(p), holdAll: next, reason }).unwrap();
       setDraft(res.data);
       setNote({ tone: "ok", text: next ? "Global hold applied. No payout batch will be proposed." : "Global hold released." });
     } catch (e) {
@@ -283,85 +306,55 @@ export function SettingsScreen() {
 
   return (
     <>
-      <div className="flex flex-col w-full space-y-space-lg">
+      <div className="flex flex-col w-full space-y-2">
 
-        <div className="bg-surface-container-low p-space-md rounded-xl border border-surface-container flex flex-col md:flex-row md:items-center justify-between gap-space-md shadow-sm">
-          <div className="flex items-start gap-space-md">
-            <div className="w-9 h-9 rounded-lg bg-surface-container-highest text-primary flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
-              <span className="material-symbols-outlined text-[20px]">account_balance</span>
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-space-sm flex-wrap">
-                <span className="font-label-lg text-label-lg font-bold text-on-surface">Bangladesh Bank Interbank Settlement Scope</span>
-                <span className="font-code-sm text-[10px] px-2 py-0.5 rounded bg-surface-container text-secondary font-bold uppercase tracking-wider">Circular compliance — Not enabled</span>
-                <span className={`font-code-sm text-xs px-2 py-0.5 rounded font-semibold flex items-center gap-1 ${p.holdAll ? "bg-rose-100 text-rose-800" : "bg-[#E9F8F0] text-[#12805A]"}`}>
-                  <span className={`w-1.5 h-1.5 rounded-full ${p.holdAll ? "bg-rose-600" : "bg-[#16A36A]"}`}></span>
-                  {p.holdAll ? "Global Hold Active" : "Auto-Disbursement On"}
-                </span>
-              </div>
-              <p className="font-body-sm text-body-sm text-on-surface-variant mt-0.5 max-w-4xl">
-                Settlement cycles and auto-clearing triggers apply strictly to verified online marketplace orders. Offline in-store POS retail sales are self-settled at merchant terminals and are excluded from multi-vendor clearing cycles.
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2 shrink-0 self-end md:self-center font-code-sm text-xs text-secondary bg-surface-container-lowest px-3 py-1.5 rounded-lg border border-surface-container">
-            <span className="material-symbols-outlined text-[16px] text-secondary">verified</span>
-            <span>Clearing rail — Not enabled</span>
-          </div>
-        </div>
+        
 
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+        <div ref={sentinelRef} aria-hidden className="h-px" />
+        <div className={`sticky top-0 z-20 rounded-lg border px-1 transition-all duration-300 ease-in-out motion-reduce:transition-none ${stuck ? "border-[#E2EAF1] bg-white/90 py-2 shadow-[0_6px_18px_rgba(23,43,69,0.10)] backdrop-blur" : "border-transparent py-3"}`}>
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-space-sm flex-wrap">
-              <h1 className="font-headline-md text-headline-md text-on-surface font-bold tracking-tight">Disbursement Cycle &amp; Schedule Configurations</h1>
+              <h1 className="font-headline-md text-headline-md text-on-surface font-bold tracking-tight">Payout schedule</h1>
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-fixed font-code-sm text-code-sm">
                 <span className={`w-2 h-2 rounded-full ${p.holdAll ? "bg-rose-600" : "bg-primary animate-pulse"}`}></span>
                 <span className="font-bold">{p.holdAll ? "Auto-Scheduler: HELD" : "Auto-Scheduler: RUNNING"}</span>
                 <span className="text-on-secondary-container font-medium">• Next Cycle: {nextRun ? dateText(nextRun) : "—"}</span>
               </div>
             </div>
-            <p className="font-body-md text-body-md text-secondary">
-              Centralized orchestration of automated disbursement cadences, banking transmission windows, escrow holding delays, and merchant-level schedule overrides.
-            </p>
           </div>
 
-          <div className="flex items-center gap-space-sm shrink-0 flex-wrap">
+          <div className="flex items-center gap-2 shrink-0 flex-wrap">
             <button
-              className="h-9 px-3.5 py-1.5 rounded-lg bg-error-container text-on-error-container font-label-md text-label-md font-semibold hover:bg-error hover:text-on-error transition-all flex items-center gap-1.5 shadow-sm active:scale-95 disabled:opacity-60"
+              className="h-9 px-3.5 py-1.5 rounded-lg bg-error-container text-on-error-container font-label-md text-label-md font-semibold hover:bg-error hover:text-on-error transition-all flex items-center gap-1.5 shadow-sm active:scale-95 disabled:opacity-60 whitespace-nowrap"
               disabled={busy}
               onClick={toggleHold}
               title={p.holdAll ? "Release the platform-wide payout hold" : "Halts all pending automated batch processing"}
             >
               <span className="material-symbols-outlined text-[16px]">{p.holdAll ? "play_circle" : "pause_circle"}</span>
-              <span>{p.holdAll ? "Release Global Hold" : "Emergency Global Hold"}</span>
+              <span className="hidden sm:inline">{p.holdAll ? "Release Global Hold" : "Emergency Global Hold"}</span>
+              <span className="sm:hidden">{p.holdAll ? "Release Hold" : "Global Hold"}</span>
             </button>
             <button
-              className="h-9 px-3.5 py-1.5 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md font-semibold transition-colors flex items-center gap-1.5 shadow-sm opacity-60 cursor-not-allowed"
-              disabled
-              title="Not enabled — no settlement simulation engine is connected"
-            >
-              <span className="material-symbols-outlined text-[16px] text-secondary">play_arrow</span>
-              <span>Simulate Next Run</span>
-              <span className="font-code-sm text-[10px] uppercase tracking-wide text-secondary">Not enabled</span>
-            </button>
-            <button
-              className="h-9 px-4 py-1.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md font-semibold hover:bg-primary transition-all flex items-center gap-1.5 shadow-md hover:shadow-lg active:scale-95 disabled:opacity-60"
+              className="h-9 px-4 py-1.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md font-semibold hover:bg-primary transition-all flex items-center gap-1.5 shadow-md hover:shadow-lg active:scale-95 disabled:opacity-60 whitespace-nowrap"
               disabled={busy || !draft}
               onClick={saveGlobal}
             >
               <span className="material-symbols-outlined text-[16px]">save</span>
-              <span>Save Cycle Configurations</span>
+              <span className="hidden sm:inline">Save Cycle Configurations</span>
+              <span className="sm:hidden">Save</span>
             </button>
           </div>
         </div>
 
         {note && (
-          <div className={`px-space-md py-space-sm rounded-lg border font-body-sm text-body-sm ${note.tone === "ok" ? "bg-[#E9F8F0] border-[#A7E3C7] text-[#12805A]" : "bg-error-container border-error/30 text-on-error-container"}`}>
+          <div className={`mt-2 px-space-md py-space-sm rounded-lg border font-body-sm text-body-sm ${note.tone === "ok" ? "bg-[#E9F8F0] border-[#A7E3C7] text-[#12805A]" : "bg-error-container border-error/30 text-on-error-container"}`}>
             {note.text}
           </div>
         )}
+        </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-space-md">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
           <div className="bg-surface-container-lowest p-space-md rounded-xl shadow-sm border border-surface-container/60 flex flex-col justify-between">
             <div className="flex items-start justify-between">
               <span className="font-code-sm text-[11px] uppercase tracking-wider text-secondary font-semibold">Total Vendor Payable</span>
@@ -407,27 +400,6 @@ export function SettingsScreen() {
               <div className="font-headline-sm text-headline-sm font-bold text-on-surface font-code-md">{taka(totals?.inOpenBatches)}</div>
               <div className="font-body-sm text-body-sm text-secondary mt-0.5">{overview?.totals?.openBatches ?? 0} open batches · {overview?.totals?.heldItems ?? 0} held items</div>
             </div>
-            <div className="mt-3 pt-2 border-t border-surface-container-low flex items-center justify-between text-[11px] font-code-sm text-secondary">
-              <span>Rail status</span>
-              <span className="font-semibold text-secondary">Not enabled</span>
-            </div>
-          </div>
-
-          <div className="bg-surface-container-lowest p-space-md rounded-xl shadow-sm border border-surface-container/60 flex flex-col justify-between">
-            <div className="flex items-start justify-between">
-              <span className="font-code-sm text-[11px] uppercase tracking-wider text-secondary font-semibold">Upcoming (Next 7D)</span>
-              <div className="w-7 h-7 rounded bg-surface-container-low text-tertiary flex items-center justify-center">
-                <span className="material-symbols-outlined text-[16px]">calendar_view_week</span>
-              </div>
-            </div>
-            <div className="mt-2">
-              <div className="font-headline-sm text-headline-sm font-bold text-secondary font-code-md">Not enabled</div>
-              <div className="font-body-sm text-body-sm text-secondary mt-0.5">No forward cashflow projection</div>
-            </div>
-            <div className="mt-3 pt-2 border-t border-surface-container-low flex items-center justify-between text-[11px] font-code-sm text-secondary">
-              <span>Projected cashflow</span>
-              <span className="font-semibold text-secondary">Not enabled</span>
-            </div>
           </div>
 
           <div className="bg-surface-container-lowest p-space-md rounded-xl shadow-sm border border-surface-container/60 flex flex-col justify-between">
@@ -465,7 +437,7 @@ export function SettingsScreen() {
           </div>
         </div>
 
-        <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-surface-container/60 space-y-space-md">
+        <div className="bg-surface-container-lowest rounded-xl p-space-md shadow-sm border border-surface-container/60 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm pb-space-sm border-b border-surface-container">
             <div className="flex items-center gap-space-sm">
               <div className="w-8 h-8 rounded-lg bg-primary-container text-on-primary flex items-center justify-center">
@@ -473,18 +445,9 @@ export function SettingsScreen() {
               </div>
               <div>
                 <h2 className="font-headline-sm text-headline-sm font-bold text-on-surface">Global Payout Settings (Platform Master Baseline)</h2>
-                <p className="font-body-sm text-body-sm text-secondary">These default parameters apply automatically to all active merchants unless explicitly overridden at the vendor profile level.</p>
-              </div>
+                </div>
             </div>
             <div className="flex items-center gap-space-xs">
-              <button
-                className="h-8 px-3 rounded-lg bg-surface-container text-secondary font-label-sm text-label-sm font-semibold flex items-center gap-1 opacity-60 cursor-not-allowed"
-                disabled
-                title="Not enabled — no dry-run engine is connected"
-              >
-                <span className="material-symbols-outlined text-[15px]">science</span>
-                <span>Dry Run — Not enabled</span>
-              </button>
               <button
                 className="h-8 px-3 rounded-lg bg-primary text-on-primary font-label-sm text-label-sm font-semibold hover:bg-primary-container transition-colors flex items-center gap-1 disabled:opacity-60"
                 disabled={!live}
@@ -496,7 +459,7 @@ export function SettingsScreen() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-md">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="p-space-md rounded-lg bg-surface-container-low border border-surface-container/80 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between">
@@ -504,8 +467,7 @@ export function SettingsScreen() {
                   <span className="px-2 py-0.5 rounded bg-surface-container-high text-primary font-code-sm text-xs font-bold">{CYCLE_LABEL[p.cycle]}</span>
                 </div>
                 <div className="font-label-lg text-label-lg font-bold text-on-surface mt-1">{cycleText(p)}</div>
-                <p className="font-body-sm text-body-sm text-secondary mt-1 text-xs">Standard platform payout cadence for all newly onboarded general merchants.</p>
-              </div>
+                </div>
               <div className="mt-3">
                 <label className="block font-code-sm text-[11px] text-secondary uppercase mb-1">Cadence Mode</label>
                 <select
@@ -529,8 +491,7 @@ export function SettingsScreen() {
                   <span className="material-symbols-outlined text-secondary text-[16px]">alarm</span>
                 </div>
                 <div className="font-label-lg text-label-lg font-bold text-on-surface mt-1">{WEEKDAYS[p.weekday] ?? "—"} snapshot day</div>
-                <p className="font-body-sm text-body-sm text-secondary mt-1 text-xs">Snapshot time when pending order balances lock and convert into disbursement batches.</p>
-              </div>
+                </div>
               <div className="mt-3">
                 <label className="block font-code-sm text-[11px] text-secondary uppercase mb-1">Cutoff weekday</label>
                 <select
@@ -542,10 +503,6 @@ export function SettingsScreen() {
                     <option key={d} value={i}>{d}</option>
                   ))}
                 </select>
-                <div className="flex items-center justify-between pt-2 mt-1 border-t border-surface-container">
-                  <span className="font-code-sm text-code-sm text-secondary">Bank transmission</span>
-                  <span className="font-code-sm text-code-sm font-semibold text-secondary">Not enabled</span>
-                </div>
               </div>
             </div>
 
@@ -556,8 +513,7 @@ export function SettingsScreen() {
                   <span className="material-symbols-outlined text-secondary text-[16px]">hourglass_top</span>
                 </div>
                 <div className="font-label-lg text-label-lg font-bold text-on-surface mt-1">{p.settlementDelayDays} Days Settlement / {p.refundWindowDays}D Reserve</div>
-                <p className="font-body-sm text-body-sm text-secondary mt-1 text-xs">Post-delivery customer acceptance escrow with a rolling return claim buffer.</p>
-              </div>
+                </div>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <div>
                   <label className="block font-code-sm text-[10px] text-secondary uppercase mb-0.5">Settlement (days)</label>
@@ -581,10 +537,6 @@ export function SettingsScreen() {
                     onChange={(e) => set({ refundWindowDays: Number(e.target.value) })}
                   />
                 </div>
-                <div className="col-span-2 flex items-center justify-between pt-1">
-                  <span className="font-code-sm text-code-sm text-secondary">Return safety ratio</span>
-                  <span className="font-code-sm text-code-sm font-semibold text-secondary">Not enabled</span>
-                </div>
               </div>
             </div>
 
@@ -595,8 +547,7 @@ export function SettingsScreen() {
                   <span className="material-symbols-outlined text-secondary text-[16px]">toll</span>
                 </div>
                 <div className="font-label-lg text-label-lg font-bold text-on-surface mt-1 font-code-md">{taka(p.minThreshold)} BDT</div>
-                <p className="font-body-sm text-body-sm text-secondary mt-1 text-xs">Balances below the minimum roll over to the subsequent cycle automatically.</p>
-              </div>
+                </div>
               <div className="mt-3">
                 <label className="block font-code-sm text-[11px] text-secondary uppercase mb-1">Minimum (BDT)</label>
                 <input
@@ -606,15 +557,11 @@ export function SettingsScreen() {
                   value={p.minThreshold}
                   onChange={(e) => set({ minThreshold: e.target.value })}
                 />
-                <div className="flex items-center justify-between pt-2 mt-1 border-t border-surface-container">
-                  <span className="font-code-sm text-code-sm text-secondary">Rollover fee</span>
-                  <span className="font-code-sm text-code-sm font-semibold text-secondary">Not enabled</span>
-                </div>
               </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-space-sm pt-space-xs font-body-sm text-body-sm">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1 font-body-sm text-body-sm">
             <button
               className="flex items-center justify-between p-space-sm rounded-lg bg-surface-container/50 border border-surface-container text-left"
               onClick={() => set({ autoPropose: !p.autoPropose })}
@@ -624,8 +571,7 @@ export function SettingsScreen() {
                 <span className="material-symbols-outlined text-[#12805A] text-[18px]">verified</span>
                 <div>
                   <span className="font-label-md text-label-md font-semibold text-on-surface">Auto-Batch Generation</span>
-                  <span className="text-xs text-secondary block">Propose a batch on the snapshot day</span>
-                </div>
+                  </div>
               </div>
               <span className={`px-2 py-0.5 rounded font-code-sm text-xs font-bold ${p.autoPropose ? "bg-[#E9F8F0] text-[#12805A]" : "bg-surface-container-high text-secondary"}`}>
                 {p.autoPropose ? "ENABLED" : "OFF"}
@@ -640,90 +586,55 @@ export function SettingsScreen() {
                 <span className="material-symbols-outlined text-primary text-[18px]">fingerprint</span>
                 <div>
                   <span className="font-label-md text-label-md font-semibold text-on-surface">Manual Approval Guard</span>
-                  <span className="text-xs text-secondary block">Batches need an admin approval before export</span>
-                </div>
+                  </div>
               </div>
               <span className={`px-2 py-0.5 rounded font-code-sm text-xs font-bold ${p.requireApproval ? "bg-primary-container text-on-primary" : "bg-surface-container-high text-secondary"}`}>
                 {p.requireApproval ? "REQUIRED" : "OPTIONAL"}
               </span>
             </button>
-            <div className="flex items-center justify-between p-space-sm rounded-lg bg-surface-container/50 border border-surface-container">
-              <div className="flex items-center gap-space-xs">
-                <span className="material-symbols-outlined text-secondary text-[18px]">emergency</span>
-                <div>
-                  <span className="font-label-md text-label-md font-semibold text-on-surface">Circuit Breaker Tripwire</span>
-                  <span className="text-xs text-secondary block">Halt on oversized cycle or dispute spike</span>
-                </div>
-              </div>
-              <span className="px-2 py-0.5 rounded bg-surface-container text-secondary font-code-sm text-xs font-bold">Not enabled</span>
-            </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-md">
-          <div className="lg:col-span-8 bg-surface-container-low border border-surface-container rounded-xl p-space-md flex flex-col justify-between shadow-sm">
-            <div className="flex items-start gap-space-md">
-              <div className="w-8 h-8 rounded-lg bg-surface-container-high text-secondary flex items-center justify-center shrink-0 mt-0.5">
-                <span className="material-symbols-outlined text-[20px]">warning</span>
+        <div>
+          <div className="bg-surface-container-lowest border border-surface-container rounded-xl p-space-md flex flex-col justify-between shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-1 border-b border-surface-container">
+              <div className="flex items-center gap-1.5 font-label-md text-label-md font-bold text-on-surface min-w-0">
+                <span className="material-symbols-outlined text-[16px] text-primary shrink-0">calendar_month</span>
+                <span className="truncate">Settlement Timeline</span>
               </div>
-              <div className="flex-1">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-label-lg text-label-lg font-bold text-on-surface">Schedule Conflict Routing: Not enabled</span>
-                  <span className="font-code-sm text-xs px-2 py-0.5 rounded bg-surface-container-high text-secondary font-semibold">Not enabled</span>
-                </div>
-                <p className="font-body-sm text-body-sm text-secondary mt-1">
-                  Weekend and banking-holiday auto-routing is not connected. Cycles land on exactly the dates their policy computes; nothing is rolled forward automatically.
-                </p>
-              </div>
+              <span className="font-code-sm text-[10px] uppercase font-bold text-secondary shrink-0">{customRows.length} overrides</span>
             </div>
-            <div className="mt-3 pt-2 border-t border-surface-container flex items-center justify-between text-xs text-secondary">
-              <span className="font-code-sm">Rule applied: none</span>
-              <Link className="font-semibold text-primary hover:underline flex items-center gap-1" href="/admin-dashboard/payouts?tab=audit">
-                <span>View payout audit</span>
-                <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
-              </Link>
-            </div>
-          </div>
-
-          <div className="lg:col-span-4 bg-surface-container-lowest border border-surface-container rounded-xl p-space-md flex flex-col justify-between shadow-sm">
-            <div className="flex items-center justify-between pb-1 border-b border-surface-container">
-              <div className="flex items-center gap-1.5 font-label-md text-label-md font-bold text-on-surface">
-                <span className="material-symbols-outlined text-[16px] text-primary">calendar_month</span>
-                <span>Settlement Timeline</span>
-              </div>
-              <span className="font-code-sm text-[10px] uppercase font-bold text-secondary">{customRows.length} overrides</span>
-            </div>
-            <div className="grid grid-cols-4 gap-2 my-2">
-              <div className="p-2 rounded-lg bg-primary-container/10 border border-primary/20 text-center">
+            <div className="grid grid-cols-1 gap-2 my-2 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="p-2 rounded-lg min-w-0 bg-primary-container/10 border border-primary/20 text-center">
                 <span className="block font-code-sm text-[10px] text-primary font-bold">TODAY</span>
                 <span className="block font-headline-sm text-sm font-bold text-primary truncate">{dateText(new Date().toISOString())}</span>
                 <span className="block font-code-sm text-[9px] text-on-surface font-semibold">{WEEKDAYS[p.weekday]?.slice(0, 3) ?? "—"} cutoff</span>
               </div>
-              <div className="p-2 rounded-lg bg-secondary-container/50 border border-secondary-container text-center">
+              <div className="p-2 rounded-lg min-w-0 bg-secondary-container/50 border border-secondary-container text-center">
                 <span className="block font-code-sm text-[10px] text-on-secondary-fixed font-bold">NEXT RUN</span>
                 <span className="block font-headline-sm text-sm font-bold text-on-secondary-fixed truncate">{nextRun ? dateText(nextRun) : "—"}</span>
                 <span className="block font-code-sm text-[9px] text-secondary font-semibold">Scheduled</span>
               </div>
-              <div className="p-2 rounded-lg bg-surface-container-low border border-surface-container text-center">
+              <div className="p-2 rounded-lg min-w-0 bg-surface-container-low border border-surface-container text-center">
                 <span className="block font-code-sm text-[10px] text-tertiary font-bold">REFUND</span>
                 <span className="block font-headline-sm text-sm font-bold text-tertiary">{p.refundWindowDays}d</span>
                 <span className="block font-code-sm text-[9px] text-secondary font-semibold">Window</span>
               </div>
-              <div className="p-2 rounded-lg bg-surface-container text-center">
+              <div className="p-2 rounded-lg min-w-0 bg-surface-container text-center">
                 <span className="block font-code-sm text-[10px] text-secondary font-bold">MIN</span>
                 <span className="block font-headline-sm text-sm font-bold text-on-surface truncate">{takaShort(p.minThreshold)}</span>
                 <span className="block font-code-sm text-[9px] text-secondary">Payout</span>
               </div>
             </div>
-            <div className="flex items-center justify-between text-[11px] font-code-sm text-secondary pt-1 border-t border-surface-container">
-              <span>Settlement delay: <strong>D+{p.settlementDelayDays}</strong></span>
-              <span className="text-primary font-semibold">{CYCLE_LABEL[p.cycle]}</span>
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] font-code-sm text-secondary pt-1 border-t border-surface-container">
+              <span className="min-w-0">Settlement delay: <strong>D+{p.settlementDelayDays}</strong></span>
+              <span className="text-primary font-semibold shrink-0">{CYCLE_LABEL[p.cycle]}</span>
             </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-space-md items-start">
-          <div className="xl:col-span-8 bg-surface-container-lowest rounded-xl shadow-sm border border-surface-container/60 overflow-hidden flex flex-col">
+        <div className="flex flex-col xl:flex-row xl:items-start gap-3">
+          <div className="min-w-0 flex-1 bg-surface-container-lowest rounded-xl shadow-sm border border-surface-container/60 overflow-hidden flex flex-col">
             <div className="p-space-md bg-surface-container-lowest border-b border-surface-container space-y-space-sm">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
                 <div>
@@ -731,20 +642,11 @@ export function SettingsScreen() {
                     <h3 className="font-headline-sm text-headline-sm font-bold text-on-surface">Vendor-wise Payout Cycle Management</h3>
                     <span className="px-2 py-0.5 rounded-full bg-surface-container text-on-surface font-code-sm text-code-sm font-bold">{rows.length} Vendors</span>
                   </div>
-                  <p className="font-body-sm text-body-sm text-secondary">Manage merchant cadence assignments, settlement buffers and payout pauses.</p>
                 </div>
 
-                <div className="flex items-center gap-space-xs flex-wrap">
+                <div className="flex items-center gap-2 flex-wrap">
                   <button
-                    className="h-8 px-2.5 rounded-lg bg-surface-container text-secondary font-label-sm text-label-sm font-semibold flex items-center gap-1 shadow-sm opacity-60 cursor-not-allowed"
-                    disabled
-                    title="Not enabled — bulk reassignment is not connected"
-                  >
-                    <span className="material-symbols-outlined text-[15px]">low_priority</span>
-                    <span>Bulk Reassign</span>
-                  </button>
-                  <button
-                    className="h-8 px-2.5 rounded-lg bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold hover:bg-surface-container-high transition-colors flex items-center gap-1 shadow-sm disabled:opacity-50"
+                    className="h-8 px-3 rounded-lg border border-[#C9D6E2] bg-white text-on-surface font-label-sm text-label-sm font-semibold hover:bg-surface-container-low transition-colors flex items-center gap-1.5 whitespace-nowrap shadow-sm disabled:opacity-50"
                     disabled={busy || selected.size === 0}
                     onClick={bulkHold}
                     title="Pause selected vendors (or resume them if all are already held)"
@@ -753,7 +655,7 @@ export function SettingsScreen() {
                     <span>Bulk Hold / Release</span>
                   </button>
                   <button
-                    className="h-8 px-2.5 rounded-lg bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold hover:bg-surface-container-high transition-colors flex items-center gap-1 shadow-sm"
+                    className="h-8 px-3 rounded-lg bg-primary text-on-primary font-label-sm text-label-sm font-semibold hover:bg-primary-container transition-colors flex items-center gap-1.5 whitespace-nowrap shadow-sm"
                     onClick={exportCsv}
                   >
                     <span className="material-symbols-outlined text-[15px]">download</span>
@@ -762,7 +664,7 @@ export function SettingsScreen() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2 pt-2 border-t border-surface-container/60">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 pt-2 border-t border-surface-container/60">
                 <div className="relative flex items-center">
                   <span className="material-symbols-outlined absolute left-2.5 text-secondary text-[16px]">search</span>
                   <input
@@ -794,18 +696,11 @@ export function SettingsScreen() {
                   <option value="inherited">Inherited Default</option>
                 </select>
 
-                <select
-                  className="h-8 px-2 rounded-lg bg-surface-container-low text-secondary font-body-sm text-body-sm border-0 opacity-60 cursor-not-allowed"
-                  disabled
-                  title="Not enabled — no settlement rail is connected"
-                >
-                  <option>Rail: Not enabled</option>
-                </select>
               </div>
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-left font-body-md text-body-md">
+              <table className="w-full min-w-[760px] text-left font-body-md text-body-md">
                 <thead>
                   <tr className="bg-surface-container-low text-secondary font-code-sm text-code-sm uppercase tracking-wider h-10 border-b border-surface-container whitespace-nowrap">
                     <th className="px-3 py-2 w-8"></th>
@@ -814,7 +709,6 @@ export function SettingsScreen() {
                     <th className="px-space-md py-2 font-medium">Next Payout</th>
                     <th className="px-space-md py-2 font-medium">Min. Payout</th>
                     <th className="px-space-md py-2 font-medium">Delay Buffer</th>
-                    <th className="px-space-md py-2 font-medium">Rail Channel</th>
                     <th className="px-space-md py-2 font-medium text-center">Status</th>
                     <th className="px-space-md py-2 font-medium text-right">Actions</th>
                   </tr>
@@ -823,11 +717,14 @@ export function SettingsScreen() {
                   {visible.map((r, i) => {
                     const overridden = r.rule.overridden.length > 0;
                     const status = rowStatus(r);
-                    const rowHue = status !== "Active"
-                      ? "bg-rose-50/40 hover:bg-rose-50/70"
-                      : overridden
-                        ? "bg-primary/5 hover:bg-primary/10"
-                        : "hover:bg-surface-container-low/50";
+                    const drawerOpen = drawer?.row.vendorId === r.vendorId;
+                    const rowHue = drawerOpen
+                      ? "bg-primary/10 hover:bg-primary/15"
+                      : status !== "Active"
+                        ? "bg-rose-50/40 hover:bg-rose-50/70"
+                        : overridden
+                          ? "bg-primary/5 hover:bg-primary/10"
+                          : "hover:bg-surface-container-low/50";
                     const index = (safePage - 1) * pageSize + i;
                     return (
                       <tr key={r.vendorId} className={`${rowHue} transition-colors`}>
@@ -889,10 +786,6 @@ export function SettingsScreen() {
                           <span className="font-code-sm text-xs font-semibold text-on-surface">{r.rule.settlementDelayDays} Days</span>
                           <span className="block font-code-sm text-[10px] text-secondary">{r.rule.overridden.includes("settlementDelayDays") ? "Override" : "Global default"}</span>
                         </td>
-                        <td className="px-space-md py-3">
-                          <div className="font-label-sm text-label-sm font-medium text-secondary">Settlement rail</div>
-                          <div className="font-code-sm text-[11px] text-secondary">Not enabled</div>
-                        </td>
                         <td className="px-space-md py-3 text-center">
                           <label className="relative inline-flex items-center cursor-pointer" title={status === "Active" ? "Pause payouts" : "Resume payouts"}>
                             <input
@@ -929,7 +822,7 @@ export function SettingsScreen() {
                   })}
                   {visible.length === 0 && (
                     <tr>
-                      <td className="px-space-md py-8 text-center text-secondary" colSpan={9}>
+                      <td className="px-space-md py-8 text-center text-secondary" colSpan={8}>
                         No vendors with a payable balance match these filters.
                       </td>
                     </tr>
@@ -987,10 +880,11 @@ export function SettingsScreen() {
             </div>
           </div>
 
-          <div className="xl:col-span-4 bg-surface-container-lowest rounded-xl shadow-lg border-2 border-primary/20 p-space-md flex flex-col justify-between relative overflow-hidden">
+          <div className={`min-w-0 overflow-hidden transition-all duration-300 ease-in-out motion-reduce:transition-none ${drawer ? "w-full max-h-[5000px] opacity-100 xl:w-[400px] xl:max-h-none" : "w-full max-h-0 opacity-0 xl:w-0 xl:max-h-none xl:opacity-0"}`}>
+            <div className="w-full xl:w-[400px] bg-surface-container-lowest rounded-xl shadow-lg border-2 border-primary/20 p-space-md flex flex-col justify-between relative overflow-hidden">
             <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-primary to-primary-container"></div>
             {drawer ? (
-              <div className="space-y-space-md">
+              <div className="space-y-3">
                 <div className="flex items-start justify-between pb-space-sm border-b border-surface-container">
                   <div className="flex items-center gap-space-sm">
                     <div className="w-10 h-10 rounded-lg bg-primary-container text-on-primary flex items-center justify-center font-bold text-sm shadow-sm">
@@ -1130,22 +1024,6 @@ export function SettingsScreen() {
                   </div>
                 </div>
 
-                <div>
-                  <label className="block font-code-sm text-[11px] uppercase tracking-wider text-secondary font-bold mb-1">Disbursement Channel &amp; Account</label>
-                  <select
-                    className="w-full h-8 px-2 rounded-lg bg-surface-container-low border border-surface-container text-secondary font-body-sm text-body-sm opacity-60 cursor-not-allowed"
-                    disabled
-                    title="Not enabled — no payout account is attached to this preview"
-                  >
-                    <option>Not enabled — no settlement rail connected</option>
-                  </select>
-                </div>
-
-                <div className="p-space-xs px-space-sm rounded-lg bg-[#E9F8F0] border border-[#A7E3C7] flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[#12805A] text-[18px]">verified</span>
-                  <span className="font-body-sm text-body-sm text-[#12805A] text-xs font-medium">Changes apply on save. Batches already in flight keep their snapshot.</span>
-                </div>
-
                 <div className="pt-space-md mt-space-md border-t border-surface-container flex items-center justify-between gap-space-xs">
                   <button
                     className="h-8 px-2.5 rounded-lg bg-surface-container text-secondary font-label-sm text-label-sm hover:text-error hover:bg-error-container transition-colors flex items-center gap-1 disabled:opacity-60"
@@ -1181,11 +1059,9 @@ export function SettingsScreen() {
                   <span className="material-symbols-outlined text-[22px]">tune</span>
                 </div>
                 <h4 className="font-headline-sm text-headline-sm font-bold text-on-surface">Vendor schedule drawer</h4>
-                <p className="font-body-sm text-body-sm text-secondary mt-1 max-w-[260px]">
-                  Pick <strong>Configure</strong> on a vendor row to edit its cadence, settlement buffer and payout pause.
-                </p>
               </div>
             )}
+            </div>
           </div>
         </div>
 
@@ -1205,7 +1081,6 @@ export function SettingsScreen() {
             <div>Overrides: <strong className="text-on-surface">{customRows.length} vendors</strong></div>
           </div>
           <div className="flex items-center gap-space-sm shrink-0">
-            <span>Revision tracking: <strong className="text-secondary">Not enabled</strong></span>
             <Link className="font-label-sm text-primary font-semibold hover:underline flex items-center gap-0.5" href="/admin-dashboard/payouts?tab=audit">
               <span>View Full Audit Log</span>
               <span className="material-symbols-outlined text-[13px]">arrow_outward</span>
@@ -1213,6 +1088,27 @@ export function SettingsScreen() {
           </div>
         </div>
       </div>
+
+      <ReasonDialog
+        open={reasonPrompt !== null}
+        title={reasonPrompt?.kind === "hold" ? (reasonPrompt.next ? "Apply global payout hold" : "Release global payout hold") : "Save payout cycle settings"}
+        body={reasonPrompt?.kind === "hold"
+          ? reasonPrompt.next
+            ? "This pauses every automated payout run platform-wide. The reason is stored in the audit log."
+            : "This releases the platform-wide payout hold. The reason is stored in the audit log."
+          : "Saving changes the payout cycle baseline inherited by every vendor without an override. The reason is stored in the audit log."}
+        confirmLabel={reasonPrompt?.kind === "hold" ? (reasonPrompt.next ? "Apply hold" : "Release hold") : "Save settings"}
+        danger={reasonPrompt?.kind === "hold" && reasonPrompt.next}
+        loading={busy}
+        minLength={30}
+        onClose={() => setReasonPrompt(null)}
+        onConfirm={(reason) => {
+          const prompt = reasonPrompt;
+          setReasonPrompt(null);
+          if (prompt?.kind === "save") void doSave(reason);
+          else if (prompt?.kind === "hold") void doToggleHold(prompt.next, reason);
+        }}
+      />
     </>
   );
 }

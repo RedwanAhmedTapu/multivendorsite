@@ -1,144 +1,110 @@
 // components/vendor-performance/Scoreboard.tsx
 //
-// Scoreboard tab: latest snapshot day, grade distribution (clickable filter),
-// coverage histogram, group averages and the server-paginated vendor table.
+// Compact admin scoreboard in the payout-console style: slim KPI strip, one
+// filter row, a dense table and an animated split-panel vendor drawer. Rows
+// come from the per-vendor latest snapshot (backend Phase 2 fix).
 
 "use client";
 
 import * as React from "react";
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronRight, Store } from "lucide-react";
 import {
-  Activity,
-  AlertTriangle,
-  ArrowDown,
-  ArrowRight,
-  ArrowUp,
-  BarChart3,
-  CalendarDays,
-  CircleHelp,
-  Gauge,
-  Layers,
-  Minus,
-  Search,
-  Table2,
-} from "lucide-react";
-import { cn } from "@/lib/utils";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
+  Badge,
+  Card,
+  cx,
+  EmptyState,
+  inputCls,
+  Pager,
+  SearchBox,
+  tableCls,
+  tdCls,
+  thCls,
+} from "@/components/payouts/ui";
+import type { ChipTone } from "@/components/payouts/ui";
 import {
   useGetVendorPerformanceDistributionQuery,
   useGetVendorPerformanceListQuery,
 } from "@/features/vendorPerformanceApi";
-import type {
-  CoverageBucket,
-  GradeCount,
-  PerformanceListItem,
-  ScoreConfig,
-} from "./types";
+import type { PerformanceListItem, ScoreConfig } from "./types";
+import type { Tone } from "./format";
 import {
   apiErrorText,
-  coverageTone,
   formatDay,
   formatNumber,
   GRADE_ORDER,
   gradeMeta,
-  GROUP_LABELS,
-  kycMeta,
-  percentText,
+  kycInlineLabel,
   scoreText,
   scoreTrend,
-  type Tone,
 } from "./format";
-import {
-  Chip,
-  EmptyState,
-  ErrorState,
-  GradeBadge,
-  Kpi,
-  Meter,
-  Panel,
-} from "./shared";
+import { VendorPerformanceDrawer } from "./VendorPerformanceDrawer";
 
-const SORT_OPTIONS = [
-  { value: "score_desc", label: "Score: high → low" },
-  { value: "score_asc", label: "Score: low → high" },
-  { value: "coverage_desc", label: "Coverage: high → low" },
-  { value: "coverage_asc", label: "Coverage: low → high" },
-  { value: "vendor", label: "Store name" },
+/** Map the module's Tone palette onto the payout Badge tones. */
+export function chipTone(tone: Tone | undefined): ChipTone {
+  switch (tone) {
+    case "emerald":
+      return "green";
+    case "indigo":
+    case "sky":
+      return "blue";
+    case "rose":
+      return "red";
+    case "amber":
+      return "amber";
+    default:
+      return "slate";
+  }
+}
+
+/** Never render raw enums — "NOT_ENOUGH_DATA" reads "Not enough data". */
+export function gradeLabel(grade: string | null | undefined): string {
+  if (grade === "NOT_ENOUGH_DATA") return "Not enough data";
+  if (grade === "AT_RISK") return "At risk";
+  return grade ?? "—";
+}
+
+/** Short chip text for dense table cells (full label stays in the tooltip). */
+function gradeChipLabel(grade: string | null | undefined): string {
+  if (grade === "NOT_ENOUGH_DATA") return "No data";
+  if (grade === "AT_RISK") return "At risk";
+  return grade ?? "—";
+}
+
+const GRADE_FILTERS = [
+  { key: "", label: "All grades" },
+  ...GRADE_ORDER.map((grade) => ({ key: grade, label: gradeLabel(grade) })),
 ];
 
-const KYC_OPTIONS = [
-  { value: "VALID", label: "Valid" },
-  { value: "EXPIRING_SOON", label: "Expiring soon" },
-  { value: "EXPIRY_UNKNOWN", label: "Expiry not recorded" },
-  { value: "MISSING", label: "Missing" },
-  { value: "EXPIRED", label: "Expired" },
+const SORTS = [
+  { key: "vendor", label: "Name" },
+  { key: "score_desc", label: "Score ↓" },
+  { key: "score_asc", label: "Score ↑" },
+  { key: "coverage_desc", label: "Coverage ↓" },
+  { key: "coverage_asc", label: "Coverage ↑" },
 ];
 
-const GRADE_CARD: Record<Tone, { idle: string; active: string }> = {
-  emerald: {
-    idle: "border-[#A7E3C7]/80 bg-gradient-to-br from-[#E9F8F0] via-white to-primary-tint dark:border-[#12805A]/60 dark:from-emerald-950/40 dark:via-slate-900 dark:to-teal-950/30",
-    active: "border-[#A7E3C7] ring-2 ring-[#16A36A]/60 shadow-md shadow-[#16A36A]/20 dark:border-[#12805A]",
-  },
-  indigo: {
-    idle: "border-border-strong/80 bg-gradient-to-br from-primary-tint via-white to-violet-50 dark:border-primary-hover/60 dark:from-indigo-950/40 dark:via-slate-900 dark:to-violet-950/30",
-    active: "border-border-strong ring-2 ring-primary/60 shadow-md shadow-primary/20 dark:border-primary-hover",
-  },
-  sky: {
-    idle: "border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-cyan-50 dark:border-sky-900/60 dark:from-sky-950/40 dark:via-slate-900 dark:to-cyan-950/30",
-    active: "border-sky-300 ring-2 ring-sky-500/60 shadow-md shadow-sky-500/20 dark:border-sky-700",
-  },
-  amber: {
-    idle: "border-amber-200/80 bg-gradient-to-br from-amber-50 via-white to-orange-50 dark:border-amber-900/60 dark:from-amber-950/40 dark:via-slate-900 dark:to-orange-950/30",
-    active: "border-amber-300 ring-2 ring-amber-500/60 shadow-md shadow-amber-500/20 dark:border-amber-700",
-  },
-  rose: {
-    idle: "border-rose-200/80 bg-gradient-to-br from-rose-50 via-white to-pink-50 dark:border-rose-900/60 dark:from-rose-950/40 dark:via-slate-900 dark:to-pink-950/30",
-    active: "border-rose-300 ring-2 ring-rose-500/60 shadow-md shadow-rose-500/20 dark:border-rose-700",
-  },
-  slate: {
-    idle: "border-slate-200/80 bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:border-slate-700/60 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800",
-    active: "border-slate-400 ring-2 ring-slate-400/60 shadow-md shadow-slate-500/20 dark:border-slate-500",
-  },
-};
-
-const BUCKET_BARS = [
-  "from-rose-400 to-rose-500",
-  "from-amber-400 to-orange-500",
-  "from-sky-400 to-cyan-500",
-  "from-[#4FA9EC] to-violet-500",
-  "from-[#4FC293] to-primary",
+const KYC_FILTERS = [
+  { key: "", label: "All KYC" },
+  { key: "VALID", label: "Valid" },
+  { key: "EXPIRING_SOON", label: "Expiring" },
+  { key: "EXPIRY_UNKNOWN", label: "Unknown" },
+  { key: "EXPIRED", label: "Expired" },
+  { key: "MISSING", label: "Missing" },
 ];
 
-export function Scoreboard({
-  config,
-  onOpenVendor,
-}: {
-  config: ScoreConfig | null;
-  onOpenVendor: (item: PerformanceListItem) => void;
-}) {
+const selectCls = cx(inputCls, "h-9 w-[150px] shrink-0 px-2 text-[12px]");
+
+export function Scoreboard({ config }: { config: ScoreConfig | null }) {
   const [page, setPage] = React.useState(1);
-  const [limit, setLimit] = React.useState(20);
-  const [searchInput, setSearchInput] = React.useState("");
+  const [limit] = React.useState(20);
   const [search, setSearch] = React.useState("");
-  const [grade, setGrade] = React.useState<string | null>(null);
-  const [kycStatus, setKycStatus] = React.useState<string | null>(null);
-  const [sort, setSort] = React.useState("score_desc");
+  const [searchInput, setSearchInput] = React.useState("");
+  const [grade, setGrade] = React.useState("");
+  const [kycStatus, setKycStatus] = React.useState("");
+  const [sort, setSort] = React.useState("vendor");
+  const [selected, setSelected] = React.useState<PerformanceListItem | null>(null);
 
+  // Debounce the store-name search so typing does not fire a request per key.
   React.useEffect(() => {
     const timer = setTimeout(() => {
       setSearch(searchInput.trim());
@@ -147,579 +113,365 @@ export function Scoreboard({
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  const list = useGetVendorPerformanceListQuery({
+  // Escape closes the detail panel.
+  React.useEffect(() => {
+    if (!selected) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSelected(null);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [selected]);
+
+  const query = useGetVendorPerformanceListQuery({
     page,
     limit,
     search: search || undefined,
-    grade: grade ?? undefined,
-    kycStatus: kycStatus ?? undefined,
+    grade: grade || undefined,
+    kycStatus: kycStatus || undefined,
     sort,
   });
   const distribution = useGetVendorPerformanceDistributionQuery();
 
-  const gradeCount = (value: string): number =>
-    distribution.data?.grades.find((row: GradeCount) => row.grade === value)?.count ?? 0;
-  const unknownGrades = distribution.data?.grades
-    .filter((row) => !row.grade || !(GRADE_ORDER as readonly string[]).includes(row.grade))
-    .reduce((sum, row) => sum + row.count, 0) ?? 0;
-
-  if (distribution.isError || list.isError) {
-    const error = distribution.error ?? list.error;
-    return (
-      <ErrorState
-        title="Could not load the performance scoreboard"
-        message={apiErrorText(error, "Check the connection and your analytics permission.").message}
-        onRetry={() => {
-          distribution.refetch();
-          list.refetch();
-        }}
-      />
-    );
-  }
-
-  const hasSnapshotDay = Boolean(list.data?.day);
+  const data = query.data;
+  const items = data?.items ?? [];
+  const dist = distribution.data;
 
   return (
-    <div className="space-y-4">
-      {/* KPI strip */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {distribution.isLoading ? (
-          Array.from({ length: 4 }).map((_, index) => (
-            <div key={index} className="h-[104px] animate-pulse rounded-2xl border bg-muted" />
-          ))
-        ) : (
-          <>
-            <Kpi
-              label="Average score"
-              value={scoreText(distribution.data?.averageScore)}
-              hint={`${formatNumber(distribution.data?.scoredVendors ?? 0, 0)} of ${formatNumber(
-                distribution.data?.total ?? 0,
-                0,
-              )} vendors scored`}
-              tone="indigo"
-              icon={<Gauge />}
-            />
-            <Kpi
-              label="Needs attention"
-              value={formatNumber(distribution.data?.needsAttention ?? 0, 0)}
-              hint="At risk or still collecting data"
-              tone={distribution.data?.needsAttention ? "amber" : "emerald"}
-              icon={<AlertTriangle />}
-            />
-            <Kpi
-              label="Snapshot day"
-              value={<span className="text-lg font-extrabold">{formatDay(distribution.data?.day)}</span>}
-              hint="Nightly job output — never a live aggregate"
-              tone="sky"
-              icon={<CalendarDays />}
-            />
-            <Kpi
-              label="No coverage value"
-              value={formatNumber(distribution.data?.coverage.unknown ?? 0, 0)}
-              hint="Rows written before coverage was tracked"
-              tone="slate"
-              icon={<CircleHelp />}
-            />
-          </>
-        )}
+    <div className="space-y-2.5">
+      {/* Slim KPI strip (~68px cards) */}
+      <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+        <KpiCard label="Avg score" value={dist?.averageScore != null ? scoreText(dist.averageScore) : "—"} />
+        <KpiCard
+          label="Needs attention"
+          value={dist ? String(dist.needsAttention) : "—"}
+          tone={dist && dist.needsAttention > 0 ? "amber" : undefined}
+        />
+        <KpiCard label="Scored vendors" value={dist ? String(dist.total) : "—"} />
+        <KpiCard label="Grades" value={<GradeChips grades={dist?.grades ?? []} />} />
       </div>
 
-      {/* Distribution */}
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,1fr)]">
-        <Panel
-          tone="indigo"
-          icon={<BarChart3 />}
-          title="Grade distribution"
-          subtitle="Click a grade to filter the vendor table"
-          action={
-            grade ? (
-              <button
-                type="button"
-                className="rounded-md bg-white/70 px-2 py-1 text-[11px] font-semibold text-primary shadow-sm hover:bg-white dark:bg-primary/20 dark:text-[#C9DEF2]"
-                onClick={() => {
-                  setGrade(null);
+      <div className="flex min-w-0 items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <Card flush>
+            {/* One filter row; wraps naturally on small screens */}
+            <div className="flex flex-wrap items-center gap-1.5 px-3 pt-3">
+              <SearchBox
+                value={searchInput}
+                onChange={setSearchInput}
+                placeholder="Search store…"
+                className="min-w-[200px] flex-1"
+              />
+              <select
+                className={selectCls}
+                value={grade}
+                onChange={(event) => {
+                  setGrade(event.target.value);
                   setPage(1);
                 }}
+                aria-label="Grade filter"
               >
-                Clear filter
-              </button>
-            ) : null
-          }
-        >
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-            {distribution.isLoading
-              ? Array.from({ length: 6 }).map((_, index) => (
-                  <div key={index} className="h-16 animate-pulse rounded-xl bg-muted" />
-                ))
-              : GRADE_ORDER.map((value) => {
-                  const meta = gradeMeta(value);
-                  const count = gradeCount(value);
-                  const active = grade === value;
-                  const skin = GRADE_CARD[meta.tone];
-                  return (
+                {GRADE_FILTERS.map((option) => (
+                  <option key={option.key} value={option.key}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <select
+                className={selectCls}
+                value={kycStatus}
+                onChange={(event) => {
+                  setKycStatus(event.target.value);
+                  setPage(1);
+                }}
+                aria-label="KYC filter"
+              >
+                {KYC_FILTERS.map((option) => (
+                  <option key={option.key} value={option.key}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <select
+                className={selectCls}
+                value={sort}
+                onChange={(event) => setSort(event.target.value)}
+                aria-label="Sort"
+              >
+                {SORTS.map((option) => (
+                  <option key={option.key} value={option.key}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <span className="ml-auto whitespace-nowrap text-[11px] text-[#647789]">
+                {data ? `${data.total} vendor${data.total === 1 ? "" : "s"}` : ""}
+                {data?.day ? <span className="hidden lg:inline"> · {formatDay(data.day)}</span> : null}
+              </span>
+            </div>
+
+            {query.isLoading ? (
+              <div className="space-y-2 px-3 pb-3 pt-2">
+                {Array.from({ length: 6 }).map((_, index) => (
+                  <div key={index} className="h-11 animate-pulse rounded bg-[#E4EFF9]" />
+                ))}
+              </div>
+            ) : query.isError ? (
+              <div className="px-3 pb-3 pt-2">
+                <EmptyState
+                  title="Could not load the scoreboard"
+                  body={apiErrorText(query.error, "The list request failed.").message}
+                  action={
                     <button
-                      key={value}
-                      type="button"
-                      onClick={() => {
-                        setGrade(active ? null : value);
-                        setPage(1);
-                      }}
-                      aria-pressed={active}
-                      aria-label={`Filter by grade ${meta.label} (${count})`}
-                      className={cn(
-                        "rounded-xl border p-2 text-left transition-all",
-                        active ? skin.active : `${skin.idle} hover:-translate-y-0.5 hover:shadow-sm`,
-                        count === 0 && !active ? "opacity-60" : "",
-                      )}
+                      className="text-[12px] font-semibold text-primary hover:underline"
+                      onClick={() => query.refetch()}
                     >
-                      <div className="text-lg font-extrabold leading-none tabular-nums">{count}</div>
-                      <div className="mt-1 text-[11px] font-semibold leading-tight">{meta.label}</div>
+                      Retry
                     </button>
-                  );
-                })}
-          </div>
-          {unknownGrades > 0 ? (
-            <p className="mt-2 text-[11px] text-muted-foreground">
-              {unknownGrades} snapshot row(s) have no grade value.
-            </p>
-          ) : null}
-        </Panel>
-
-        <CoverageHistogram
-          loading={distribution.isLoading}
-          buckets={distribution.data?.coverage.buckets ?? []}
-          unknown={distribution.data?.coverage.unknown ?? 0}
-        />
-
-        <GroupAverages
-          loading={distribution.isLoading}
-          averages={distribution.data?.groupAverages ?? {}}
-          config={config}
-        />
-      </div>
-
-      {/* Table */}
-      <Panel
-        tone="indigo"
-        icon={<Table2 />}
-        title="Vendor scoreboard"
-        subtitle="One row per vendor on the latest snapshot day"
-        bodyClassName="p-0"
-      >
-        <div className="flex flex-col gap-2 border-b bg-muted/30 p-3 sm:flex-row sm:items-center">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input
-              id="vendor-performance-search"
-              aria-label="Search vendors by store name"
-              type="search"
-              placeholder="Search store name…"
-              className="bg-background pl-8"
-              value={searchInput}
-              onChange={(event) => setSearchInput(event.target.value)}
-            />
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Select
-              value={grade ?? "all"}
-              onValueChange={(value) => {
-                setGrade(value === "all" ? null : value);
-                setPage(1);
-              }}
-            >
-              <SelectTrigger className="w-[150px]" aria-label="Filter by grade">
-                <SelectValue placeholder="All grades" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All grades</SelectItem>
-                {GRADE_ORDER.map((value) => (
-                  <SelectItem key={value} value={value}>
-                    {gradeMeta(value).label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select
-              value={kycStatus ?? "all"}
-              onValueChange={(value) => {
-                setKycStatus(value === "all" ? null : value);
-                setPage(1);
-              }}
-            >
-              <SelectTrigger className="w-[170px]" aria-label="Filter by KYC status">
-                <SelectValue placeholder="Any KYC status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Any KYC status</SelectItem>
-                {KYC_OPTIONS.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select
-              value={sort}
-              onValueChange={(value) => {
-                setSort(value);
-                setPage(1);
-              }}
-            >
-              <SelectTrigger className="w-[180px]" aria-label="Sort vendors">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {SORT_OPTIONS.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+                  }
+                />
+              </div>
+            ) : items.length === 0 ? (
+              <div className="px-3 pb-3 pt-2">
+                <EmptyState
+                  title={data?.total ? "No vendors match these filters" : "No snapshots yet"}
+                  body={
+                    data?.total
+                      ? "Try clearing the search or filters."
+                      : "Run a snapshot (Recalculate all) to populate the scoreboard."
+                  }
+                />
+              </div>
+            ) : (
+              <>
+                <div className="mt-1 overflow-x-auto">
+                  <table className={tableCls}>
+                    <thead>
+                      <tr>
+                        <th className={thCls}>Vendor</th>
+                        <th className={thCls}>Score</th>
+                        <th className={thCls}>Coverage</th>
+                        <th className={cx(thCls, "hidden lg:table-cell")}>Orders</th>
+                        <th className={cx(thCls, "hidden lg:table-cell")}>Accept</th>
+                        <th className={cx(thCls, "hidden lg:table-cell")}>KYC</th>
+                        <th className={thCls} aria-label="Open" />
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {items.map((item) => (
+                        <ScoreRow
+                          key={item.vendorId}
+                          item={item}
+                          active={selected?.vendorId === item.vendorId}
+                          onOpen={() => setSelected(item)}
+                        />
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="border-t border-[#EFF4F9] px-3 py-2">
+                  <Pager
+                    page={data?.page ?? page}
+                    pages={data?.totalPages ?? 1}
+                    onPage={setPage}
+                    total={data?.total}
+                    pageSize={limit}
+                  />
+                </div>
+              </>
+            )}
+          </Card>
         </div>
 
-        {!hasSnapshotDay && !list.isLoading ? (
-          <div className="p-3">
-            <EmptyState
-              title="No performance snapshot yet"
-              description="The nightly job has not written a snapshot. Run it from the server or use a manual dry run from a vendor's detail view."
-              action={
-                <Button size="sm" variant="outline" onClick={() => list.refetch()}>
-                  Check again
-                </Button>
-              }
-            />
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[860px] text-sm">
-              <thead>
-                <tr className="border-b bg-gradient-to-r from-primary-tint/80 via-white to-violet-50/60 text-left text-[11px] uppercase tracking-wide text-slate-600 dark:from-indigo-950/40 dark:via-slate-900 dark:to-violet-950/30 dark:text-slate-300">
-                  <th className="px-3 py-2 font-medium">Store</th>
-                  <th className="px-3 py-2 font-medium">Score</th>
-                  <th className="px-3 py-2 font-medium">Coverage</th>
-                  <th className="px-3 py-2 font-medium">Orders</th>
-                  <th className="px-3 py-2 font-medium">Products</th>
-                  <th className="px-3 py-2 font-medium">Flags</th>
-                  <th className="px-3 py-2 font-medium">KYC</th>
-                  <th className="px-3 py-2" />
-                </tr>
-              </thead>
-              <tbody>
-                {list.isLoading
-                  ? Array.from({ length: 6 }).map((_, index) => (
-                      <tr key={index} className="border-b last:border-0">
-                        <td colSpan={8} className="px-3 py-2">
-                          <div className="h-9 animate-pulse rounded bg-muted" />
-                        </td>
-                      </tr>
-                    ))
-                  : list.data?.items.map((item) => (
-                      <ScoreRow
-                        key={item.vendorId}
-                        item={item}
-                        catalogTarget={config?.catalogFlagMinProducts ?? null}
-                        onOpen={() => onOpenVendor(item)}
-                      />
-                    ))}
-                {!list.isLoading && list.data && list.data.items.length === 0 ? (
-                  <tr>
-                    <td colSpan={8} className="px-3 py-10 text-center text-sm text-muted-foreground">
-                      No vendors match these filters.
-                    </td>
-                  </tr>
-                ) : null}
-              </tbody>
-            </table>
-          </div>
-        )}
-
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t bg-muted/20 p-3">
-          <p className="text-xs text-muted-foreground">
-            {list.data
-              ? `${formatNumber(list.data.total, 0)} vendor(s) on ${formatDay(list.data.day)}`
-              : "—"}
-            {list.isFetching ? " · refreshing…" : ""}
-          </p>
-          <div className="flex items-center gap-2">
-            <Select
-              value={String(limit)}
-              onValueChange={(value) => {
-                setLimit(Number(value));
-                setPage(1);
-              }}
-            >
-              <SelectTrigger className="h-8 w-[110px]" aria-label="Rows per page">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {[10, 20, 50, 100].map((size) => (
-                  <SelectItem key={size} value={String(size)}>
-                    {size} / page
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {list.data && list.data.totalPages > 1 ? (
-              <Pagination className="mx-0 w-auto">
-                <PaginationContent>
-                  <PaginationItem>
-                    <PaginationPrevious
-                      onClick={() => setPage(Math.max(1, page - 1))}
-                      className={page === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
-                    />
-                  </PaginationItem>
-                  <PaginationItem>
-                    <span className="px-2 text-xs text-muted-foreground">
-                      {page} / {list.data.totalPages}
-                    </span>
-                  </PaginationItem>
-                  <PaginationItem>
-                    <PaginationNext
-                      onClick={() => setPage(Math.min(list.data!.totalPages, page + 1))}
-                      className={
-                        page === list.data.totalPages
-                          ? "pointer-events-none opacity-50"
-                          : "cursor-pointer"
-                      }
-                    />
-                  </PaginationItem>
-                </PaginationContent>
-              </Pagination>
+        {/* Animated split panel: the table shrinks at xl, full-width below. */}
+        <div
+          className={cx(
+            "grid transition-[grid-template-rows,margin] duration-300 ease-in-out motion-reduce:transition-none",
+            selected
+              ? "mt-2.5 grid-rows-[1fr] xl:mt-0 xl:ml-3 xl:w-[560px] xl:shrink-0"
+              : "grid-rows-[0fr] xl:w-0 xl:overflow-hidden",
+          )}
+          aria-hidden={!selected}
+        >
+          <div className="min-h-0 overflow-hidden">
+            {selected ? (
+              <VendorPerformanceDrawer
+                item={selected}
+                config={config}
+                onClose={() => setSelected(null)}
+                inline
+              />
             ) : null}
           </div>
         </div>
-      </Panel>
+      </div>
     </div>
   );
 }
 
+/* ─── slim KPI card (~68px) ─────────────────────────────────────────────── */
+
+function KpiCard({
+  label,
+  value,
+  tone,
+}: {
+  label: string;
+  value: React.ReactNode;
+  tone?: "amber" | "green";
+}) {
+  return (
+    <div className="flex h-[68px] items-center justify-between gap-2 rounded-xl border border-[#E2EAF1] bg-white px-3.5 shadow-[0_1px_3px_rgba(21,50,75,0.05)]">
+      <div className="min-w-0">
+        <p className="text-[10px] font-medium uppercase tracking-[0.08em] text-[#5C7086]">{label}</p>
+        <div
+          className={cx(
+            "mt-0.5 text-[20px] font-bold leading-6 tabular-nums",
+            tone === "amber" ? "text-[#9A6A0F]" : tone === "green" ? "text-[#12805A]" : "text-[#172B3A]",
+          )}
+        >
+          {value}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Inline grade chips: "A 0 · B 0 · C 0 · D 0 · No data 7" — never raw enums. */
+function GradeChips({ grades }: { grades: { grade: string; count: number }[] }) {
+  const counts = new Map(grades.map((entry) => [entry.grade, entry.count]));
+  const entries = [
+    // Letter grades always show (even at 0); special grades only when present.
+    ...GRADE_ORDER.filter((grade) => grade !== "AT_RISK" && grade !== "NOT_ENOUGH_DATA").map(
+      (grade) => ({ grade, count: counts.get(grade) ?? 0 }),
+    ),
+    {
+      grade: "NOT_ENOUGH_DATA",
+      count:
+        (counts.get("NOT_ENOUGH_DATA") ?? 0) +
+        [...counts.entries()]
+          .filter(([grade]) => !GRADE_ORDER.includes(grade as never))
+          .reduce((sum, [, count]) => sum + count, 0),
+    },
+    { grade: "AT_RISK", count: counts.get("AT_RISK") ?? 0 },
+  ];
+  const visible = entries.filter(
+    (entry) =>
+      (["A", "B", "C", "D"] as string[]).includes(entry.grade) || entry.count > 0,
+  );
+
+  if (!visible.length) return <span className="text-[13px] text-[#8AA0B2]">—</span>;
+  return (
+    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+      {visible.map((entry) => (
+        <span key={entry.grade} className="whitespace-nowrap text-[11px] font-medium text-[#4A6478]">
+          {entry.grade === "NOT_ENOUGH_DATA" ? "No data" : entry.grade === "AT_RISK" ? "At risk" : entry.grade}
+          <span className="ml-0.5 tabular-nums text-[#8AA0B2]">{entry.count}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/* ─── row ───────────────────────────────────────────────────────────────── */
+
 function ScoreRow({
   item,
-  catalogTarget,
+  active,
   onOpen,
 }: {
   item: PerformanceListItem;
-  catalogTarget: number | null;
+  active: boolean;
   onOpen: () => void;
 }) {
+  const grade = gradeMeta(item.score.grade);
   const trend = scoreTrend(item.score.overallScore, item.previous?.overallScore);
-  const TrendIcon = trend.direction === "up" ? ArrowUp : trend.direction === "down" ? ArrowDown : Minus;
-  const trendTone =
-    trend.direction === "up" ? "text-[#12805A] dark:text-[#4FC293]" : trend.direction === "down" ? "text-rose-600 dark:text-rose-400" : "text-muted-foreground";
-  const kyc = kycMeta(item.metrics.kycStatus);
-  const initials = item.vendor.storeName?.slice(0, 2).toUpperCase() ?? "??";
+  const kyc = kycInlineLabel(item.metrics);
+  const coverage = item.score.coveragePct;
+  const noData = item.score.grade === "NOT_ENOUGH_DATA";
+  const storeName = item.vendor.storeName?.trim() || `Vendor ${item.vendorId.slice(-6)}`;
 
   return (
     <tr
-      className="cursor-pointer border-b transition-colors last:border-0 hover:bg-primary-tint/60 dark:hover:bg-primary/10"
       onClick={onOpen}
-      tabIndex={0}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          onOpen();
-        }
-      }}
-      aria-label={`Open performance detail for ${item.vendor.storeName}`}
+      className={cx(
+        "h-12 cursor-pointer transition-colors hover:bg-[#F6F9FC]",
+        active && "bg-primary/10 hover:bg-primary/15",
+      )}
     >
-      <td className="px-3 py-2">
-        <div className="flex items-center gap-2">
-          {item.vendor.avatar ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={item.vendor.avatar} alt="" className="h-8 w-8 rounded-full object-cover" />
-          ) : (
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-primary to-violet-600 text-[11px] font-bold text-white shadow-sm">
-              {initials}
-            </span>
-          )}
+      <td className={tdCls}>
+        <div className="flex items-center gap-2.5">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#EFF4F9] text-[#647789]">
+            <Store className="h-4 w-4" />
+          </span>
           <div className="min-w-0">
-            <button
-              type="button"
-              className="truncate text-left text-sm font-medium hover:underline"
-              onClick={(event) => {
-                event.stopPropagation();
-                onOpen();
-              }}
-            >
-              {item.vendor.storeName}
-            </button>
-            <div className="mt-0.5 flex flex-wrap items-center gap-1">
-              <Chip tone={item.vendor.status === "ACTIVE" ? "emerald" : "slate"}>
-                {item.vendor.status}
-              </Chip>
-              {item.vendor.vatRegistered ? <Chip tone="sky">VAT</Chip> : null}
-            </div>
+            <p className="truncate font-semibold text-[#172B3A]">{storeName}</p>
+            <p className="text-[10px] uppercase tracking-wide text-[#8AA0B2]">
+              {item.vendor.status}
+              {item.vendor.vatRegistered ? " · VAT" : ""}
+            </p>
           </div>
         </div>
       </td>
-      <td className="px-3 py-2">
-        <div className="flex items-center gap-2">
-          <span className="text-base font-semibold tabular-nums">{scoreText(item.score.overallScore)}</span>
-          <GradeBadge grade={item.score.grade} compact />
-        </div>
-        <div className="mt-0.5 flex items-center gap-1 text-[11px]">
-          {trend.direction === "none" ? (
-            <span className="text-muted-foreground">No previous snapshot</span>
-          ) : (
-            <span className={cn("inline-flex items-center gap-0.5", trendTone)} title={trend.label}>
-              <TrendIcon className="h-3 w-3" />
-              {trend.direction === "flat" ? "No change" : Math.abs(trend.delta ?? 0).toFixed(1)}
+      <td className={tdCls}>
+        <div className="flex items-center gap-1.5">
+          {/* "—" when there is no grade — score and grade never contradict. */}
+          <span className="w-7 text-[15px] font-bold tabular-nums text-[#172B3A]">
+            {noData ? "—" : scoreText(item.score.overallScore)}
+          </span>
+          <Badge tone={chipTone(grade.tone)} title={gradeLabel(item.score.grade)}>
+            {gradeChipLabel(item.score.grade)}
+          </Badge>
+          {trend.direction !== "none" && !noData ? (
+            <span
+              className={cx(
+                "inline-flex items-center text-[11px] font-semibold",
+                trend.direction === "up"
+                  ? "text-[#12805A]"
+                  : trend.direction === "down"
+                    ? "text-[#C03B3B]"
+                    : "text-[#647789]",
+              )}
+              title={trend.label}
+            >
+              {trend.direction === "up" ? (
+                <ArrowUp className="h-3 w-3" />
+              ) : trend.direction === "down" ? (
+                <ArrowDown className="h-3 w-3" />
+              ) : (
+                <ArrowUpDown className="h-3 w-3" />
+              )}
             </span>
-          )}
+          ) : null}
         </div>
       </td>
-      <td className="px-3 py-2">
-        <div className="flex w-28 items-center gap-2">
-          <Meter value={item.score.coveragePct} tone={coverageTone(item.score.coveragePct)} />
-          <span className="text-[11px] tabular-nums text-muted-foreground">
-            {percentText(item.score.coveragePct, 0)}
+      <td className={tdCls}>
+        <div className="flex items-center gap-2">
+          <div className="h-1.5 w-16 overflow-hidden rounded-full bg-[#EFF4F9]">
+            <div
+              className="h-full rounded-full bg-primary"
+              style={{
+                width: `${typeof coverage === "number" ? Math.min(100, Math.max(0, coverage)) : 0}%`,
+              }}
+            />
+          </div>
+          <span className="text-[11px] tabular-nums text-[#647789]">
+            {typeof coverage === "number" ? `${formatNumber(coverage, 0)}%` : "—"}
           </span>
         </div>
       </td>
-      <td className="px-3 py-2 tabular-nums">{formatNumber(item.metrics.orderCount, 0)}</td>
-      <td className="px-3 py-2 tabular-nums">
-        {item.metrics.qualifiedProductCount === null ? (
-          <span className="text-xs text-muted-foreground">—</span>
-        ) : (
-          <span>
-            {formatNumber(item.metrics.qualifiedProductCount, 0)}
-            {catalogTarget !== null ? (
-              <span className="text-xs text-muted-foreground"> / {catalogTarget}</span>
-            ) : null}
-          </span>
-        )}
+      <td className={cx(tdCls, "hidden tabular-nums lg:table-cell")}>
+        {formatNumber(item.metrics.orderCount, 0)}
       </td>
-      <td className="px-3 py-2">
-        <div className="flex flex-wrap gap-1">
-          {(item.score.flags ?? []).length === 0 ? (
-            <span className="text-xs text-muted-foreground">None</span>
-          ) : (
-            (item.score.flags ?? []).map((flag) => (
-              <Chip key={flag.code} tone={flag.severity === "critical" ? "rose" : "amber"} title={flag.message}>
-                {flag.code === "CATALOG_INCOMPLETE" ? "Catalog" : flag.code === "KYC_EXPIRED_PAST_GRACE" ? "KYC" : flag.code}
-              </Chip>
-            ))
-          )}
-        </div>
+      <td className={cx(tdCls, "hidden tabular-nums lg:table-cell")}>
+        {item.metrics.acceptRate != null ? `${formatNumber(item.metrics.acceptRate, 0)}%` : "—"}
       </td>
-      <td className="px-3 py-2">
-        <Chip tone={kyc.tone}>{kyc.label}</Chip>
+      <td className={cx(tdCls, "hidden lg:table-cell")}>
+        <Badge tone={chipTone(kyc.tone)}>{kyc.label}</Badge>
       </td>
-      <td className="px-3 py-2 text-right">
-        <ArrowRight className="ml-auto h-4 w-4 text-muted-foreground" />
+      <td className={tdCls}>
+        <ChevronRight className="h-4 w-4 text-[#8AA0B2]" />
       </td>
     </tr>
-  );
-}
-
-function CoverageHistogram({
-  loading,
-  buckets,
-  unknown,
-}: {
-  loading: boolean;
-  buckets: CoverageBucket[];
-  unknown: number;
-}) {
-  const max = Math.max(1, ...buckets.map((bucket) => bucket.count));
-  return (
-    <Panel
-      tone="sky"
-      icon={<Activity />}
-      title="Coverage spread"
-      subtitle="Share of score weight backed by real data"
-    >
-      {loading ? (
-        <div className="h-20 animate-pulse rounded-xl bg-muted" />
-      ) : buckets.length === 0 ? (
-        <p className="py-6 text-center text-xs text-muted-foreground">
-          No snapshots in the latest day.
-        </p>
-      ) : (
-        <div className="flex h-24 items-end gap-1.5">
-          {buckets.map((bucket, index) => (
-            <div key={`${bucket.min}-${bucket.max}`} className="flex flex-1 flex-col items-center gap-1">
-              <span className="text-[11px] font-semibold tabular-nums text-muted-foreground">
-                {bucket.count}
-              </span>
-              <div
-                className={cn(
-                  "w-full rounded-t-md bg-gradient-to-t shadow-sm",
-                  BUCKET_BARS[index % BUCKET_BARS.length],
-                )}
-                style={{ height: `${Math.max(4, (bucket.count / max) * 64)}px` }}
-                title={`${bucket.min}–${bucket.max}% coverage: ${bucket.count} vendor(s)`}
-              />
-              <span className="text-[10px] text-foreground/70">
-                {bucket.min}–{bucket.max}
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
-      {unknown > 0 ? (
-        <p className="mt-2 text-[11px] text-muted-foreground">{unknown} row(s) without a coverage value.</p>
-      ) : null}
-    </Panel>
-  );
-}
-
-function GroupAverages({
-  loading,
-  averages,
-  config,
-}: {
-  loading: boolean;
-  averages: Record<string, { average: number; sampleSize: number }>;
-  config: ScoreConfig | null;
-}) {
-  const keys = config?.groups.length
-    ? config.groups.map((group) => ({ key: group.key, label: group.label, weight: group.weight }))
-    : Object.keys(GROUP_LABELS).map((key) => ({ key, label: GROUP_LABELS[key], weight: null }));
-
-  return (
-    <Panel
-      tone="emerald"
-      icon={<Layers />}
-      title="Group averages"
-      subtitle="Mean 0–100 group score, latest day"
-    >
-      {loading ? (
-        <div className="space-y-2">
-          {Array.from({ length: 5 }).map((_, index) => (
-            <div key={index} className="h-6 animate-pulse rounded bg-muted" />
-          ))}
-        </div>
-      ) : (
-        <ul className="space-y-2">
-          {keys.map(({ key, label, weight }) => {
-            const entry = averages[key];
-            return (
-              <li key={key}>
-                <div className="flex items-baseline justify-between gap-2 text-[11px]">
-                  <span className="font-medium">
-                    {label}
-                    {weight !== null ? (
-                      <span className="ml-1 text-muted-foreground">({formatNumber(weight, 0)}%)</span>
-                    ) : null}
-                  </span>
-                  <span className="tabular-nums text-muted-foreground">
-                    {entry ? `${formatNumber(entry.average, 1)} · n=${entry.sampleSize}` : "No data"}
-                  </span>
-                </div>
-                <Meter
-                  className="mt-1"
-                  value={entry?.average ?? null}
-                  tone={coverageTone(entry?.average ?? null)}
-                  label={`${label} average`}
-                />
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </Panel>
   );
 }

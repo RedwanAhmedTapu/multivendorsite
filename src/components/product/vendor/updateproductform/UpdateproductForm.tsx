@@ -31,6 +31,7 @@ import ProductDescriptionEditor from "@/components/productdescription/ProductDes
 import ShippingWarrantyForm from "../productform/ShippingWarrantyForm";
 import CatalogRequestModal from "../productform/CatalogRequestModal";
 import ProductMediaUploader from "@/components/mediauploader/ProductMediaUploader";
+import TryOnAssetsCard from "./TryOnAssetsCard";
 import { translateProductName } from "@/utils/translate";
 import type { Attribute, VariantNamePart } from "@/types/type";
 import {
@@ -728,6 +729,9 @@ export default function UpdateProductForm() {
             />
             {validationErrors.productImages && <FieldError message="At least one product image is required" />}
           </SectionCard>
+
+          {/* 3b. Virtual Try-On asset (optional — only when the category supports it) */}
+          <TryOnAssetsCard productId={productId} />
 
           {/* 4. Attributes & Brand */}
           {isLeafCategory && (

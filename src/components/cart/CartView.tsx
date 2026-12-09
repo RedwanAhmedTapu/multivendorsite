@@ -97,7 +97,7 @@ export function CartView(props: CartViewProps) {
 
   return (
     <div className={`min-h-[70vh] bg-[linear-gradient(180deg,var(--primary-tint)_0%,var(--background)_280px)] ${ready ? "pb-40 md:pb-16" : "pb-16"}`} data-fm-cart-page={status}>
-      <div className={`${PAGE} pt-5 md:pt-6`}>
+      <div className={`${PAGE} pt-5 md:pt-6`} data-fm-page-x="">
         <PageBreadcrumb
           current="Cart"
           note={ready ? `· ${items.length} ${items.length === 1 ? "item" : "items"} from ${groups.length} ${groups.length === 1 ? "seller" : "sellers"}` : undefined}

@@ -170,7 +170,11 @@ test("header editor wires visual presets, warnings, smart linking and full previ
   assert.match(source, /c\.header\.navbar\.height = preset/);
   assert.match(source, /c\.header\.topbar\.height = preset/);
   assert.match(source, /<RiskWarnings/);
-  assert.match(source, /xl:sticky xl:top-24/);
+  // Smart Linking lives in a toggleable drawer opened from the lifecycle bar,
+  // not a permanent sidebar column.
+  assert.match(source, /smartLinkOpen/);
+  assert.match(source, /role="dialog"/);
+  assert.match(source, /onClose=\{\(\) => setSmartLinkOpen\(false\)\}/);
 });
 
 test("home editor wires page layout, category picker, smart linking and trust swatches/icons", () => {
@@ -187,7 +191,11 @@ test("home editor wires page layout, category picker, smart linking and trust sw
   assert.match(source, /<ToneSwatches/);
   assert.match(source, /<IconGrid/);
   assert.match(source, /<RiskWarnings/);
-  assert.match(source, /xl:sticky xl:top-24/);
+  // Smart Linking lives in a toggleable drawer opened from the lifecycle bar,
+  // not a permanent sidebar column.
+  assert.match(source, /smartLinkOpen/);
+  assert.match(source, /role="dialog"/);
+  assert.match(source, /onClose=\{\(\) => setSmartLinkOpen\(false\)\}/);
 });
 
 test("category picker is capped at the twin-validator limit and reads live data", () => {

@@ -242,7 +242,7 @@ export const authApi = createApi({
         method: "POST",
         body,
       }),
-      invalidatesTags: ["Auth"],
+      invalidatesTags: ["Auth", "Me"],
     }),
 
     verifyOtp: builder.mutation<AuthResponse, VerifyOtpRequest>({
@@ -251,7 +251,7 @@ export const authApi = createApi({
         method: "POST",
         body,
       }),
-      invalidatesTags: ["Auth"],
+      invalidatesTags: ["Auth", "Me"],
     }),
 
     login: builder.mutation<AuthResponse, LoginRequest>({
@@ -260,7 +260,7 @@ export const authApi = createApi({
         method: "POST",
         body: credentials,
       }),
-      invalidatesTags: ["Auth", "LoginHistory"],
+      invalidatesTags: ["Auth", "LoginHistory", "Me"],
     }),
 
     socialLogin: builder.mutation<AuthResponse, SocialLoginRequest>({
@@ -269,7 +269,7 @@ export const authApi = createApi({
         method: "POST",
         body: credentials,
       }),
-      invalidatesTags: ["Auth", "LoginHistory"],
+      invalidatesTags: ["Auth", "LoginHistory", "Me"],
     }),
 
     refresh: builder.query<{ accessToken: string }, void>({
@@ -284,7 +284,7 @@ export const authApi = createApi({
         url: "/auth/logout",
         method: "POST",
       }),
-      invalidatesTags: ["Auth"],
+      invalidatesTags: ["Auth", "Me"],
     }),
 
     forgotPassword: builder.mutation<{ message: string }, ForgotPasswordRequest>({

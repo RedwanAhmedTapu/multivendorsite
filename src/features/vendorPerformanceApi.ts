@@ -12,14 +12,17 @@
 import { vendorManageApi } from "./vendorManageApi";
 import type {
   CatalogResponse,
+  ConfigHistoryResponse,
   ConfigResponse,
   DistributionResponse,
   ExpiryMissingResponse,
   HistoryResponse,
+  KycQueueResponse,
   KycResponse,
   PerformanceListQuery,
   PerformanceListResponse,
   PublishConfigResponse,
+  RunAllResponse,
   RunResponse,
   SetExpiryResponse,
 } from "@/components/vendor-performance/types";
@@ -140,6 +143,32 @@ export const vendorPerformanceApi = vendorManageApi.injectEndpoints({
       }),
       invalidatesTags: ["VendorPerformance"],
     }),
+
+    runAllVendorPerformanceSnapshots: builder.mutation<RunAllResponse, void>({
+      query: () => ({ url: `${BASE}/run-all`, method: "POST" }),
+      invalidatesTags: ["VendorPerformance", "VendorDocument"],
+    }),
+
+    getVendorPerformanceKycQueue: builder.query<
+      KycQueueResponse,
+      { page: number; limit: number; state?: string }
+    >({
+      query: (params) => ({
+        url: `${BASE}/kyc-queue`,
+        method: "GET",
+        params: {
+          page: params.page,
+          limit: params.limit,
+          ...(params.state ? { state: params.state } : {}),
+        },
+      }),
+      providesTags: ["VendorDocument"],
+    }),
+
+    getVendorPerformanceConfigHistory: builder.query<ConfigHistoryResponse, void>({
+      query: () => ({ url: `${BASE}/config/history`, method: "GET" }),
+      providesTags: ["VendorPerformance"],
+    }),
   }),
   overrideExisting: false,
 });
@@ -155,4 +184,7 @@ export const {
   useRunVendorPerformanceSnapshotMutation,
   useGetVendorPerformanceConfigQuery,
   usePublishVendorPerformanceConfigMutation,
+  useRunAllVendorPerformanceSnapshotsMutation,
+  useGetVendorPerformanceKycQueueQuery,
+  useGetVendorPerformanceConfigHistoryQuery,
 } = vendorPerformanceApi;

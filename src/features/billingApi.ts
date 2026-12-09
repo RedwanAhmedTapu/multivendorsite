@@ -192,7 +192,9 @@ const api = apiSlice.enhanceEndpoints({ addTagTypes: ["SubsAdmin", "SubsVendor",
     // admin payouts
     payoutOverview: b.query<Ok<PayoutOverview>, void>({ query: () => "/admin/payouts/overview", providesTags: ["PayoutAdmin"] }),
     payoutPolicy: b.query<Ok<PayoutPolicy>, void>({ query: () => "/admin/payouts/policy", providesTags: ["PayoutAdmin"] }),
-    payoutSetPolicy: b.mutation<Ok<PayoutPolicy>, PayoutPolicy>({ query: (body) => ({ url: "/admin/payouts/policy", method: "PUT", body }), invalidatesTags: ["PayoutAdmin"] }),
+    payoutSetPolicy: b.mutation<Ok<PayoutPolicy>, PayoutPolicy & { reason?: string }>({ query: (body) => ({ url: "/admin/payouts/policy", method: "PUT", body }), invalidatesTags: ["PayoutAdmin"] }),
+    payoutCycleSettings: b.query<Ok<{ policy: PayoutPolicy; cycles: Record<string, unknown>[] }>, void>({ query: () => "/admin/payouts/cycles", providesTags: ["PayoutAdmin"] }),
+    payoutSetCycleSetting: b.mutation<Ok<Record<string, unknown>>, { cycle: string } & Record<string, unknown>>({ query: ({ cycle, ...body }) => ({ url: `/admin/payouts/cycles/${cycle}`, method: "PUT", body }), invalidatesTags: ["PayoutAdmin"] }),
     payoutPreview: b.query<Ok<PayoutPreview>, { onlyDue?: boolean; date?: string } | void>({ query: (p) => {
       const q = p as { onlyDue?: boolean; date?: string } | undefined;
       return { url: "/admin/payouts/preview", params: { ...(q?.onlyDue ? { onlyDue: "1" } : {}), ...(q?.date ? { date: q.date } : {}) } };

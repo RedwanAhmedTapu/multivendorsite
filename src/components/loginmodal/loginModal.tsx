@@ -188,10 +188,9 @@ export function LoginModal({
       } else {
         // Role-based navigation
         const userRole = response.user?.role;
-        const userId = response.user?.id;
 
         if (userRole === "CUSTOMER") {
-          router.push(`/user-dashboard?userid=${userId}`);
+          router.push(`/user-dashboard`);
         } else if (userRole === "VENDOR") {
           router.push("/vendor-dashboard");
         } else if (userRole === "ADMIN") {

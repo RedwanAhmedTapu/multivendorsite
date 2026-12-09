@@ -159,6 +159,7 @@ export default function SmartLinkingPanel({
   onAddNavItems,
   addDisabled = false,
   className = "",
+  onClose,
 }: {
   mode?: "navigation" | "field";
   targets?: SmartLinkTarget[];
@@ -168,6 +169,8 @@ export default function SmartLinkingPanel({
   onAddNavItems?: (suggestions: NavSuggestion[]) => void;
   addDisabled?: boolean;
   className?: string;
+  /** When provided (e.g. inside a drawer), renders a close button in the header. */
+  onClose?: () => void;
 }) {
   const [group, setGroup] = useState<SmartLinkGroup>("all");
   const [search, setSearch] = useState("");
@@ -442,8 +445,21 @@ export default function SmartLinkingPanel({
                   : "Pick a Trust Item below or copy any verified storefront route."}
             </p>
           </div>
-          <span className="shrink-0 rounded-full border border-border-strong bg-primary-tint px-2 py-0.5 text-[10px] font-semibold text-primary">
-            Live data
+          <span className="flex shrink-0 items-center gap-1.5">
+            <span className="rounded-full border border-border-strong bg-primary-tint px-2 py-0.5 text-[10px] font-semibold text-primary">
+              Live data
+            </span>
+            {onClose && (
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close smart linking panel"
+                title="Close"
+                className="grid h-6 w-6 place-items-center rounded border border-slate-200 bg-white text-slate-500 transition-colors hover:border-slate-300 hover:text-slate-800"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            )}
           </span>
         </div>
 

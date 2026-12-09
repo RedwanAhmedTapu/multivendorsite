@@ -304,7 +304,7 @@ export default function CampaignClient({ slug }: { slug: string }) {
         </div>
       )}
 
-      <div style={{ maxWidth: 1200, margin: "0 auto", padding: "24px 16px", display: "flex", flexDirection: "column", gap: 28 }}>
+      <div style={{ maxWidth: 1200, margin: "0 auto", padding: "24px var(--fm-grid-page-x, 16px)", display: "flex", flexDirection: "column", gap: 28 }}>
         {sortedComponents.map((component) => (
           <div key={component.id}>{renderBlock(component)}</div>
         ))}

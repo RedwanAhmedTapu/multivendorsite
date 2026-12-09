@@ -22,7 +22,7 @@ import UnifiedChat from "@/components/chatbox/UnifiedChat";
 import type { FindOrCreateConversationRequest } from "@/features/chatApi";
 
 const SUPPORT_ADMIN_PARTICIPANT: FindOrCreateConversationRequest["otherParticipant"] = {
-  id: "support-inbox", // ব্যাকএন্ডে virtual/unassigned sentinel হিসেবে হ্যান্ডল করা হবে
+  id: "csupportinbox0000000000001", // cuid-shaped sentinel — backend resolves it to an admin-side employee
   type: "ADMIN",
   displayName: "Finixmart Support",
   displayImage: null,

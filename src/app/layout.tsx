@@ -11,6 +11,7 @@ import { ProductCardConfigProvider } from "@/components/product/card/ProductCard
 import { getActiveLayoutType, getPublishedProductCardConfig } from "@/lib/theme-utils";
 import { getPublishedStorefrontTheme } from "@/lib/storefront-theme/active";
 import { buildGlobalPaletteCss, getActivePaletteServer } from "@/lib/palette/active";
+import GlobalSpacingStyle from "@/components/layout/GlobalSpacingStyle";
 
 import { config } from "@fortawesome/fontawesome-svg-core";
 import "@fortawesome/fontawesome-svg-core/styles.css";
@@ -121,6 +122,9 @@ export default async function RootLayout({
         {paletteCss ? (
           <style id="fm-global-palette" data-palette={activePalette.name} dangerouslySetInnerHTML={{ __html: paletteCss }} />
         ) : null}
+        {/* Global spacing grid (layout.grid) — homepage LayoutProvider emits
+            the layout-resolved overrides deeper in the tree, which win. */}
+        <GlobalSpacingStyle theme={storefrontTheme} />
         {/* FontAwesome CDN as backup */}
         <link
           rel="stylesheet"

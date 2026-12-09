@@ -16,10 +16,12 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useGetFooterSettingsQuery } from "@/features/footerSettingsApi";
-import type { ContainerWidth, HomeLayout } from "@/lib/storefront-theme/model";
+import AppPromoSlot from "@/components/storefront-home/AppPromoSlot";
+import type { ContainerWidth, HomeLayout, StorefrontThemeConfig } from "@/lib/storefront-theme/model";
 import {
   collectContactLines,
   collectSocialLinks,
+  footerWidthClass,
   resolveFooterDesign,
   visibleColumns,
   visibleSections,
@@ -38,14 +40,23 @@ const DESIGNS = {
 const Footer = ({
   containerWidth,
   layoutId,
-}: { containerWidth?: ContainerWidth; layoutId?: HomeLayout } = {}) => {
-  const { data, isLoading, error } = useGetFooterSettingsQuery();
+  storefrontTheme,
+}: {
+  containerWidth?: ContainerWidth;
+  layoutId?: HomeLayout;
+  /** Published theme — feeds the footer-top/footer-bottom promo slots. */
+  storefrontTheme?: StorefrontThemeConfig | null;
+} = {}) => {
+  // Pass the homepage layout so the API can resolve that layout's footer
+  // override (GET /footer-settings?layout=…), falling back to the global row.
+  // Pages without a layoutId keep using the global default.
+  const { data, isLoading, error } = useGetFooterSettingsQuery(layoutId);
   const settings = data?.data;
 
   if (isLoading) {
     return (
       <footer className="bg-card">
-        <div className="mx-auto w-full max-w-7xl px-4 py-16 md:px-6 lg:px-8">
+        <div data-fm-page-x className={`${footerWidthClass(containerWidth)} px-4 py-16 md:px-6 lg:px-8`}>
           <div className="h-3 w-40 animate-pulse rounded bg-muted" />
           <div className="mt-6 grid grid-cols-2 gap-6 sm:grid-cols-4">
             {Array.from({ length: 4 }).map((_, i) => (
@@ -67,7 +78,7 @@ const Footer = ({
   if (error || !settings) {
     return (
       <footer className="bg-card">
-        <div className="mx-auto flex w-full max-w-7xl flex-col items-center gap-3 px-4 py-10 text-center md:px-6 lg:px-8">
+        <div data-fm-page-x className={`${footerWidthClass(containerWidth)} flex flex-col items-center gap-3 px-4 py-10 text-center md:px-6 lg:px-8`}>
           <p className="text-[13px] text-muted-foreground">
             We couldn&apos;t load the footer right now.
           </p>
@@ -89,9 +100,22 @@ const Footer = ({
     contact: collectContactLines(settings),
     sections: visibleSections(settings.sectionVisibility),
     containerWidth,
+    brandPromo: (
+      <AppPromoSlot theme={storefrontTheme} layoutId={layoutId} slot="footer-brand" containerWidth={containerWidth} />
+    ),
   };
 
-  return <Design {...props} />;
+  // Extra air above the footer when the published spacing grid sets
+  // footerGapY (var only exists then; 0px otherwise = unchanged). The
+  // footer-top/footer-bottom promo slots wrap the footer designs; both
+  // self-hide unless the published placement assigns them.
+  return (
+    <div style={{ marginTop: "var(--fm-grid-footer-gap-y, 0px)" }}>
+      <AppPromoSlot theme={storefrontTheme} layoutId={layoutId} slot="footer-top" containerWidth={containerWidth} />
+      <Design {...props} />
+      <AppPromoSlot theme={storefrontTheme} layoutId={layoutId} slot="footer-bottom" containerWidth={containerWidth} />
+    </div>
+  );
 };
 
 export default Footer;

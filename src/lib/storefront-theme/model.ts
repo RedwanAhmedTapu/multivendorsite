@@ -6,7 +6,10 @@
 // schema, so zod stays out of the storefront bundle.
 
 import type {
+  AppPromoOrientation,
+  AppPromoVariant,
   CartLayout,
+  SpacingBreakpoint,
   CategorySource,
   CategoryStripVariant,
   CheckoutLayout,
@@ -23,6 +26,7 @@ import type {
   ProductLayout,
   ProductListingLayout,
   ProductSource,
+  PromoSlot,
   SectionSpacing,
   TopbarVariant,
   TrustIcon,
@@ -31,7 +35,10 @@ import type {
 } from "./registry";
 
 export type {
+  AppPromoOrientation,
+  AppPromoVariant,
   CartLayout,
+  SpacingBreakpoint,
   CategorySource,
   CategoryStripVariant,
   CheckoutLayout,
@@ -48,6 +55,7 @@ export type {
   ProductLayout,
   ProductListingLayout,
   ProductSource,
+  PromoSlot,
   SectionSpacing,
   TopbarVariant,
   TrustIcon,
@@ -113,6 +121,39 @@ export interface SectionVisibility {
   desktop: boolean;
 }
 
+/**
+ * Admin-managed spacing scale: px values per admin breakpoint bucket.
+ * Unset breakpoints inherit the next-lower configured value at render time
+ * (see lib/storefront-home/spacing.ts).
+ */
+export interface SpacingScale {
+  mobileSmall?: number;
+  mobile?: number;
+  largeMobile?: number;
+  tablet?: number;
+  laptop?: number;
+  desktop?: number;
+}
+
+/** Per-section spacing override; unset properties inherit page → global. */
+export interface SectionSpacingOverride {
+  paddingX?: SpacingScale;
+  paddingY?: SpacingScale;
+  gap?: SpacingScale;
+}
+
+/** Global horizontal/vertical rhythm grid (layout.grid). */
+export interface LayoutGrid {
+  /** Horizontal page padding applied to shared containers. */
+  pagePaddingX?: SpacingScale;
+  /** Vertical gap between stacked homepage sections. */
+  sectionGapY?: SpacingScale;
+  /** Vertical padding inside each homepage section. */
+  sectionPaddingY?: SpacingScale;
+  /** Extra space above the footer. */
+  footerGapY?: SpacingScale;
+}
+
 export interface TrustCard {
   id: string;
   icon: TrustIcon;
@@ -131,6 +172,8 @@ interface SectionBase {
   id: string;
   enabled: boolean;
   visibility: SectionVisibility;
+  /** Optional component-level spacing override (inherits page → global). */
+  spacing?: SectionSpacingOverride;
 }
 
 export type HomeSection =
@@ -172,6 +215,21 @@ export type HomeSection =
         showSeeAll: boolean;
       };
     })
+  | (SectionBase & {
+      type: "appPromo";
+      variant: AppPromoVariant;
+      settings: {
+        title: string;
+        subtitle: string | null;
+        /** QR / promo image — internal path or https URL; null hides the image. */
+        imageUrl: string | null;
+        iosUrl: string | null;
+        androidUrl: string | null;
+        showQr: boolean;
+        showButtons: boolean;
+        orientation?: AppPromoOrientation;
+      };
+    })
   | (SectionBase & { type: "footer"; variant: FooterVariant; settings: Record<string, never> });
 
 export interface LayoutHeaderOverride {
@@ -180,10 +238,41 @@ export interface LayoutHeaderOverride {
   drawer?: DrawerConfig;
 }
 
+/** Per-bucket slot overrides for the app promo (mobile/tablet only). */
+export interface PromoResponsiveSlots {
+  mobile?: PromoSlot;
+  tablet?: PromoSlot;
+}
+
+/**
+ * Where the single appPromo instance renders. `slot` picks an approved chrome
+ * slot (or "between-sections" for the sections array); `responsive` overrides
+ * it per device bucket; `enabled`/`visibility` gate rendering. Content always
+ * comes from the appPromo section in the resolved home sections.
+ */
+export interface PromoPlacement {
+  enabled?: boolean;
+  slot: PromoSlot;
+  responsive?: PromoResponsiveSlots;
+  visibility?: SectionVisibility;
+  /**
+   * Compact-mode shortcut for layouts 1/3: pin the promo to a tiny QR chip
+   * beside the navbar logo ("navbar") or the footer logo ("footer"). When set
+   * it wins over `slot` on every device bucket (explicit `responsive`
+   * overrides still apply). The chip renders the appPromo section's QR +
+   * store links in a modal on tap.
+   */
+  compactPosition?: "navbar" | "footer";
+}
+
 export interface LayoutHomeOverride {
   sections?: HomeSection[];
   container?: ContainerWidth;
   spacing?: SectionSpacing;
+  /** Per-layout page-level spacing grid override (inherits global grid). */
+  grid?: LayoutGrid;
+  /** Per-layout app-promo chrome placement (overrides pages.home.promoPlacement). */
+  promoPlacement?: PromoPlacement;
 }
 
 export interface LayoutOverride {
@@ -203,7 +292,7 @@ export interface StorefrontThemeConfig {
   };
   trustCards: TrustCard[];
   pages: {
-    home: { layout: HomeLayout; sections: HomeSection[] };
+    home: { layout: HomeLayout; sections: HomeSection[]; promoPlacement?: PromoPlacement };
     productListing: { layout: ProductListingLayout };
     product: { layout: ProductLayout };
     cart: { layout: CartLayout };
@@ -222,6 +311,8 @@ export interface StorefrontThemeConfig {
   layout?: {
     container?: ContainerWidth;
     spacing?: SectionSpacing;
+    /** Detailed responsive spacing grid (global level of the inheritance chain). */
+    grid?: LayoutGrid;
   };
   /**
    * Optional per-layout overrides (layout_1 / layout_2 / layout_3) for header

@@ -44,7 +44,7 @@ test("the configured header renders every container bare and caps the logo", () 
   for (const token of ["max-h-8", "md:max-h-9", "w-auto"]) assert.ok(logo.includes(token), `logo has ${token}`);
   assert.ok(!file.includes('"h-14 md:h-16"') && !file.includes('"h-16 md:h-20"'), "heights live only in header.ts");
   for (const key of ["announcement", "classic", "contact"]) {
-    assert.ok(file.includes(`topbarHeightClass("${key}", topbar.height)`), `${key} topbar height comes from header.ts`);
+    assert.ok(file.includes(`topbarHeightClass("${key}", effectiveTopbar.height)`), `${key} topbar height comes from header.ts`);
   }
 });
 

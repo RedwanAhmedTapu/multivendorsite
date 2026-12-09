@@ -83,7 +83,7 @@ export default async function CategoryPage({
     <div className="min-h-screen bg-gray-50">
       <ProductListJsonLd products={products} currentCategory={currentCategory} siteUrl={siteUrl} />
 
-      <Container>
+      <Container pageX>
         <ServerBreadcrumb categories={categories} currentCategory={currentCategory} />
 
         <div className="flex gap-6 mt-6">
@@ -91,7 +91,7 @@ export default async function CategoryPage({
             categorySlug={slug}
           />
 
-          <div className="flex-1">
+          <div className="flex-1 min-w-0">
             <h1 className="text-2xl font-bold text-gray-900 mb-6">
               {currentCategory ? currentCategory.name : decodeURIComponent(slug)}
               <span className="text-sm font-normal text-gray-500 ml-3">

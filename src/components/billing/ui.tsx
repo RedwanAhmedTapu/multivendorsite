@@ -5,9 +5,10 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Loader2, X } from "lucide-react";
+import { twMerge } from "tailwind-merge";
 import { monthLabel, taka } from "@/lib/billing/format";
 
-export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
+export const cx = (...c: (string | false | null | undefined)[]) => twMerge(c.filter(Boolean).join(" "));
 
 export const inputCls =
   "h-10 w-full rounded-xl border border-[#e2e8f0] bg-white px-3 text-sm text-[#1e1b4b] placeholder:text-[#94a3b8] focus:border-[#7c3aed] focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/25 disabled:bg-slate-50";

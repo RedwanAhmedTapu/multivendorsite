@@ -2,13 +2,13 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { AlignLeft, Box, ExternalLink, Home, Layout, Palette, PanelTop } from "lucide-react";
+import { AlignLeft, Box, ExternalLink, Home, Layout, Palette, PanelTop, Ruler } from "lucide-react";
 import { SettingsPageHeader } from "@/components/admin/settings-hub/SettingsPageHeader";
 import { useGetActiveHomeLayoutQuery } from "@/features/storefrontThemeApi";
 import { usePermissions } from "@/hooks/usePermissions";
 import type { HomeLayout } from "@/lib/storefront-theme/model";
 
-export type WorkspaceTab = "overview" | "header" | "home" | "product-card" | "palette";
+export type WorkspaceTab = "overview" | "header" | "home" | "layout" | "product-card" | "palette";
 
 const LAYOUT_SHORT_LABEL: Record<HomeLayout, string> = {
   layout_1: "Layout 1 · Modern",
@@ -38,6 +38,7 @@ export function ThemeWorkspaceShell({
     { id: "overview", label: "Layouts & Studio", href: "/admin-dashboard/theme-manage", icon: Layout },
     { id: "header", label: "Header & Navigation", href: "/admin-dashboard/theme-manage/header", icon: PanelTop, adminOnly: true },
     { id: "home", label: "Homepage & Sections", href: "/admin-dashboard/theme-manage/home", icon: Home, adminOnly: true },
+    { id: "layout", label: "Layout & Spacing", href: "/admin-dashboard/theme-manage/layout", icon: Ruler, adminOnly: true },
     { id: "product-card", label: "Product Cards", href: "/admin-dashboard/theme-manage/product-card", icon: Box, adminOnly: true },
     // The ONLY color surface: one global palette for the whole application.
     { id: "palette", label: "Global Color Palette", href: "/admin-dashboard/themes", icon: Palette },

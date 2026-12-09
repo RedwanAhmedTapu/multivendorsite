@@ -1,14 +1,18 @@
 "use client";
 
-import { useState, ReactNode } from "react";
+import { useState, useEffect, ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import { useSelector } from "react-redux";
+import { RootState } from "@/store/store";
+import { useGetMyConversationsQuery } from "@/features/chatApi";
 import { UserSidebar } from "./sidebar/Sidebar";
 import PrivateRoute from "@/components/privateroute/PrivateRoute";
 import { UserNavbar } from "./navbar/Navbar";
 import {
   User, Home, ShoppingCart, Package, MapPin, Tag, Star,
   Heart, MessageSquare, Settings, LogOut, CreditCard,
-  FileText, Shield, Bell, HelpCircle, Calendar, ChevronLeft,
-  ChevronRight, Wallet, Gift, Truck, RefreshCcw, XCircle,
+  FileText, Shield, Bell, HelpCircle, Calendar,
+  Wallet, Gift, Truck, RefreshCcw, XCircle,
   History, Award, ShieldCheck,
   Clock,
   CheckCircle,
@@ -87,6 +91,16 @@ export default function UserProtectedLayout({
 }) {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const { user } = useSelector((s: RootState) => s.auth);
+
+  // Unread support-chat badge (same conversation list the chat UI uses)
+  const { data: conversations } = useGetMyConversationsQuery(
+    { limit: 50 },
+    { skip: !user?.id, pollingInterval: 30000 }
+  );
+  const supportUnread = (conversations?.data ?? [])
+    .filter((c) => c.conversation.type === "USER_SUPPORT")
+    .reduce((sum, c) => sum + (c.unreadCount ?? 0), 0);
 
   const logo = {
     icon: ShoppingCart,
@@ -97,7 +111,6 @@ export default function UserProtectedLayout({
 
   const sections: SidebarSection[] = [
     {
-      title: "Dashboard",
       items: [
         { title: "Dashboard", href: "/user-dashboard", icon: Home, color: "text-blue-600" },
       ],
@@ -116,13 +129,17 @@ export default function UserProtectedLayout({
           ],
         },
         {
-          title: "Payment & Wallet",
+          title: "Support",
           href: "#",
-          icon: CreditCard,
+          icon: HelpCircle,
           subItems: [
-            // { title: "Payment Methods", href: "/user-dashboard/payment-methods", icon: CreditCard },
-            { title: "Wallet Balance", href: "/user-dashboard/wallet", icon: Wallet, badge: "$250" },
-            // { title: "Transaction History", href: "/user-dashboard/transactions", icon: History },
+            {
+              title: "Customer Support",
+              href: "/user-dashboard/support",
+              icon: MessageSquare,
+              badge: supportUnread > 0 ? supportUnread : undefined,
+            },
+            { title: "Help Center", href: "/help-center", icon: HelpCircle },
           ],
         },
       ],
@@ -193,28 +210,6 @@ export default function UserProtectedLayout({
        
       ],
     },
-    {
-      title: "Support & Help",
-      items: [
-        {
-          title: "Customer Support",
-          href: "#",
-          icon: HelpCircle,
-          subItems: [
-            // { title: "Live Chat", href: "/user-dashboard/support/chat", icon: MessageSquare },
-            { title: "Help Center", href: "/help-center", icon: HelpCircle },
-            // { title: "Contact Us", href: "/user-dashboard/support/contact", icon: Phone },
-            // { title: "FAQ", href: "/user-dashboard/support/faq", icon: FileText },
-          ],
-        },
-        // {
-        //   title: "Complaints & Tickets",
-        //   href: "/user-dashboard/support/tickets",
-        //   icon: FileText,
-        //   badge: 2,
-        // },
-      ],
-    },
     // {
     //   title: "Account Security",
     //   items: [
@@ -279,7 +274,7 @@ export default function UserProtectedLayout({
 
   return (
     <PrivateRoute allowedRoles={["CUSTOMER"]}>
-      <div className="flex min-h-screen bg-[#F6F9FC]">
+      <div className="flex h-screen overflow-hidden bg-[#F6F9FC]">
         {/* Sidebar */}
         <UserSidebar
           logo={logo}
@@ -290,40 +285,26 @@ export default function UserProtectedLayout({
         />
 
         {/* Main Content Area */}
-        <div className="flex-1 flex flex-col overflow-hidden">
-          {/* Navbar - positioned relative to main content area, not full width */}
-          <UserNavbar
-            onMobileMenuClick={() => setMobileSidebarOpen(true)}
-            onMenuClick={toggleSidebar}
-            isSidebarOpen={sidebarOpen}
-            showMenuButton={true}
-            menuItems={searchMenuItems}
-          />
+        <div
+          className="flex-1 flex flex-col overflow-hidden relative h-full min-w-0"
+        >
+          {/* Fixed Top Navbar */}
+          <div className="sticky top-0 z-30">
+            <UserNavbar
+              onMobileMenuClick={() => setMobileSidebarOpen(true)}
+              onMenuClick={toggleSidebar}
+              isSidebarOpen={sidebarOpen}
+              showMenuButton={true}
+              menuItems={searchMenuItems}
+            />
+          </div>
 
-          {/* Page Content */}
-          <main className="flex-1 overflow-y-auto bg-[#F6F9FC] p-4 pb-20  md:p-6 lg:p-8">
+          {/* Page Content - only this scrolls */}
+          <main className="flex-1 overflow-y-auto bg-[#F6F9FC] p-4 pb-20 md:p-6 lg:p-8">
             {/* Render the @main slot if it exists, otherwise render children */}
             {main || children}
           </main>
         </div>
-
-        {/* Sidebar Toggle Button */}
-        <button
-          onClick={toggleSidebar}
-          className="fixed top-6 z-50 bg-white border border-border-strong rounded-full p-1.5 shadow-[0_2px_10px_rgba(21,50,75,0.10)] hover:border-primary hover:shadow-[0_4px_14px_rgba(41,151,232,0.28)] transition-all duration-200 hover:scale-110 hidden md:block"
-          style={{
-            left: sidebarOpen ? '280px' : '68px',
-            transform: 'translateX(-50%)',
-            transition: 'left 0.3s ease-in-out',
-          }}
-          aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
-        >
-          {sidebarOpen ? (
-            <ChevronLeft className="w-4 h-4 text-primary" />
-          ) : (
-            <ChevronRight className="w-4 h-4 text-primary" />
-          )}
-        </button>
       </div>
     </PrivateRoute>
   );

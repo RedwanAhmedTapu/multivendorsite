@@ -675,7 +675,7 @@ export default function CheckoutPage() {
 function Shell({ children, padBottom = false }: { children: React.ReactNode; padBottom?: boolean }) {
   return (
     <div className={`min-h-[70vh] bg-[linear-gradient(180deg,var(--primary-tint)_0%,var(--background)_280px)] ${padBottom ? "pb-44 md:pb-16" : "pb-16"}`} data-fm-checkout="">
-      <div className={`${PAGE} pt-4 md:pt-5`}>{children}</div>
+      <div className={`${PAGE} pt-4 md:pt-5`} data-fm-page-x="">{children}</div>
       {/* Clearance for the fixed mobile action bar + bottom nav so they never
           cover the storefront footer rendered after this page. */}
       <div className="h-[4.5rem] md:hidden" aria-hidden="true" />

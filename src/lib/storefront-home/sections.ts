@@ -35,10 +35,11 @@ export const SECTION_TYPE_CAPS: Record<SectionType, number> = {
   categoryStrip: 1,
   trustStrip: 1,
   productGrid: PRODUCT_SECTION_CAP,
+  appPromo: 1,
   footer: 1,
 };
 
-export const REMOVABLE_SECTION_TYPES: SectionType[] = ["productGrid"];
+export const REMOVABLE_SECTION_TYPES: SectionType[] = ["productGrid", "appPromo"];
 
 /** A legacy (homepage-config) section, as stored by the live layout. */
 export interface LegacyHomeSection {

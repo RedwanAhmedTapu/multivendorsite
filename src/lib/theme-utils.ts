@@ -26,9 +26,9 @@ export async function getActiveLayoutType(): Promise<LayoutType> {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
     const response = await fetch(`${apiUrl}/themes/active`, {
       cache: 'force-cache', // SSG caching
-      // revalidate every hour; layout switches expire the tag immediately
-      // via /api/revalidate-homepage
-      next: { revalidate: 3600, tags: [HOMEPAGE_CACHE_TAGS.layout] },
+      // revalidate every 5 minutes (aligned with the other theme fetchers);
+      // publishes also expire the tag immediately via /api/revalidate-homepage
+      next: { revalidate: 300, tags: [HOMEPAGE_CACHE_TAGS.layout] },
       headers: {
         'Content-Type': 'application/json',
       },
@@ -59,7 +59,7 @@ export async function getActiveTheme(): Promise<ActiveThemeResponse['data'] | nu
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
     const response = await fetch(`${apiUrl}/themes/active`, {
       cache: 'force-cache',
-      next: { revalidate: 3600, tags: [HOMEPAGE_CACHE_TAGS.layout] },
+      next: { revalidate: 300, tags: [HOMEPAGE_CACHE_TAGS.layout] },
       headers: {
         'Content-Type': 'application/json',
       },

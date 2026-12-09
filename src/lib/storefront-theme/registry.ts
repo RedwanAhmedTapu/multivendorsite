@@ -50,7 +50,7 @@ export const CHECKOUT_LAYOUTS = ["single-column", "two-column"] as const;
 
 export const PRODUCT_SOURCES = ["flashSale", "featured", "newArrivals", "trending", "bestSelling", "discounted"] as const;
 
-export const SECTION_TYPES = ["hero", "categoryStrip", "trustStrip", "productGrid", "footer"] as const;
+export const SECTION_TYPES = ["hero", "categoryStrip", "trustStrip", "productGrid", "appPromo", "footer"] as const;
 
 export const HERO_VARIANTS = ["slider-panel", "rounded-banner", "full-bleed", "split-promo", "compact-banner"] as const;
 export const HERO_HEIGHTS = ["compact", "standard", "tall"] as const;
@@ -65,6 +65,37 @@ export const PRODUCT_GRID_VARIANTS = ["standard", "dense", "showcase"] as const;
 // any design to any layout. "standard" is kept as the canonical id for the
 // structured multi-column design so existing rows stay valid.
 export const FOOTER_VARIANTS = ["standard", "editorial", "signature"] as const;
+
+// Global layout & spacing (admin-managed px values, never raw CSS). Six
+// admin buckets mapped onto min-width media queries by lib/storefront-home/
+// spacing.ts; unset breakpoints inherit the next-lower configured value.
+export const SPACING_BREAKPOINTS = ["mobileSmall", "mobile", "largeMobile", "tablet", "laptop", "desktop"] as const;
+export type SpacingBreakpoint = (typeof SPACING_BREAKPOINTS)[number];
+
+// App promotion / QR download component. Placement = position in the home
+// sections array (or the hero "slider-panel"/"split-promo" side panel).
+export const APP_PROMO_VARIANTS = ["card", "compact", "banner"] as const;
+export const APP_PROMO_ORIENTATIONS = ["horizontal", "vertical"] as const;
+
+// Approved chrome slots for the single appPromo instance (placement slots).
+// "between-sections" keeps the promo inside the home sections array (the
+// pre-existing behaviour); every other value mounts the same appPromo
+// settings into storefront chrome. Mirrored in the backend validator.
+export const PROMO_SLOTS = [
+  "topbar-left",
+  "topbar-right",
+  "below-topbar",
+  "navbar-left",
+  "navbar-right",
+  "below-navbar",
+  "hero-side",
+  "above-hero",
+  "below-hero",
+  "between-sections",
+  "footer-brand",
+  "footer-top",
+  "footer-bottom",
+] as const;
 
 export type HeightPreset = (typeof HEIGHT_PRESETS)[number];
 export type ContainerWidth = (typeof CONTAINER_WIDTHS)[number];
@@ -90,6 +121,45 @@ export type CategorySource = (typeof CATEGORY_SOURCES)[number];
 export type TrustStripVariant = (typeof TRUST_STRIP_VARIANTS)[number];
 export type ProductGridVariant = (typeof PRODUCT_GRID_VARIANTS)[number];
 export type FooterVariant = (typeof FOOTER_VARIANTS)[number];
+export type AppPromoVariant = (typeof APP_PROMO_VARIANTS)[number];
+export type AppPromoOrientation = (typeof APP_PROMO_ORIENTATIONS)[number];
+export type PromoSlot = (typeof PROMO_SLOTS)[number];
+
+/** Admin-facing labels for the placement-slot picker (grouped in the editor). */
+export const PROMO_SLOT_GROUPS: readonly { label: string; slots: readonly PromoSlot[] }[] = [
+  {
+    label: "Header",
+    slots: ["topbar-left", "topbar-right", "below-topbar", "navbar-left", "navbar-right", "below-navbar"],
+  },
+  {
+    label: "Hero",
+    slots: ["hero-side", "above-hero", "below-hero"],
+  },
+  {
+    label: "Home sections",
+    slots: ["between-sections"],
+  },
+  {
+    label: "Footer",
+    slots: ["footer-brand", "footer-top", "footer-bottom"],
+  },
+];
+
+export const PROMO_SLOT_LABELS: Record<PromoSlot, string> = {
+  "topbar-left": "Topbar · left",
+  "topbar-right": "Topbar · right",
+  "below-topbar": "Strip below topbar",
+  "navbar-left": "Navbar · beside logo (desktop)",
+  "navbar-right": "Navbar · right (desktop)",
+  "below-navbar": "Strip below navbar",
+  "hero-side": "Beside hero slider",
+  "above-hero": "Above hero",
+  "below-hero": "Below hero",
+  "between-sections": "In the sections list",
+  "footer-brand": "Beside footer logo",
+  "footer-top": "Above footer",
+  "footer-bottom": "Below footer",
+};
 
 /** Hard caps enforced by both validators. */
 export const LIMITS = {
@@ -169,12 +239,24 @@ export const SECTION_REGISTRY: Record<(typeof SECTION_TYPES)[number], SectionTyp
       showcase: { label: "Showcase", description: "Larger cards, fewer columns" },
     },
   },
+  appPromo: {
+    label: "App promotion",
+    description: "QR code + app download call-to-action",
+    defaultVariant: "card",
+    variants: {
+      card: { label: "Card", description: "QR beside promo text and store buttons" },
+      compact: { label: "Compact", description: "Slim single-row strip" },
+      banner: { label: "Banner", description: "Full-width promotional band" },
+    },
+  },
   footer: {
     label: "Footer",
     description: "Storefront footer",
     defaultVariant: "standard",
     variants: {
-      standard: { label: "Standard", description: "Today's footer" },
+      standard: { label: "Standard", description: "Structured multi-column footer" },
+      editorial: { label: "Editorial", description: "Magazine-style footer" },
+      signature: { label: "Signature", description: "Bold brand footer" },
     },
   },
 };

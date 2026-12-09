@@ -46,7 +46,6 @@ export function ReportsScreen() {
     <>
       <PageHeader
         title="Reports"
-        subtitle="Payout amounts cleared per month, by payment date (Asia/Dhaka). Only aggregates the ledger already records are shown; no report is generated or exported."
       />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -57,7 +56,7 @@ export function ReportsScreen() {
       </div>
 
       <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-3">
-        <Card className="lg:col-span-2" title="Paid to vendors per month" subtitle="Recorded disbursement totals">
+        <Card className="lg:col-span-2" title="Paid to vendors per month">
           {chart.length ? (
             <MonthlyBars data={chart} label="Paid to vendors" />
           ) : (
@@ -65,7 +64,7 @@ export function ReportsScreen() {
           )}
         </Card>
 
-        <Card title="Coverage & limits" subtitle="What the payout ledger can and cannot report">
+        <Card title="Coverage & limits">
           <dl className="divide-y divide-[#EFF4F9] text-[12px]">
             <div className="flex items-start justify-between gap-3 py-1.5">
               <dt className="text-[#647789]">Paid by month</dt>
@@ -91,7 +90,7 @@ export function ReportsScreen() {
         </Card>
       </div>
 
-      <Card className="mt-3" title="Payout report" subtitle="Paid to vendors by payment month" flush>
+      <Card className="mt-3" title="Payout report" flush>
         {newestFirst.length === 0 ? (
           <div className="p-4"><EmptyState title="Nothing has been paid yet" body="Payout rows will appear once transfers are confirmed." /></div>
         ) : (

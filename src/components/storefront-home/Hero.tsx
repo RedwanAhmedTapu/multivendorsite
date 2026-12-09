@@ -12,10 +12,10 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Smartphone } from "lucide-react";
 import { useGetSlidersQuery, type Slider } from "@/features/sliderApi";
 import HomeSectionSkeleton from "../skeletons/HomeSectionSkeleton";
 import DownloadApp from "../DownloadApp";
@@ -165,16 +165,42 @@ function Controls({ hero, count, current, onPrev, onNext, onGo }: {
   );
 }
 
+/**
+ * Legacy panel content when no appPromo placement feeds the hero-side slot:
+ * the full DownloadApp card on md+ and a compact app glyph below that, so the
+ * narrow side panel never overflows at 280px.
+ */
+export function HeroSideFallback() {
+  return (
+    <>
+      <div className="hidden h-full md:block">
+        <DownloadApp responsive />
+      </div>
+      <div className="flex h-full flex-col items-center justify-center gap-1 text-primary md:hidden">
+        <Smartphone className="h-7 w-7" aria-hidden="true" />
+        <span className="text-[10px] font-semibold">Get the app</span>
+      </div>
+    </>
+  );
+}
+
 export default function ConfiguredHero({
   hero,
   containerWidth,
   embedded = false,
+  sidePromo,
 }: {
   hero: ConfiguredHero;
   /** Published-theme width; omitted keeps the legacy container. */
   containerWidth?: ContainerWidth;
   /** True when rendered inside a parent section like CategoryLayout3. */
   embedded?: boolean;
+  /**
+   * App-promo placement slot ("hero-side"): rendered inside the side panel of
+   * variants that have one (slider-panel / split-promo). Ignored elsewhere —
+   * the caller falls back to an above-hero strip for panel-less variants.
+   */
+  sidePromo?: ReactNode;
 }) {
   const router = useRouter();
   const [current, setCurrent] = useState(0);
@@ -239,13 +265,9 @@ const ROUNDED_HEIGHT: Record<HeroHeight, string> = {
         {framed ? (
           <Container bare width={containerWidth} className="my-2">
             {bleed}
-            <DownloadApp responsive className="mt-3" />
           </Container>
         ) : (
-          <>
-            {bleed}
-            <DownloadApp responsive className="mt-3" />
-          </>
+          bleed
         )}
       </section>
     );
@@ -266,14 +288,10 @@ const ROUNDED_HEIGHT: Record<HeroHeight, string> = {
     return (
       <section aria-label="Featured deals" data-fm-hero="rounded-banner" className={`${embedded ? "h-full " : ""}${wrapper}`.trim() || undefined}>
         {embedded ? (
-          <>
-            {inner}
-            <DownloadApp responsive className="mt-2 sm:mt-3" />
-          </>
+          inner
         ) : (
           <Container bare width={containerWidth ?? "standard"} className="py-3 md:py-4">
             {inner}
-            <DownloadApp responsive className="mt-3 sm:mt-4" />
           </Container>
         )}
       </section>
@@ -295,14 +313,10 @@ const ROUNDED_HEIGHT: Record<HeroHeight, string> = {
     return (
       <section aria-label="Featured deals" data-fm-hero="compact-banner" className={`${embedded ? "h-full " : ""}${wrapper}`.trim() || undefined}>
         {embedded ? (
-          <>
-            {inner}
-            <DownloadApp responsive className="mt-2 sm:mt-3" />
-          </>
+          inner
         ) : (
           <Container bare width={containerWidth ?? "standard"} className="py-2">
             {inner}
-            <DownloadApp responsive className="mt-3 sm:mt-4" />
           </Container>
         )}
       </section>
@@ -313,12 +327,12 @@ const ROUNDED_HEIGHT: Record<HeroHeight, string> = {
     const promos = count > 1 ? [slides[(current + 1) % count], ...(count > 2 ? [slides[(current + 2) % count]] : [])] : [];
     const inner = (
       <div className={`grid grid-cols-1 gap-3 lg:grid-cols-3 lg:gap-4 ${embedded ? "h-full p-2 sm:p-3" : ""}`} {...hoverProps}>
-        <div className={`relative overflow-hidden rounded-xl border border-border/60 ${promos.length ? "lg:col-span-2" : "lg:col-span-3"} ${PANEL_HEIGHT[hero.height]}`}>
+        <div className={`relative overflow-hidden rounded-xl border border-border/60 ${promos.length || sidePromo ? "lg:col-span-2" : "lg:col-span-3"} ${PANEL_HEIGHT[hero.height]}`}>
           {track}
           {controls}
         </div>
-        {promos.length > 0 && (
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-1 lg:grid-rows-2 lg:gap-4">
+        {(promos.length > 0 || sidePromo) && (
+          <div className={`grid grid-cols-2 gap-3 lg:grid-cols-1 lg:gap-4 ${sidePromo ? "lg:auto-rows-fr" : "lg:grid-rows-2"}`}>
             {promos.map((slide) => {
               const href = slideHref(slide);
               return (
@@ -340,6 +354,7 @@ const ROUNDED_HEIGHT: Record<HeroHeight, string> = {
                 </button>
               );
             })}
+            {sidePromo}
           </div>
         )}
       </div>
@@ -347,29 +362,30 @@ const ROUNDED_HEIGHT: Record<HeroHeight, string> = {
     return (
       <section aria-label="Featured deals" data-fm-hero="split-promo" className={wrapper || undefined}>
         {embedded ? (
-          <>
-            {inner}
-            <DownloadApp responsive className="mt-2 sm:mt-3" />
-          </>
+          inner
         ) : (
           <Container bare width={containerWidth ?? "standard"} className="py-3">
             {inner}
-            <DownloadApp responsive className="mt-3 sm:mt-4" />
           </Container>
         )}
       </section>
     );
   }
 
+  // slider-panel: the promo card stays in the SAME ROW as the slider at every
+  // width (280px included) — flex + min-w-0 lets the slider shrink instead of
+  // pushing the card below. The card is 96px on the smallest screens and
+  // grows to ~300px on desktop; its content switches to a compact QR + icon
+  // buttons below `md` (see AppPromoSideCard).
   const panelInner = (
-    <div className={`grid grid-cols-1 gap-3 lg:grid-cols-4 lg:gap-4 ${embedded ? "p-2 sm:p-3" : ""}`} {...hoverProps}>
-      <div className={`lg:col-span-3 relative overflow-hidden rounded-xl border border-border/60 ${PANEL_HEIGHT[hero.height]}`}>
+    <div className={`flex items-stretch gap-3 ${embedded ? "p-2 sm:p-3" : ""}`} {...hoverProps}>
+      <div className={`min-w-0 flex-1 relative overflow-hidden rounded-xl border border-border/60 ${PANEL_HEIGHT[hero.height]}`}>
         {track}
         {controls}
       </div>
-      <div className="flex flex-col h-full bg-primary-tint border border-border/60 rounded-xl">
-        <div className="rounded-xl h-full flex flex-col justify-center">
-          <DownloadApp responsive />
+      <div className="w-[96px] shrink-0 sm:w-[160px] md:w-[220px] lg:w-[300px]">
+        <div className="h-full flex flex-col justify-center rounded-xl border border-border/60 bg-primary-tint">
+          {sidePromo ?? <HeroSideFallback />}
         </div>
       </div>
     </div>

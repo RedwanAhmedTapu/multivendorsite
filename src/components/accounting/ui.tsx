@@ -6,8 +6,9 @@
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { Loader2, X } from "lucide-react";
+import { twMerge } from "tailwind-merge";
 
-export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
+export const cx = (...c: (string | false | null | undefined)[]) => twMerge(c.filter(Boolean).join(" "));
 
 export const inputCls =
   "h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#4FA9EC] focus:ring-2 focus:ring-primary/15 disabled:bg-slate-50 disabled:text-slate-400";

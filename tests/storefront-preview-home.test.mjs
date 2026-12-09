@@ -161,7 +161,7 @@ test("each theme section type maps to a preview renderer", () => {
   assert.ok(canvasSrc.includes("case \"categoryStrip\""));
   assert.ok(canvasSrc.includes("case \"trustStrip\""));
   assert.ok(canvasSrc.includes("case \"productGrid\""));
-  assert.match(canvasSrc, /case "footer":\s*\n\s*return <Footer(?:\s+containerWidth=\{containerWidth\})?\s*\/>;/);
+  assert.match(canvasSrc, /case "footer":\s*\n\s*return <Footer[^>]*\/>;/);
 });
 
 test("legacy preview falls back to today's components when no plan exists", () => {

@@ -99,7 +99,7 @@ export default function HelpCenter() {
 
   return (
     <div className="min-h-screen bg-gray-50 mb-10">
-      <div className="container mx-auto px-4 py-8 max-w-7xl">
+      <div className="container mx-auto px-4 py-8 max-w-7xl" data-fm-page-x="">
         {/* Header */}
         <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-6">
           Help Center

@@ -360,7 +360,9 @@ export const blogApi = createApi({
     // ── Site settings (logo, brand colors) ─
 
     getBlogSiteSettings: builder.query<ApiResponse<BlogSiteSettings>, void>({
-      query: () => `${BASE}/admin/site-settings`,
+      // Public endpoint — identical payload to /admin/site-settings, but the
+      // admin route 403s non-admin callers (e.g. the customer dashboard sidebar).
+      query: () => `${BASE}/site-settings`,
       providesTags: ["BlogSiteSettings"],
     }),
 

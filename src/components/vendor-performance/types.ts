@@ -327,9 +327,65 @@ export interface ConfigResponse {
   source: "database" | "default";
   version: string;
   config: ScoreConfig;
+  /** Code defaults — always present for "Reset to defaults". */
+  defaults?: ScoreConfig;
   note: string | null;
   createdAt: string | null;
   shadowMode: { visibleToVendors: boolean };
+}
+
+export interface ConfigHistoryItem {
+  id: string;
+  version: string;
+  isActive: boolean;
+  note: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+  publishedBy: string | null;
+  publishedAt: string | null;
+}
+
+export interface ConfigHistoryResponse {
+  success: boolean;
+  items: ConfigHistoryItem[];
+}
+
+export interface RunAllResponse {
+  success: boolean;
+  dryRun: boolean;
+  processed: number;
+  failed: number;
+}
+
+export type KycQueueState =
+  | "VALID"
+  | "EXPIRING_SOON"
+  | "EXPIRY_UNKNOWN"
+  | "EXPIRED"
+  | "MISSING"
+  | "REJECTED";
+
+export interface KycQueueItem {
+  vendor: { id: string; storeName: string; status: string };
+  document: {
+    id: string;
+    type: string;
+    typeLabel: string;
+    status: string;
+    expiresAt: string | null;
+    createdAt: string | null;
+  };
+  state: KycQueueState;
+  daysLeft: number | null;
+}
+
+export interface KycQueueResponse {
+  success: boolean;
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  items: KycQueueItem[];
 }
 
 export interface PublishConfigResponse {

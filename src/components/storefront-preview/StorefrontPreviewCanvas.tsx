@@ -14,7 +14,7 @@
 // draft itself is never written anywhere, and nothing is shown to customers.
 // Admin-only: the route is public but content requires an ADMIN session.
 
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Lock } from "lucide-react";
 import type { HomeLayout, HomeSection, SectionVisibility, StorefrontThemeConfig } from "@/lib/storefront-theme/model";
@@ -44,9 +44,13 @@ import { useNavbarState } from "@/components/publicnavbar/useNavbarState";
 import ConfiguredHeader from "@/components/publicnavbar/ConfiguredHeader";
 import ModernNavbar from "@/components/publicnavbar/variants/ModernNavbar";
 import DefaultNavbar from "@/components/publicnavbar/variants/DefaultNavbar";
-import ConfiguredHero from "@/components/storefront-home/Hero";
+import ConfiguredHero, { HeroSideFallback } from "@/components/storefront-home/Hero";
+import { visibilityClass } from "@/lib/storefront-home/visibility";
 import TrustStrip from "@/components/storefront-home/TrustStrip";
 import { CategoryStripView } from "@/components/storefront-home/CategoryStrip";
+import AppPromoSection from "@/components/storefront-home/AppPromoSection";
+import AppPromoSlot from "@/components/storefront-home/AppPromoSlot";
+import { appPromoSectionForLayout, promoFlowSection, promoSlotsForLayout, promoSupportsHeroSide, PROMO_BUCKETS } from "@/lib/storefront-theme/promo-slots";
 import HeroSlider from "@/components/homesections/HomeSection";
 import CategorySection from "@/components/homesections/CategorySection";
 import ProductSection from "@/components/homesections/ProductSection";
@@ -255,6 +259,48 @@ function ThemeSections({ config, sections, layoutId, categories, containerWidth,
   const footer = sections.find((section) => section.type === "footer");
   const hasHero = body.some((section) => section.type === "hero");
   const hasExplicitLayout3Sections = Boolean(config.layoutOverrides?.layout_3?.home?.sections?.length);
+
+  // App-promo placement slots — mirrors LayoutProvider so the preview matches
+  // what publishing would render.
+  const heroSection = body.find((section) => section.type === "hero");
+  const renderedHero = heroSection && heroSection.type === "hero" ? heroFromSection(heroSection) : null;
+  const promoHeroVariant = renderedHero?.variant ?? null;
+  // Mirrors LayoutProvider: layout_1/2 heroes wrap panel-less variants in a
+  // grid; layout_3's embedded hero keeps the panel-only rule.
+  const heroSideWrap = layoutId !== "layout_3";
+  const promoSlots = promoSlotsForLayout(config, layoutId, promoHeroVariant, { heroSideWrap });
+  const heroSideBuckets = promoSlots ? PROMO_BUCKETS.filter((bucket) => promoSlots[bucket] === "hero-side") : [];
+  const heroSideLive = heroSideBuckets.length > 0 && Boolean(appPromoSectionForLayout(config, layoutId));
+  // Mirrors LayoutProvider: slider-panel keeps a legacy fallback on buckets
+  // where hero-side is not the effective slot so the panel is never empty.
+  const promoSideNode = heroSideLive ? (
+    promoHeroVariant === "slider-panel" ? (
+      <>
+        <AppPromoSlot theme={config} layoutId={layoutId} slot="hero-side" heroVariant={promoHeroVariant} heroSideWrap={heroSideWrap} containerWidth={containerWidth} className="h-full" />
+        <div
+          className={
+            visibilityClass(
+              {
+                mobile: !heroSideBuckets.includes("mobile"),
+                tablet: !heroSideBuckets.includes("tablet"),
+                desktop: !heroSideBuckets.includes("desktop"),
+              },
+              "block",
+            ) || "block"
+          }
+        >
+          <HeroSideFallback />
+        </div>
+      </>
+    ) : (
+      <AppPromoSlot theme={config} layoutId={layoutId} slot="hero-side" heroVariant={promoHeroVariant} heroSideWrap={heroSideWrap} containerWidth={containerWidth} className="h-full" />
+    )
+  ) : undefined;
+  const promoSlotNode = (slot: "above-hero" | "below-hero") => (
+    <AppPromoSlot theme={config} layoutId={layoutId} slot={slot} heroVariant={promoHeroVariant} containerWidth={containerWidth} />
+  );
+  const heroIndex = body.findIndex((section) => section.type === "hero");
+
   return (
     <>
       {layoutId === "layout_2" ? (
@@ -270,30 +316,34 @@ function ThemeSections({ config, sections, layoutId, categories, containerWidth,
           heroNode={renderPreviewHeroForLayout(config, containerWidth, "layout_3", true)}
         />
       ) : null}
-      {body.map((section) => {
+      {promoSlots && heroIndex < 0 ? promoSlotNode("above-hero") : null}
+      {body.map((section, index) => {
+        const wrapPromo = promoSlots !== null && index === heroIndex;
+        let node: ReactNode = null;
         if (layoutId === "layout_3" && section.type === "hero") {
           const hero = heroFromSection(section);
-          if (!hero) return null;
-          return (
-            <Fragment key={section.id}>
+          if (hero) {
+            node = (
               <CategoryLayout3
                 categories={(categories ?? []) as unknown as Parameters<typeof CategoryLayout3>[0]["categories"]}
                 containerWidth={containerWidth}
-                heroNode={<ConfiguredHero hero={hero} containerWidth={containerWidth} embedded />}
+                heroNode={<ConfiguredHero hero={hero} containerWidth={containerWidth} embedded sidePromo={promoSideNode} />}
               />
-            </Fragment>
-          );
-        }
-        if (layoutId === "layout_3" && section.type === "categoryStrip" && !hasExplicitLayout3Sections) {
-          return null;
+            );
+          }
+        } else if (!(layoutId === "layout_3" && section.type === "categoryStrip" && !hasExplicitLayout3Sections)) {
+          node = renderThemeSection(section, config, categories, containerWidth, spacing, layoutId, promoSideNode, heroSideWrap);
         }
         return (
           <Fragment key={section.id}>
-            {renderThemeSection(section, config, categories, containerWidth, spacing)}
+            {wrapPromo ? promoSlotNode("above-hero") : null}
+            {node}
+            {wrapPromo ? promoSlotNode("below-hero") : null}
           </Fragment>
         );
       })}
-      {footer ? <Footer containerWidth={containerWidth} /> : null}
+      {promoSlots && heroIndex < 0 ? promoSlotNode("below-hero") : null}
+      {footer ? <Footer containerWidth={containerWidth} layoutId={layoutId} storefrontTheme={config} /> : null}
     </>
   );
 }
@@ -304,11 +354,31 @@ function renderThemeSection(
   categories: PreviewCategories,
   containerWidth: ContainerWidth,
   spacing: SectionSpacing,
+  layoutId: HomeLayout,
+  promoSide?: ReactNode,
+  heroSideWrap = false,
 ) {
   switch (section.type) {
     case "hero": {
       const hero = heroFromSection(section);
-      return hero ? <ConfiguredHero hero={hero} containerWidth={containerWidth} /> : null;
+      if (!hero) return null;
+      const hasPanel = promoSupportsHeroSide(hero.variant);
+      const node = (
+        <ConfiguredHero
+          hero={hero}
+          containerWidth={containerWidth}
+          sidePromo={hasPanel ? promoSide : undefined}
+        />
+      );
+      if (promoSide && heroSideWrap && !hasPanel) {
+        return (
+          <div className="flex items-stretch gap-3" data-fm-hero-side="">
+            <div className="min-w-0 flex-1">{node}</div>
+            <div className="w-[96px] shrink-0 sm:w-[160px] md:w-[220px] lg:w-[280px]">{promoSide}</div>
+          </div>
+        );
+      }
+      return node;
     }
     case "categoryStrip": {
       const strip = categoryFromSection(section);
@@ -331,8 +401,13 @@ function renderThemeSection(
         />
       );
     }
+    case "appPromo": {
+      const flow = promoFlowSection(section, config, layoutId);
+      if (!flow || !sectionEnabled(flow)) return null;
+      return <AppPromoSection section={flow} containerWidth={containerWidth} />;
+    }
     case "footer":
-      return <Footer containerWidth={containerWidth} />;
+      return <Footer containerWidth={containerWidth} layoutId={layoutId} storefrontTheme={config} />;
     default:
       return null;
   }
@@ -437,7 +512,7 @@ function renderLegacySection(
     case "productCollection":
       return <PreviewProductGrid settings={legacyProductSettings(section)} containerWidth={containerWidth} />;
     case "footer":
-      return <Footer containerWidth={containerWidth} />;
+      return <Footer containerWidth={containerWidth} layoutId={layoutId} storefrontTheme={config} />;
     default:
       return null;
   }

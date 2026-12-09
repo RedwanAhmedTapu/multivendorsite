@@ -10,10 +10,11 @@
 // includes the footer and is published; until then today's layout renders.
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, ArrowDown, ArrowUp, ChevronDown, ChevronUp, Eye, GripVertical, Info, Layers, Link2, Plus, RefreshCw, Trash2 } from "lucide-react";
-import type { HomeLayout, HomeSection, StorefrontThemeConfig, TrustCard } from "@/lib/storefront-theme/model";
+import { AlertTriangle, ArrowDown, ArrowUp, ChevronDown, ChevronUp, Eye, GripVertical, Info, Layers, Link2, Plus, RefreshCw, Smartphone, Trash2 } from "lucide-react";
+import type { AppPromoOrientation, HomeLayout, HomeSection, PromoPlacement, PromoSlot, StorefrontThemeConfig, TrustCard } from "@/lib/storefront-theme/model";
 import {
-  CATEGORY_STRIP_VARIANTS, CONTAINER_WIDTHS, HERO_HEIGHTS, HERO_VARIANTS, HOME_LAYOUTS, SECTION_REGISTRY,
+  CATEGORY_STRIP_VARIANTS, CONTAINER_WIDTHS, HERO_HEIGHTS, HERO_VARIANTS, HOME_LAYOUTS, PROMO_SLOT_GROUPS,
+  PROMO_SLOT_LABELS, PROMO_SLOTS, SECTION_REGISTRY,
   SECTION_SPACINGS, TRUST_STRIP_VARIANTS,
   type ContainerWidth, type SectionSpacing,
 } from "@/lib/storefront-theme/registry";
@@ -40,12 +41,15 @@ import {
   type LegacyHomeSection,
 } from "@/lib/storefront-home/sections";
 import { getDefaultHomepageConfig, normalizeLayoutId } from "@/lib/homepage-config/core";
+import { normalizeItemId } from "@/lib/storefront-theme/ids";
+import { VISIBLE_EVERYWHERE } from "@/lib/storefront-home/visibility";
 import { useGetActiveHomeLayoutQuery, useGetLegacyHomepageConfigQuery } from "@/features/storefrontThemeApi";
 import { TRUST_ICON_COMPONENTS } from "@/components/storefront-home/trust-icons";
 import TrustStrip from "@/components/storefront-home/TrustStrip";
 import CategoryPicker from "./CategoryPicker";
 import LayoutTargetBar, { LAYOUT_LABELS, type EditScope } from "./LayoutTargetBar";
 import SmartLinkingPanel, { type SmartLinkTarget } from "./SmartLinkingPanel";
+import { SectionSpacingEditor } from "./SpacingScaleInputs";
 import StorefrontPreviewModal from "./StorefrontPreviewModal";
 import ThemeConfirmDialog from "./ThemeConfirmDialog";
 import ThemeLifecycleBar from "./ThemeLifecycleBar";
@@ -56,6 +60,46 @@ import {
 import { useThemeDraftEditor } from "./useThemeDraftEditor";
 
 const TRUST_META = SECTION_REGISTRY.trustStrip;
+
+type AppPromoSection = Extract<HomeSection, { type: "appPromo" }>;
+
+/** Editor-side cap for app-promo sections; the contract only bounds the total count. */
+const APP_PROMO_CAP = 4;
+
+function appPromoCount(sections: HomeSection[]): number {
+  return sections.filter((s) => s.type === "appPromo").length;
+}
+
+function canAddAppPromoSection(sections: HomeSection[]): boolean {
+  return sections.length < MAX_THEME_SECTIONS && appPromoCount(sections) < APP_PROMO_CAP;
+}
+
+/** Insert an app-promo section before the pinned footer (mirrors createProductSection). */
+function createAppPromoSection(sections: HomeSection[]): HomeSection[] {
+  if (!canAddAppPromoSection(sections)) return sections;
+  const taken = new Set(sections.map((s) => s.id));
+  const section: AppPromoSection = {
+    id: normalizeItemId(`app-promo-${appPromoCount(sections) + 1}`, taken),
+    type: "appPromo",
+    variant: "card",
+    enabled: true,
+    visibility: { ...VISIBLE_EVERYWHERE },
+    settings: {
+      title: "Get the app",
+      subtitle: null,
+      imageUrl: null,
+      iosUrl: null,
+      androidUrl: null,
+      showQr: true,
+      showButtons: true,
+    },
+  };
+  const footerIndex = sections.findIndex((s) => s.type === "footer");
+  if (footerIndex < 0) return [...sections, section];
+  const next = [...sections];
+  next.splice(footerIndex, 0, section);
+  return next;
+}
 
 function ensureHomeOverride(c: StorefrontThemeConfig, layout: HomeLayout) {
   c.layoutOverrides = c.layoutOverrides ?? {};
@@ -69,9 +113,19 @@ export default function StorefrontHomeEditor() {
   const [editScope, setEditScope] = useState<EditScope>("global");
   const [previewLayout, setPreviewLayout] = useState<HomeLayout>("layout_1");
   const [activeTrustTarget, setActiveTrustTarget] = useState<string | null>(null);
+  const [smartLinkOpen, setSmartLinkOpen] = useState(false);
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const layoutInitialized = useRef(false);
+
+  useEffect(() => {
+    if (!smartLinkOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSmartLinkOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [smartLinkOpen]);
 
   const editor = useThemeDraftEditor({
     // Drafts may hold ids with characters the contract rejects (imports,
@@ -177,14 +231,52 @@ export default function StorefrontHomeEditor() {
   const plan = resolveTrustStripPlan(local);
   const sectionListComplete = sections.some((s) => s.type === "footer");
   const unmappable = unmappableLegacyTypes(legacySections);
+  const canAddPromo = canAddAppPromoSection(sections);
   const publishLines = [
     ...describeLayoutForPublish(local),
     ...describeSectionsForPublish(local.pages.home.sections),
     ...describeHeroForPublish(local),
     ...describeCategoriesForPublish(local),
     ...describeHomeForPublish(local),
+    ...(local.pages.home.promoPlacement
+      ? [`App promo slot: ${PROMO_SLOT_LABELS[local.pages.home.promoPlacement.slot] ?? local.pages.home.promoPlacement.slot}${local.pages.home.promoPlacement.enabled === false ? " (hidden)" : ""}`]
+      : []),
   ];
   const sectionPrefix = `${sectionListPrefix}.${sectionIndex}.`;
+  // App-promo placement (chrome slots): global pages.home.promoPlacement or
+  // the per-layout layoutOverrides[scope].home.promoPlacement override.
+  const scopePromoPlacement = editScope === "global"
+    ? local.pages.home.promoPlacement
+    : local.layoutOverrides?.[editScope]?.home?.promoPlacement;
+  const hasAppPromoSection = sections.some((s) => s.type === "appPromo");
+  const promoPathPrefix = editScope === "global"
+    ? "pages.home.promoPlacement."
+    : `layoutOverrides.${editScope}.home.promoPlacement.`;
+  const patchPromoPlacement = (fn: (current: PromoPlacement | undefined) => PromoPlacement | null) => update((c) => {
+    const home = editScope === "global" ? c.pages.home : ensureHomeOverride(c, editScope);
+    const next = fn(home.promoPlacement);
+    if (next === null) {
+      delete home.promoPlacement;
+      // Drop a per-layout home override left completely empty by the removal.
+      if (editScope !== "global") {
+        const ov = c.layoutOverrides?.[editScope]?.home;
+        if (ov && !ov.sections?.length && !ov.container && !ov.spacing && !ov.grid && !ov.promoPlacement) {
+          delete c.layoutOverrides![editScope]!.home;
+          if (!c.layoutOverrides![editScope]!.header) delete c.layoutOverrides![editScope];
+          if (Object.keys(c.layoutOverrides!).length === 0) delete c.layoutOverrides;
+        }
+      }
+    } else {
+      home.promoPlacement = next;
+    }
+  });
+  const promoPlacementOrDefault = (patch: Partial<PromoPlacement>): PromoPlacement => ({
+    slot: scopePromoPlacement?.slot ?? "between-sections",
+    ...(scopePromoPlacement?.responsive ? { responsive: { ...scopePromoPlacement.responsive } } : {}),
+    ...(scopePromoPlacement?.visibility ? { visibility: { ...scopePromoPlacement.visibility } } : {}),
+    ...(scopePromoPlacement?.compactPosition ? { compactPosition: scopePromoPlacement.compactPosition } : {}),
+    ...patch,
+  });
   const resolvedGeometry = editScope === "global"
     ? local.layout
     : resolveStorefrontLayout(local, editScope);
@@ -233,8 +325,14 @@ export default function StorefrontHomeEditor() {
   const patchSection = (index: number, patch: Record<string, unknown>) => mutateScopeSections((list) => {
     const target = list[index];
     if (!target) return list;
+    const merged = { ...target, ...patch } as Record<string, unknown>;
+    // Undefined patch values (e.g. a cleared spacing override) remove the key
+    // outright so the stored config stays minimal.
+    for (const key of Object.keys(merged)) {
+      if (merged[key] === undefined) delete merged[key];
+    }
     const next = [...list];
-    next[index] = { ...target, ...patch } as HomeSection;
+    next[index] = merged as unknown as HomeSection;
     return next;
   });
 
@@ -306,6 +404,17 @@ export default function StorefrontHomeEditor() {
         }}
         publishLines={publishLines}
         onPreview={() => setPreviewOpen(true)}
+        actions={
+          <button
+            type="button"
+            onClick={() => setSmartLinkOpen((open) => !open)}
+            aria-pressed={smartLinkOpen}
+            title="Browse live destinations and copy verified storefront routes"
+            className={smartLinkOpen ? BTN_PRIMARY : BTN_SECONDARY}
+          >
+            <Link2 className="h-3.5 w-3.5" aria-hidden="true" /> Smart Linking
+          </button>
+        }
       />
 
       <LayoutTargetBar
@@ -319,7 +428,7 @@ export default function StorefrontHomeEditor() {
         onResetOverride={resetHomeOverride}
       />
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="space-y-4">
         <div className="min-w-0 space-y-4">
           <SectionCard
             title="Page layout"
@@ -442,6 +551,8 @@ export default function StorefrontHomeEditor() {
                         setDragOverIndex(null);
                       }}
                       onPatch={(patch) => patchSection(index, patch)}
+                      errors={fieldErrors}
+                      pathPrefix={`${sectionListPrefix}.${index}.`}
                       onToggle={(enabled) => update((c) => {
                         if (editScope === "global") {
                           c.pages.home.sections = toggleThemeSection(c.pages.home.sections, index, enabled);
@@ -480,25 +591,190 @@ export default function StorefrontHomeEditor() {
                     />
                   ))}
                 </ul>
-                <button
-                  type="button"
-                  onClick={() => update((c) => {
-                    if (editScope === "global") {
-                      c.pages.home.sections = createProductSection(c.pages.home.sections);
-                    } else {
-                      const ov = ensureHomeOverride(c, editScope);
-                      const base = getMutableScopeSections(c);
-                      ov.sections = createProductSection(base);
-                    }
-                  })}
-                  disabled={!canAddSection(sections, "productGrid")}
-                  title={canAddSection(sections, "productGrid") ? undefined : "Up to 8 product rows and 20 sections."}
-                  className={BTN_SECONDARY}
-                >
-                  <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add product row
-                </button>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => update((c) => {
+                      if (editScope === "global") {
+                        c.pages.home.sections = createProductSection(c.pages.home.sections);
+                      } else {
+                        const ov = ensureHomeOverride(c, editScope);
+                        const base = getMutableScopeSections(c);
+                        ov.sections = createProductSection(base);
+                      }
+                    })}
+                    disabled={!canAddSection(sections, "productGrid")}
+                    title={canAddSection(sections, "productGrid") ? undefined : "Up to 8 product rows and 20 sections."}
+                    className={BTN_SECONDARY}
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add product row
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => update((c) => {
+                      if (editScope === "global") {
+                        c.pages.home.sections = createAppPromoSection(c.pages.home.sections);
+                      } else {
+                        const ov = ensureHomeOverride(c, editScope);
+                        const base = getMutableScopeSections(c);
+                        ov.sections = createAppPromoSection(base);
+                      }
+                    })}
+                    disabled={!canAddPromo}
+                    title={canAddPromo ? undefined : `Up to ${APP_PROMO_CAP} app promo sections and ${MAX_THEME_SECTIONS} sections total.`}
+                    className={BTN_SECONDARY}
+                  >
+                    <Smartphone className="h-3.5 w-3.5" aria-hidden="true" /> Add app promo
+                  </button>
+                </div>
               </>
             )}
+          </SectionCard>
+
+          <SectionCard
+            title="App promo placement"
+            description="Position the app promo into an approved storefront slot — header, hero, sections list or footer. Content always comes from the app promo section in Home sections; the scope selector above targets Global or a single layout."
+            badge={scopeBadgeFor(Boolean(scopeOverride?.promoPlacement))}
+          >
+            {!hasAppPromoSection && (
+              <p className="flex items-start gap-1.5 rounded border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-700">
+                <Info className="mt-0.5 h-3 w-3 flex-shrink-0" aria-hidden="true" />
+                No app promo section yet — use “Add app promo” in Home sections first. Every slot renders that section&apos;s title, QR, links and buttons.
+              </p>
+            )}
+            <CheckRow
+              label="Show the app promo"
+              checked={scopePromoPlacement ? scopePromoPlacement.enabled !== false : true}
+              onChange={(v) => patchPromoPlacement(() => promoPlacementOrDefault({ enabled: v }))}
+            />
+            <Field
+              label="Placement slot"
+              hint="“In the sections list” keeps today's position in the section order. Cramped slots (topbar, navbar, hero-side) fall back to a compact strip below the navbar on small screens unless overridden below."
+              error={fieldErrors[`${promoPathPrefix}slot`]}
+            >
+              <select
+                className={SELECT}
+                value={scopePromoPlacement?.slot ?? ""}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  if (!value) {
+                    patchPromoPlacement(() => null);
+                    return;
+                  }
+                  patchPromoPlacement(() => {
+                    const next = promoPlacementOrDefault({ slot: value as PromoSlot });
+                    // A manual slot pick replaces the compactPosition shortcut.
+                    delete next.compactPosition;
+                    return next;
+                  });
+                }}
+              >
+                <option value="">In the sections list (default)</option>
+                {PROMO_SLOT_GROUPS.map((group) => (
+                  <optgroup key={group.label} label={group.label}>
+                    {group.slots.map((slot) => (
+                      <option key={slot} value={slot}>{PROMO_SLOT_LABELS[slot]}</option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </Field>
+            <Field
+              label="Compact position"
+              hint="Layouts 1 & 3 only: pin the promo to a tiny QR chip beside the navbar logo or the footer logo instead of a full card. Works on every screen size down to 280px; tapping the chip opens the QR and store links. Leave on “Use placement slot” for any other position."
+              error={fieldErrors[`${promoPathPrefix}compactPosition`]}
+            >
+              <select
+                className={SELECT}
+                value={scopePromoPlacement?.compactPosition ?? ""}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  patchPromoPlacement(() => {
+                    const base = promoPlacementOrDefault({});
+                    const next: PromoPlacement = { ...base };
+                    if (value === "navbar" || value === "footer") {
+                      next.compactPosition = value;
+                      next.slot = value === "navbar" ? "navbar-left" : "footer-brand";
+                    } else {
+                      delete next.compactPosition;
+                    }
+                    return next;
+                  });
+                }}
+              >
+                <option value="">Use placement slot</option>
+                <option value="navbar">Beside navbar logo</option>
+                <option value="footer">Beside footer logo</option>
+              </select>
+            </Field>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field
+                label="Mobile slot"
+                hint="Defaults to a compact strip below the navbar for cramped slots."
+                error={fieldErrors[`${promoPathPrefix}responsive.mobile`]}
+              >
+                <select
+                  className={SELECT}
+                  value={scopePromoPlacement?.responsive?.mobile ?? ""}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    patchPromoPlacement(() => {
+                      const base = promoPlacementOrDefault({});
+                      const responsive = { ...base.responsive };
+                      if (value) responsive.mobile = value as PromoSlot; else delete responsive.mobile;
+                      const next: PromoPlacement = { ...base };
+                      if (Object.keys(responsive).length) next.responsive = responsive; else delete next.responsive;
+                      return next;
+                    });
+                  }}
+                >
+                  <option value="">Same as desktop</option>
+                  {PROMO_SLOTS.map((slot) => (
+                    <option key={slot} value={slot}>{PROMO_SLOT_LABELS[slot]}</option>
+                  ))}
+                </select>
+              </Field>
+              <Field
+                label="Tablet slot"
+                hint="Defaults to the desktop slot."
+                error={fieldErrors[`${promoPathPrefix}responsive.tablet`]}
+              >
+                <select
+                  className={SELECT}
+                  value={scopePromoPlacement?.responsive?.tablet ?? ""}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    patchPromoPlacement(() => {
+                      const base = promoPlacementOrDefault({});
+                      const responsive = { ...base.responsive };
+                      if (value) responsive.tablet = value as PromoSlot; else delete responsive.tablet;
+                      const next: PromoPlacement = { ...base };
+                      if (Object.keys(responsive).length) next.responsive = responsive; else delete next.responsive;
+                      return next;
+                    });
+                  }}
+                >
+                  <option value="">Same as desktop</option>
+                  {PROMO_SLOTS.map((slot) => (
+                    <option key={slot} value={slot}>{PROMO_SLOT_LABELS[slot]}</option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+            <div className="space-y-1.5">
+              <p className="text-[11px] font-semibold text-slate-600">Promo visibility</p>
+              <DeviceVisibilityFields
+                idPrefix="App promo"
+                value={scopePromoPlacement?.visibility ?? VISIBLE_EVERYWHERE}
+                onChange={(visibility) => patchPromoPlacement(() => {
+                  const all = visibility.mobile && visibility.tablet && visibility.desktop;
+                  const base = promoPlacementOrDefault({});
+                  const next: PromoPlacement = { ...base };
+                  if (all) delete next.visibility; else next.visibility = visibility;
+                  return next;
+                })}
+              />
+            </div>
           </SectionCard>
 
           {hasFieldErrors && (
@@ -916,9 +1192,15 @@ export default function StorefrontHomeEditor() {
                 count={cards.length}
                 errors={fieldErrors}
                 isTargeting={activeTrustTarget === `trust-${card.id}`}
-                onToggleTarget={() =>
-                  setActiveTrustTarget((cur) => (cur === `trust-${card.id}` ? null : `trust-${card.id}`))
-                }
+                onToggleTarget={() => {
+                  const id = `trust-${card.id}`;
+                  if (activeTrustTarget === id) {
+                    setActiveTrustTarget(null);
+                  } else {
+                    setActiveTrustTarget(id);
+                    setSmartLinkOpen(true);
+                  }
+                }}
                 onPatch={(patch) => update((c) => { Object.assign(c.trustCards[index], patch); })}
                 onMove={(dir) => update((c) => { c.trustCards = moveTrustCard(c.trustCards, index, dir); })}
                 onRemove={() => update((c) => { c.trustCards = removeTrustCard(c.trustCards, card.id); })}
@@ -937,29 +1219,6 @@ export default function StorefrontHomeEditor() {
         </div>
 
         <div className="min-w-0 space-y-4">
-          <div className="xl:sticky xl:top-24">
-            <SmartLinkingPanel
-              mode="field"
-              targets={cards.map((card, index): SmartLinkTarget => ({
-                id: `trust-${card.id}`,
-                label: `Trust Item ${index + 1}${card.title ? ` · ${card.title}` : ""}`,
-                currentLabel: card.title,
-                currentHref: card.href,
-              }))}
-              activeTargetId={activeTrustTarget}
-              onSelectTarget={setActiveTrustTarget}
-              onApplyToTarget={(dest) => {
-                if (!activeTrustTarget) return;
-                const cardId = activeTrustTarget.replace(/^trust-/, "");
-                update((c) => {
-                  const item = c.trustCards.find((t) => t.id === cardId);
-                  if (!item) return;
-                  item.href = dest.href;
-                });
-              }}
-            />
-          </div>
-
           <section className={`${CARD} p-4`}>
             <h2 className="text-[12px] font-semibold text-slate-900">Crowding check</h2>
             <p className="mt-0.5 text-[11px] leading-4 text-slate-500">
@@ -1015,6 +1274,37 @@ export default function StorefrontHomeEditor() {
           </section>
         </div>
       </div>
+
+      {smartLinkOpen && (
+        <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Smart linking">
+          <div className="absolute inset-0 bg-slate-900/30" onClick={() => setSmartLinkOpen(false)} aria-hidden="true" />
+          <div className="absolute inset-y-0 right-0 flex w-full max-w-[400px] flex-col border-l border-slate-200 bg-slate-50 shadow-2xl">
+            <div className="min-h-0 flex-1 overflow-y-auto p-3">
+              <SmartLinkingPanel
+                mode="field"
+                targets={cards.map((card, index): SmartLinkTarget => ({
+                  id: `trust-${card.id}`,
+                  label: `Trust Item ${index + 1}${card.title ? ` · ${card.title}` : ""}`,
+                  currentLabel: card.title,
+                  currentHref: card.href,
+                }))}
+                activeTargetId={activeTrustTarget}
+                onSelectTarget={setActiveTrustTarget}
+                onApplyToTarget={(dest) => {
+                  if (!activeTrustTarget) return;
+                  const cardId = activeTrustTarget.replace(/^trust-/, "");
+                  update((c) => {
+                    const item = c.trustCards.find((t) => t.id === cardId);
+                    if (!item) return;
+                    item.href = dest.href;
+                  });
+                }}
+                onClose={() => setSmartLinkOpen(false)}
+              />
+            </div>
+          </div>
+        </div>
+      )}
 
       {local && (
         <StorefrontPreviewModal
@@ -1175,12 +1465,15 @@ function TrustMock({ variant }: { variant: (typeof TRUST_STRIP_VARIANTS)[number]
 
 // ─── section row ───────────────────────────────────────────────────────────
 
-function SectionRow({ item, index, sections, isDragged, isDragOver, onDragStart, onDragOver, onDrop, onDragEnd, onPatch, onToggle, onMove, onRemove }: {
+function SectionRow({ item, index, sections, isDragged, isDragOver, errors, pathPrefix, onDragStart, onDragOver, onDrop, onDragEnd, onPatch, onToggle, onMove, onRemove }: {
   item: HomeSection;
   index: number;
   sections: HomeSection[];
   isDragged: boolean;
   isDragOver: boolean;
+  errors: Record<string, string>;
+  /** Dot-path of this section inside the config, e.g. "pages.home.sections.0.". */
+  pathPrefix: string;
   onDragStart: () => void;
   onDragOver: () => void;
   onDrop: () => void;
@@ -1247,7 +1540,7 @@ function SectionRow({ item, index, sections, isDragged, isDragOver, onDragStart,
           >
             <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
-          {item.type === "productGrid" && (
+          {(item.type === "productGrid" || item.type === "appPromo") && (
             <button
               type="button"
               onClick={onRemove}
@@ -1295,6 +1588,16 @@ function SectionRow({ item, index, sections, isDragged, isDragOver, onDragStart,
           />
         )}
       </div>
+      {item.type === "appPromo" && (
+        <div className="mt-1.5">
+          <AppPromoSectionFields
+            section={item}
+            errors={errors}
+            pathPrefix={pathPrefix}
+            onSettingsPatch={(patch) => onPatch({ settings: { ...item.settings, ...patch } })}
+          />
+        </div>
+      )}
       {!isFooter && (
         <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
           <CheckRow label="Show this section" checked={item.enabled} onChange={onToggle} />
@@ -1303,6 +1606,14 @@ function SectionRow({ item, index, sections, isDragged, isDragOver, onDragStart,
           )}
         </div>
       )}
+      <div className="mt-1.5">
+        <SectionSpacingEditor
+          value={item.spacing}
+          errors={errors}
+          pathPrefix={`${pathPrefix}spacing.`}
+          onChange={(spacing) => onPatch({ spacing })}
+        />
+      </div>
     </li>
   );
 }
@@ -1391,6 +1702,97 @@ function TrustCardEditor({ card, index, count, errors, isTargeting, onToggleTarg
           onChange={(visibility) => onPatch({ visibility })}
         />
       </div>
+    </div>
+  );
+}
+
+// ─── app promo section settings ────────────────────────────────────────────
+
+function AppPromoSectionFields({ section, errors, pathPrefix, onSettingsPatch }: {
+  section: AppPromoSection;
+  errors: Record<string, string>;
+  /** Dot-path of this section, e.g. "pages.home.sections.0.". */
+  pathPrefix: string;
+  onSettingsPatch: (patch: Record<string, unknown>) => void;
+}) {
+  const settings = section.settings;
+  const err = (key: string) => errors[`${pathPrefix}settings.${key}`];
+
+  return (
+    <div className="space-y-2 rounded-md border border-slate-200 bg-slate-50/50 p-2.5">
+      <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">App promo settings</p>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <Field label="Title" error={err("title")}>
+          <input
+            className={INPUT}
+            value={settings.title}
+            maxLength={60}
+            placeholder="Get the app"
+            onChange={(e) => onSettingsPatch({ title: e.target.value })}
+          />
+        </Field>
+        <Field label="Subtitle (optional)" error={err("subtitle")}>
+          <input
+            className={INPUT}
+            value={settings.subtitle ?? ""}
+            maxLength={120}
+            placeholder="No subtitle"
+            onChange={(e) => onSettingsPatch({ subtitle: e.target.value.trim() || null })}
+          />
+        </Field>
+      </div>
+      <Field
+        label="Image / QR (optional)"
+        hint="Site path (/…) or https://… — leave empty to hide the image."
+        error={err("imageUrl")}
+      >
+        <input
+          className={INPUT}
+          value={settings.imageUrl ?? ""}
+          maxLength={500}
+          placeholder="/images/app-download-qr.png"
+          onChange={(e) => onSettingsPatch({ imageUrl: e.target.value.trim() || null })}
+        />
+      </Field>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <Field label="App Store URL (optional)" hint="Site path or https://." error={err("iosUrl")}>
+          <input
+            className={INPUT}
+            value={settings.iosUrl ?? ""}
+            placeholder="https://apps.apple.com/…"
+            onChange={(e) => onSettingsPatch({ iosUrl: e.target.value.trim() || null })}
+          />
+        </Field>
+        <Field label="Google Play URL (optional)" hint="Site path or https://." error={err("androidUrl")}>
+          <input
+            className={INPUT}
+            value={settings.androidUrl ?? ""}
+            placeholder="https://play.google.com/…"
+            onChange={(e) => onSettingsPatch({ androidUrl: e.target.value.trim() || null })}
+          />
+        </Field>
+      </div>
+      <div className="flex flex-wrap items-center gap-4">
+        <CheckRow label="Show QR code" checked={settings.showQr} onChange={(v) => onSettingsPatch({ showQr: v })} />
+        <CheckRow label="Show store buttons" checked={settings.showButtons} onChange={(v) => onSettingsPatch({ showButtons: v })} />
+      </div>
+      <Field label="Orientation" hint="Auto lets the variant pick the layout per breakpoint.">
+        <select
+          className={SELECT}
+          value={settings.orientation ?? "auto"}
+          onChange={(e) => {
+            const value = e.target.value;
+            // "auto" omits the key so the renderer picks per breakpoint.
+            onSettingsPatch({
+              orientation: value === "auto" ? undefined : (value as AppPromoOrientation),
+            });
+          }}
+        >
+          <option value="auto">Auto</option>
+          <option value="horizontal">Horizontal</option>
+          <option value="vertical">Vertical</option>
+        </select>
+      </Field>
     </div>
   );
 }

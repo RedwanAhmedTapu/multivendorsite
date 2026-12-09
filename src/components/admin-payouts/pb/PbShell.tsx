@@ -47,15 +47,7 @@ export function PbShell({ tab, children }: { tab: string; children: ReactNode })
                 Ledger v1
               </span>
             </div>
-            <p className="mt-0.5 max-w-3xl text-[12px] leading-5 text-muted-foreground">
-              Marketplace settlement ledger, payout batches and vendor payable balances. POS in-store sales are
-              self-collected by vendors and excluded from platform clearing.
-            </p>
           </div>
-          <span className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-md border border-[#E2EAF1] bg-white px-2 py-1 text-[11px] font-medium text-muted-foreground sm:self-auto">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#E9A23B]" aria-hidden />
-            Admin only · manual settlement rail
-          </span>
         </div>
 
         <nav
@@ -93,7 +85,7 @@ export function PbShell({ tab, children }: { tab: string; children: ReactNode })
           </div>
         </nav>
 
-        <div className="pt-4">{children}</div>
+        <div className="pt-2.5">{children}</div>
       </div>
     </div>
   );

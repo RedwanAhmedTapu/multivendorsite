@@ -2,12 +2,11 @@
 
 import { useSelector } from "react-redux";
 import { RootState } from "@/store/store";
-import { useGetProfileQuery } from "@/features/customerProfileApi";
 import { useGetMyOrdersQuery } from "@/features/userorderApi";
 import { useGetCartCountQuery, useGetWishlistCountQuery } from "@/features/cartWishApi";
 import Link from "next/link";
 import {
-  Package, Clock, Heart, Wallet, ShoppingBag,
+  Package, Clock, Heart, ShoppingBag,
   ArrowRight, Star, MessageSquare,
 } from "lucide-react";
 import { RecentOrdersTable } from "../_components/RecentOrdersTable";
@@ -16,15 +15,11 @@ export default function MainDashboardPage() {
   const { user } = useSelector((state: RootState) => state.auth);
   const isAuthenticated = !!user;
 
-  const { data: profileData } = useGetProfileQuery(undefined, { skip: !isAuthenticated });
   const { data: ordersData } = useGetMyOrdersQuery({ page: 1, limit: 5 }, { skip: !isAuthenticated });
   const { data: cartCountData } = useGetCartCountQuery(undefined, { skip: !isAuthenticated });
   const { data: wishlistCountData } = useGetWishlistCountQuery(undefined, { skip: !isAuthenticated });
 
-  const profile = profileData?.data;
   const firstName = user?.name?.split(" ")[0] || "there";
-  const walletBalance = profile?.customerProfile?.wallet ?? 0;
-  const loyaltyPoints = profile?.customerProfile?.loyaltyPoints ?? 0;
 
   const totalOrders = ordersData?.pagination?.total ?? 0;
   const pendingOrders = ordersData?.data?.filter((o) => o.status === "PENDING" || o.status === "PROCESSING")?.length ?? 0;
@@ -62,16 +57,6 @@ export default function MainDashboardPage() {
       subColor: "text-slate-400",
       href: "/user-dashboard/wishlist",
     },
-    {
-      label: "Wallet",
-      value: `৳ ${walletBalance.toLocaleString("en-BD", { minimumFractionDigits: 2 })}`,
-      icon: Wallet,
-      iconBg: "bg-green-50",
-      iconColor: "text-green-600",
-      sub: `${loyaltyPoints.toLocaleString()} points`,
-      subColor: "text-primary",
-      href: "/user-dashboard/wallet",
-    },
   ];
 
   const quickActions = [
@@ -79,8 +64,7 @@ export default function MainDashboardPage() {
     { label: "My wishlist", desc: "View saved products", icon: Heart, href: "/user-dashboard/wishlist", bg: "bg-red-50", color: "text-red-500" },
     { label: "My cart", desc: `${cartCount} item${cartCount !== 1 ? "s" : ""} waiting`, icon: ShoppingBag, href: "/cart", bg: "bg-amber-50", color: "text-amber-600" },
     { label: "Write a review", desc: "Share your experience", icon: Star, href: "/user-dashboard/reviews/write", bg: "bg-purple-50", color: "text-purple-600" },
-    { label: "Wallet & rewards", desc: `৳ ${walletBalance.toFixed(0)} available`, icon: Wallet, href: "/user-dashboard/wallet", bg: "bg-green-50", color: "text-green-600" },
-    { label: "Get support", desc: "Contact customer service", icon: MessageSquare, href: "/user-dashboard/support/chat", bg: "bg-slate-100", color: "text-slate-600" },
+    { label: "Get support", desc: "Chat with our team", icon: MessageSquare, href: "/user-dashboard/support", bg: "bg-slate-100", color: "text-slate-600" },
   ];
 
   return (
@@ -97,7 +81,7 @@ export default function MainDashboardPage() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
         {stats.map((s) => (
           <Link
             key={s.label}

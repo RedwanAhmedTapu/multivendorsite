@@ -9,7 +9,9 @@
 // No design introduces its own palette, and no design adds container borders,
 // divider lines or shadows — hierarchy comes from spacing and type scale.
 
-import type { HomeLayout } from "@/lib/storefront-theme/registry";
+// Relative imports (not "@/…") keep this module loadable by node --test.
+import type { ContainerWidth } from "../../lib/storefront-theme/model.ts";
+import { HOME_LAYOUTS, type HomeLayout } from "../../lib/storefront-theme/registry.ts";
 
 /** The three footer compositions. Ids match FOOTER_VARIANTS in the registry. */
 export type FooterDesignId = "standard" | "editorial" | "signature";
@@ -59,6 +61,59 @@ export function isFooterDesignId(value: unknown): value is FooterDesignId {
   return typeof value === "string" && (FOOTER_DESIGN_IDS as string[]).includes(value);
 }
 
+/* ── per-layout footer scopes ──────────────────────────────────────────────
+ * A FooterSettings row's `variant` doubles as its scope key, so each homepage
+ * layout can own a full footer configuration without a schema change:
+ *
+ *   null / "standard" | "editorial" | "signature"  → global default row
+ *   "layout_N"                                    → layout_N override, design
+ *                                                    falls back to the layout
+ *                                                    default
+ *   "layout_N:<designId>"                         → layout_N override with an
+ *                                                    explicit design
+ *
+ * The backend resolves `GET /footer-settings?layout=layout_N` to the override
+ * row when present, otherwise to the global row. */
+
+export type FooterScope = "global" | HomeLayout;
+
+const HOME_LAYOUT_ID_SET: ReadonlySet<string> = new Set<string>(HOME_LAYOUTS);
+
+export interface ParsedFooterVariant {
+  scope: FooterScope;
+  /** Explicit design id, or null when the scope's default design applies. */
+  design: FooterDesignId | null;
+}
+
+export function parseFooterVariant(variant: string | null | undefined): ParsedFooterVariant {
+  if (!variant) return { scope: "global", design: null };
+  const sep = variant.indexOf(":");
+  const head = sep === -1 ? variant : variant.slice(0, sep);
+  const tail = sep === -1 ? null : variant.slice(sep + 1);
+  if (HOME_LAYOUT_ID_SET.has(head)) {
+    return { scope: head as HomeLayout, design: isFooterDesignId(tail) ? tail : null };
+  }
+  return { scope: "global", design: isFooterDesignId(variant) ? variant : null };
+}
+
+/** Stored `variant` string for a scope + design choice (null = layout default). */
+export function encodeFooterVariant(scope: FooterScope, design: FooterDesignId | null): string | null {
+  if (scope === "global") return design;
+  return design ? `${scope}:${design}` : scope;
+}
+
+/** Admin scope picker options, in display order. */
+export const FOOTER_SCOPE_OPTIONS: readonly {
+  id: FooterScope;
+  label: string;
+  description: string;
+}[] = [
+  { id: "global", label: "Global default", description: "Fallback for every layout without its own footer." },
+  { id: "layout_1", label: "Layout 1", description: "Only the homepage Layout 1 footer." },
+  { id: "layout_2", label: "Layout 2", description: "Only the homepage Layout 2 footer." },
+  { id: "layout_3", label: "Layout 3", description: "Only the homepage Layout 3 footer." },
+];
+
 /**
  * Which design to render. An explicitly stored variant always wins (that is
  * what the admin picked); otherwise the layout's own default applies, so each
@@ -68,7 +123,10 @@ export function resolveFooterDesign(
   variant: string | null | undefined,
   layoutId: HomeLayout | null | undefined,
 ): FooterDesignId {
-  if (isFooterDesignId(variant)) return variant;
+  // parseFooterVariant understands both the legacy bare design id and the
+  // layout-scoped "layout_N:<design>" encoding.
+  const { design } = parseFooterVariant(variant);
+  if (design) return design;
   return DEFAULT_DESIGN_BY_LAYOUT[layoutId ?? "layout_1"];
 }
 
@@ -166,6 +224,23 @@ export function collectContactLines(source: {
     }
   }
   return out;
+}
+
+/**
+ * Footer content width — the SAME presets the homepage sections use
+ * (components/Container.tsx WIDTH_CLASS), so footer edges line up with the
+ * sections above it instead of the old hardcoded max-w-7xl. Without a
+ * published container width the legacy max-w-7xl is kept.
+ */
+export const FOOTER_WIDTH_CLASS: Record<ContainerWidth, string> = {
+  full: "w-full max-w-none",
+  wide: "mx-auto w-full max-w-7xl",
+  standard: "mx-auto w-full max-w-4xl lg:max-w-[85%]",
+  narrow: "mx-auto w-full max-w-3xl",
+};
+
+export function footerWidthClass(containerWidth?: ContainerWidth | null): string {
+  return containerWidth ? FOOTER_WIDTH_CLASS[containerWidth] : "mx-auto w-full max-w-7xl";
 }
 
 /** Visible columns with their visible links, already ordered. */

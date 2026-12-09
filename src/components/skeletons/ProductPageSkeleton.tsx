@@ -245,7 +245,7 @@ export const ProductsPageSkeleton = ({
 
   return (
     <div className="min-h-screen bg-gray-50">
-     <Container className="p-1 sm:px-4 py-2">
+     <Container pageX className="p-1 sm:px-4 py-2">
         {/* Header Section */}
         <div className="mb-6">
           {/* Categories Skeleton */}

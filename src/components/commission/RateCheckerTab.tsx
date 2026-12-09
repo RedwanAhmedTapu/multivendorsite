@@ -139,7 +139,7 @@ export default function RateCheckerTab() {
   return (
     <div className="min-w-0 space-y-3">
       {/* Top filter bar: one row >=1024px, wraps to 2 rows 768-1023px, drawer <768px */}
-      <section aria-label="Rate checker filters" className="rounded-xl border border-[#E2EAF1] bg-white p-2.5 shadow-[0_1px_3px_rgba(21,50,75,0.05)] sm:p-3">
+      <section aria-label="Rate checker filters" className="sticky top-2 z-20 rounded-xl border border-[#E2EAF1] bg-white p-2.5 shadow-[0_1px_3px_rgba(21,50,75,0.05)] sm:p-3">
         <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center lg:flex-nowrap lg:gap-1.5">
           {/* Mode switch + target picker (full width on <768px) */}
           <div className="flex w-full items-center gap-1.5 md:w-auto md:flex-1 lg:w-auto lg:flex-none lg:min-w-0">

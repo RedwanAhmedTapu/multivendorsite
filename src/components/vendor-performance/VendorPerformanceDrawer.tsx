@@ -1,73 +1,73 @@
 // components/vendor-performance/VendorPerformanceDrawer.tsx
 //
-// Vendor detail sheet: Overview, Metrics, Catalog, KYC & compliance, History.
-// The Overview reads the stored snapshot row (no live aggregate); the other
-// tabs load the Phase 4 detail endpoints. Every null metric renders as
-// "Collecting data" — never 0.
+// Vendor detail panel. Rendered inline by the Scoreboard split layout (the
+// `inline` prop); kept as a self-contained card so it can also be reused as an
+// overlay later. Tabs: Overview / Metrics / Catalog / KYC / History.
+// Null metrics always render "Collecting data" — never a fabricated 0.
 
 "use client";
 
 import * as React from "react";
-import {
-  CartesianGrid,
-  Line,
-  LineChart,
-  ReferenceLine,
-  ResponsiveContainer,
-  Tooltip as ChartTooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import { AlertTriangle, History as HistoryIcon, Loader2, Play, Save } from "lucide-react";
+import { Play, Save, X } from "lucide-react";
 import { toast } from "sonner";
-import { taka } from "@/lib/billing/format";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Badge,
+  Button,
+  Card,
+  cx,
+  EmptyState,
+  Modal,
+  Notice,
+  PillTabs,
+  tableCls,
+  tdCls,
+  thCls,
+} from "@/components/payouts/ui";
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
+  useGetVendorPerformanceCatalogQuery,
   useGetVendorPerformanceHistoryQuery,
+  useGetVendorPerformanceKycQuery,
   useRunVendorPerformanceSnapshotMutation,
 } from "@/features/vendorPerformanceApi";
 import type {
+  CatalogItem,
   HistoryDay,
+  KycDocument,
   PerformanceListItem,
   RunResponse,
   ScoreConfig,
 } from "./types";
 import {
   apiErrorText,
+  catalogIssueText,
   checklistText,
-  coverageTone,
+  docStateMeta,
   explainGrade,
+  expiryText,
   flagMeta,
   formatDay,
   formatNumber,
-  gradeMeta,
+  graceText,
   groupKeys,
+  kycMeta,
   percentText,
   runResultLines,
   scoreText,
   scoreTrend,
 } from "./format";
-import { Chip, EmptyState, ErrorState, GradeBadge, LoadingBlock, Meter } from "./shared";
+import { chipTone } from "./Scoreboard";
 import { DrawerMetrics } from "./DrawerMetrics";
-import { CatalogSection, KycSection } from "./DrawerCatalogKyc";
+import { LoadingBlock } from "./shared";
 
 type DrawerTab = "overview" | "metrics" | "catalog" | "kyc" | "history";
+
+const TABS = [
+  { key: "overview", label: "Overview" },
+  { key: "metrics", label: "Metrics" },
+  { key: "catalog", label: "Catalog" },
+  { key: "kyc", label: "KYC" },
+  { key: "history", label: "History" },
+];
 
 export function VendorPerformanceDrawer({
   item,
@@ -77,239 +77,188 @@ export function VendorPerformanceDrawer({
   item: PerformanceListItem;
   config: ScoreConfig | null;
   onClose: () => void;
+  /** Accepted for API compatibility; the panel is always rendered inline. */
+  inline?: boolean;
 }) {
   const [tab, setTab] = React.useState<DrawerTab>("overview");
   const snapshot = item;
-  const grade = gradeMeta(snapshot.score.grade);
   const trend = scoreTrend(snapshot.score.overallScore, item.previous?.overallScore);
-  const groupScoreKeys = groupKeys(config);
+  const coverage = snapshot.score.coveragePct;
 
   return (
-    <Sheet open onOpenChange={(open) => (open ? undefined : onClose())}>
-      <SheetContent
-        side="right"
-        className="flex w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl"
-      >
-        <SheetHeader className="space-y-1 border-b bg-gradient-to-r from-primary-tint via-white to-violet-50 px-5 py-4 pr-12 dark:from-indigo-950/40 dark:via-slate-900 dark:to-violet-950/30">
-          <div className="flex flex-wrap items-center gap-2">
-            <SheetTitle className="text-lg leading-tight">{item.vendor.storeName}</SheetTitle>
-            <Chip tone={item.vendor.status === "ACTIVE" ? "emerald" : "slate"}>
+    <Card className="flex h-full min-h-0 flex-col overflow-hidden" flush>
+      <div className="flex items-start justify-between gap-2 border-b border-[#EFF4F9] px-4 py-3">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <h2 className="truncate text-[15px] font-semibold text-[#172B3A]">
+              {item.vendor.storeName}
+            </h2>
+            <Badge tone={chipTone(gradeTone(snapshot.score.grade))}>
+              {snapshot.score.grade === "NOT_ENOUGH_DATA" ? "N/A" : snapshot.score.grade}
+            </Badge>
+            <Badge tone={item.vendor.status === "ACTIVE" ? "green" : "slate"}>
               {item.vendor.status}
-            </Chip>
-            {item.vendor.vatRegistered ? <Chip tone="sky">VAT registered</Chip> : null}
-            <GradeBadge grade={snapshot.score.grade} />
+            </Badge>
           </div>
-          <p className="text-xs text-muted-foreground">
-            Snapshot {formatDay(snapshot.day)} · {snapshot.periodDays}-day window · config{" "}
-            {snapshot.configVersion ?? "—"} · Previous{" "}
-            {item.previous?.day ? formatDay(item.previous.day) : "snapshot not available"}
+          <p className="mt-0.5 text-[11px] text-[#647789]">
+            {formatDay(snapshot.day)} · {snapshot.periodDays}d window · config{" "}
+            {snapshot.configVersion ?? "—"}
           </p>
-        </SheetHeader>
-
-        <Tabs
-          value={tab}
-          onValueChange={(value) => setTab(value as DrawerTab)}
-          className="flex min-h-0 flex-1 flex-col gap-0"
+        </div>
+        <button
+          onClick={onClose}
+          aria-label="Close"
+          className="rounded p-1 text-[#647789] hover:bg-[#EFF4F9] hover:text-[#172B3A]"
         >
-          <div className="border-b px-3 py-2">
-            <TabsList className="w-full justify-start overflow-x-auto">
-              <TabsTrigger value="overview">Overview</TabsTrigger>
-              <TabsTrigger value="metrics">Metrics</TabsTrigger>
-              <TabsTrigger value="catalog">Catalog</TabsTrigger>
-              <TabsTrigger value="kyc">KYC &amp; compliance</TabsTrigger>
-              <TabsTrigger value="history">History</TabsTrigger>
-            </TabsList>
-          </div>
+          <X className="h-4 w-4" />
+        </button>
+      </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-            <TabsContent value="overview" className="mt-0 space-y-4">
-              <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-                <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary via-primary to-violet-700 p-4 text-white shadow-lg shadow-primary/25">
-                  <span
-                    aria-hidden
-                    className="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-white/15 blur-2xl"
-                  />
-                  <div className="relative">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#EAF5FF]">
-                      Overall score
-                    </p>
-                    <div className="mt-1 flex items-baseline gap-2">
-                      <span className="text-4xl font-extrabold tabular-nums">
-                        {scoreText(snapshot.score.overallScore)}
-                      </span>
-                      <span className="text-sm text-[#C9DEF2]">/ 100</span>
-                    </div>
-                    <div className="mt-2 flex flex-wrap items-center gap-2">
-                      <GradeBadge grade={snapshot.score.grade} />
-                      {trend.direction === "none" ? (
-                        <span className="text-[11px] text-[#C9DEF2]">No previous snapshot</span>
-                      ) : (
-                        <span
-                          className={cn(
-                            "rounded-md bg-white/15 px-1.5 py-0.5 text-[11px] font-semibold",
-                            trend.direction === "up"
-                              ? "text-[#E9F8F0]"
-                              : trend.direction === "down"
-                                ? "text-rose-100"
-                                : "text-[#EAF5FF]",
-                          )}
-                        >
-                          {trend.label}
-                        </span>
-                      )}
-                    </div>
-                    <div className="mt-3">
-                      <div className="flex items-center justify-between text-[11px] text-[#EAF5FF]">
-                        <span>Metric coverage</span>
-                        <span className="tabular-nums">
-                          {percentText(snapshot.score.coveragePct)}
-                        </span>
-                      </div>
-                      <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-white/25">
-                        <div
-                          className="h-full rounded-full bg-white transition-all"
-                          style={{
-                            width: `${
-                              typeof snapshot.score.coveragePct === "number"
-                                ? Math.min(100, Math.max(0, snapshot.score.coveragePct))
-                                : 0
-                            }%`,
-                          }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="rounded-2xl border border-amber-200/80 bg-gradient-to-br from-amber-50 via-white to-orange-50 p-4 dark:border-amber-900/60 dark:from-amber-950/40 dark:via-slate-900 dark:to-orange-950/30">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-amber-700 dark:text-amber-300">
-                    Why this grade
-                  </p>
-                  <p className="mt-1 text-sm leading-relaxed">{explainGrade(snapshot, config)}</p>
-                  <div className="mt-3 flex flex-wrap gap-1">
-                    {(snapshot.score.flags ?? []).length === 0 ? (
-                      <Chip tone="emerald">No flags</Chip>
-                    ) : (
-                      (snapshot.score.flags ?? []).map((flag) => {
-                        const meta = flagMeta(flag);
-                        return (
-                          <Chip
-                            key={flag.code}
-                            tone={meta.tone}
-                            title={flag.message}
-                          >
-                            {meta.label}
-                          </Chip>
-                        );
-                      })
-                    )}
-                  </div>
-                  {snapshot.score.grade === "AT_RISK" ? (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="mt-3"
-                      onClick={() => setTab("kyc")}
-                    >
-                      <AlertTriangle className="mr-1.5 h-3.5 w-3.5" /> Review KYC documents
-                    </Button>
-                  ) : null}
-                </div>
-              </div>
+      <div className="border-b border-[#EFF4F9] px-3 py-2">
+        <PillTabs options={TABS} value={tab} onChange={(key) => setTab(key as DrawerTab)} />
+      </div>
 
-              <section className="overflow-hidden rounded-2xl border">
-                <header className="flex items-center justify-between border-b border-sky-100 bg-gradient-to-r from-sky-50 via-white to-cyan-50 px-3 py-2 dark:border-sky-900/50 dark:from-sky-950/40 dark:via-slate-900 dark:to-cyan-950/30">
-                  <h4 className="text-sm font-semibold">Group scores</h4>
-                  <span className="text-[11px] text-muted-foreground">0–100, latest snapshot</span>
-                </header>
-                <div className="grid gap-x-4 gap-y-2 px-3 py-3 sm:grid-cols-2">
-                  {groupScoreKeys.map((group) => {
-                    const value = snapshot.score.groupScores?.[group.key];
-                    return (
-                      <div key={group.key}>
-                        <div className="flex items-baseline justify-between text-[11px]">
-                          <span className="font-medium">
-                            {group.label}
-                            {group.weight !== null ? (
-                              <span className="ml-1 text-muted-foreground">
-                                ({formatNumber(group.weight, 0)}%)
-                              </span>
-                            ) : null}
-                          </span>
-                          <span className="tabular-nums text-muted-foreground">
-                            {typeof value === "number" ? formatNumber(value, 1) : "Collecting data"}
-                          </span>
-                        </div>
-                        <Meter
-                          className="mt-1"
-                          value={value ?? null}
-                          tone={coverageTone(value ?? null)}
-                          label={`${group.label} score`}
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
-              </section>
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        {tab === "overview" && <OverviewTab item={item} config={config} onKyc={() => setTab("kyc")} />}
+        {tab === "metrics" && <MetricsTab item={item} config={config} />}
+        {tab === "catalog" && <CatalogTab vendorId={item.vendorId} config={config} />}
+        {tab === "kyc" && <KycTab vendorId={item.vendorId} storeName={item.vendor.storeName} />}
+        {tab === "history" && <HistoryTab vendorId={item.vendorId} config={config} />}
+      </div>
 
-              <section className="overflow-hidden rounded-2xl border">
-                <header className="flex items-center justify-between border-b border-[#E9F8F0] bg-gradient-to-r from-[#E9F8F0] via-white to-primary-tint px-3 py-2 dark:border-[#12805A]/50 dark:from-emerald-950/40 dark:via-slate-900 dark:to-teal-950/30">
-                  <h4 className="text-sm font-semibold">What to improve</h4>
-                  <span className="text-[11px] text-muted-foreground">Ranked by score at stake</span>
-                </header>
-                {snapshot.checklist && snapshot.checklist.length > 0 ? (
-                  <ol className="divide-y">
-                    {snapshot.checklist.map((action, index) => (
-                      <li key={action.code} className="flex items-start gap-3 px-3 py-2">
-                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#16A36A] to-primary text-[11px] font-bold text-white shadow-sm">
-                          {index + 1}
-                        </span>
-                        <p className="flex-1 text-sm leading-snug">{checklistText(action, "en")}</p>
-                        <Chip tone="amber" title="Weighted score at stake">
-                          {formatNumber(action.impact, 1)} pts
-                        </Chip>
-                      </li>
-                    ))}
-                  </ol>
-                ) : (
-                  <p className="px-3 py-3 text-xs text-muted-foreground">
-                    No improvement actions — every scored metric with data is at its target.
-                  </p>
-                )}
-              </section>
-
-              <ManualRunCard vendorId={item.vendorId} />
-
-              <p className="text-[11px] text-muted-foreground">
-                Last updated {formatDay(snapshot.day)} by the nightly snapshot job. The score is
-                informational only — it is not wired into commission, payouts or badges.
-              </p>
-            </TabsContent>
-
-            <TabsContent value="metrics" className="mt-0">
-              <DrawerMetrics snapshot={snapshot} config={config} />
-            </TabsContent>
-
-            <TabsContent value="catalog" className="mt-0">
-              <CatalogSection vendorId={item.vendorId} config={config} />
-            </TabsContent>
-
-            <TabsContent value="kyc" className="mt-0">
-              <KycSection vendorId={item.vendorId} storeName={item.vendor.storeName} />
-            </TabsContent>
-
-            <TabsContent value="history" className="mt-0 space-y-4">
-              <HistorySection vendorId={item.vendorId} config={config} />
-            </TabsContent>
-          </div>
-        </Tabs>
-      </SheetContent>
-    </Sheet>
+      <div className="border-t border-[#EFF4F9] px-4 py-2 text-[11px] text-[#647789]">
+        Score {scoreText(snapshot.score.overallScore)}/100 · coverage{" "}
+        {typeof coverage === "number" ? percentText(coverage) : "—"}
+        {trend.direction !== "none" ? ` · ${trend.label}` : ""}
+      </div>
+    </Card>
   );
 }
 
-/* ─── manual run ────────────────────────────────────────────────────────── */
+function gradeTone(grade: string): "emerald" | "indigo" | "sky" | "amber" | "rose" | "slate" {
+  switch (grade) {
+    case "A":
+      return "emerald";
+    case "B":
+      return "indigo";
+    case "C":
+      return "amber";
+    case "D":
+    case "AT_RISK":
+      return "rose";
+    default:
+      return "slate";
+  }
+}
 
-function ManualRunCard({ vendorId }: { vendorId: string }) {
+/* ─── overview ──────────────────────────────────────────────────────────── */
+
+function OverviewTab({
+  item,
+  config,
+  onKyc,
+}: {
+  item: PerformanceListItem;
+  config: ScoreConfig | null;
+  onKyc: () => void;
+}) {
+  const snapshot = item;
+  const flags = snapshot.score.flags ?? [];
+  const checklist = snapshot.checklist ?? [];
+
+  return (
+    <div className="space-y-3 p-3">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="rounded-lg border border-[#E2EAF1] bg-[#F6F9FC] p-3">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#5C7086]">
+            Overall score
+          </p>
+          <p className="mt-1 text-[26px] font-bold leading-8 tabular-nums text-[#172B3A]">
+            {scoreText(snapshot.score.overallScore)}
+            <span className="ml-1 text-[12px] font-medium text-[#647789]">/ 100</span>
+          </p>
+          <p className="mt-1 text-[11px] leading-4 text-[#647789]">{explainGrade(snapshot, config)}</p>
+        </div>
+        <div className="rounded-lg border border-[#E2EAF1] p-3">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#5C7086]">
+            Group scores
+          </p>
+          <div className="mt-2 space-y-1.5">
+            {groupKeys(config).map((group) => {
+              const value = snapshot.score.groupScores?.[group.key];
+              return (
+                <div key={group.key} className="flex items-center gap-2 text-[11px]">
+                  <span className="w-24 truncate text-[#4A6478]">{group.label}</span>
+                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#EFF4F9]">
+                    <div
+                      className="h-full rounded-full bg-primary"
+                      style={{
+                        width: `${typeof value === "number" ? Math.min(100, Math.max(0, value)) : 0}%`,
+                      }}
+                    />
+                  </div>
+                  <span className="w-9 text-right tabular-nums text-[#647789]">
+                    {typeof value === "number" ? formatNumber(value, 0) : "—"}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {flags.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {flags.map((flag) => {
+            const meta = flagMeta(flag);
+            return (
+              <Badge key={flag.code} tone={chipTone(meta.tone)} title={flag.message}>
+                {meta.label}
+              </Badge>
+            );
+          })}
+        </div>
+      )}
+
+      {snapshot.score.grade === "AT_RISK" && (
+        <Notice tone="amber">
+          A required KYC document is past expiry and grace — the score is capped.{" "}
+          <button className="font-semibold text-primary hover:underline" onClick={onKyc}>
+            Review KYC
+          </button>
+        </Notice>
+      )}
+
+      {checklist.length > 0 && (
+        <div>
+          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5C7086]">
+            Improve
+          </p>
+          <ol className="space-y-1">
+            {checklist.slice(0, 6).map((action, index) => (
+              <li
+                key={action.code}
+                className="flex items-start gap-2 rounded-lg border border-[#EFF4F9] px-2.5 py-1.5 text-[12px] leading-5 text-[#33475B]"
+              >
+                <span className="mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full bg-primary text-[9px] font-bold text-white">
+                  {index + 1}
+                </span>
+                <span className="min-w-0 flex-1">{checklistText(action, "en")}</span>
+                <span className="shrink-0 text-[11px] tabular-nums text-[#647789]">
+                  {formatNumber(action.impact, 1)} pts
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+
+      <ManualRun vendorId={item.vendorId} />
+    </div>
+  );
+}
+
+function ManualRun({ vendorId }: { vendorId: string }) {
   const [runSnapshot, { isLoading }] = useRunVendorPerformanceSnapshotMutation();
   const [result, setResult] = React.useState<RunResponse | null>(null);
   const [confirmOpen, setConfirmOpen] = React.useState(false);
@@ -329,226 +278,129 @@ function ManualRunCard({ vendorId }: { vendorId: string }) {
   }
 
   return (
-    <section className="overflow-hidden rounded-2xl border">
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-100 bg-gradient-to-r from-amber-50 via-white to-orange-50 px-3 py-2 dark:border-amber-900/50 dark:from-amber-950/40 dark:via-slate-900 dark:to-orange-950/30">
-        <div>
-          <h4 className="text-sm font-semibold">Manual snapshot run</h4>
-          <p className="text-[11px] text-muted-foreground">
-            Uses the nightly job lock. Dry run previews; saving overwrites today&apos;s row.
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Button size="sm" variant="outline" disabled={isLoading} onClick={() => run(true)}>
-            {isLoading ? (
-              <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <Play className="mr-1.5 h-3.5 w-3.5" />
-            )}
-            Dry run
+    <div className="rounded-lg border border-[#E2EAF1] p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-[12px] font-semibold text-[#172B3A]">Recalculate</p>
+        <div className="flex gap-1.5">
+          <Button size="sm" variant="secondary" disabled={isLoading} onClick={() => run(true)}>
+            <Play className="h-3 w-3" /> Preview
           </Button>
           <Button size="sm" disabled={isLoading} onClick={() => setConfirmOpen(true)}>
-            <Save className="mr-1.5 h-3.5 w-3.5" /> Run &amp; save
+            <Save className="h-3 w-3" /> Save
           </Button>
         </div>
-      </header>
-      {result ? (
-        <div className="space-y-1 px-3 py-2">
+      </div>
+      {result && (
+        <ul className="mt-2 space-y-0.5 text-[11px] text-[#4A6478]">
           {runResultLines(result).map((line) => (
-            <p key={line} className="text-xs">
-              {line}
-            </p>
+            <li key={line}>{line}</li>
           ))}
-          <div className="mt-1 flex flex-wrap gap-1">
-            {result.productCompleteness
-              .filter((product) =>
-                result.dryRun ? product.current !== product.completenessScore : product.written,
-              )
-              .slice(0, 6)
-              .map((product) => (
-                <Chip key={product.productId} tone="sky">
-                  {product.productId.slice(-6)}: {product.current ?? "—"} → {product.completenessScore}
-                </Chip>
-              ))}
-          </div>
-        </div>
-      ) : (
-        <p className="px-3 py-2 text-xs text-muted-foreground">
-          No run yet in this session.
-        </p>
+        </ul>
       )}
-
-      <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Save a fresh snapshot?</DialogTitle>
-            <DialogDescription>
-              This recomputes today&apos;s vendor snapshot and overwrites the stored row for the
-              day. It also refreshes each product&apos;s completeness score. Use Dry run first if
-              you only want to preview the result.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setConfirmOpen(false)} disabled={isLoading}>
+      <Modal
+        open={confirmOpen}
+        title="Save a fresh snapshot?"
+        onClose={() => setConfirmOpen(false)}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setConfirmOpen(false)} disabled={isLoading}>
               Cancel
             </Button>
-            <Button onClick={() => run(false)} disabled={isLoading}>
-              {isLoading ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : null}
+            <Button onClick={() => run(false)} loading={isLoading}>
               Save snapshot
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </section>
+          </>
+        }
+      >
+        <p className="text-[12px] leading-5 text-[#4A6478]">
+          Recomputes today&apos;s snapshot and overwrites the stored row. Also refreshes product
+          completeness scores.
+        </p>
+      </Modal>
+    </div>
   );
 }
 
-/* ─── history ───────────────────────────────────────────────────────────── */
+/* ─── metrics ───────────────────────────────────────────────────────────── */
 
-function HistorySection({ vendorId, config }: { vendorId: string; config: ScoreConfig | null }) {
-  const { data, isLoading, isError, error, refetch } = useGetVendorPerformanceHistoryQuery({
+function MetricsTab({
+  item,
+  config,
+}: {
+  item: PerformanceListItem;
+  config: ScoreConfig | null;
+}) {
+  return (
+    <div className="p-3">
+      <DrawerMetrics snapshot={item} config={config} />
+    </div>
+  );
+}
+
+/* ─── catalog ───────────────────────────────────────────────────────────── */
+
+function CatalogTab({ vendorId, config }: { vendorId: string; config: ScoreConfig | null }) {
+  const { data, isLoading, isError, error, refetch } = useGetVendorPerformanceCatalogQuery({
     vendorId,
-    days: 30,
+    limit: 50,
   });
 
-  if (isLoading) return <LoadingBlock label="Loading score history" rows={4} />;
+  if (isLoading) return <div className="p-3"><LoadingBlock label="Loading catalog" rows={5} /></div>;
   if (isError || !data) {
     return (
-      <ErrorState
-        title="Could not load score history"
-        message={apiErrorText(error, "The history read failed.").message}
-        onRetry={() => refetch()}
-      />
-    );
-  }
-
-  const chartData = data.days.map((day) => ({
-    label: new Date(day.day).toLocaleDateString("en-GB", {
-      day: "2-digit",
-      month: "short",
-      timeZone: "Asia/Dhaka",
-    }),
-    score: day.overallScore,
-    coverage: day.coveragePct,
-  }));
-  const hasScore = data.days.some((day) => typeof day.overallScore === "number");
-
-  if (!data.days.length) {
-    return (
-      <EmptyState
-        title="No snapshot history yet"
-        description="History fills up as the nightly job writes one snapshot per day."
-      />
-    );
-  }
-
-  const bands = config?.gradeBands ?? [];
-  const recent = [...data.days].reverse().slice(0, 8);
-
-  return (
-    <div className="space-y-3">
-      <div className="overflow-hidden rounded-2xl border">
-        <div className="flex items-center justify-between border-b border-primary-tint bg-gradient-to-r from-primary-tint via-white to-violet-50 px-3 py-2 dark:border-primary-hover/50 dark:from-indigo-950/40 dark:via-slate-900 dark:to-violet-950/30">
-          <h4 className="flex items-center gap-1.5 text-sm font-semibold">
-            <span className="grid h-6 w-6 place-items-center rounded-lg bg-primary-tint text-primary dark:bg-primary/15 dark:text-[#C9DEF2]">
-              <HistoryIcon className="h-3.5 w-3.5" />
-            </span>
-            Score &amp; coverage trend
-          </h4>
-          <span className="text-[11px] text-muted-foreground">
-            Last {data.days.length} snapshot day(s)
-          </span>
-        </div>
-        <div className="p-3">
-        {hasScore ? (
-          <div className="h-[220px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: -18 }}>
-                <CartesianGrid vertical={false} stroke="#e2e8f0" strokeDasharray="3 3" />
-                <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#94a3b8" }} tickLine={false} />
-                <YAxis
-                  domain={[0, 100]}
-                  tick={{ fontSize: 10, fill: "#94a3b8" }}
-                  tickLine={false}
-                  axisLine={false}
-                />
-                <ChartTooltip
-                  contentStyle={{
-                    fontSize: 12,
-                    borderRadius: 8,
-                    border: "1px solid #e2e8f0",
-                  }}
-                />
-                {bands.map((band) => (
-                  <ReferenceLine
-                    key={band.grade}
-                    y={band.min}
-                    stroke="#cbd5e1"
-                    strokeDasharray="2 4"
-                  />
-                ))}
-                <Line
-                  type="monotone"
-                  dataKey="score"
-                  name="Score"
-                  stroke="#1682D4"
-                  strokeWidth={2}
-                  dot={false}
-                  connectNulls={false}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="coverage"
-                  name="Coverage %"
-                  stroke="#94a3b8"
-                  strokeWidth={1.5}
-                  strokeDasharray="4 4"
-                  dot={false}
-                  connectNulls={false}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        ) : (
-          <p className="mt-2 text-xs text-muted-foreground">
-            No scored day yet — every snapshot in this range has too little data.
-          </p>
-        )}
-        {bands.length ? (
-          <p className="mt-1 text-[11px] text-muted-foreground">
-            Dashed reference lines: grade bands {bands.map((band) => `${band.grade} ≥ ${band.min}`).join(" · ")}
-          </p>
-        ) : null}
-        </div>
+      <div className="p-3">
+        <EmptyState
+          title="Could not load catalog"
+          body={apiErrorText(error, "The catalog request failed.").message}
+          action={
+            <button className="text-[12px] font-semibold text-primary hover:underline" onClick={() => refetch()}>
+              Retry
+            </button>
+          }
+        />
       </div>
+    );
+  }
 
-      <div className="overflow-x-auto rounded-2xl border">
-        <table className="w-full min-w-[640px] text-sm">
+  const summary = data.summary;
+  return (
+    <div className="space-y-3 p-3">
+      <div className="grid grid-cols-3 gap-2 text-center">
+        {[
+          ["Products", formatNumber(summary.total, 0)],
+          ["Qualified", formatNumber(summary.qualified, 0)],
+          ["Avg completeness", percentText(summary.averageCompletenessPct)],
+        ].map(([label, value]) => (
+          <div key={label} className="rounded-lg border border-[#E2EAF1] p-2">
+            <p className="text-[16px] font-bold tabular-nums text-[#172B3A]">{value}</p>
+            <p className="text-[10px] uppercase tracking-[0.06em] text-[#647789]">{label}</p>
+          </div>
+        ))}
+      </div>
+      <div className="overflow-x-auto rounded-lg border border-[#E2EAF1]">
+        <table className={tableCls}>
           <thead>
-            <tr className="border-b bg-gradient-to-r from-primary-tint/80 via-white to-violet-50/60 text-left text-[11px] uppercase tracking-wide text-slate-600 dark:from-indigo-950/40 dark:via-slate-900 dark:to-violet-950/30 dark:text-slate-300">
-              <th className="px-3 py-2 font-medium">Day</th>
-              <th className="px-3 py-2 font-medium">Score</th>
-              <th className="px-3 py-2 font-medium">Grade</th>
-              <th className="px-3 py-2 font-medium">Coverage</th>
-              <th className="px-3 py-2 font-medium">Orders</th>
-              <th className="px-3 py-2 font-medium">Vendor-fault cancels</th>
-              <th className="px-3 py-2 font-medium">Gross revenue</th>
+            <tr>
+              <th className={thCls}>Product</th>
+              <th className={thCls}>Score</th>
+              <th className={thCls}>Issues</th>
             </tr>
           </thead>
           <tbody>
-            {recent.map((day: HistoryDay) => (
-              <tr key={day.day} className="border-b last:border-0">
-                <td className="px-3 py-2 whitespace-nowrap">{formatDay(day.day)}</td>
-                <td className="px-3 py-2 tabular-nums">{scoreText(day.overallScore)}</td>
-                <td className="px-3 py-2">
-                  <GradeBadge grade={day.grade} compact />
+            {data.items.slice(0, 30).map((product: CatalogItem) => (
+              <tr key={product.id}>
+                <td className={cx(tdCls, "max-w-[220px]")}>
+                  <span className="block truncate">{product.name}</span>
                 </td>
-                <td className="px-3 py-2 tabular-nums">{percentText(day.coveragePct)}</td>
-                <td className="px-3 py-2 tabular-nums">
-                  {day.orderCount === null ? "—" : formatNumber(day.orderCount, 0)}
-                </td>
-                <td className="px-3 py-2 tabular-nums">{percentText(day.vendorFaultCancelRate)}</td>
-                <td className="px-3 py-2 tabular-nums">
-                  {day.grossRevenue === null ? "—" : taka(day.grossRevenue)}
+                <td className={cx(tdCls, "tabular-nums")}>{formatNumber(product.completenessScore, 0)}</td>
+                <td className={tdCls}>
+                  {product.issues.length === 0 ? (
+                    <Badge tone="green">OK</Badge>
+                  ) : (
+                    <span className="text-[11px] text-[#9A6A0F]">
+                      {product.issues.map(catalogIssueText).join(", ")}
+                    </span>
+                  )}
                 </td>
               </tr>
             ))}
@@ -558,3 +410,161 @@ function HistorySection({ vendorId, config }: { vendorId: string; config: ScoreC
     </div>
   );
 }
+
+/* ─── kyc ───────────────────────────────────────────────────────────────── */
+
+function KycTab({ vendorId, storeName }: { vendorId: string; storeName: string }) {
+  const { data, isLoading, isError, error, refetch } = useGetVendorPerformanceKycQuery(vendorId);
+
+  if (isLoading) return <div className="p-3"><LoadingBlock label="Loading KYC" rows={5} /></div>;
+  if (isError || !data) {
+    return (
+      <div className="p-3">
+        <EmptyState
+          title="Could not load KYC"
+          body={apiErrorText(error, "The KYC request failed.").message}
+          action={
+            <button className="text-[12px] font-semibold text-primary hover:underline" onClick={() => refetch()}>
+              Retry
+            </button>
+          }
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3 p-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge tone={data.restricted ? "red" : "green"}>
+          {data.restricted ? "Listings restricted" : "Not restricted"}
+        </Badge>
+        {data.headline && <Badge tone="slate">{kycMeta(data.headline).label}</Badge>}
+        {data.validWeightPct != null && (
+          <span className="text-[11px] text-[#647789]">
+            Valid weight {percentText(data.validWeightPct)}
+          </span>
+        )}
+      </div>
+      <div className="overflow-x-auto rounded-lg border border-[#E2EAF1]">
+        <table className={tableCls}>
+          <thead>
+            <tr>
+              <th className={thCls}>Document</th>
+              <th className={thCls}>State</th>
+              <th className={thCls}>Expires</th>
+              <th className={thCls}>Notices</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.documents.map((doc: KycDocument) => {
+              const state = docStateMeta(doc.state);
+              const grace = graceText(doc);
+              return (
+                <tr key={doc.id}>
+                  <td className={tdCls}>
+                    <p className="font-medium text-[#172B3A]">{doc.label}</p>
+                    <p className="text-[10px] uppercase tracking-wide text-[#8AA0B2]">{doc.type}</p>
+                  </td>
+                  <td className={tdCls}>
+                    <Badge tone={chipTone(state.tone)}>{state.label}</Badge>
+                  </td>
+                  <td className={cx(tdCls, "text-[12px]")}>
+                    {expiryText(doc)}
+                    {grace ? <p className="text-[10px] text-[#9A6A0F]">{grace}</p> : null}
+                  </td>
+                  <td className={cx(tdCls, "text-[11px] text-[#647789]")}>
+                    {doc.notices.length ? doc.notices.map((n) => `${n.window}d`).join(", ") : "—"}
+                  </td>
+                </tr>
+              );
+            })}
+            {data.documents.length === 0 && (
+              <tr>
+                <td className={tdCls} colSpan={4}>
+                  <span className="text-[#647789]">No documents on file for {storeName}.</span>
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+/* ─── history ───────────────────────────────────────────────────────────── */
+
+function HistoryTab({ vendorId, config }: { vendorId: string; config: ScoreConfig | null }) {
+  const { data, isLoading, isError, error, refetch } = useGetVendorPerformanceHistoryQuery({
+    vendorId,
+    days: 30,
+  });
+
+  if (isLoading) return <div className="p-3"><LoadingBlock label="Loading history" rows={5} /></div>;
+  if (isError || !data) {
+    return (
+      <div className="p-3">
+        <EmptyState
+          title="Could not load history"
+          body={apiErrorText(error, "The history request failed.").message}
+          action={
+            <button className="text-[12px] font-semibold text-primary hover:underline" onClick={() => refetch()}>
+              Retry
+            </button>
+          }
+        />
+      </div>
+    );
+  }
+  if (!data.days.length) {
+    return (
+      <div className="p-3">
+        <EmptyState title="No snapshot history" body="History fills as the nightly job writes one row per day." />
+      </div>
+    );
+  }
+
+  const days = [...data.days].reverse();
+  return (
+    <div className="p-3">
+      <div className="overflow-x-auto rounded-lg border border-[#E2EAF1]">
+        <table className={tableCls}>
+          <thead>
+            <tr>
+              <th className={thCls}>Day</th>
+              <th className={thCls}>Score</th>
+              <th className={thCls}>Grade</th>
+              <th className={thCls}>Coverage</th>
+              <th className={thCls}>Orders</th>
+              <th className={thCls}>Accept</th>
+              <th className={thCls}>Revenue</th>
+            </tr>
+          </thead>
+          <tbody>
+            {days.map((day: HistoryDay) => (
+              <tr key={day.day}>
+                <td className={tdCls}>{formatDay(day.day)}</td>
+                <td className={cx(tdCls, "tabular-nums")}>{scoreText(day.overallScore)}</td>
+                <td className={tdCls}>
+                  <Badge tone={chipTone(gradeTone(day.grade ?? ""))}>
+                    {day.grade === "NOT_ENOUGH_DATA" ? "N/A" : day.grade ?? "—"}
+                  </Badge>
+                </td>
+                <td className={cx(tdCls, "tabular-nums")}>{percentText(day.coveragePct)}</td>
+                <td className={cx(tdCls, "tabular-nums")}>
+                  {day.orderCount != null ? formatNumber(day.orderCount, 0) : "—"}
+                </td>
+                <td className={cx(tdCls, "tabular-nums")}>{percentText(day.acceptRate)}</td>
+                <td className={cx(tdCls, "tabular-nums")}>
+                  {day.grossRevenue != null ? `৳${formatNumber(day.grossRevenue, 0)}` : "—"}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+

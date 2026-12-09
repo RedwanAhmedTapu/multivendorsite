@@ -34,7 +34,7 @@ import StorefrontPreviewModal from "./StorefrontPreviewModal";
 import ThemeConfirmDialog from "./ThemeConfirmDialog";
 import ThemeLifecycleBar from "./ThemeLifecycleBar";
 import {
-  BTN_SECONDARY, CheckRow, CARD, Field, INPUT, OptionCards, PresetPicker, RiskWarnings,
+  BTN_PRIMARY, BTN_SECONDARY, CheckRow, CARD, Field, INPUT, OptionCards, PresetPicker, RiskWarnings,
   SectionCard, SELECT,
 } from "./theme-editor-ui";
 import { useThemeDraftEditor } from "./useThemeDraftEditor";
@@ -53,6 +53,7 @@ export default function StorefrontHeaderEditor() {
   const [editScope, setEditScope] = useState<EditScope>("global");
   const [previewLayout, setPreviewLayout] = useState<HomeLayout>("layout_1");
   const [activeLinkTarget, setActiveLinkTarget] = useState<string | null>(null);
+  const [smartLinkOpen, setSmartLinkOpen] = useState(false);
   const layoutInitialized = useRef(false);
   const idCounter = useRef(0);
   const newId = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${++idCounter.current}`;
@@ -77,6 +78,22 @@ export default function StorefrontHeaderEditor() {
       layoutInitialized.current = true;
     }
   }, [activeLayoutId, activeLayoutQuery.isSuccess, activeLayoutQuery.isError]);
+
+  useEffect(() => {
+    if (!smartLinkOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSmartLinkOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [smartLinkOpen]);
+
+  // Picking a link target from any card opens the Smart Linking drawer so the
+  // admin immediately sees the destination picker.
+  const selectLinkTarget = (targetId: string | null) => {
+    setActiveLinkTarget(targetId);
+    if (targetId) setSmartLinkOpen(true);
+  };
 
   const editor = useThemeDraftEditor({
     // Drafts saved before the suggestion normaliser can hold ids like
@@ -284,6 +301,17 @@ export default function StorefrontHeaderEditor() {
         }}
         publishLines={publishLines}
         onPreview={() => setPreviewOpen(true)}
+        actions={
+          <button
+            type="button"
+            onClick={() => setSmartLinkOpen((open) => !open)}
+            aria-pressed={smartLinkOpen}
+            title="Browse live destinations and copy verified storefront routes"
+            className={smartLinkOpen ? BTN_PRIMARY : BTN_SECONDARY}
+          >
+            <Link2 className="h-3.5 w-3.5" aria-hidden="true" /> Smart Linking
+          </button>
+        }
       />
 
       <LayoutTargetBar
@@ -297,7 +325,7 @@ export default function StorefrontHeaderEditor() {
         onResetOverride={resetHeaderOverride}
       />
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="space-y-4">
         <div className="min-w-0 space-y-4">
           {hasFieldErrors && (
             <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-[11px] text-rose-700">
@@ -414,7 +442,7 @@ export default function StorefrontHeaderEditor() {
                     onChange={(links) => patchTopbar((tb) => { tb.leftLinks = links; })}
                     activeTargetId={activeLinkTarget}
                     targetPrefix="topbar-left-"
-                    onSelectTarget={setActiveLinkTarget}
+                    onSelectTarget={selectLinkTarget}
                     newId={newId}
                   />
                   <SimpleLinksEditor
@@ -424,7 +452,7 @@ export default function StorefrontHeaderEditor() {
                     onChange={(links) => patchTopbar((tb) => { tb.rightLinks = links; })}
                     activeTargetId={activeLinkTarget}
                     targetPrefix="topbar-right-"
-                    onSelectTarget={setActiveLinkTarget}
+                    onSelectTarget={selectLinkTarget}
                     newId={newId}
                   />
                 </div>
@@ -492,7 +520,7 @@ export default function StorefrontHeaderEditor() {
                   })}
                   onRemove={() => update((c) => { c.navigation.items.splice(index, 1); })}
                   activeTargetId={activeLinkTarget}
-                  onSelectTarget={setActiveLinkTarget}
+                  onSelectTarget={selectLinkTarget}
                   newId={newId}
                 />
               );
@@ -508,20 +536,6 @@ export default function StorefrontHeaderEditor() {
         </div>
 
         <div className="min-w-0 space-y-4">
-          <div className="xl:sticky xl:top-24">
-            <SmartLinkingPanel
-              mode="navigation"
-              targets={linkTargets}
-              activeTargetId={activeLinkTarget}
-              onSelectTarget={setActiveLinkTarget}
-              onApplyToTarget={applyToActiveTarget}
-              addDisabled={hasFieldErrors}
-              onAddNavItems={(suggestions) => {
-                update((c) => { c.navigation.items = addSuggestionsToNav(c.navigation.items, suggestions); });
-              }}
-            />
-          </div>
-
           <section className={`${CARD} p-4`}>
             <h2 className="text-[12px] font-semibold text-slate-900">Crowding check</h2>
             <p className="mt-0.5 text-[11px] leading-4 text-slate-500">
@@ -562,6 +576,28 @@ export default function StorefrontHeaderEditor() {
           </section>
         </div>
       </div>
+
+      {smartLinkOpen && (
+        <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Smart linking">
+          <div className="absolute inset-0 bg-slate-900/30" onClick={() => setSmartLinkOpen(false)} aria-hidden="true" />
+          <div className="absolute inset-y-0 right-0 flex w-full max-w-[400px] flex-col border-l border-slate-200 bg-slate-50 shadow-2xl">
+            <div className="min-h-0 flex-1 overflow-y-auto p-3">
+              <SmartLinkingPanel
+                mode="navigation"
+                targets={linkTargets}
+                activeTargetId={activeLinkTarget}
+                onSelectTarget={selectLinkTarget}
+                onApplyToTarget={applyToActiveTarget}
+                addDisabled={hasFieldErrors}
+                onAddNavItems={(suggestions) => {
+                  update((c) => { c.navigation.items = addSuggestionsToNav(c.navigation.items, suggestions); });
+                }}
+                onClose={() => setSmartLinkOpen(false)}
+              />
+            </div>
+          </div>
+        </div>
+      )}
 
       {local && (
         <StorefrontPreviewModal

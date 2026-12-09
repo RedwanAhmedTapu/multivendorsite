@@ -9,6 +9,7 @@
 
 import Link from "next/link";
 import type { FooterDesignProps } from "./types";
+import { footerWidthClass } from "../footer-designs";
 import { BrandMark, ContactList, LinkColumn, NewsletterForm, PaymentBanner, SocialRow } from "../footer-parts";
 
 export default function StructuredFooter({
@@ -17,6 +18,8 @@ export default function StructuredFooter({
   social,
   contact,
   sections,
+  containerWidth,
+  brandPromo,
 }: FooterDesignProps) {
   const has = (k: (typeof sections)[number]) => sections.includes(k);
   const showBrand = has("brand");
@@ -33,17 +36,21 @@ export default function StructuredFooter({
   // the rhythm stays even no matter how many columns the admin keeps.
   const lgCols =
     columnCount <= 3 ? "lg:grid-cols-3" : columnCount === 4 ? "lg:grid-cols-4" : "lg:grid-cols-5";
+  const widthClass = footerWidthClass(containerWidth);
 
   return (
     <footer className="bg-card text-foreground">
-      <div className="mx-auto w-full max-w-7xl px-4 py-14 md:px-6 lg:px-8 lg:py-20">
+      <div data-fm-page-x className={`${widthClass} px-4 py-14 md:px-6 lg:px-8 lg:py-20`}>
         <div className={`grid grid-cols-1 items-start gap-x-8 gap-y-10 sm:grid-cols-2 lg:gap-x-10 ${lgCols}`}>
           {/* Brand */}
           {showBrand ? (
-            <div className="sm:col-span-2 lg:col-span-1">
-              <Link href="/" className="inline-block" aria-label={`${settings.companyName} home`}>
-                <BrandMark name={settings.companyName} logoUrl={settings.logoUrl} size="lg" />
-              </Link>
+            <div className="min-w-0 sm:col-span-2 lg:col-span-1">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <Link href="/" className="inline-block" aria-label={`${settings.companyName} home`}>
+                  <BrandMark name={settings.companyName} logoUrl={settings.logoUrl} size="lg" />
+                </Link>
+                {brandPromo}
+              </div>
               {settings.tagline ? (
                 <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-muted-foreground">
                   {settings.tagline}
@@ -85,7 +92,7 @@ export default function StructuredFooter({
 
           {/* Right rail: newsletter over contact */}
           {(showNewsletter || showContact) ? (
-            <div className="space-y-8 sm:col-span-2 lg:col-span-1">
+            <div className="min-w-0 space-y-8 sm:col-span-2 lg:col-span-1">
               {showNewsletter ? (
                 <div>
                   <h3 className="text-[13px] font-semibold text-foreground">
@@ -116,7 +123,7 @@ export default function StructuredFooter({
       {/* Bottom bar — no rule, just a change of surface + type weight. */}
       {showLegal || showPayments ? (
         <div className="bg-muted/50">
-          <div className="mx-auto flex w-full max-w-7xl flex-col items-center gap-4 px-4 py-6 text-center md:flex-row md:justify-between md:px-6 md:text-left lg:px-8">
+          <div data-fm-page-x className={`${widthClass} flex flex-col items-center gap-4 px-4 py-6 text-center md:flex-row md:justify-between md:px-6 md:text-left lg:px-8`}>
             {showLegal ? (
               <p className="text-[12px] text-muted-foreground">
                 {settings.copyrightText}

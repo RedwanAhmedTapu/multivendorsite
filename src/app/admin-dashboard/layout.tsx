@@ -8,7 +8,7 @@ import {
   Settings, PlusCircle, Mail, HelpCircle, Database, CreditCard,
   BarChart2, Home, ShoppingCart, FileText, Star, MapPin, Bell,
   Calendar, RotateCcw, Megaphone, ShieldCheck, Scale,
-  MessageSquare, Palette, Percent, Menu, Sparkles, Calculator
+  MessageSquare, Palette, Percent, Menu, Sparkles, Calculator, Shirt, Ruler
 } from "lucide-react";
 
 import { AdminSidebar } from "./sidebar/AdminSidebar";
@@ -170,6 +170,7 @@ function AdminLayout({ main }: { main: ReactNode }) {
     {
       title: "Catalog",
       items: [
+        { title: "Try-On", href: "/admin-dashboard/try-on", icon: Shirt, color: "text-[#7c3aed]", permissionKey: "OWNER_ONLY" },
         {
           title: "Categories",
           href: "#",
@@ -266,6 +267,7 @@ function AdminLayout({ main }: { main: ReactNode }) {
       items: [
         { title: "Themes & Layouts", href: "/admin-dashboard/theme-manage", icon: Layout, permissionKey: "OWNER_ONLY" },
         { title: "Product Card Design", href: "/admin-dashboard/theme-manage/product-card", icon: Box, permissionKey: "OWNER_ONLY" },
+        { title: "Layout & Spacing", href: "/admin-dashboard/theme-manage/layout", icon: Ruler, permissionKey: "OWNER_ONLY" },
         // Global Color Palette — the single color surface. ADMIN, or admin-side
         // staff holding themeManagement (mirrors the backend gate; vendor staff
         // never qualify). Reached from the Appearance group or from the theme

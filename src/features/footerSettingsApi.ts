@@ -1,6 +1,9 @@
 // src/state/api/footerSettingsApi.ts
 import { createApi } from "@reduxjs/toolkit/query/react";
 import baseQueryWithReauth from "./baseQueryWithReauth";
+import type { FooterScope } from "@/components/footer/footer-designs";
+
+export type { FooterScope };
 
 /* ==================== REQUEST TYPES ==================== */
 
@@ -37,6 +40,10 @@ export interface CreateFooterSettingsRequest {
   whatsappUrl?: string | null;
   copyrightText: string;
   paymentBannerImage: string;
+  /** Optional scope/design encoding — "layout_N[:design]" creates an override row. */
+  variant?: string | null;
+  logoUrl?: string | null;
+  sectionVisibility?: Record<string, boolean> | null;
   columns?: CreateFooterColumnRequest[];
 }
 
@@ -135,12 +142,24 @@ export interface FooterSettings {
   copyrightText: string;
   paymentBannerImage: string;
   isActive: boolean;
-  /** Footer design id for the layout this row governs (e.g. "layout_2"). */
+  /**
+   * Scope + design encoding on the stored row: a bare design id
+   * ("standard" | "editorial" | "signature") or null marks the GLOBAL default
+   * row; "layout_N" / "layout_N:<designId>" marks a per-layout override row.
+   */
   variant: string | null;
   logoUrl: string | null;
   /** Section key -> visible. Absent keys are visible. */
   sectionVisibility: Record<string, boolean> | null;
   columns: FooterColumn[];
+  /** Scope this row governs, resolved server-side (GET responses only). */
+  scope?: FooterScope;
+  /**
+   * True when `?layout=` was requested but no dedicated override row exists, so
+   * the GLOBAL default row was returned. Saving a scoped PUT then clones the
+   * global row into a layout override first.
+   */
+  isGlobalFallback?: boolean;
 }
 
 /* ==================== API ==================== */
@@ -153,9 +172,12 @@ export const footerSettingsApi = createApi({
   endpoints: (builder) => ({
     /* ==================== FOOTER SETTINGS ==================== */
 
-    // Get active footer settings (public)
-    getFooterSettings: builder.query<ApiResponse<FooterSettings>, void>({
-      query: () => "/footer-settings",
+    // Get footer settings (public). Pass a home layout id ("layout_1" …
+    // "layout_3") to get that layout's override row, falling back to the global
+    // default row when no override exists; omit for the global default.
+    getFooterSettings: builder.query<ApiResponse<FooterSettings>, string | void>({
+      query: (layout) =>
+        layout ? `/footer-settings?layout=${encodeURIComponent(layout)}` : "/footer-settings",
       providesTags: ["FooterSettings"],
     }),
 
@@ -178,15 +200,20 @@ export const footerSettingsApi = createApi({
       invalidatesTags: ["FooterSettings"],
     }),
 
-    // Update active footer settings (admin)
+    // Update footer settings (admin). `scope` selects which configuration is
+    // written: "global"/omitted → the default row, "layout_N" → that layout's
+    // override row (created on first save by cloning the global row).
     updateFooterSettings: builder.mutation<
       ApiResponse<FooterSettings>,
-      UpdateFooterSettingsRequest
+      { scope?: FooterScope | null; data: UpdateFooterSettingsRequest }
     >({
-      query: (body) => ({
-        url: "/footer-settings",
+      query: ({ scope, data }) => ({
+        url:
+          scope && scope !== "global"
+            ? `/footer-settings?layout=${encodeURIComponent(scope)}`
+            : "/footer-settings",
         method: "PUT",
-        body,
+        body: data,
       }),
       invalidatesTags: ["FooterSettings"],
     }),
@@ -204,10 +231,15 @@ export const footerSettingsApi = createApi({
       invalidatesTags: ["FooterSettings"],
     }),
 
-    // Soft delete active footer settings (admin)
-    deleteFooterSettings: builder.mutation<SuccessResponse, void>({
-      query: () => ({
-        url: "/footer-settings",
+    // Delete footer settings (admin). `scope` selects the row: omit/"global" →
+    // the default row, "layout_N" → that layout's override (falls back to the
+    // global default afterwards).
+    deleteFooterSettings: builder.mutation<SuccessResponse, string | void>({
+      query: (scope) => ({
+        url:
+          scope && scope !== "global"
+            ? `/footer-settings?layout=${encodeURIComponent(scope)}`
+            : "/footer-settings",
         method: "DELETE",
       }),
       invalidatesTags: ["FooterSettings"],

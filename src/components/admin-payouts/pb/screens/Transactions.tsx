@@ -1,14 +1,24 @@
 "use client";
 
-// Stage 2 Transactions — read-only ledger view over /admin/payouts/items.
-// Filters, pagination and the client-side CSV export of the current page are
-// preserved; no status change or payment action is wired. Columns the ledger
-// does not track (order gross, fee/AIT debits, gateway fee) render as
-// "Not tracked" rather than zero.
+// Transactions — ledger view over /admin/payouts/items.
+// Filters (search, status, paid-date range, page size), pagination and the
+// client-side CSV export of the current page are preserved; no status change
+// or payment action is wired. Columns the ledger does not track (order gross,
+// fee/AIT debits, gateway fee) render as "Not tracked" rather than zero.
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Download, ExternalLink, Eye, Info, ReceiptText } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  Download,
+  ExternalLink,
+  Eye,
+  Info,
+  ReceiptText,
+  Store,
+} from "lucide-react";
 import { downloadBlob } from "@/lib/billing/format";
 import {
   usePayoutItemProofsQuery,
@@ -22,15 +32,13 @@ import {
   Dot,
   Drawer,
   EmptyState,
-  FilterBar,
   KeyValue,
-  MiniStat,
   MethodIcon,
   PageHeader,
   Pager,
-  PillTabs,
   SearchBox,
   Skeleton,
+  StatCard,
   StatusChip,
   Unavailable,
   dateText,
@@ -39,6 +47,7 @@ import {
   money,
   prettyStatus,
   taka,
+  INSTRUMENT_LABEL,
 } from "@/components/admin-payouts/pb/atoms";
 
 const PAGE_SIZES = [8, 20, 50, 100];
@@ -76,6 +85,8 @@ type Item = {
 export function TransactionsScreen() {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(8);
   const [detail, setDetail] = useState<Item | null>(null);
@@ -83,11 +94,13 @@ export function TransactionsScreen() {
   const { data: listRes, isFetching, isLoading } = usePayoutItemsQuery({
     status: status || undefined,
     search: query.trim() || undefined,
+    from: from || undefined,
+    to: to || undefined,
     page,
     pageSize,
   });
 
-  // One cheap count query per status keeps the filter tabs honest without
+  // One cheap count query per status keeps the KPI cards honest without
   // fetching the rows themselves.
   const { data: allCount } = usePayoutItemsQuery({ pageSize: 1 });
   const { data: paidCount } = usePayoutItemsQuery({ status: "PAID", pageSize: 1 });
@@ -107,25 +120,7 @@ export function TransactionsScreen() {
     reversed: reversedCount?.data?.total ?? 0,
   };
 
-  const tabs = useMemo(
-    () => [
-      { key: "", label: "All", count: counts.all },
-      { key: "PAID", label: "Paid", count: counts.paid },
-      { key: "PENDING", label: "Pending", count: counts.pending },
-      { key: "FAILED", label: "Failed", count: counts.failed },
-      { key: "REVERSED", label: "Reversed", count: counts.reversed },
-    ],
-    [counts.all, counts.paid, counts.pending, counts.failed, counts.reversed],
-  );
-
-  const range = useMemo(() => {
-    if (!rows.length) return "No rows on this page";
-    const times = rows.map((r) => new Date(r.createdAt).getTime()).filter(Number.isFinite);
-    if (!times.length) return "—";
-    return `${dateText(new Date(Math.min(...times)).toISOString())} – ${dateText(new Date(Math.max(...times)).toISOString())}`;
-  }, [rows]);
-
-  const changeTab = (key: string) => {
+  const changeStatus = (key: string) => {
     setStatus(key);
     setPage(1);
   };
@@ -155,7 +150,6 @@ export function TransactionsScreen() {
     <>
       <PageHeader
         title="Transactions"
-        subtitle="Every recorded marketplace payout item — its batch, status, destination account and reference. Gross, commission, AIT and gateway-fee splits are not recorded against a manual transfer."
         badge={<Badge tone="slate">{counts.all} entries</Badge>}
         actions={
           <Button variant="secondary" onClick={exportCsv} disabled={!rows.length}>
@@ -165,42 +159,62 @@ export function TransactionsScreen() {
       />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <MiniStat label="Ledger entries" value={String(counts.all)} hint="All recorded payout items" />
-        <MiniStat label="Paid" value={String(counts.paid)} hint="Transfers confirmed" />
-        <MiniStat label="Pending / approved" value={String(counts.pending)} hint="Not yet settled" />
-        <MiniStat label="Failed / reversed" value={String(counts.failed + counts.reversed)} hint="Exception entries" />
+        <StatCard label="Ledger entries" value={counts.all} hint="All recorded payout items" icon={<ReceiptText />} accent="indigo" />
+        <StatCard label="Paid" value={counts.paid} hint="Transfers confirmed" icon={<CheckCircle2 />} accent="green" />
+        <StatCard label="Pending / approved" value={counts.pending} hint="Not yet settled" icon={<Clock />} accent="amber" />
+        <StatCard label="Failed / reversed" value={counts.failed + counts.reversed} hint="Exception entries" icon={<AlertTriangle />} accent="rose" />
       </div>
 
       <Card className="mt-4" flush>
-        <div className="p-3 pb-0 sm:p-4 sm:pb-0">
-          <FilterBar
-            right={
-              <span className="inline-flex items-center gap-1.5 rounded-md border border-[#E2EAF1] bg-[#F6F9FC] px-2 py-1 text-[11px] tabular-nums text-[#647789]">
-                <ReceiptText className="h-3.5 w-3.5" aria-hidden /> {range}
-              </span>
-            }
-          >
-            <SearchBox value={query} onChange={(v) => { setQuery(v); setPage(1); }} placeholder="Search reference or account" className="w-full sm:w-60" />
+        <div className="px-3 pt-3 sm:px-4 sm:pt-4">
+          <div className="mb-3 flex flex-wrap items-center gap-2 border-b border-[#EFF4F9] pb-3 md:flex-nowrap">
+            <SearchBox
+              value={query}
+              onChange={(v) => { setQuery(v); setPage(1); }}
+              placeholder="Search account / reference"
+              className="w-full min-w-[180px] flex-1 sm:max-w-[300px]"
+            />
             <select
-              className={inputCls + " w-auto"}
+              className={inputCls + " w-[148px]! shrink-0"}
               value={status}
-              onChange={(e) => changeTab(e.target.value)}
+              onChange={(e) => changeStatus(e.target.value)}
               aria-label="Filter by status"
             >
               {STATUS_FILTERS.map((s) => (
                 <option key={s.value || "all"} value={s.value}>{s.label}</option>
               ))}
             </select>
+            <div className="flex items-center gap-1.5">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#8AA0B2]">Paid</span>
+              <input
+                type="date"
+                className={inputCls + " w-[132px]! shrink-0"}
+                value={from}
+                max={to || undefined}
+                onChange={(e) => { setFrom(e.target.value); setPage(1); }}
+                aria-label="Paid from date"
+                title="Paid from"
+              />
+              <span className="text-[11px] text-[#8AA0B2]" aria-hidden>–</span>
+              <input
+                type="date"
+                className={inputCls + " w-[132px]! shrink-0"}
+                value={to}
+                min={from || undefined}
+                onChange={(e) => { setTo(e.target.value); setPage(1); }}
+                aria-label="Paid to date"
+                title="Paid to"
+              />
+            </div>
             <select
-              className={inputCls + " w-auto"}
+              className={inputCls + " w-[112px]! shrink-0"}
               value={pageSize}
               onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}
               aria-label="Rows per page"
             >
               {PAGE_SIZES.map((n) => <option key={n} value={n}>{n} / page</option>)}
             </select>
-            <PillTabs options={tabs} value={status} onChange={changeTab} />
-          </FilterBar>
+          </div>
         </div>
 
         {isLoading ? (
@@ -229,7 +243,14 @@ export function TransactionsScreen() {
                   const paid = r.status === "PAID";
                   const negative = r.status === "REVERSED" || r.status === "FAILED";
                   return (
-                    <tr key={r.id} className="border-t border-[#EFF4F9] hover:bg-[#F6F9FC]">
+                    <tr
+                      key={r.id}
+                      onClick={(e) => {
+                        if ((e.target as HTMLElement).closest("button, a, input, select, textarea")) return;
+                        setDetail(r);
+                      }}
+                      className="cursor-pointer border-t border-[#EFF4F9] hover:bg-[#F6F9FC]"
+                    >
                       <td className="px-3 py-2">
                         <div className="font-mono text-[11px] font-semibold text-[#172B3A]">TXN-{r.id.slice(-8).toUpperCase()}</div>
                         <div className="text-[10px] text-[#8AA0B2]">{dateTimeText(r.createdAt)}</div>
@@ -300,10 +321,28 @@ export function TransactionsScreen() {
   );
 }
 
+const STATUS_TONE: Record<string, string> = {
+  PAID: "border-[#A7E3C7] bg-[#E9F8F0] text-[#12805A]",
+  FAILED: "border-[#F2C4C4] bg-[#FDECEC] text-[#C03B3B]",
+  REVERSED: "border-[#E2EAF1] bg-[#EFF4F9] text-[#4A6478]",
+  HELD: "border-[#F6DFAF] bg-[#FFF6E5] text-[#9A6A0F]",
+  APPROVED: "border-border-strong bg-primary-tint text-primary",
+};
+
 function TransactionDrawer({ item, onClose }: { item: Item | null; onClose: () => void }) {
   const { data: proofsRes, isFetching } = usePayoutItemProofsQuery(item?.id ?? "", { skip: !item });
   const proofs = proofsRes?.data ?? [];
   if (!item) return null;
+
+  const paid = item.status === "PAID";
+  const negative = item.status === "REVERSED" || item.status === "FAILED";
+  const tone = STATUS_TONE[item.status] ?? "border-[#E2EAF1] bg-[#F6F9FC] text-[#4A6478]";
+
+  const timeline = [
+    { label: "Recorded", at: item.createdAt, done: true },
+    { label: "Payout scheduled", at: item.batch?.scheduledFor ?? null, done: Boolean(item.batch) },
+    { label: paid ? "Paid" : item.status === "FAILED" ? "Failed" : "Settled", at: item.paidAt, done: paid || item.status === "FAILED" || item.status === "REVERSED" },
+  ];
 
   return (
     <Drawer
@@ -313,30 +352,44 @@ function TransactionDrawer({ item, onClose }: { item: Item | null; onClose: () =
       subtitle={`${item.vendor?.storeName ?? item.vendorId} · ${dateTimeText(item.createdAt)}`}
       width="md"
     >
-      <div className="grid grid-cols-2 gap-2">
-        <MiniStat label="Amount" value={taka(item.amount)} hint="BDT" />
-        <MiniStat label="Status" value={<StatusChip kind="item" status={item.status} dot />} />
-        <MiniStat label="Paid at" value={item.paidAt ? dateText(item.paidAt) : "Not paid"} />
-        <MiniStat label="Batch" value={item.batch?.batchNumber ?? "—"} hint={item.batch ? prettyStatus(item.batch.status) : undefined} />
+      {/* Restrained colored header band */}
+      <div className={"-mx-4 -mt-3.5 mb-3 border-b px-4 pb-4 pt-3 " + tone.split(" ").slice(0, 2).join(" ")}>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <StatusChip kind="item" status={item.status} dot />
+              {item.paidWithoutProof ? <Badge tone="amber">No proof</Badge> : null}
+            </div>
+            <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.08em] opacity-80">Net amount</p>
+            <p className={"text-[26px] font-bold leading-8 tabular-nums " + (paid ? "text-[#12805A]" : negative ? "text-[#C03B3B]" : "text-[#172B3A]")}>
+              {paid ? "+" : negative ? "−" : ""}{taka(item.amount)}
+            </p>
+            <p className="mt-0.5 text-[11px] opacity-75">{item.method ? INSTRUMENT_LABEL[item.method] ?? item.method : "Method not recorded"}{item.paidAt ? ` · paid ${dateText(item.paidAt)}` : ""}</p>
+          </div>
+          <Avatar name={item.vendor?.storeName ?? "Vendor"} />
+        </div>
       </div>
 
-      <section className="mt-3">
-        <h4 className="text-[12px] font-semibold text-[#172B3A]">Transfer</h4>
-        <dl className="mt-1 divide-y divide-[#EFF4F9]">
-          <KeyValue label="Method">{item.method ? <MethodIcon method={item.method} /> : <Unavailable />}</KeyValue>
+      <section className="mb-3 rounded-lg border border-[#EFF4F9] bg-[#F6F9FC] p-3">
+        <div className="flex items-center gap-2 text-[12px] font-semibold text-[#172B3A]">
+          <Store className="h-3.5 w-3.5 text-primary" aria-hidden /> Vendor
+        </div>
+        <p className="mt-1.5 text-[13px] font-medium text-[#172B3A]">{item.vendor?.storeName ?? "Vendor"}</p>
+        <p className="font-mono text-[11px] text-[#8AA0B2]">{item.vendorId}</p>
+        <dl className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-1.5 border-t border-[#E2EAF1] pt-2.5">
+          <KeyValue label="Entry type">{paid ? "Disbursement" : negative ? "Reversal" : prettyStatus(item.status)}</KeyValue>
+          <KeyValue label="Channel">{item.method ? <MethodIcon method={item.method} /> : <Unavailable />}</KeyValue>
           <KeyValue label="Reference" mono>{item.reference ?? <Unavailable />}</KeyValue>
           <KeyValue label="Voucher" mono>{item.voucherId ?? <Unavailable />}</KeyValue>
-          <KeyValue label="Batch" mono>{item.batch?.batchNumber ?? item.batchId}</KeyValue>
-          <KeyValue label="Held reason">{item.heldReason ?? "—"}</KeyValue>
-          <KeyValue label="Paid without proof">{item.paidWithoutProof ? (item.paidWithoutProofReason ?? "Yes") : "No"}</KeyValue>
         </dl>
       </section>
 
-      <section className="mt-3">
-        <h4 className="text-[12px] font-semibold text-[#172B3A]">Ledger splits</h4>
-        <dl className="mt-1 divide-y divide-[#EFF4F9]">
+      <section className="mb-3">
+        <h4 className="text-[12px] font-semibold text-[#172B3A]">Amounts</h4>
+        <dl className="mt-1 divide-y divide-[#EFF4F9] rounded-lg border border-[#EFF4F9]">
           <KeyValue label="Order gross"><Unavailable /></KeyValue>
           <KeyValue label="Commission + AIT"><Unavailable /></KeyValue>
+          <KeyValue label="Net transferred">{money(item.amount)} BDT</KeyValue>
           <KeyValue label="Gateway fee"><Unavailable /></KeyValue>
         </dl>
         <p className="mt-1 text-[11px] leading-4 text-[#8AA0B2]">
@@ -344,9 +397,24 @@ function TransactionDrawer({ item, onClose }: { item: Item | null; onClose: () =
         </p>
       </section>
 
-      <section className="mt-3">
+      <section className="mb-3">
+        <h4 className="text-[12px] font-semibold text-[#172B3A]">Timeline</h4>
+        <ol className="mt-1.5 space-y-2">
+          {timeline.map((t, i) => (
+            <li key={t.label} className="flex items-center gap-2.5">
+              <span className={"grid h-5 w-5 shrink-0 place-items-center rounded-full border " + (t.done ? "border-[#A7E3C7] bg-[#E9F8F0] text-[#12805A]" : "border-[#E2EAF1] bg-white text-[#8AA0B2]")}>
+                {t.done ? <CheckCircle2 className="h-3 w-3" aria-hidden /> : <span className="h-1.5 w-1.5 rounded-full bg-[#C9D6E2]" />}
+              </span>
+              <span className={"text-[12px] " + (t.done ? "font-medium text-[#172B3A]" : "text-[#8AA0B2]")}>{t.label}</span>
+              {t.at ? <span className="ml-auto text-[11px] tabular-nums text-[#647789]">{dateText(t.at)}</span> : null}
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="mb-3">
         <div className="flex items-center justify-between">
-          <h4 className="text-[12px] font-semibold text-[#172B3A]">Proofs ({proofs.length})</h4>
+          <h4 className="text-[12px] font-semibold text-[#172B3A]">Transfer details</h4>
           {item.batch ? (
             <Link
               href={`/admin-dashboard/payouts?tab=batches`}
@@ -356,6 +424,17 @@ function TransactionDrawer({ item, onClose }: { item: Item | null; onClose: () =
             </Link>
           ) : null}
         </div>
+        <dl className="mt-1 divide-y divide-[#EFF4F9]">
+          <KeyValue label="Method">{item.method ? <MethodIcon method={item.method} /> : <Unavailable />}</KeyValue>
+          <KeyValue label="Reference" mono>{item.reference ?? <Unavailable />}</KeyValue>
+          <KeyValue label="Batch" mono>{item.batch?.batchNumber ?? item.batchId}</KeyValue>
+          <KeyValue label="Held reason">{item.heldReason ?? "—"}</KeyValue>
+          <KeyValue label="Paid without proof">{item.paidWithoutProof ? (item.paidWithoutProofReason ?? "Yes") : "No"}</KeyValue>
+        </dl>
+      </section>
+
+      <section>
+        <h4 className="text-[12px] font-semibold text-[#172B3A]">Proofs ({proofs.length})</h4>
         {isFetching ? (
           <div className="mt-1"><Skeleton rows={2} /></div>
         ) : proofs.length === 0 ? (

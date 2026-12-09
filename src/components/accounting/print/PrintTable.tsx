@@ -298,12 +298,23 @@ export function PrintTable({
     ? rows
     : [{ key: "__empty", node: <tr className="acc-print-tr acc-print-empty"><td colSpan={99}>{emptyText}</td></tr> }];
 
-  const totalPages = Math.max(1, slices.length);
+  // `slices` is measured state from the PREVIOUS rows array — when `rows`
+  // shrinks (filter/search change) stale indices can point past the end of
+  // bodyRows and crash the render before the layout effect remeasures. Clamp
+  // indices to the current row count and drop emptied pages.
+  const safeSlices = slices
+    .map((s) => s.filter((i) => i >= 0 && i < bodyRows.length))
+    .filter((s) => s.length > 0);
+  const pageSlices = safeSlices.length ? safeSlices : [[]];
+  const totalPages = pageSlices.length;
 
   if (typeof document === "undefined") return null;
 
   const renderRows = (idxs: number[]) =>
-    idxs.map((idx) => <Fragment key={bodyRows[idx].key}>{bodyRows[idx].node}</Fragment>);
+    idxs.map((idx) => {
+      const r = bodyRows[idx];
+      return r ? <Fragment key={r.key}>{r.node}</Fragment> : null;
+    });
 
   return createPortal(
     <div className={orientation === "landscape" ? "acc-print-root acc-print-landscape" : "acc-print-root"}>
@@ -319,7 +330,7 @@ export function PrintTable({
         <PrintFoot summary={footerSummary} platformName={platformName} page={1} total={1} />
       </div>
 
-      {(slices.length ? slices : [[]]).map((slice, i) => {
+      {pageSlices.map((slice, i) => {
         const last = i === totalPages - 1;
         return (
           <section className="acc-print-sheet" key={i}>

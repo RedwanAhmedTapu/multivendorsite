@@ -6,7 +6,7 @@
 // topbar variant, navbar variant (modern/default/minimal) and the mobile
 // drawer variant (slide/fullscreen/accordion).
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -27,8 +27,9 @@ import NestedCategoryMenu from "./NestedCategoryMenu";
 import { CountBadge, SearchSuggestions } from "./parts";
 import type { NavbarController } from "./useNavbarState";
 import type { HeaderPlan } from "@/lib/storefront-theme/plan";
-import { visibleDrawerItems } from "@/lib/storefront-theme/plan";
+import { normalizeHomeLayout, visibleDrawerItems } from "@/lib/storefront-theme/plan";
 import { resolveStorefrontLayout } from "@/lib/storefront-home/layout";
+import AppPromoSlot from "@/components/storefront-home/AppPromoSlot";
 import type { HomeLayout, NavItem, SimpleLink, TopbarConfig } from "@/lib/storefront-theme/model";
 import {
   fixedHeaderSpacerClass,
@@ -71,7 +72,13 @@ const DEMO_TOPBAR = process.env.NODE_ENV === "development"
     }
   : null;
 
-function Topbar({ topbar, width }: { topbar: TopbarConfig; width: import("@/lib/storefront-theme/model").ContainerWidth }) {
+function Topbar({ topbar, width, promoLeft, promoRight }: {
+  topbar: TopbarConfig;
+  width: import("@/lib/storefront-theme/model").ContainerWidth;
+  /** App-promo placement slots (topbar-left / topbar-right). */
+  promoLeft?: ReactNode;
+  promoRight?: ReactNode;
+}) {
   // In development, overlay demo data when no admin Topbar is configured so the
   // responsive behavior can be tested with realistic content. Never touches
   // production defaults or the database.
@@ -93,8 +100,10 @@ function Topbar({ topbar, width }: { topbar: TopbarConfig; width: import("@/lib/
     return (
       <div className="bg-[var(--fm-accent,#2495E8)] text-white">
         <Container bare width={width} className={`${topbarHeightClass("announcement", effectiveTopbar.height)} flex items-center justify-center gap-4 text-xs`}>
+          {promoLeft}
           {effectiveTopbar.message ? <span className="min-w-0 truncate text-center font-medium">{effectiveTopbar.message}</span> : <span className="truncate font-medium">{leftFirst(effectiveTopbar)}</span>}
           {phone && <span className="hidden sm:flex items-center">{phone}</span>}
+          {promoRight}
         </Container>
       </div>
     );
@@ -105,10 +114,12 @@ function Topbar({ topbar, width }: { topbar: TopbarConfig; width: import("@/lib/
       <div className="bg-gray-50 border-b border-gray-200">
         <Container bare width={width} className={`${topbarHeightClass("contact", effectiveTopbar.height)} flex items-center justify-between gap-4 text-xs text-gray-600`}>
           <div className="flex items-center gap-4 min-w-0">
+            {promoLeft}
             {phone}
             {effectiveTopbar.message && <span className="hidden min-w-0 truncate md:inline">{effectiveTopbar.message}</span>}
           </div>
           <div className="flex items-center gap-3 md:gap-4">
+            {promoRight}
             {right.map((l) => <TopbarLink key={l.id} link={l} className="hover:text-gray-900 whitespace-nowrap hidden sm:inline" />)}
             {language}
           </div>
@@ -122,10 +133,12 @@ function Topbar({ topbar, width }: { topbar: TopbarConfig; width: import("@/lib/
     <div className="bg-gray-50 border-b border-gray-200">
       <Container bare width={width} className={`${topbarHeightClass("classic", effectiveTopbar.height)} flex items-center justify-between gap-4 text-xs text-gray-600`}>
         <div className="hidden md:flex items-center gap-4 lg:gap-6 min-w-0">
+          {promoLeft}
           {effectiveTopbar.leftLinks.map((l) => <TopbarLink key={l.id} link={l} className="hover:text-gray-900 whitespace-nowrap" />)}
           {!effectiveTopbar.leftLinks.length && effectiveTopbar.message && <span className="min-w-0 truncate">{effectiveTopbar.message}</span>}
         </div>
         <div className="flex items-center gap-3 md:gap-4">
+          {promoRight}
           {right.map((l) => <TopbarLink key={l.id} link={l} className="hover:text-gray-900 whitespace-nowrap hidden sm:inline" />)}
           {phone}
           {language}
@@ -392,6 +405,10 @@ export default function ConfiguredHeader({
     : "w-full bg-white";
   const barHeight = headerBarHeightClass(slim, navbar.height);
   const headerWidth = resolveStorefrontLayout(plan.config, layoutType ?? nav.activeLayoutType)?.container ?? "standard";
+  // App-promo chrome slots resolve against the same published theme; the
+  // per-layout home override wins, else the global placement applies.
+  const promoLayout = normalizeHomeLayout(layoutType ?? nav.activeLayoutType);
+  const promoTheme = plan.config;
 
   return (
     <>
@@ -405,7 +422,16 @@ export default function ConfiguredHeader({
       {fixed && <div className={fixedHeaderSpacerClass(slim, navbar.height)} aria-hidden="true" data-fm-header-spacer="" />}
 
       <header data-fm-chrome="" className={`${headerClass} ${dark ? "" : "border-b border-gray-200/80"} ${fixed ? "fixed top-0 left-0 z-50 shadow-sm animate-in slide-in-from-top duration-300" : "relative"}`}>
-        {topbar && !fixed && <Topbar topbar={topbar} width={headerWidth} />}
+        {topbar && !fixed && (
+          <Topbar
+            topbar={topbar}
+            width={headerWidth}
+            promoLeft={<AppPromoSlot theme={promoTheme} layoutId={promoLayout} slot="topbar-left" containerWidth={headerWidth} />}
+            promoRight={<AppPromoSlot theme={promoTheme} layoutId={promoLayout} slot="topbar-right" containerWidth={headerWidth} />}
+          />
+        )}
+
+        <AppPromoSlot theme={promoTheme} layoutId={promoLayout} slot="below-topbar" containerWidth={headerWidth} />
 
         <Container bare width={headerWidth} className={`${barHeight} flex items-center justify-between gap-3`}>
           <div className="flex items-center gap-2">
@@ -422,6 +448,7 @@ export default function ConfiguredHeader({
             <Link href="/" className="flex-shrink-0">
               <Image src="/navlogo/IMG_3794.PNG" alt="FinixMart Logo" width={slim ? 80 : 90} height={slim ? 32 : 36} className="max-h-8 w-auto md:max-h-9" />
             </Link>
+            <AppPromoSlot theme={promoTheme} layoutId={promoLayout} slot="navbar-left" containerWidth={headerWidth} />
           </div>
 
           {navbar.showSearch && (
@@ -463,10 +490,16 @@ export default function ConfiguredHeader({
 
           <div className="flex items-center gap-2">
             <DesktopNav items={plan.items} tone={tone} />
+            <AppPromoSlot theme={promoTheme} layoutId={promoLayout} slot="navbar-right" containerWidth={headerWidth} />
             <HeaderActions nav={nav} tone={tone} />
           </div>
         </Container>
       </header>
+
+      {/* Below-navbar strip: sibling of the header so a fixed/sticky header
+          keeps its own height contract; on mobile this is also the default
+          fallback for cramped slots (navbar-right, hero-side, topbar-*). */}
+      <AppPromoSlot theme={promoTheme} layoutId={promoLayout} slot="below-navbar" containerWidth={headerWidth} />
 
       <MobileDrawer nav={nav} plan={plan} open={nav.isMobileMenuOpen} onClose={() => nav.setIsMobileMenuOpen(false)} />
     </>

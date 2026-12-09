@@ -41,7 +41,7 @@ import {
 import { CYCLE_LABEL, REASON_LABEL, WEEKDAYS, dateText, dateTimeText, downloadBlob, pageRows, taka } from "@/lib/billing/format";
 import {
   Avatar, Badge, Button, Card, Drawer, EmptyState, Field, FilterBar, KeyValue, MethodIcon, Modal, MonthlyBars, Notice, Pager, PillTabs,
-  ReasonDialog, SearchBox, Skeleton, StatCard, StatusChip, Toggle, codeCls, cx, inputCls, tableCls, tdCls, thCls,
+  ReasonDialog, SearchBox, Skeleton, StatCard, StatusChip, Toggle, codeCls, cx, inputCls, tableCls, tdCls, textareaCls, thCls,
 } from "@/components/payouts/ui";
 import { INSTRUMENT_LABEL, LIVE_ITEM_STATUSES, isOpenBatch, prettyStatus, statusMeta } from "@/components/payouts/status";
 import { canApproveBatch, usePayoutPermissions } from "@/components/payouts/permissions";
@@ -858,13 +858,20 @@ export function PayoutSettingsSection() {
   const [save, { isLoading: saving }] = usePayoutSetPolicyMutation();
   const [p, setP] = useState<PayoutPolicy | null>(null);
   const [days, setDays] = useState("");
+  const [reason, setReason] = useState("");
   const [msg, setMsg] = useState<{ tone: "green" | "red"; text: string } | null>(null);
   useEffect(() => { if (data?.data) { setP(data.data); setDays(data.data.monthDays.join(", ")); } }, [data]);
   if (isLoading || !p) return <Skeleton rows={5} />;
   const submit = async () => {
     setMsg(null);
+    const trimmed = reason.trim();
+    if (trimmed.length < 30) {
+      setMsg({ tone: "red", text: "A reason is required for payout setting changes (minimum 30 characters)." });
+      return;
+    }
     try {
-      await save({ ...p, monthDays: days.split(",").map((x) => Number(x.trim())).filter((x) => x), customIntervalDays: p.cycle === "CUSTOM" ? p.customIntervalDays : p.customIntervalDays || null, anchorDate: p.anchorDate || null }).unwrap();
+      await save({ ...p, monthDays: days.split(",").map((x) => Number(x.trim())).filter((x) => x), customIntervalDays: p.cycle === "CUSTOM" ? p.customIntervalDays : p.customIntervalDays || null, anchorDate: p.anchorDate || null, reason: trimmed }).unwrap();
+      setReason("");
       setMsg({ tone: "green", text: "Payout settings saved." });
     } catch (e) {
       setMsg({ tone: "red", text: apiError(e) });
@@ -894,6 +901,11 @@ export function PayoutSettingsSection() {
             <Toggle checked={p.autoPropose} onChange={(v) => setP({ ...p, autoPropose: v })} label="Draft batches automatically" hint="On payout days a draft is prepared. It never approves or pays." />
             <Toggle checked={p.requireApproval} onChange={() => setP({ ...p, requireApproval: true })} label="Manual approval" hint="Always on: an admin approves every batch before anything is marked paid." />
             <Toggle checked={p.holdAll} onChange={(v) => setP({ ...p, holdAll: v })} label="Hold all payouts" hint="Emergency stop: no new batches or approvals." />
+          </div>
+          <div className="mt-4">
+            <Field label="Reason for change" hint="Required — kept in the audit log (minimum 30 characters).">
+              <textarea className={textareaCls} rows={2} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Updated payout cycle after monthly finance review" />
+            </Field>
           </div>
           {msg && <div className="mt-3"><Notice tone={msg.tone}>{msg.text}</Notice></div>}
         </Card>

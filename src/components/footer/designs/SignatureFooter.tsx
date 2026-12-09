@@ -10,6 +10,7 @@
 
 import Link from "next/link";
 import type { FooterDesignProps } from "./types";
+import { footerWidthClass } from "../footer-designs";
 import { BrandMark, ContactList, LinkColumn, NewsletterForm, PaymentBanner, SocialRow } from "../footer-parts";
 
 export default function SignatureFooter({
@@ -18,6 +19,8 @@ export default function SignatureFooter({
   social,
   contact,
   sections,
+  containerWidth,
+  brandPromo,
 }: FooterDesignProps) {
   const has = (k: (typeof sections)[number]) => sections.includes(k);
   const showBrand = has("brand");
@@ -27,21 +30,25 @@ export default function SignatureFooter({
   const showSocial = has("social") && social.length > 0;
   const showPayments = has("payments");
   const showLegal = has("legal");
+  const widthClass = footerWidthClass(containerWidth);
 
   return (
     <footer className="bg-card text-foreground">
       {/* Centred brand statement on a tinted band */}
       {showBrand ? (
         <div className="bg-primary-tint/60">
-          <div className="mx-auto w-full max-w-7xl px-4 py-14 text-center md:px-6 lg:px-8 lg:py-20">
-            <Link href="/" className="inline-block" aria-label={`${settings.companyName} home`}>
-              <BrandMark
-                name={settings.companyName}
-                logoUrl={settings.logoUrl}
-                size="xl"
-                align="center"
-              />
-            </Link>
+          <div data-fm-page-x className={`${widthClass} px-4 py-14 text-center md:px-6 lg:px-8 lg:py-20`}>
+            <div className="flex flex-col items-center gap-4">
+              <Link href="/" className="inline-block" aria-label={`${settings.companyName} home`}>
+                <BrandMark
+                  name={settings.companyName}
+                  logoUrl={settings.logoUrl}
+                  size="xl"
+                  align="center"
+                />
+              </Link>
+              {brandPromo}
+            </div>
             {settings.tagline ? (
               <p className="mx-auto mt-5 max-w-lg text-[14.5px] leading-relaxed text-muted-foreground">
                 {settings.tagline}
@@ -73,15 +80,15 @@ export default function SignatureFooter({
 
       {/* Symmetric link grid + contact, centred headings */}
       {(showColumns || showContact) ? (
-        <div className="mx-auto w-full max-w-7xl px-4 py-14 md:px-6 lg:px-8">
+        <div data-fm-page-x className={`${widthClass} px-4 py-14 md:px-6 lg:px-8`}>
           <div
-            className={`grid grid-cols-2 gap-x-8 gap-y-10 text-center sm:grid-cols-3 ${
+            className={`grid grid-cols-1 gap-x-8 gap-y-10 text-center min-[400px]:grid-cols-2 sm:grid-cols-3 ${
               showContact ? "lg:grid-cols-4" : "lg:grid-cols-3"
             }`}
           >
             {showColumns
               ? columns.map((col) => (
-                  <div key={col.id}>
+                  <div key={col.id} className="min-w-0">
                     <LinkColumn
                       key={col.id}
                       title={col.title}
@@ -93,7 +100,7 @@ export default function SignatureFooter({
               : null}
 
             {showContact ? (
-              <div>
+              <div className="min-w-0">
                 <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                   Contact
                 </h3>
@@ -109,7 +116,7 @@ export default function SignatureFooter({
       {/* Fine print */}
       {showLegal || showPayments ? (
         <div className="bg-muted/40">
-          <div className="mx-auto flex w-full max-w-7xl flex-col items-center gap-4 px-4 py-6 text-center md:flex-row md:justify-between md:px-6 md:text-left lg:px-8">
+          <div data-fm-page-x className={`${widthClass} flex flex-col items-center gap-4 px-4 py-6 text-center md:flex-row md:justify-between md:px-6 md:text-left lg:px-8`}>
             {showLegal ? (
               <p className="text-[12px] text-muted-foreground">{settings.copyrightText}</p>
             ) : (

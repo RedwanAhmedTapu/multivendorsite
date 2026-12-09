@@ -85,7 +85,7 @@ export default function TermsShow({
 
   if (isLoading) {
   return (
-    <Container className={` ${className}`}>
+    <Container pageX className={` ${className}`}>
       <div className="animate-pulse">
         {/* Header skeleton */}
         <div className="p-6 rounded-t-lg bg-gradient-to-r from-gray-50 to-gray-100">
@@ -201,7 +201,7 @@ export default function TermsShow({
   }
 
   return (
-    <Container className={` ${className}`}>
+    <Container pageX className={` ${className}`}>
       <Card className="shadow-none overflow-hidden  bg-transparent border-none  ots-font">
         <CardHeader className="p-6 rounded-t-lg bg-gradient-to-r from-blue-50 to-primary-tint">
           <div className="flex flex-col lg:flex-row lg:justify-between lg:items-start gap-4">

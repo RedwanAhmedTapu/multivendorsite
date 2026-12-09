@@ -49,6 +49,7 @@ import {
   takaShort,
 } from "@/lib/billing/format";
 import { safeGatewayUrl } from "@/lib/pos/subscription-view";
+import { useTryOnVendorWalletQuery, useTryOnVendorUsageQuery } from "@/features/tryOnApi";
 import {
   Badge,
   Breadcrumb,
@@ -173,6 +174,7 @@ export default function VendorSubscriptionPage() {
         </div>
 
         <div className="space-y-4">
+          <TryOnCreditsCard />
           <PaymentsCard
             payments={payments}
             pending={pending}
@@ -458,6 +460,58 @@ function IncludedCard({ cur, onUpgrade }: { cur: VendorCurrent | undefined; onUp
             </div>
           )}
         </>
+      )}
+    </Card>
+  );
+}
+
+// ─── try-on credits ────────────────────────────────────────────────────────
+
+function TryOnCreditsCard() {
+  const { data, isLoading, isError } = useTryOnVendorWalletQuery();
+  const { data: usage } = useTryOnVendorUsageQuery();
+  const w = data?.data;
+  const title = <span className="flex items-center gap-1.5"><Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden />Virtual try-on</span>;
+  if (isLoading) {
+    return (
+      <Card title={title}>
+        <div aria-busy="true" className="h-14 animate-pulse rounded-lg bg-[#E4EFF9]" />
+      </Card>
+    );
+  }
+  if (isError || !w) {
+    return (
+      <Card title={title}>
+        <p className="text-[12px] text-[#647789]">Try-on credits are unavailable right now.</p>
+      </Card>
+    );
+  }
+  const pools = [
+    { label: "Plan", p: w.plan },
+    { label: "Granted", p: w.wallet },
+    { label: "Available", p: { ledger: (w.plan?.ledger ?? 0) + (w.wallet?.ledger ?? 0), held: (w.plan?.held ?? 0) + (w.wallet?.held ?? 0), available: (w.plan?.available ?? 0) + (w.wallet?.available ?? 0) } },
+  ];
+  const u = usage?.data;
+  return (
+    <Card title={title} subtitle={u ? `${u.total} try${u.total === 1 ? "" : "s"} this month` : undefined}>
+      <div className="grid grid-cols-3 gap-2">
+        {pools.map((x) => (
+          <div key={x.label} className="flex h-14 flex-col justify-center rounded-lg border border-[#E2EAF1] px-2.5 transition-colors duration-150 hover:border-primary/40">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#647789]">{x.label}</p>
+            <p className="text-[18px] font-bold leading-6 tabular-nums text-[#172B3A]">{x.p?.available ?? 0}</p>
+            {(x.p?.held ?? 0) > 0 && <p className="text-[10px] text-[#647789]">{x.p!.held} in progress</p>}
+          </div>
+        ))}
+      </div>
+      {!!u?.recent?.length && (
+        <ul className="mt-3 divide-y divide-[#EFF4F9] border-t border-[#EFF4F9]">
+          {u.recent.slice(0, 5).map((r) => (
+            <li key={r.id} className="flex h-8 items-center justify-between text-[11.5px] text-[#647789]">
+              <span>{r.tryOnType.toLowerCase()} · {dateText(r.heldAt)}</span>
+              <Badge tone={r.status === "CONFIRMED" ? "green" : r.status === "REFUNDED" || r.status === "EXPIRED" ? "amber" : "slate"}>{r.status.toLowerCase()}</Badge>
+            </li>
+          ))}
+        </ul>
       )}
     </Card>
   );

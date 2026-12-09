@@ -75,6 +75,8 @@ export interface OrderItem {
   quantity: number;
   /** Unit price actually paid (persisted at order time; Decimal → may arrive as a string). */
   price: number | string;
+  /** List price before promotions at order time; null on legacy lines. */
+  listPrice?: number | string | null;
   deliveredQuantity: number | null;
   returnedQuantity: number | null;
   variant: OrderVariant;
@@ -199,6 +201,8 @@ export interface OrderSummary {
   paymentDeadlineAt?: string | null;
   vendorOrders: VendorOrderSummary[];
   address: OrderAddress | null;
+  /** List payloads include a light payments projection for paid/due math. */
+  payments?: { amount: number | string; status: PaymentStatus }[];
 }
 
 /** Returned in single-order / detail responses — matches GET /orders/:id */

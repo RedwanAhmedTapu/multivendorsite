@@ -7,9 +7,10 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { twMerge } from "tailwind-merge";
 
 export function cx(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
+  return twMerge(parts.filter(Boolean).join(" "));
 }
 
 type ChipTone = "slate" | "indigo" | "emerald" | "amber" | "rose" | "sky";

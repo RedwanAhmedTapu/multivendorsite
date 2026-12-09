@@ -82,7 +82,6 @@ export function BatchesScreen() {
     <>
       <PageHeader
         title="Payout batches"
-        subtitle="Approved payout runs and their exported manifests. Batches are inspected here; creating, approving and paying are outside this stage."
         actions={
           <Button variant="secondary" onClick={() => refetch()} loading={isFetching}>
             <RefreshCw className="h-3.5 w-3.5" aria-hidden /> Refresh

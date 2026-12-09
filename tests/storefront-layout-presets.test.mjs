@@ -120,7 +120,7 @@ test("container presets stay inside 390 / 768 / 1440 with no fixed widths", () =
     }
   }
   const legacy = renderToStaticMarkup(createElement(fe.Container, null, "content"));
-  assert.ok(legacy.includes("md:my-4") && legacy.includes("sm:p-0"), "legacy Container is untouched");
+  assert.ok(legacy.includes("md:my-4") && legacy.includes("sm:px-0"), "legacy Container is untouched");
 });
 
 test("unknown preset values fall back; unknown keys still reject", { skip }, () => {

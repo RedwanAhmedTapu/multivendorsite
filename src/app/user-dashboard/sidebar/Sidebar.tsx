@@ -6,12 +6,14 @@ import { usePathname, useRouter } from "next/navigation";
 import { useSelector } from "react-redux";
 import { RootState } from "@/store/store";
 import { useLogoutMutation } from "@/features/authApi";
+import { useGetBlogSiteSettingsQuery } from "@/features/blogApi";
 import {
   ChevronDown,
   X,
   LogOut,
   HelpCircle,
   Loader2,
+  ShoppingCart,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -47,7 +49,7 @@ interface UserSidebarProps {
 }
 
 export function UserSidebar({
-  logo: LogoData,
+  logo: passedLogo,
   sections,
   mobileOpen,
   onClose,
@@ -57,6 +59,15 @@ export function UserSidebar({
   const router = useRouter();
   const { user } = useSelector((state: RootState) => state.auth);
   const [logoutMutation, { isLoading: isLoggingOut }] = useLogoutMutation();
+
+  // Platform identity from existing site settings (never hardcoded)
+  const { data: siteSettings } = useGetBlogSiteSettingsQuery();
+  const logo = {
+    icon: ShoppingCart,
+    title: siteSettings?.data?.siteName ?? passedLogo.title ?? "FinixMart",
+    subtitle: passedLogo.subtitle,
+    iconBgColor: passedLogo.iconBgColor,
+  };
 
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
   const [tooltipPosition, setTooltipPosition] = useState<{ top: number; left: number } | null>(null);
@@ -139,22 +150,27 @@ export function UserSidebar({
   const SidebarContent = (
     <div className="h-full flex flex-col bg-primary-tint border-r border-border-strong overflow-visible relative">
 
-      {/* ── Greeting Header ── */}
+      {/* ── Brand Header (platform logo + name from site settings) ── */}
       <div className="px-4 py-4 border-b border-[#D5E7F6] bg-primary-tint">
         {!isCollapsed ? (
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-[11px] text-[#5F82A0] font-medium uppercase tracking-widest">
-                Welcome back
-              </p>
-              <h2 className="text-sm font-semibold text-[#15324B] mt-0.5">
-                Hi, {getUserFirstName()} 👋
-              </h2>
-            </div>
+          <div className="flex items-center justify-between gap-3">
+            <Link href="/" className="flex items-center gap-2">
+              <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${logo.iconBgColor ?? "bg-primary"}`}>
+                <logo.icon className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <p className="text-[11px] text-[#5F82A0] font-medium uppercase tracking-widest">
+                  {logo.title}
+                </p>
+                <h2 className="text-sm font-semibold text-[#15324B] mt-0.5 leading-tight">
+                  {logo.subtitle ?? "Customer Dashboard"}
+                </h2>
+              </div>
+            </Link>
             {/* Mobile close button */}
             <button
               onClick={onClose}
-              className="md:hidden p-1.5 hover:bg-white/70 rounded-lg transition-colors"
+              className="lg:hidden p-1.5 hover:bg-white/70 rounded-lg transition-colors"
               aria-label="Close sidebar"
             >
               <X className="w-4 h-4 text-[#5F82A0]" />
@@ -402,7 +418,7 @@ export function UserSidebar({
       {/* Mobile Overlay */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 bg-[#0B1F2E]/50 z-40 md:hidden"
+          className="fixed inset-0 bg-[#0B1F2E]/50 z-40 lg:hidden"
           onClick={onClose}
         />
       )}
@@ -411,9 +427,9 @@ export function UserSidebar({
 
       <aside
         className={`
-          fixed md:sticky top-0 left-0 h-screen z-50
+          fixed lg:sticky top-0 left-0 h-screen z-50
           transform transition-all duration-300 ease-in-out
-          ${mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}
+          ${mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
           ${isCollapsed ? "w-[72px]" : "w-[272px]"}
         `}
         style={{ overflow: "visible" }}

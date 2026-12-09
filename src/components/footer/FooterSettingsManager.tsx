@@ -54,6 +54,10 @@ import {
   Loader2,
 } from "lucide-react";
 import FooterDesignTab from "./FooterDesignTab";
+import {
+  FOOTER_SCOPE_OPTIONS,
+  type FooterScope,
+} from "./footer-designs";
 
 interface CompanyFormState {
   companyName: string;
@@ -116,7 +120,14 @@ const TABS = [
 ] as const;
 
 export default function FooterSettingsManager() {
-  const { data, isLoading, error, refetch } = useGetFooterSettingsQuery();
+  // Which footer configuration is being edited: the global default row, or a
+  // per-layout override ("layout_1" | "layout_2" | "layout_3"). Layout scopes
+  // resolve server-side to their override row, or to the global row flagged
+  // `isGlobalFallback` when no override exists yet.
+  const [scope, setScope] = useState<FooterScope>("global");
+  const { data, isLoading, error, refetch } = useGetFooterSettingsQuery(
+    scope === "global" ? undefined : scope,
+  );
   const [createFooterSettings, { isLoading: isCreating }] =
     useCreateFooterSettingsMutation();
   const [updateFooterSettings, { isLoading: isUpdating }] =
@@ -142,6 +153,33 @@ export default function FooterSettingsManager() {
   const [selectedColumnId, setSelectedColumnId] = useState<string>("");
 
   const footerSettings = data?.data;
+  // True when a layout scope is selected but has no override row yet — the
+  // global default row is being shown, and saving a scoped PUT clones it into
+  // a dedicated layout row first.
+  const isGlobalFallback = scope !== "global" && footerSettings?.isGlobalFallback === true;
+
+  const handleScopeChange = (next: FooterScope) => {
+    if (next === scope) return;
+    setScope(next);
+    // Row ids / dialogs belong to the previous scope's configuration.
+    setActiveTab("view");
+    setIsEditing(false);
+    setIsColumnDialogOpen(false);
+    setIsElementDialogOpen(false);
+    setEditingColumn(null);
+    setEditingElement(null);
+    setSelectedColumnId("");
+  };
+
+  // Column/element mutations act on row ids — on a fallback those ids belong
+  // to the GLOBAL row, so they must be blocked until a layout override exists.
+  const ensureScopedRow = (): boolean => {
+    if (!isGlobalFallback) return true;
+    alert(
+      `${scope} currently uses the global footer. Save a change in “Company info” or “Design” first to create its own footer, then edit columns and links.`,
+    );
+    return false;
+  };
 
   const [companyForm, setCompanyForm] = useState<CompanyFormState>({
     companyName: "",
@@ -210,6 +248,8 @@ export default function FooterSettingsManager() {
     try {
       if (isEditing && footerSettings) {
         await updateFooterSettings({
+          scope,
+          data: {
           companyName: companyForm.companyName,
           tagline: companyForm.tagline || null,
           address: companyForm.address,
@@ -228,6 +268,7 @@ export default function FooterSettingsManager() {
           whatsappUrl: companyForm.whatsappUrl || null,
           copyrightText: companyForm.copyrightText,
           paymentBannerImage: companyForm.paymentBannerImage,
+          },
         }).unwrap();
         alert("Footer settings updated successfully!");
       } else {
@@ -263,13 +304,21 @@ export default function FooterSettingsManager() {
   };
 
   const handleDelete = async () => {
+    if (isGlobalFallback) {
+      alert(
+        `${scope} has no footer of its own — it is using the global default. Switch to “Global default” to delete that, or save a ${scope} change first to create its override.`,
+      );
+      return;
+    }
+    const scopeLabel = scope === "global" ? "the global footer settings" : `the ${scope} footer override`;
     if (
       confirm(
-        "Are you sure you want to delete the footer settings? This will also delete all columns and elements."
+        `Are you sure you want to delete ${scopeLabel}? This will also delete all of its columns and elements.` +
+          (scope !== "global" ? " The layout will fall back to the global default footer." : "")
       )
     ) {
       try {
-        await deleteFooterSettings().unwrap();
+        await deleteFooterSettings(scope === "global" ? undefined : scope).unwrap();
         alert("Footer settings deleted successfully!");
         refetch();
         setActiveTab("view");
@@ -310,6 +359,7 @@ export default function FooterSettingsManager() {
   };
 
   const handleSaveColumn = async () => {
+    if (!ensureScopedRow()) return;
     try {
       if (editingColumn) {
         await updateColumn({
@@ -337,6 +387,7 @@ export default function FooterSettingsManager() {
   };
 
   const handleDeleteColumn = async (columnId: string) => {
+    if (!ensureScopedRow()) return;
     if (confirm("Are you sure? This will delete all elements in this column.")) {
       try {
         await deleteColumn(columnId).unwrap();
@@ -350,6 +401,7 @@ export default function FooterSettingsManager() {
   };
 
   const handleToggleColumnVisibility = async (column: FooterColumn) => {
+    if (!ensureScopedRow()) return;
     try {
       await updateColumn({
         columnId: column.id,
@@ -387,6 +439,7 @@ export default function FooterSettingsManager() {
   };
 
   const handleSaveElement = async () => {
+    if (!ensureScopedRow()) return;
     try {
       if (editingElement) {
         await updateElement({
@@ -410,6 +463,7 @@ export default function FooterSettingsManager() {
   };
 
   const handleDeleteElement = async (elementId: string) => {
+    if (!ensureScopedRow()) return;
     if (confirm("Are you sure you want to delete this element?")) {
       try {
         await deleteElement(elementId).unwrap();
@@ -423,6 +477,7 @@ export default function FooterSettingsManager() {
   };
 
   const handleToggleElementVisibility = async (element: FooterElement) => {
+    if (!ensureScopedRow()) return;
     try {
       await updateElement({
         elementId: element.id,
@@ -490,6 +545,42 @@ export default function FooterSettingsManager() {
           </div>
         </header>
 
+        {/* scope selector — global default vs per-layout overrides */}
+        <div className="flex flex-wrap items-center gap-2 rounded-[12px] border border-[#E5EAF2] bg-white px-3 py-2.5">
+          <span className={LABEL}>Editing</span>
+          <div className="inline-flex max-w-full overflow-x-auto rounded-[10px] border border-[#E5EAF2] bg-[#FAFBFD] p-0.5">
+            {FOOTER_SCOPE_OPTIONS.map((option) => {
+              const active = scope === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => handleScopeChange(option.id)}
+                  aria-pressed={active}
+                  title={option.description}
+                  className={`whitespace-nowrap rounded-[8px] px-2.5 py-1 text-[11.5px] font-semibold transition ${
+                    active
+                      ? "bg-gradient-to-br from-primary to-[#8B5CF6] text-white shadow-sm shadow-[#8B5CF6]/25"
+                      : "text-[#3D5068] hover:bg-white"
+                  }`}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+          {isGlobalFallback && (
+            <span className="rounded-full bg-[#FFFBEB] px-2 py-0.5 text-[10px] font-semibold text-[#92400E] ring-1 ring-[#FDE68A]">
+              using global default — not customized yet
+            </span>
+          )}
+          {scope !== "global" && footerSettings && !isGlobalFallback && (
+            <span className="rounded-full bg-[#F0F9F0] px-2 py-0.5 text-[10px] font-semibold text-[#16A34A] ring-1 ring-[#BBF7D0]">
+              custom {scope} footer
+            </span>
+          )}
+        </div>
+
         {/* tab strip (plain buttons, same rules as before) */}
         <div className="inline-flex max-w-full overflow-x-auto rounded-[12px] border border-[#E5EAF2] bg-white p-1">
           {TABS.map((tab) => {
@@ -515,12 +606,20 @@ export default function FooterSettingsManager() {
 
         {/* ── design: per-layout footer design, logo, section toggles ───────── */}
         {activeTab === "design" && footerSettings && (
-          <FooterDesignTab footerSettings={footerSettings} onSaved={refetch} />
+          <FooterDesignTab footerSettings={footerSettings} scope={scope} onSaved={refetch} />
         )}
 
         {/* ── overview ─────────────────────────────────────────────────────── */}
         {activeTab === "view" && (
           <div className="space-y-4">
+            {isGlobalFallback && (
+              <div className={`${CARD} border-[#FDE68A] bg-[#FFFBEB] px-4 py-3 text-[12px] leading-relaxed text-[#92400E]`}>
+                {scope} has no footer of its own yet — everything below is the global
+                default. Columns and links shown here belong to the global footer;
+                save a change in “Company info” or “Design” to create a dedicated{" "}
+                {scope} footer first.
+              </div>
+            )}
             {isLoading ? (
               <div className={`${CARD} p-4`}>
                 <div className="space-y-2">
@@ -736,8 +835,12 @@ export default function FooterSettingsManager() {
                   </h2>
                   <p className="mt-0.5 text-[11px] text-[#7A90AB]">
                     {isEditing
-                      ? "Update the company information shown in the footer."
-                      : "Fill in the company details to create the footer configuration."}
+                      ? scope === "global"
+                        ? "Update the company information shown in the footer."
+                        : `Update the ${scope} footer — saving creates its own configuration copied from the global default if needed.`
+                      : scope === "global"
+                        ? "Fill in the company details to create the footer configuration."
+                        : "Creates the GLOBAL default footer first — per-layout overrides are cloned from it afterwards."}
                   </p>
                 </div>
                 <span className="rounded-full bg-[#F0F9F0] px-2 py-0.5 text-[10px] font-semibold text-[#16A34A]">
@@ -819,6 +922,12 @@ export default function FooterSettingsManager() {
         {/* ── columns ──────────────────────────────────────────────────────── */}
         {activeTab === "columns" && (
           <section className={CARD}>
+            {isGlobalFallback && (
+              <p className="border-b border-[#FDE68A] bg-[#FFFBEB] px-4 py-2.5 text-[11.5px] font-medium text-[#92400E]">
+                These columns belong to the global footer. Create a {scope} override
+                first (Company info or Design) to give {scope} its own columns.
+              </p>
+            )}
             <div className={SECTION_HEAD}>
               <div>
                 <h2 className="text-sm font-semibold text-[#0D1B2E]">Columns & links</h2>

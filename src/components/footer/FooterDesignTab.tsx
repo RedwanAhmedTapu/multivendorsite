@@ -19,9 +19,10 @@ import {
   DEFAULT_DESIGN_BY_LAYOUT,
   FOOTER_DESIGNS,
   FOOTER_SECTIONS,
-  isFooterDesignId,
+  encodeFooterVariant,
   resolveFooterDesign,
   type FooterDesignId,
+  type FooterScope,
   type FooterSectionKey,
 } from "./footer-designs";
 
@@ -93,15 +94,22 @@ function DesignPreview({ design }: { design: FooterDesignId }) {
 
 export default function FooterDesignTab({
   footerSettings,
+  scope,
   onSaved,
 }: {
   footerSettings: FooterSettings;
+  /** Which footer configuration is being edited ("global" or a home layout). */
+  scope: FooterScope;
   onSaved?: () => void;
 }) {
   const [updateFooterSettings, { isLoading }] = useUpdateFooterSettingsMutation();
 
+  // The layout whose default design applies when nothing is stored explicitly.
+  // The global row keeps the historical "layout_1" fallback it always used.
+  const designLayout = scope === "global" ? "layout_1" : scope;
+
   const [variant, setVariant] = useState<FooterDesignId>(
-    resolveFooterDesign(footerSettings.variant, "layout_1"),
+    resolveFooterDesign(footerSettings.variant, designLayout),
   );
   const [logoUrl, setLogoUrl] = useState<string>(footerSettings.logoUrl ?? "");
   const [visibility, setVisibility] = useState<Record<string, boolean>>(() => {
@@ -115,17 +123,18 @@ export default function FooterDesignTab({
 
   // Re-sync when the row changes underneath (e.g. after another tab saves).
   useEffect(() => {
-    setVariant(resolveFooterDesign(footerSettings.variant, "layout_1"));
+    setVariant(resolveFooterDesign(footerSettings.variant, designLayout));
     setLogoUrl(footerSettings.logoUrl ?? "");
     const next: Record<string, boolean> = {};
     for (const s of FOOTER_SECTIONS) {
       next[s.key] = footerSettings.sectionVisibility?.[s.key] !== false;
     }
     setVisibility(next);
-  }, [footerSettings.id, footerSettings.variant, footerSettings.logoUrl, footerSettings.sectionVisibility]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [footerSettings.id, footerSettings.variant, footerSettings.logoUrl, footerSettings.sectionVisibility, scope]);
 
   const dirty = useMemo(() => {
-    const storedVariant = resolveFooterDesign(footerSettings.variant, "layout_1");
+    const storedVariant = resolveFooterDesign(footerSettings.variant, designLayout);
     if (variant !== storedVariant) return true;
     if ((footerSettings.logoUrl ?? "") !== logoUrl.trim()) return true;
     for (const s of FOOTER_SECTIONS) {
@@ -133,14 +142,19 @@ export default function FooterDesignTab({
       if (stored !== visibility[s.key]) return true;
     }
     return false;
-  }, [variant, logoUrl, visibility, footerSettings]);
+  }, [variant, logoUrl, visibility, footerSettings, designLayout]);
 
   async function handleSave() {
     try {
       await updateFooterSettings({
-        variant,
-        logoUrl: logoUrl.trim() || null,
-        sectionVisibility: visibility,
+        scope,
+        data: {
+          // encodeFooterVariant stores "layout_N:<design>" for layout scopes
+          // and the bare design id for the global row.
+          variant: encodeFooterVariant(scope, variant),
+          logoUrl: logoUrl.trim() || null,
+          sectionVisibility: visibility,
+        },
       }).unwrap();
       setSaved(true);
       setTimeout(() => setSaved(false), 2200);
@@ -158,11 +172,18 @@ export default function FooterDesignTab({
           <div>
             <h3 className="text-[13px] font-bold text-[#0D1B2E]">Footer design</h3>
             <p className="mt-0.5 text-[11.5px] text-[#7A90AB]">
-              Each homepage layout has its own default. Pick any design for the active layout —
-              colours always follow the Global Color Palette.
+              {scope === "global"
+                ? "The default footer used by every layout without its own override. Pick any design — colours always follow the Global Color Palette."
+                : `Design, logo and section visibility for ${scope} only. Other layouts keep their own footer.`}
             </p>
           </div>
         </div>
+        {scope !== "global" && footerSettings.isGlobalFallback ? (
+          <p className="border-b border-[#F0F4FA] bg-[#FFFBEB] px-4 py-2 text-[11px] font-medium text-[#92400E]">
+            {scope} has no footer of its own yet — it currently uses the global default.
+            Saving here creates a dedicated {scope} footer copied from the global one.
+          </p>
+        ) : null}
         <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-3">
           {FOOTER_DESIGNS.map((design) => {
             const active = variant === design.id;

@@ -1,112 +1,145 @@
 // components/vendor-performance/VendorPerformancePage.tsx
 //
-// Admin vendor-performance surface (Phase 4). Three tabs:
-//   Scoreboard   — latest snapshot, grade/coverage distribution, vendor table
-//   Expiry queue — approved documents with no expiry date + set-expiry action
-//   Score config — active weights/thresholds + publish (server-validated)
-// The vendor detail drawer opens over the scoreboard.
+// Admin vendor-performance surface (Phase 2 redesign). Three tabs:
+//   Scoreboard   — per-vendor latest snapshot, compact table + split drawer
+//   KYC queue    — documents needing expiry attention
+//   Score config — form editor with live preview + version history
 //
-// Shadow mode: the vendor-facing endpoint stays 403 unless the server flag
-// VENDOR_PERFORMANCE_VISIBLE_TO_VENDORS is on; nothing here talks to it.
+// Shadow mode: the score is report-only. The badge reflects the server flag
+// VENDOR_PERFORMANCE_VISIBLE_TO_VENDORS; nothing here talks to vendor APIs.
 
 "use client";
 
 import * as React from "react";
-import { BarChart3, RefreshCw } from "lucide-react";
+import { BarChart3, RefreshCw, RotateCcw } from "lucide-react";
 import { useDispatch } from "react-redux";
-import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useGetVendorPerformanceConfigQuery, vendorPerformanceApi } from "@/features/vendorPerformanceApi";
-import type { PerformanceListItem } from "./types";
-import { Chip } from "./shared";
+import { toast } from "sonner";
+import {
+  Badge,
+  Button,
+  cx,
+  Modal,
+  PageHeader,
+  PillTabs,
+} from "@/components/payouts/ui";
+import {
+  useGetVendorPerformanceConfigQuery,
+  useRunAllVendorPerformanceSnapshotsMutation,
+  vendorPerformanceApi,
+} from "@/features/vendorPerformanceApi";
+import type { ScoreConfig } from "./types";
 import { Scoreboard } from "./Scoreboard";
 import { ExpiryQueue } from "./ExpiryQueue";
 import { ScoreConfigPanel } from "./ScoreConfigPanel";
-import { VendorPerformanceDrawer } from "./VendorPerformanceDrawer";
 
-const TAB_TRIGGER =
-  "rounded-lg px-3 py-1.5 text-[13px] data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm dark:data-[state=active]:bg-primary/20 dark:data-[state=active]:text-[#C9DEF2]";
+const TABS = [
+  { key: "scoreboard", label: "Scoreboard" },
+  { key: "kyc", label: "KYC queue" },
+  { key: "config", label: "Score config" },
+];
 
 export default function VendorPerformancePage() {
   const dispatch = useDispatch();
   const [tab, setTab] = React.useState("scoreboard");
-  const [selected, setSelected] = React.useState<PerformanceListItem | null>(null);
+  const [confirmAll, setConfirmAll] = React.useState(false);
   const configQuery = useGetVendorPerformanceConfigQuery();
-  const scoreConfig = configQuery.data?.config ?? null;
+  const scoreConfig: ScoreConfig | null = configQuery.data?.config ?? null;
+  const [runAll, { isLoading: runningAll }] = useRunAllVendorPerformanceSnapshotsMutation();
 
   const refresh = () => {
     dispatch(vendorPerformanceApi.util.invalidateTags(["VendorPerformance", "VendorDocument"]));
   };
 
+  // Sticky header: gains a blurred background + border once scrolled past.
+  const sentinelRef = React.useRef<HTMLDivElement>(null);
+  const [stuck, setStuck] = React.useState(false);
+  React.useEffect(() => {
+    const sentinel = sentinelRef.current;
+    if (!sentinel) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setStuck(!entry.isIntersecting),
+      { threshold: 0 },
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, []);
+
+  async function runAllNow() {
+    try {
+      const result = await runAll().unwrap();
+      toast.success(
+        `Snapshot run finished — ${result.processed} processed, ${result.failed} failed.`,
+      );
+      setConfirmAll(false);
+    } catch (error: any) {
+      toast.error(error?.data?.message ?? "The run-all request failed.");
+      setConfirmAll(false);
+    }
+  }
+
   return (
-    <div className="space-y-4">
-      <section className="relative overflow-hidden rounded-2xl border border-border-strong/70 bg-gradient-to-r from-primary-tint via-white to-violet-50 p-4 shadow-sm dark:border-primary-hover/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-violet-950/40">
-        <span
-          aria-hidden
-          className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full bg-border-strong/30 blur-3xl dark:bg-primary/10"
+    <div>
+      <div ref={sentinelRef} className="h-px" aria-hidden />
+      <div
+        className={cx(
+          "sticky top-0 z-20 -mx-1 rounded-b-xl px-1 transition-all duration-300 ease-in-out motion-reduce:transition-none",
+          stuck
+            ? "border-b border-[#E2EAF1] bg-white/85 py-1.5 shadow-[0_8px_24px_-16px_rgba(21,50,75,0.35)] backdrop-blur"
+            : "py-2.5",
+        )}
+      >
+        <PageHeader
+          title="Vendor performance"
+          icon={<BarChart3 />}
+          badge={
+            <Badge
+              tone="slate"
+              title="Report-only — scores do not affect commission, payouts or visibility"
+            >
+              Shadow: report only
+            </Badge>
+          }
+          actions={
+            <>
+              <Button size="sm" variant="secondary" onClick={refresh}>
+                <RefreshCw className="h-3 w-3" /> Refresh
+              </Button>
+              <Button size="sm" onClick={() => setConfirmAll(true)}>
+                <RotateCcw className="h-3 w-3" /> Recalculate all
+              </Button>
+            </>
+          }
         />
-        <div className="relative flex flex-wrap items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary to-violet-600 text-white shadow-lg shadow-primary/30">
-              <BarChart3 className="h-5 w-5" />
-            </span>
-            <div>
-              <h1 className="text-xl font-bold tracking-tight">Vendor performance</h1>
-              <p className="mt-0.5 max-w-2xl text-xs text-muted-foreground">
-                Grades and metrics come from the nightly snapshot — never a live aggregate. Scores
-                are informational and are not wired into commission, payouts or badges.
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            {configQuery.data ? (
-              <Chip
-                tone={configQuery.data.shadowMode.visibleToVendors ? "emerald" : "amber"}
-                title="Controlled by the server flag VENDOR_PERFORMANCE_VISIBLE_TO_VENDORS"
-              >
-                {configQuery.data.shadowMode.visibleToVendors
-                  ? "Vendor-facing view: visible"
-                  : "Shadow mode — admin only"}
-              </Chip>
-            ) : null}
-            <Button size="sm" variant="outline" onClick={refresh} className="bg-white/70">
-              <RefreshCw className="mr-1.5 h-3.5 w-3.5" /> Refresh
+      </div>
+
+      <div className="mb-3">
+        <PillTabs options={TABS} value={tab} onChange={setTab} />
+      </div>
+
+      {tab === "scoreboard" && <Scoreboard config={scoreConfig} />}
+      {tab === "kyc" && <ExpiryQueue />}
+      {tab === "config" && <ScoreConfigPanel />}
+
+      <Modal
+        open={confirmAll}
+        title="Recalculate all vendors?"
+        onClose={() => setConfirmAll(false)}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setConfirmAll(false)} disabled={runningAll}>
+              Cancel
             </Button>
-          </div>
-        </div>
-      </section>
-
-      <Tabs value={tab} onValueChange={setTab} className="gap-3">
-        <TabsList className="w-full justify-start overflow-x-auto rounded-xl bg-primary-tint/80 p-1 sm:w-fit dark:bg-primary/10">
-          <TabsTrigger value="scoreboard" className={TAB_TRIGGER}>
-            Scoreboard
-          </TabsTrigger>
-          <TabsTrigger value="expiry" className={TAB_TRIGGER}>
-            Expiry queue
-          </TabsTrigger>
-          <TabsTrigger value="config" className={TAB_TRIGGER}>
-            Score config
-          </TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="scoreboard" className="mt-0">
-          <Scoreboard config={scoreConfig} onOpenVendor={setSelected} />
-        </TabsContent>
-        <TabsContent value="expiry" className="mt-0">
-          <ExpiryQueue />
-        </TabsContent>
-        <TabsContent value="config" className="mt-0">
-          <ScoreConfigPanel />
-        </TabsContent>
-      </Tabs>
-
-      {selected ? (
-        <VendorPerformanceDrawer
-          item={selected}
-          config={scoreConfig}
-          onClose={() => setSelected(null)}
-        />
-      ) : null}
+            <Button onClick={runAllNow} loading={runningAll}>
+              Run for all vendors
+            </Button>
+          </>
+        }
+      >
+        <p className="text-[12px] leading-5 text-[#4A6478]">
+          Recomputes and saves a fresh snapshot for every vendor using the nightly job code path.
+          This can take a while on large catalogs.
+        </p>
+      </Modal>
     </div>
   );
 }

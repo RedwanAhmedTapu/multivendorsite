@@ -157,7 +157,6 @@ export function OverviewScreen() {
         <Card
           className="lg:col-span-8"
           title="Paid to vendors · last 12 months"
-          subtitle="Payout items marked paid, grouped by payment month (Asia/Dhaka)"
         >
           {months.length ? (
             <MonthlyBars data={months} label="Paid to vendors" />
@@ -169,7 +168,6 @@ export function OverviewScreen() {
         <Card
           className="lg:col-span-4"
           title="Owed to vendors"
-          subtitle="Ledger balance split by where each taka sits"
         >
           <div className="mb-3 flex items-baseline justify-between">
             <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#647789]">Total balance</span>
@@ -192,7 +190,7 @@ export function OverviewScreen() {
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <Card className="lg:col-span-4" title="Batch value by status" subtitle="Sum of batch totals, current ledger">
+        <Card className="lg:col-span-4" title="Batch value by status">
           {batchBreakdown.length ? (
             <ul className="space-y-2">
               {batchBreakdown.map(([status, amount]) => (
@@ -207,7 +205,7 @@ export function OverviewScreen() {
           )}
         </Card>
 
-        <Card className="lg:col-span-4" title="Item value by status" subtitle="Sum of payout items, current ledger">
+        <Card className="lg:col-span-4" title="Item value by status">
           {itemBreakdown.length ? (
             <ul className="space-y-2">
               {itemBreakdown.map(([status, amount]) => (
@@ -222,7 +220,7 @@ export function OverviewScreen() {
           )}
         </Card>
 
-        <Card className="lg:col-span-4" title="Cycle pipeline" subtitle="Derived from the live payout policy">
+        <Card className="lg:col-span-4" title="Cycle pipeline">
           <ol className="space-y-3">
             <li className="flex gap-2.5">
               <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-primary-tint text-[11px] font-bold text-primary-hover">1</span>
@@ -255,7 +253,6 @@ export function OverviewScreen() {
       <Card
         className="mt-4"
         title="Vendors in the current cycle"
-        subtitle="Highest available balance first. Selection and disbursement happen on the Pending tab."
         action={<Link href="/admin-dashboard/payouts?tab=pending" className="text-[11px] font-semibold text-primary-hover hover:underline">View all →</Link>}
       >
         {awaiting.length ? (

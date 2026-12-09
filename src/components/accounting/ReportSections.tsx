@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, CalendarDays, Download, Eye, Printer, Scale } from "lucide-react";
 import type { DateRange } from "react-day-picker";
 import { Calendar } from "@/components/ui/calendar";
@@ -292,11 +292,20 @@ interface LedgerView {
 
 export function LedgerReport({ entity }: { entity: AccountingEntity }) {
   const [accountId, setAccountId] = useState("");
+  // "View ledger" links from Chart of Accounts arrive as ?account=<id>.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("account");
+    if (id) setAccountId(id);
+  }, []);
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [view, setView] = useState<LedgerView | null>(null);
   const [page, setPage] = useState(1);
   const [rangeOpen, setRangeOpen] = useState(false);
+  // react-day-picker reports {from: d, to: d} on the FIRST click of an empty
+  // selection; this ref marks "start picked, waiting for end" so the popover
+  // only closes on a real two-date range (or deliberate same-day re-click).
+  const rangeStarted = useRef(false);
 
   const { data: coa, isError: coaError, error: coaErr, refetch: refetchCoa } = useGetChartOfAccountsQuery({
     entityType: entity.entityType,
@@ -358,15 +367,31 @@ export function LedgerReport({ entity }: { entity: AccountingEntity }) {
       : `${fmtDate(toISODate(range.from))} — …`;
 
   const onRangeSelect = (r: DateRange | undefined) => {
-    setStartDate(r?.from ? toISODate(r.from) : "");
-    setEndDate(r?.to ? toISODate(r.to) : "");
+    if (!r?.from) {
+      setStartDate("");
+      setEndDate("");
+      rangeStarted.current = false;
+      markDirty();
+      return;
+    }
+    const fromKey = toISODate(r.from);
+    const toKey = r.to ? toISODate(r.to) : "";
+    const sameDay = !!r.to && fromKey === toKey;
+    setStartDate(fromKey);
+    setEndDate(r.to && !sameDay ? toKey : sameDay && rangeStarted.current ? toKey : "");
     markDirty();
-    if (r?.from && r?.to) setRangeOpen(false);
+    if ((r.to && !sameDay) || (sameDay && rangeStarted.current)) {
+      rangeStarted.current = false;
+      setRangeOpen(false);
+    } else {
+      rangeStarted.current = true;
+    }
   };
 
   const clearRange = () => {
     setStartDate("");
     setEndDate("");
+    rangeStarted.current = false;
     markDirty();
   };
 

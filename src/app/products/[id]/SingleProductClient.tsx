@@ -14,6 +14,7 @@ import {
   ShoppingCart,
   Heart,
   Share2,
+  Shirt,
   Plus,
   Minus,
   MessageSquare,
@@ -39,6 +40,8 @@ import { RecommendationSection } from "@/components/recommendations/Recommendati
 import { effectivePrice } from "@/lib/pricing/effective-price";
 import { toast } from "sonner";
 import { useTrackProductView } from "@/lib/analytics/useAnalytics";
+import { TryOnSheet } from "@/components/try-on/TryOnSheet";
+import { useTryOnConfigQuery } from "@/features/tryOnApi";
 
 // =============================
 // SHARED PRIMITIVES
@@ -424,6 +427,9 @@ const SingleProductClient: React.FC<SingleProductClientProps> = ({ initialProduc
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState<TabType>(TabType.DESCRIPTION);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [tryOnOpen, setTryOnOpen] = useState(false);
+  const { data: tryOnCfg } = useTryOnConfigQuery(product?.id ?? "", { skip: !product?.id });
+  const tryOnEnabled = tryOnCfg?.data?.enabled === true;
   const [isWishlistLoading, setIsWishlistLoading] = useState(false);
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null);
 
@@ -725,13 +731,13 @@ const SingleProductClient: React.FC<SingleProductClientProps> = ({ initialProduc
 
   return (
     <div className="min-h-screen bg-white">
-      <div className="max-w-7xl mx-auto px-4">
+      <div className="max-w-7xl mx-auto px-4" data-fm-page-x="">
         <Breadcrumb items={breadcrumbs} />
       </div>
 
       <div className="border-t border-gray-100" />
 
-      <section className="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+      <section className="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-2 gap-8" data-fm-page-x="">
         {/* Left — Gallery */}
         <div className="relative">
           <div
@@ -818,6 +824,16 @@ const SingleProductClient: React.FC<SingleProductClientProps> = ({ initialProduc
                 >
                   <Heart className={`w-4 h-4 ${isInWishlist ? "fill-pink-600 text-pink-600" : ""}`} />
                 </button>
+                {tryOnEnabled && (
+                  <button
+                    onClick={() => setTryOnOpen(true)}
+                    className="p-2 rounded-full text-gray-400 hover:text-primary hover:bg-gray-50"
+                    aria-label="Virtual try-on"
+                    title="Virtual try-on"
+                  >
+                    <Shirt className="w-4 h-4" />
+                  </button>
+                )}
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -1013,14 +1029,14 @@ const SingleProductClient: React.FC<SingleProductClientProps> = ({ initialProduc
 
       <div className="border-t border-gray-100" />
 
-      <section className="max-w-7xl mx-auto px-4 py-8">
+      <section className="max-w-7xl mx-auto px-4 py-8" data-fm-page-x="">
         <div className="border-b border-gray-100 mb-6">
-          <nav className="flex gap-2">
+          <nav className="flex gap-2 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {Object.values(TabType).map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`px-4 py-3 text-sm font-medium rounded-t-lg transition-colors ${
+                className={`px-4 py-3 text-sm font-medium rounded-t-lg transition-colors whitespace-nowrap flex-shrink-0 ${
                   activeTab === tab
                     ? "border-b-2 border-primary-hover text-primary-hover"
                     : "text-gray-400 hover:text-gray-600"
@@ -1036,7 +1052,7 @@ const SingleProductClient: React.FC<SingleProductClientProps> = ({ initialProduc
 
       <div className="border-t border-gray-100" />
 
-      <section className="max-w-7xl mx-auto px-4 py-8">
+      <section className="max-w-7xl mx-auto px-4 py-8" data-fm-page-x="">
         <div className="border-t border-gray-100" />
         <ProductReviews
           productId={product.id}
@@ -1067,6 +1083,15 @@ const SingleProductClient: React.FC<SingleProductClientProps> = ({ initialProduc
         }}
         message="Please login to continue"
       />
+      {tryOnOpen && product?.id && (
+        <TryOnSheet
+          productId={product.id}
+          productName={product.name}
+          isAuthenticated={isAuthenticated}
+          onRequireAuth={() => setIsLoginModalOpen(true)}
+          onClose={() => setTryOnOpen(false)}
+        />
+      )}
     </div>
   );
 };

@@ -1,19 +1,21 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { toast } from "sonner";
-import { ChevronDown, ChevronUp, Landmark, Plus, Printer, Search, Trash2, X } from "lucide-react";
+import { BookOpen, ChevronDown, ChevronUp, Landmark, MoreVertical, Pencil, Plus, Printer, Search, Trash2, X } from "lucide-react";
 import type { ChartOfAccount } from "@/features/accountingApi";
 import {
   useCreateChartOfAccountMutation,
   useDeleteChartOfAccountMutation,
   useGetChartOfAccountsQuery,
+  useUpdateChartOfAccountMutation,
 } from "@/features/accountingApi";
-import { Badge, Button, Card, EmptyState, ErrorNotice, Field, Modal, Skeleton, cx, inputCls, selectCls, tdCls, thCls, type Tone } from "./ui";
+import { Badge, Button, Card, EmptyState, ErrorNotice, Field, Modal, Skeleton, cx, inputCls, selectCls, tdCls, textareaCls, thCls, type Tone } from "./ui";
 import { PrintTable, type PrintRow } from "./print/PrintTable";
 import type { AccountingEntity } from "./types";
 
-type SortField = "code" | "name" | "accountClass" | "accountType" | "nature";
+type SortField = "code" | "name" | "accountClass" | "accountType" | "nature" | "balance";
 type SortDir = "asc" | "desc";
 
 const CLASSES = [
@@ -59,9 +61,28 @@ const GROUPS: { value: string; label: string; cls: string }[] = [
 
 const PAGE_SIZES = [10, 25, 50, 100];
 
+const typeLabel = (t: string) => t.replace(/_/g, " ").toLowerCase();
+
+/** Signed closing balance + Dr/Cr suffix, matching the trial-balance convention. */
+function BalanceCell({ account }: { account: ChartOfAccount }) {
+  if (account.balance === undefined) return <span className="text-slate-300">—</span>;
+  const bal = Number(account.balance);
+  const abs = Math.abs(bal).toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  // balance is already nature-signed: positive = normal side of the account.
+  const suffix = bal >= 0 ? (account.nature === "DEBIT" ? "Dr" : "Cr") : account.nature === "DEBIT" ? "Cr" : "Dr";
+  return (
+    <span className="tabular-nums whitespace-nowrap">
+      ৳{abs} <span className="text-[10px] font-medium text-slate-400">{suffix}</span>
+    </span>
+  );
+}
+
 export default function AccountsSection({ entity }: { entity: AccountingEntity }) {
   const [search, setSearch] = useState("");
   const [classFilter, setClassFilter] = useState("all");
+  const [typeFilter, setTypeFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">("all");
+  const [sourceFilter, setSourceFilter] = useState<"all" | "system" | "custom">("all");
   const [sortField, setSortField] = useState<SortField>("code");
   const [sortDir, setSortDir] = useState<SortDir>("asc");
   const [pageSize, setPageSize] = useState(10);
@@ -71,27 +92,44 @@ export default function AccountsSection({ entity }: { entity: AccountingEntity }
   const [form, setForm] = useState({ name: "", accountClass: "", accountType: "", group: "" });
   const [touched, setTouched] = useState(false);
   const [toDelete, setToDelete] = useState<ChartOfAccount | null>(null);
+  const [toToggle, setToToggle] = useState<ChartOfAccount | null>(null);
+  const [editing, setEditing] = useState<ChartOfAccount | null>(null);
+  const [editForm, setEditForm] = useState({ name: "", group: "", description: "" });
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
 
   const { data, isLoading, isError, error, refetch } = useGetChartOfAccountsQuery({
     entityType: entity.entityType,
     entityId: entity.entityId,
+    includeInactive: true,
   });
   const [createAccount, { isLoading: saving }] = useCreateChartOfAccountMutation();
+  const [updateAccount, { isLoading: updating }] = useUpdateChartOfAccountMutation();
   const [deleteAccount, { isLoading: deleting }] = useDeleteChartOfAccountMutation();
   const accounts = data?.data ?? [];
+
+  const accountTypes = useMemo(
+    () => [...new Set(accounts.map((a) => a.accountType))].sort(),
+    [accounts],
+  );
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return accounts.filter((a) => {
       const matches = !q || a.code.toLowerCase().includes(q) || a.name.toLowerCase().includes(q);
-      return matches && (classFilter === "all" || a.accountClass === classFilter);
+      return (
+        matches &&
+        (classFilter === "all" || a.accountClass === classFilter) &&
+        (typeFilter === "all" || a.accountType === typeFilter) &&
+        (statusFilter === "all" || (statusFilter === "active" ? a.isActive : !a.isActive)) &&
+        (sourceFilter === "all" || (sourceFilter === "system" ? a.isSystem : !a.isSystem))
+      );
     });
-  }, [accounts, search, classFilter]);
+  }, [accounts, search, classFilter, typeFilter, statusFilter, sourceFilter]);
 
   const sorted = useMemo(() => {
     return [...filtered].sort((a, b) => {
-      const av = String(a[sortField] ?? "").toLowerCase();
-      const bv = String(b[sortField] ?? "").toLowerCase();
+      const av = sortField === "balance" ? Number(a.balance ?? 0) : String(a[sortField] ?? "").toLowerCase();
+      const bv = sortField === "balance" ? Number(b.balance ?? 0) : String(b[sortField] ?? "").toLowerCase();
       if (av < bv) return sortDir === "asc" ? -1 : 1;
       if (av > bv) return sortDir === "asc" ? 1 : -1;
       return 0;
@@ -159,6 +197,40 @@ export default function AccountsSection({ entity }: { entity: AccountingEntity }
     }
   };
 
+  const openEdit = (a: ChartOfAccount) => {
+    setEditing(a);
+    setEditForm({ name: a.name, group: a.group ?? "", description: "" });
+    setOpenMenu(null);
+  };
+
+  const submitEdit = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (!editing || !editForm.name.trim()) return toast.error("Account name is required");
+    try {
+      await updateAccount({
+        id: editing.id,
+        data: { name: editForm.name.trim(), group: editForm.group || undefined, description: editForm.description.trim() || null },
+      }).unwrap();
+      toast.success("Account updated");
+      setEditing(null);
+      refetch();
+    } catch (err: any) {
+      toast.error(err?.data?.message || "Failed to update account");
+    }
+  };
+
+  const toggleActive = async (a: ChartOfAccount) => {
+    setToToggle(null);
+    setOpenMenu(null);
+    try {
+      await updateAccount({ id: a.id, data: { isActive: !a.isActive } }).unwrap();
+      toast.success(a.isActive ? "Account deactivated" : "Account activated");
+      refetch();
+    } catch (err: any) {
+      toast.error(err?.data?.message || "Failed to update account status");
+    }
+  };
+
   const confirmDelete = async () => {
     if (!toDelete) return;
     try {
@@ -167,12 +239,77 @@ export default function AccountsSection({ entity }: { entity: AccountingEntity }
       setToDelete(null);
       refetch();
     } catch (err: any) {
+      // Backend rejects accounts with ledger activity / system flags — surface why.
       toast.error(err?.data?.message || "Failed to delete account");
+      setToDelete(null);
     }
   };
 
   const displayName = form.accountClass && form.name.trim() ? `${CLASS_PREFIX[form.accountClass]}: ${form.name}` : "";
   const showErr = (k: "name" | "accountClass" | "accountType") => touched && !form[k];
+  const ledgerHref = (a: ChartOfAccount) =>
+    `${entity.entityType === "VENDOR" ? "/vendor-dashboard" : "/admin-dashboard"}/accounting?tab=ledger&account=${a.id}`;
+
+  const RowMenu = ({ a }: { a: ChartOfAccount }) => (
+    <div className="relative inline-block text-left">
+      {openMenu === a.id && (
+        <button type="button" aria-label="Close menu" className="fixed inset-0 z-10 cursor-default" onClick={() => setOpenMenu(null)} />
+      )}
+      <button
+        type="button"
+        title="Account actions"
+        onClick={() => setOpenMenu(openMenu === a.id ? null : a.id)}
+        className="rounded-md p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+      >
+        <MoreVertical className="h-4 w-4" />
+      </button>
+      {openMenu === a.id && (
+        <div className="absolute right-0 z-20 mt-1 w-44 overflow-hidden rounded-lg border border-slate-200 bg-white py-1 shadow-lg">
+          <Link
+            href={ledgerHref(a)}
+            onClick={() => setOpenMenu(null)}
+            className="flex items-center gap-2 px-3 py-1.5 text-[12px] text-slate-700 hover:bg-slate-50"
+          >
+            <BookOpen className="h-3.5 w-3.5 text-slate-400" /> View ledger
+          </Link>
+          {!a.isSystem && a.canDelete && (
+            a.hasLockedVoucher ? (
+              <span
+                title="Referenced by locked vouchers — editing is blocked to preserve immutable audit records"
+                className="flex cursor-not-allowed items-center gap-2 px-3 py-1.5 text-left text-[12px] text-slate-300"
+              >
+                <Pencil className="h-3.5 w-3.5" /> Edit
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => openEdit(a)}
+                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[12px] text-slate-700 hover:bg-slate-50"
+              >
+                <Pencil className="h-3.5 w-3.5 text-slate-400" /> Edit
+              </button>
+            )
+          )}
+          <button
+            type="button"
+            onClick={() => { setOpenMenu(null); setToToggle(a); }}
+            className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[12px] text-slate-700 hover:bg-slate-50"
+          >
+            {a.isActive ? "Deactivate" : "Activate"}
+          </button>
+          {!a.isSystem && a.canDelete && (
+            <button
+              type="button"
+              onClick={() => { setOpenMenu(null); setToDelete(a); }}
+              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[12px] text-rose-600 hover:bg-rose-50"
+            >
+              <Trash2 className="h-3.5 w-3.5" /> Delete
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
 
   // Print mirrors the current filter/sort so the document matches the screen.
   const printRows = useMemo<PrintRow[]>(
@@ -184,10 +321,14 @@ export default function AccountsSection({ entity }: { entity: AccountingEntity }
             <td style={{ fontFamily: "monospace", fontSize: "8pt" }}>{a.code}</td>
             <td>
               {a.name}
+              {!a.isActive && <span style={{ color: "#b45309", fontSize: "7pt" }}> · inactive</span>}
               {a.group && <span style={{ color: "#555", fontSize: "7pt" }}> · {a.group.replace(/_/g, " ").toLowerCase()}</span>}
             </td>
             <td>{a.accountClass}</td>
-            <td>{a.accountType.replace(/_/g, " ").toLowerCase()}</td>
+            <td>{typeLabel(a.accountType)}</td>
+            <td className="acc-print-num">{a.balance !== undefined ? `৳${Math.abs(Number(a.balance)).toLocaleString("en-BD", { minimumFractionDigits: 2 })}` : "—"}</td>
+            <td>{a.isActive ? "Active" : "Inactive"}</td>
+            <td>{a.isSystem ? "System" : "Custom"}</td>
             <td>{a.nature}</td>
           </tr>
         ),
@@ -200,13 +341,16 @@ export default function AccountsSection({ entity }: { entity: AccountingEntity }
       {sorted.length > 0 && (
         <PrintTable
           title="Chart of Accounts"
-          meta={`${sorted.length} account${sorted.length === 1 ? "" : "s"}${classFilter !== "all" ? ` · class: ${classFilter.toLowerCase()}` : ""}${search.trim() ? ` · search: "${search.trim()}"` : ""}`}
+          meta={`${sorted.length} account${sorted.length === 1 ? "" : "s"}${classFilter !== "all" ? ` · class: ${classFilter.toLowerCase()}` : ""}${typeFilter !== "all" ? ` · type: ${typeLabel(typeFilter)}` : ""}${statusFilter !== "all" ? ` · ${statusFilter}` : ""}${sourceFilter !== "all" ? ` · ${sourceFilter}` : ""}${search.trim() ? ` · search: "${search.trim()}"` : ""}`}
           head={
             <tr>
               <th>Code</th>
               <th>Account</th>
               <th>Class</th>
               <th>Type</th>
+              <th className="acc-print-num">Balance</th>
+              <th>Status</th>
+              <th>Source</th>
               <th>Nature</th>
             </tr>
           }
@@ -280,7 +424,7 @@ export default function AccountsSection({ entity }: { entity: AccountingEntity }
         )}
 
         <div className="border-b border-slate-100 p-3">
-          <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_160px]">
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_150px_160px_130px_130px]">
             <div className="relative">
               <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
               <input
@@ -293,6 +437,20 @@ export default function AccountsSection({ entity }: { entity: AccountingEntity }
             <select value={classFilter} onChange={(e) => { setClassFilter(e.target.value); setPage(1); }} className={selectCls} aria-label="Filter by class">
               <option value="all">All classes</option>
               {CLASSES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+            </select>
+            <select value={typeFilter} onChange={(e) => { setTypeFilter(e.target.value); setPage(1); }} className={selectCls} aria-label="Filter by type">
+              <option value="all">All types</option>
+              {accountTypes.map((t) => <option key={t} value={t}>{typeLabel(t)}</option>)}
+            </select>
+            <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value as typeof statusFilter); setPage(1); }} className={selectCls} aria-label="Filter by status">
+              <option value="all">All statuses</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+            <select value={sourceFilter} onChange={(e) => { setSourceFilter(e.target.value as typeof sourceFilter); setPage(1); }} className={selectCls} aria-label="Filter by source">
+              <option value="all">All sources</option>
+              <option value="system">System</option>
+              <option value="custom">Custom</option>
             </select>
           </div>
         </div>
@@ -308,37 +466,38 @@ export default function AccountsSection({ entity }: { entity: AccountingEntity }
         ) : (
           <>
             <div className="hidden overflow-x-auto md:block">
-              <table className="w-full min-w-[720px] border-collapse text-left text-[13px]">
+              <table className="w-full min-w-[820px] border-collapse text-left text-[13px]">
                 <thead>
                   <tr>
                     <SortTh field="code" label="Code" />
                     <SortTh field="name" label="Account" />
                     <SortTh field="accountClass" label="Class" />
                     <SortTh field="accountType" label="Type" />
+                    <SortTh field="balance" label="Balance" right />
+                    <th className={thCls}>Status</th>
+                    <th className={thCls}>Source</th>
                     <th className={cx(thCls, "text-right")}>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {paged.map((a) => (
-                    <tr key={a.id} className="transition hover:bg-slate-50/70">
+                    <tr key={a.id} className={cx("transition hover:bg-slate-50/70", !a.isActive && "opacity-60")}>
                       <td className={cx(tdCls, "font-mono text-[12px] font-semibold text-primary")}>{a.code}</td>
                       <td className={tdCls}>
                         <span className="font-medium text-slate-800">{a.name}</span>
+                        {!a.isActive && <Badge tone="amber">Inactive</Badge>}
                         {a.group && <span className="ml-2 text-[10px] uppercase tracking-wide text-slate-400">{a.group.replace(/_/g, " ")}</span>}
                       </td>
                       <td className={tdCls}><Badge tone={CLASS_TONE[a.accountClass] ?? "slate"}>{a.accountClass}</Badge></td>
-                      <td className={cx(tdCls, "text-slate-600")}>{a.accountType.replace(/_/g, " ").toLowerCase()}</td>
-                      <td className={cx(tdCls, "text-right")}>
-                        <button
-                          type="button"
-                          title={a.canDelete ? "Delete account" : "System accounts cannot be deleted"}
-                          disabled={!a.canDelete}
-                          onClick={() => setToDelete(a)}
-                          className="rounded-md p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-30"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
+                      <td className={cx(tdCls, "text-slate-600")}>{typeLabel(a.accountType)}</td>
+                      <td className={cx(tdCls, "text-right text-slate-700")}><BalanceCell account={a} /></td>
+                      <td className={tdCls}>
+                        <Badge tone={a.isActive ? "green" : "red"}>{a.isActive ? "Active" : "Inactive"}</Badge>
                       </td>
+                      <td className={tdCls}>
+                        <Badge tone={a.isSystem ? "violet" : "sky"}>{a.isSystem ? "System" : "Custom"}</Badge>
+                      </td>
+                      <td className={cx(tdCls, "text-right")}><RowMenu a={a} /></td>
                     </tr>
                   ))}
                 </tbody>
@@ -347,26 +506,23 @@ export default function AccountsSection({ entity }: { entity: AccountingEntity }
 
             <div className="space-y-2 p-3 md:hidden">
               {paged.map((a) => (
-                <div key={a.id} className="rounded-xl border border-slate-200 p-3">
+                <div key={a.id} className={cx("rounded-xl border border-slate-200 p-3", !a.isActive && "opacity-60")}>
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="truncate text-[13px] font-semibold text-slate-800">{a.name}</p>
                       <p className="mt-0.5 font-mono text-[11px] text-primary">{a.code}</p>
                     </div>
-                    <button
-                      type="button"
-                      title="Delete account"
-                      disabled={!a.canDelete}
-                      onClick={() => setToDelete(a)}
-                      className="rounded-md p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 disabled:opacity-30"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
+                    <RowMenu a={a} />
                   </div>
-                  <div className="mt-2 flex items-center gap-1.5">
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
                     <Badge tone={CLASS_TONE[a.accountClass] ?? "slate"}>{a.accountClass}</Badge>
-                    <span className="text-[11px] text-slate-500">{a.accountType.replace(/_/g, " ").toLowerCase()}</span>
+                    <span className="text-[11px] text-slate-500">{typeLabel(a.accountType)}</span>
+                    <Badge tone={a.isActive ? "green" : "red"}>{a.isActive ? "Active" : "Inactive"}</Badge>
+                    <Badge tone={a.isSystem ? "violet" : "sky"}>{a.isSystem ? "System" : "Custom"}</Badge>
                   </div>
+                  <p className="mt-1.5 text-[12px] text-slate-600">
+                    Balance: <BalanceCell account={a} />
+                  </p>
                 </div>
               ))}
             </div>
@@ -404,8 +560,63 @@ export default function AccountsSection({ entity }: { entity: AccountingEntity }
       >
         <p className="text-[12px] leading-5 text-slate-600">
           Delete <strong className="text-slate-900">[{toDelete?.code}] {toDelete?.name}</strong> from the chart of accounts? This
-          can only be done for accounts with no ledger activity.
+          can only be done for accounts with no ledger activity — the server rejects deletion when transactions exist.
         </p>
+      </Modal>
+
+      <Modal
+        open={!!toToggle}
+        title={toToggle?.isActive ? "Deactivate account" : "Activate account"}
+        onClose={() => setToToggle(null)}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setToToggle(null)} disabled={updating}>Cancel</Button>
+            <Button variant={toToggle?.isActive ? "danger" : "primary"} onClick={() => toToggle && toggleActive(toToggle)} loading={updating}>
+              {toToggle?.isActive ? "Deactivate" : "Activate"}
+            </Button>
+          </>
+        }
+      >
+        <p className="text-[12px] leading-5 text-slate-600">
+          {toToggle?.isActive ? (
+            <>
+              Deactivate <strong className="text-slate-900">[{toToggle?.code}] {toToggle?.name}</strong>? It will no longer be
+              available for new vouchers, but all historical ledger entries remain intact and accessible.
+            </>
+          ) : (
+            <>
+              Activate <strong className="text-slate-900">[{toToggle?.code}] {toToggle?.name}</strong>? It will become available
+              for new transactions again.
+            </>
+          )}
+        </p>
+      </Modal>
+
+      <Modal
+        open={!!editing}
+        title={`Edit account${editing ? ` [${editing.code}]` : ""}`}
+        onClose={() => setEditing(null)}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setEditing(null)} disabled={updating}>Cancel</Button>
+            <Button onClick={() => void submitEdit()} loading={updating}>Save changes</Button>
+          </>
+        }
+      >
+        <form onSubmit={submitEdit} className="space-y-3">
+          <Field label="Account name">
+            <input value={editForm.name} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} className={inputCls} />
+          </Field>
+          <Field label="Group">
+            <select value={editForm.group} onChange={(e) => setEditForm({ ...editForm, group: e.target.value })} className={selectCls}>
+              <option value="">No group</option>
+              {GROUPS.filter((g) => g.cls === editing?.accountClass).map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
+            </select>
+          </Field>
+          <Field label="Description">
+            <textarea value={editForm.description} onChange={(e) => setEditForm({ ...editForm, description: e.target.value })} rows={2} className={textareaCls} />
+          </Field>
+        </form>
       </Modal>
     </div>
   );

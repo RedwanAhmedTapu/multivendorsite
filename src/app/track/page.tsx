@@ -35,7 +35,7 @@ export default function TrackOrderPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 py-12">
-      <div className="container mx-auto px-4 max-w-4xl space-y-6">
+      <div className="container mx-auto px-4 max-w-4xl space-y-6" data-fm-page-x="">
         {/* Header */}
         <div className="text-center space-y-2">
           <h1 className="text-4xl font-bold tracking-tight">Track Your Order</h1>
@@ -54,7 +54,7 @@ export default function TrackOrderPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex gap-2">
-              <div className="flex-1 space-y-2">
+              <div className="flex-1 min-w-0 space-y-2">
                 <Input
                   placeholder="e.g., PATH123456 or RDX789012"
                   value={trackingId}

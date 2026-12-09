@@ -122,6 +122,13 @@ export function RulesScreen() {
   const [note, setNote] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
+  useEffect(() => {
+    if (!target) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setTarget(null); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [target]);
+
   const debouncedPick = useDebounced(pickQuery);
   const { data: vendorSearch, isFetching: searchBusy } = useSubsVendorSearchQuery(debouncedPick, { skip: debouncedPick.trim().length < 2 });
 
@@ -249,49 +256,18 @@ export function RulesScreen() {
 
   return (
     <>
-      <div className="flex flex-col w-full space-y-space-lg">
+      <div className="flex flex-col w-full space-y-3">
 
-        <div className="bg-surface-container-low p-space-md rounded-xl border border-surface-container flex flex-col md:flex-row md:items-center justify-between gap-space-md shadow-sm">
-          <div className="flex items-start gap-space-md">
-            <div className="w-9 h-9 rounded-lg bg-surface-container-highest text-primary flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
-              <span className="material-symbols-outlined text-[20px]">policy</span>
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-space-sm flex-wrap">
-                <span className="font-label-lg text-label-lg font-bold text-on-surface">Vendor Rule Scope</span>
-                <span className="font-code-sm text-[10px] px-2 py-0.5 rounded bg-surface-container text-secondary font-bold uppercase tracking-wider">Circular compliance — Not enabled</span>
-                <span className="font-code-sm text-xs px-2 py-0.5 rounded bg-primary-fixed text-primary font-semibold flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
-                  {rules.length} vendor r{rules.length === 1 ? "ule" : "ules"} on file
-                </span>
-              </div>
-              <p className="font-body-sm text-body-sm text-on-surface-variant mt-0.5 max-w-4xl">
-                Per-vendor overrides change the cadence, minimum payout and settlement delay for verified online marketplace orders only. In-store POS sales are self-settled at the counter and are excluded from every rule here.
-              </p>
-            </div>
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex items-center gap-2 flex-wrap min-w-0">
+            <h1 className="font-headline-md text-headline-md text-on-surface font-bold tracking-tight">Vendor Rules</h1>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-fixed font-code-sm text-code-sm">
+              <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
+              <span className="font-semibold">{scheduleCount + minCount + delayCount} overrides</span>
+              <span className="text-on-secondary-container font-medium">· {baselineCycle(policy)}</span>
+            </span>
           </div>
-          <div className="flex items-center gap-2 shrink-0 self-end md:self-center font-code-sm text-xs text-secondary bg-surface-container-lowest px-3 py-1.5 rounded-lg border border-surface-container">
-            <span className="material-symbols-outlined text-[16px] text-secondary">verified</span>
-            <span>Settlement rail — Not enabled</span>
-          </div>
-        </div>
-
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-space-sm flex-wrap">
-              <h1 className="font-headline-md text-headline-md text-on-surface font-bold tracking-tight">Vendor Rules &amp; Schedule Overrides</h1>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-fixed font-code-sm text-code-sm">
-                <span className="w-2 h-2 rounded-full bg-primary"></span>
-                <span className="font-bold">{scheduleCount + minCount + delayCount} active overrides</span>
-                <span className="text-on-secondary-container font-medium">• Baseline: {baselineCycle(policy)}</span>
-              </div>
-            </div>
-            <p className="font-body-md text-body-md text-secondary">
-              Anything left blank on a vendor inherits the platform baseline configured under Cycle Settings. Overrides win over the baseline for that vendor only.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-space-sm shrink-0 flex-wrap">
+          <div className="flex items-center gap-2 shrink-0 flex-wrap">
             <Link
               className="h-9 px-3.5 py-1.5 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md font-semibold hover:bg-surface-container-high transition-colors flex items-center gap-1.5 shadow-sm"
               href="/admin-dashboard/payouts?tab=settings"
@@ -322,7 +298,7 @@ export function RulesScreen() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-space-md">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
           <div className="bg-surface-container-lowest p-space-md rounded-xl shadow-sm border border-surface-container/60 flex flex-col justify-between">
             <div className="flex items-start justify-between">
               <span className="font-code-sm text-[11px] uppercase tracking-wider text-secondary font-semibold">Vendors with Rules</span>
@@ -332,8 +308,7 @@ export function RulesScreen() {
             </div>
             <div className="mt-2">
               <div className="font-headline-sm text-headline-sm font-bold text-on-surface font-code-md">{rules.length}</div>
-              <div className="font-body-sm text-body-sm text-secondary mt-0.5">Rows carrying any override or state</div>
-            </div>
+              </div>
             <div className="mt-3 pt-2 border-t border-surface-container-low flex items-center justify-between text-[11px] font-code-sm text-secondary">
               <span>Shared baseline</span>
               <span className="font-semibold text-on-surface">{CYCLE_LABEL[policy.cycle]}</span>
@@ -349,8 +324,7 @@ export function RulesScreen() {
             </div>
             <div className="mt-2">
               <div className="font-headline-sm text-headline-sm font-bold text-primary font-code-md">{scheduleCount}</div>
-              <div className="font-body-sm text-body-sm text-secondary mt-0.5">Custom cadence on file</div>
-            </div>
+              </div>
             <div className="mt-3 pt-2 border-t border-surface-container-low flex items-center justify-between text-[11px] font-code-sm text-secondary">
               <span>Cadence</span>
               <span className="font-semibold text-on-surface text-right">Cycle · days</span>
@@ -366,8 +340,7 @@ export function RulesScreen() {
             </div>
             <div className="mt-2">
               <div className="font-headline-sm text-headline-sm font-bold text-on-surface font-code-md">{minCount}</div>
-              <div className="font-body-sm text-body-sm text-secondary mt-0.5">Vendors above the platform floor</div>
-            </div>
+              </div>
             <div className="mt-3 pt-2 border-t border-surface-container-low flex items-center justify-between text-[11px] font-code-sm text-secondary">
               <span>Baseline floor</span>
               <span className="font-semibold text-on-surface">{taka(policy.minThreshold)}</span>
@@ -383,8 +356,7 @@ export function RulesScreen() {
             </div>
             <div className="mt-2">
               <div className="font-headline-sm text-headline-sm font-bold text-on-surface font-code-md">{delayCount}</div>
-              <div className="font-body-sm text-body-sm text-secondary mt-0.5">Custom settlement buffers</div>
-            </div>
+              </div>
             <div className="mt-3 pt-2 border-t border-surface-container-low flex items-center justify-between text-[11px] font-code-sm text-secondary">
               <span>Baseline buffer</span>
               <span className="font-semibold text-on-surface">D+{policy.settlementDelayDays}</span>
@@ -400,8 +372,7 @@ export function RulesScreen() {
             </div>
             <div className="mt-2">
               <div className="font-headline-sm text-headline-sm font-bold text-amber-800 font-code-md">{pausedCount}</div>
-              <div className="font-body-sm text-body-sm text-secondary mt-0.5">Stopped until resumed</div>
-            </div>
+              </div>
             <div className="mt-3 pt-2 border-t border-surface-container-low flex items-center justify-between text-[11px] font-code-sm text-secondary">
               <span>Balance impact</span>
               <span className="font-semibold text-secondary">Untouched</span>
@@ -417,8 +388,7 @@ export function RulesScreen() {
             </div>
             <div className="mt-2">
               <div className="font-headline-sm text-headline-sm font-bold text-rose-700 font-code-md">{heldCount}</div>
-              <div className="font-body-sm text-body-sm text-secondary mt-0.5">Held until a date or released</div>
-            </div>
+              </div>
             <div className="mt-3 pt-2 border-t border-surface-container-low flex items-center justify-between text-[11px] font-code-sm text-secondary">
               <span>Nearest release</span>
               <span className="font-semibold text-rose-700">
@@ -436,8 +406,7 @@ export function RulesScreen() {
               </div>
               <div>
                 <h2 className="font-headline-sm text-headline-sm font-bold text-on-surface">Platform Baseline Reference</h2>
-                <p className="font-body-sm text-body-sm text-secondary">Every blank rule field falls back to these platform values.</p>
-              </div>
+                </div>
             </div>
             <Link className="h-8 px-3 rounded-lg bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold hover:bg-surface-container-high transition-colors flex items-center gap-1" href="/admin-dashboard/payouts?tab=settings">
               <span className="material-symbols-outlined text-[15px]">edit</span>
@@ -464,8 +433,8 @@ export function RulesScreen() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-space-md items-start">
-          <div className="xl:col-span-8 bg-surface-container-lowest rounded-xl shadow-sm border border-surface-container/60 overflow-hidden flex flex-col">
+        <div className="flex flex-col xl:flex-row xl:items-start gap-3">
+          <div className="min-w-0 flex-1 bg-surface-container-lowest rounded-xl shadow-sm border border-surface-container/60 overflow-hidden flex flex-col">
             <div className="p-space-md bg-surface-container-lowest border-b border-surface-container space-y-space-sm">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
                 <div>
@@ -473,11 +442,7 @@ export function RulesScreen() {
                     <h3 className="font-headline-sm text-headline-sm font-bold text-on-surface">Vendor Rule Directory</h3>
                     <span className="px-2 py-0.5 rounded-full bg-surface-container text-on-surface font-code-sm text-code-sm font-bold">{filtered.length} of {rules.length}</span>
                   </div>
-                  <p className="font-body-sm text-body-sm text-secondary">Edit a rule on the right, or hold and pause payouts without touching the balance.</p>
-                </div>
-                <div className="flex items-center gap-space-xs">
-                  <span className="font-code-sm text-code-sm text-secondary">{isFetching ? "Refreshing…" : "Live from the payout ledger"}</span>
-                </div>
+                  </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 pt-2 border-t border-surface-container/60">
@@ -514,7 +479,7 @@ export function RulesScreen() {
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-left font-body-md text-body-md">
+              <table className="w-full min-w-[760px] text-left font-body-md text-body-md">
                 <thead>
                   <tr className="bg-surface-container-low text-secondary font-code-sm text-code-sm uppercase tracking-wider h-10 border-b border-surface-container whitespace-nowrap">
                     <th className="px-space-md py-2 font-medium">Merchant &amp; Note</th>
@@ -529,11 +494,14 @@ export function RulesScreen() {
                   {visible.map((r, i) => {
                     const held = isHeld(r);
                     const overridden = hasAnyOverride(r);
-                    const rowHue = held || r.paused
-                      ? "bg-rose-50/40 hover:bg-rose-50/70"
-                      : overridden
-                        ? "bg-primary/5 hover:bg-primary/10"
-                        : "hover:bg-surface-container-low/50";
+                    const editorOpen = target?.vendorId === r.vendorId;
+                    const rowHue = editorOpen
+                      ? "bg-primary/10 hover:bg-primary/15"
+                      : held || r.paused
+                        ? "bg-rose-50/40 hover:bg-rose-50/70"
+                        : overridden
+                          ? "bg-primary/5 hover:bg-primary/10"
+                          : "hover:bg-surface-container-low/50";
                     const index = (safePage - 1) * pageSize + i;
                     return (
                       <tr key={r.vendorId} className={`${rowHue} transition-colors`}>
@@ -620,11 +588,6 @@ export function RulesScreen() {
                           <span className="font-label-md text-label-md font-semibold text-on-surface">
                             {query || stateFilter || scheduleFilter ? "No rule matches these filters" : "Every vendor follows the platform schedule"}
                           </span>
-                          <span className="font-body-sm text-body-sm text-secondary max-w-sm">
-                            {query || stateFilter || scheduleFilter
-                              ? "Clear the search and filters to list every rule."
-                              : "Add a vendor rule to override the cadence, minimum payout or settlement delay."}
-                          </span>
                         </div>
                       </td>
                     </tr>
@@ -682,7 +645,8 @@ export function RulesScreen() {
             </div>
           </div>
 
-          <div className="xl:col-span-4 bg-surface-container-lowest rounded-xl shadow-lg border-2 border-primary/20 p-space-md flex flex-col justify-between relative overflow-hidden">
+          <div className={`min-w-0 overflow-hidden transition-all duration-300 ease-in-out motion-reduce:transition-none ${target ? "w-full max-h-[5000px] opacity-100 xl:w-[400px] xl:max-h-none" : "w-full max-h-0 opacity-0 xl:w-0 xl:max-h-none xl:opacity-0"}`}>
+            <div className="w-full xl:w-[400px] bg-surface-container-lowest rounded-xl shadow-lg border-2 border-primary/20 p-space-md flex flex-col justify-between relative overflow-hidden">
             <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-primary to-primary-container"></div>
             {target ? (
               <div className="space-y-space-md">
@@ -779,8 +743,7 @@ export function RulesScreen() {
                       value={form.min}
                       onChange={(e) => setForm({ ...form, min: e.target.value })}
                     />
-                    <span className="font-code-sm text-[10px] text-secondary mt-0.5 block">Blank = {taka(policy.minThreshold)}</span>
-                  </div>
+                                      </div>
                   <div>
                     <label className="block font-code-sm text-[11px] uppercase tracking-wider text-secondary font-bold mb-1">Settlement Delay</label>
                     <input
@@ -792,8 +755,7 @@ export function RulesScreen() {
                       value={form.delay}
                       onChange={(e) => setForm({ ...form, delay: e.target.value })}
                     />
-                    <span className="font-code-sm text-[10px] text-secondary mt-0.5 block">Blank = D+{policy.settlementDelayDays}</span>
-                  </div>
+                                      </div>
                 </div>
 
                 <div>
@@ -818,9 +780,6 @@ export function RulesScreen() {
                   <div className="font-label-md text-label-md font-bold text-on-surface">
                     Next payout: {existing && isHeld(existing) ? `Held until ${dateText(existing.holdUntil)}` : previewRow ? dateText(previewRow.nextPayoutDate) : "—"}
                   </div>
-                  <p className="font-body-sm text-body-sm text-secondary text-xs">
-                    {previewRow ? "From the live payout preview." : "Vendor has no payable balance right now."}
-                  </p>
                 </div>
 
                 <div className="p-space-sm rounded-lg bg-surface-container-low border border-surface-container space-y-2">
@@ -856,11 +815,6 @@ export function RulesScreen() {
                   )}
                 </div>
 
-                <div className="p-space-xs px-space-sm rounded-lg bg-surface-container border border-surface-container flex items-center gap-2">
-                  <span className="material-symbols-outlined text-secondary text-[18px]">info</span>
-                  <span className="font-body-sm text-body-sm text-secondary text-xs">Blank fields inherit the platform baseline. Saving never moves money.</span>
-                </div>
-
                 <div className="pt-space-md mt-space-md border-t border-surface-container flex items-center justify-between gap-space-xs">
                   <button
                     className="h-8 px-2.5 rounded-lg bg-surface-container text-secondary font-label-sm text-label-sm hover:text-error hover:bg-error-container transition-colors flex items-center gap-1 disabled:opacity-60"
@@ -893,9 +847,6 @@ export function RulesScreen() {
                   <span className="material-symbols-outlined text-[22px]">rule</span>
                 </div>
                 <h4 className="font-headline-sm text-headline-sm font-bold text-on-surface">Vendor rule editor</h4>
-                <p className="font-body-sm text-body-sm text-secondary mt-1 max-w-[260px]">
-                  Pick <strong>Edit</strong> on a rule row, or add a new vendor rule, to change its cadence, minimum and settlement delay.
-                </p>
                 <button
                   className="mt-4 h-8 px-3 rounded-lg bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold hover:bg-surface-container-high transition-colors flex items-center gap-1"
                   onClick={() => { setPicking(true); setPickVendor(null); setPickQuery(""); }}
@@ -905,6 +856,7 @@ export function RulesScreen() {
                 </button>
               </div>
             )}
+            </div>
           </div>
         </div>
 
@@ -924,7 +876,6 @@ export function RulesScreen() {
             <div>On hold: <strong className="text-on-surface">{heldCount}</strong></div>
           </div>
           <div className="flex items-center gap-space-sm shrink-0">
-            <span>Rule revision tracking: <strong className="text-secondary">Not enabled</strong></span>
             <Link className="font-label-sm text-primary font-semibold hover:underline flex items-center gap-0.5" href="/admin-dashboard/payouts?tab=audit">
               <span>View Full Audit Log</span>
               <span className="material-symbols-outlined text-[13px]">arrow_outward</span>
@@ -1011,11 +962,6 @@ export function RulesScreen() {
               </button>
             </div>
             <div className="min-h-0 flex-1 space-y-space-sm overflow-y-auto p-space-md">
-              <p className="font-body-sm text-body-sm text-secondary">
-                {ask.action === "hold"
-                  ? "The balance stays untouched. The vendor is not paid until you release the hold or the date passes."
-                  : "Payouts stop until you resume them. The balance is untouched and no money moves."}
-              </p>
               {ask.action === "hold" && (
                 <div>
                   <label className="block font-code-sm text-[11px] uppercase tracking-wider text-secondary font-bold mb-1">Hold until</label>
@@ -1025,8 +971,7 @@ export function RulesScreen() {
                     value={askUntil}
                     onChange={(e) => setAskUntil(e.target.value)}
                   />
-                  <span className="font-code-sm text-[10px] text-secondary mt-0.5 block">Leave empty to hold until you release it.</span>
-                </div>
+                                  </div>
               )}
               <div>
                 <label className="block font-code-sm text-[11px] uppercase tracking-wider text-secondary font-bold mb-1">Reason</label>

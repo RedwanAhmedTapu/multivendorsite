@@ -6,7 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useSelector } from "react-redux";
 import { RootState } from "@/store/store";
 import {
-  Search, ShoppingBag, ChevronDown, X, Tag,
+  Search, ShoppingBag, ChevronDown, X, Tag, Menu, PanelLeft,
 } from "lucide-react";
 import { useGetCategoriesQuery, useSearchCategoriesQuery } from "@/features/apiSlice";
 import { useGetCartCountQuery } from "@/features/cartWishApi";
@@ -198,6 +198,29 @@ export function UserNavbar({
     <nav className="sticky top-0 z-40 bg-white border-b border-[#E2EAF1] shadow-[0_1px_3px_rgba(21,50,75,0.05)]">
       <div className="px-4 py-2.5">
         <div className="flex items-center gap-3">
+
+          {/* ── Menu / Sidebar Toggle ── */}
+          {showMenuButton && (
+            <>
+              <button
+                type="button"
+                onClick={onMobileMenuClick}
+                className="lg:hidden flex items-center justify-center w-10 h-10 rounded-lg text-[#4A6478] hover:bg-primary-tint hover:text-primary transition-colors flex-shrink-0"
+                aria-label="Open menu"
+              >
+                <Menu className="w-5 h-5" />
+              </button>
+              <button
+                type="button"
+                onClick={onMenuClick}
+                className="hidden lg:flex items-center justify-center w-10 h-10 rounded-lg text-[#4A6478] hover:bg-primary-tint hover:text-primary transition-colors flex-shrink-0"
+                aria-label={isSidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
+                title={isSidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
+              >
+                <PanelLeft className={`w-5 h-5 transition-transform duration-200 ${isSidebarOpen ? "" : "-scale-x-100"}`} />
+              </button>
+            </>
+          )}
 
           {/* ── Search Bar with Category ── */}
           <div

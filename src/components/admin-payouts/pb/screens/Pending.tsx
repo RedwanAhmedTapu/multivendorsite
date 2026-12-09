@@ -117,7 +117,6 @@ export function PendingScreen() {
     <>
       <PageHeader
         title="Pending payouts"
-        subtitle="Every vendor with a marketplace balance, the portion inside the refund hold, and what could be paid on the next run. Payment account details are not returned by the preview endpoint."
         badge={counts.ready > 0 ? <Badge tone="green" dot>{counts.ready} ready</Badge> : <Badge tone="slate">No one ready</Badge>}
         actions={
           <Link

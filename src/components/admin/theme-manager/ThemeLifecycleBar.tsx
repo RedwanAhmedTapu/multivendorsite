@@ -4,6 +4,7 @@
 // preview/reload/save/publish/discard/reset/restore actions and notices.
 // Used by the header and home editors; both edit the same draft.
 
+import type { ReactNode } from "react";
 import {
   AlertTriangle, CheckCircle2, Eye, RefreshCw, RotateCcw, Save, Undo2, Upload, XCircle,
 } from "lucide-react";
@@ -25,11 +26,13 @@ export interface ThemePublishCopy {
   confirmLabel: string;
 }
 
-export default function ThemeLifecycleBar({ editor, publish, publishLines, onPreview }: {
+export default function ThemeLifecycleBar({ editor, publish, publishLines, onPreview, actions }: {
   editor: ThemeDraftEditor;
   publish: ThemePublishCopy;
   publishLines: string[];
   onPreview: () => void;
+  /** Optional extra toolbar controls (e.g. the Smart Linking toggle) rendered first in the action row. */
+  actions?: ReactNode;
 }) {
   const {
     baseline, dirty, remoteChanged, notice, setConfirm, busy, saving, publishing, discarding,
@@ -62,6 +65,7 @@ export default function ThemeLifecycleBar({ editor, publish, publishLines, onPre
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
+          {actions}
           <ActionButton label="Preview" icon={Eye} reason={null} busy={false} onClick={onPreview} />
           <ActionButton label="Reload" icon={RefreshCw} reason={null} busy={false} onClick={handleReload} />
           <ActionButton label="Save draft" icon={Save} reason={why("save")} busy={saving} onClick={handleSave} variant="primary" />

@@ -122,7 +122,7 @@ export function PaymentResultView({
 
   return (
     <div className="min-h-[70vh] bg-stone-50 pb-16">
-      <div className={`${PAGE} pt-5 md:pt-6`}>
+      <div className={`${PAGE} pt-5 md:pt-6`} data-fm-page-x="">
         <PageBreadcrumb current="Payment" />
 
         <section aria-labelledby="payment-result-title" className="mx-auto mt-6 w-full max-w-xl sm:mt-10">
@@ -309,7 +309,7 @@ function Actions({ screen, result, checking, onCheck }: { screen: ResultScreenKe
 export function PaymentResultFallback() {
   return (
     <div className="min-h-[70vh] bg-stone-50 pb-16" role="status" aria-label="Loading payment result">
-      <div className={`${PAGE} pt-5 md:pt-6`}>
+      <div className={`${PAGE} pt-5 md:pt-6`} data-fm-page-x="">
         <div className="mx-auto mt-6 w-full max-w-xl rounded-2xl border border-stone-200 bg-white p-8 sm:mt-10 sm:p-10">
           <div className="mx-auto h-16 w-16 rounded-full bg-stone-100 motion-safe:animate-pulse" />
           <div className="mx-auto mt-5 h-6 w-2/3 rounded bg-stone-200 motion-safe:animate-pulse" />

@@ -1,8 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Check, Download, Eye, Lock, Plus, Printer, Receipt, RotateCcw, Search, XCircle } from "lucide-react";
+import { CalendarDays, Check, Download, Eye, Lock, Plus, Printer, Receipt, RotateCcw, Search, XCircle } from "lucide-react";
+import type { DateRange } from "react-day-picker";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { Voucher } from "@/features/accountingApi";
 import {
   useCancelVoucherMutation,
@@ -36,6 +39,13 @@ const TYPE_TONE: Record<string, Tone> = {
 };
 const PAGE_SIZES = [10, 20, 50, 100];
 
+const toISODate = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const fromISODate = (s: string) => {
+  const [y, m, d] = s.split("-").map(Number);
+  return new Date(y, (m || 1) - 1, d || 1);
+};
+
 export default function VouchersSection({ entity, onCreate }: { entity: AccountingEntity; onCreate: () => void }) {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
@@ -44,6 +54,17 @@ export default function VouchersSection({ entity, onCreate }: { entity: Accounti
   const [limit, setLimit] = useState(10);
 
   const [detail, setDetail] = useState<Voucher | null>(null);
+  const [printFrom, setPrintFrom] = useState("");
+  const [printTo, setPrintTo] = useState("");
+  const [printDocs, setPrintDocs] = useState<Voucher[] | null>(null);
+  const [printLoading, setPrintLoading] = useState(false);
+  const [rangeOpen, setRangeOpen] = useState(false);
+  // react-day-picker reports {from: d, to: d} on the FIRST click of an empty
+  // selection, so a bare from+to check would close the picker instantly. This
+  // ref marks "start date picked, waiting for the end date" — the picker only
+  // closes once a real two-date range (or a deliberate same-day second click)
+  // is selected.
+  const rangeStarted = useRef(false);
   const [action, setAction] = useState<"lock" | "reverse" | "cancel" | null>(null);
   const [target, setTarget] = useState<Voucher | null>(null);
   const [reason, setReason] = useState("");
@@ -130,6 +151,90 @@ export default function VouchersSection({ entity, onCreate }: { entity: Accounti
       });
     } catch {
       toast.error("Export failed");
+    }
+  };
+
+  // Same range-picker behavior as the ledger report: picking the second date
+  // (from + to both set) closes the popover automatically.
+  const printRangeDates: DateRange = useMemo(
+    () => ({
+      from: printFrom ? fromISODate(printFrom) : undefined,
+      to: printTo ? fromISODate(printTo) : undefined,
+    }),
+    [printFrom, printTo],
+  );
+
+  const onPrintRangeSelect = (r: DateRange | undefined) => {
+    if (!r?.from) {
+      setPrintFrom("");
+      setPrintTo("");
+      rangeStarted.current = false;
+      return;
+    }
+    const fromKey = toISODate(r.from);
+    const toKey = r.to ? toISODate(r.to) : "";
+    const sameDay = !!r.to && fromKey === toKey;
+    if ((r.to && !sameDay) || (sameDay && rangeStarted.current)) {
+      setPrintFrom(fromKey);
+      setPrintTo(toKey);
+      rangeStarted.current = false;
+      setRangeOpen(false);
+      return;
+    }
+    // First click (or still picking): keep only the start date, stay open.
+    setPrintFrom(fromKey);
+    setPrintTo("");
+    rangeStarted.current = true;
+  };
+
+  const clearPrintRange = () => {
+    setPrintFrom("");
+    setPrintTo("");
+    rangeStarted.current = false;
+  };
+
+  const printRangeLabel = !printRangeDates.from
+    ? ""
+    : printRangeDates.to
+      ? `${fmtDate(printFrom)} — ${fmtDate(printTo)}`
+      : `${fmtDate(printFrom)} — …`;
+
+  // Date-range printing: fetch every voucher in the range (same filters as the
+  // list), order chronologically, and render each through the standard
+  // VoucherPrint document — one print operation, page break per voucher.
+  const printRange = async () => {
+    if (printFrom && printTo && printFrom > printTo) return toast.error("From date must be on or before To date");
+    setPrintLoading(true);
+    try {
+      // Backend filters voucherDate <= endDate at midnight, so send To+1 day
+      // to include every voucher dated on the To day itself.
+      const endExclusive = printTo
+        ? new Date(new Date(`${printTo}T00:00:00`).getTime() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+        : undefined;
+      const res = await fetchAllVouchers({
+        entityType: entity.entityType,
+        entityId: entity.entityId,
+        page: 1,
+        limit: 10000,
+        startDate: printFrom || undefined,
+        endDate: endExclusive,
+        status: status !== "all" ? status : undefined,
+        voucherType: type !== "all" ? type : undefined,
+      }).unwrap();
+      const list = [...(res?.data ?? [])].sort(
+        (a, b) =>
+          new Date(a.voucherDate).getTime() - new Date(b.voucherDate).getTime() ||
+          a.voucherNumber.localeCompare(b.voucherNumber, undefined, { numeric: true }),
+      );
+      if (!list.length) {
+        toast.info("No vouchers found in the selected date range");
+        return;
+      }
+      setPrintDocs(list);
+    } catch {
+      toast.error("Failed to load vouchers for printing");
+    } finally {
+      setPrintLoading(false);
     }
   };
 
@@ -282,6 +387,49 @@ export default function VouchersSection({ entity, onCreate }: { entity: Accounti
                 <option key={t} value={t}>{t[0] + t.slice(1).toLowerCase()}</option>
               ))}
             </select>
+          </div>
+          <div className="mt-2 grid gap-2 sm:grid-cols-[minmax(0,280px)_auto] sm:items-end">
+            <Field label="Print date range">
+              <Popover open={rangeOpen} onOpenChange={setRangeOpen}>
+                <PopoverTrigger asChild>
+                  <button
+                    type="button"
+                    className={cx(inputCls, "flex w-full items-center justify-between gap-2 text-left")}
+                  >
+                    <span className={cx("truncate", !printRangeLabel && "text-slate-400")}>
+                      {printRangeLabel || "Pick a start and end date"}
+                    </span>
+                    <CalendarDays className="h-3.5 w-3.5 flex-none text-slate-400" />
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="range"
+                    numberOfMonths={2}
+                    selected={printRangeDates}
+                    onSelect={onPrintRangeSelect}
+                    defaultMonth={printRangeDates.from}
+                  />
+                  {(printFrom || printTo) && (
+                    <div className="flex items-center justify-between border-t border-slate-100 px-3 py-2">
+                      <span className="text-[11px] text-slate-500">
+                        {printFrom ? fmtDate(printFrom) : "—"} → {printTo ? fmtDate(printTo) : "—"}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={clearPrintRange}
+                        className="text-[11px] font-semibold text-primary hover:underline"
+                      >
+                        Clear
+                      </button>
+                    </div>
+                  )}
+                </PopoverContent>
+              </Popover>
+            </Field>
+            <Button variant="secondary" size="sm" onClick={printRange} loading={printLoading} disabled={!printFrom && !printTo}>
+              <Printer className="h-3.5 w-3.5" /> Print vouchers in range
+            </Button>
           </div>
         </div>
 
@@ -460,6 +608,8 @@ export default function VouchersSection({ entity, onCreate }: { entity: Accounti
         )}
       </Modal>
 
+      {printDocs && <VoucherRangePrint vouchers={printDocs} onClose={() => setPrintDocs(null)} />}
+
       <Modal
         open={action !== null}
         title={action === "lock" ? "Lock voucher" : action === "reverse" ? "Reverse voucher" : "Cancel voucher"}
@@ -510,6 +660,31 @@ export default function VouchersSection({ entity, onCreate }: { entity: Accounti
 // ============================================
 // PRINTABLE VOUCHER (portal document, paginated)
 // ============================================
+
+/** Renders every voucher in a date range as its own print document, in
+ *  chronological order, each starting on a fresh page. Auto-opens the print
+ *  dialog once mounted; "Done" unmounts the documents. */
+function VoucherRangePrint({ vouchers, onClose }: { vouchers: Voucher[]; onClose: () => void }) {
+  useEffect(() => {
+    const t = setTimeout(() => window.print(), 60);
+    return () => clearTimeout(t);
+  }, []);
+
+  return (
+    <>
+      {vouchers.map((v) => (
+        <VoucherPrint key={v.id} detail={v} />
+      ))}
+      <button
+        type="button"
+        onClick={onClose}
+        className="fixed bottom-4 right-4 z-[9999] rounded-full bg-slate-900 px-4 py-2 text-[12px] font-semibold text-white shadow-lg"
+      >
+        Done printing ({vouchers.length})
+      </button>
+    </>
+  );
+}
 
 function VoucherPrint({ detail }: { detail: Voucher }) {
   const entries = detail.ledgerEntries ?? [];

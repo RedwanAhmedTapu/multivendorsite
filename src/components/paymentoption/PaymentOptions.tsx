@@ -165,7 +165,7 @@ const PaymentOptions: React.FC<PaymentOptionsProps> = ({ orderId, orderSummary }
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 py-6">
+      <div className="max-w-7xl mx-auto px-4 py-6" data-fm-page-x="">
         {/* Error Alert */}
         {error && (
           <div className="mb-6 bg-red-50 border border-red-200 rounded-lg p-4 flex items-start space-x-3">

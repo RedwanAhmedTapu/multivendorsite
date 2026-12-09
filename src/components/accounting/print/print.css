@@ -42,6 +42,11 @@
   page-break-after: auto;
   break-after: auto;
 }
+/* Consecutive print documents (e.g. a voucher range) each start on a new page. */
+.acc-print-root ~ .acc-print-root .acc-print-sheet:first-child {
+  page-break-before: always;
+  break-before: page;
+}
 
 .acc-print-head {
   border-bottom: 1.5pt solid #000;

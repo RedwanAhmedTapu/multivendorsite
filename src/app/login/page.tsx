@@ -225,7 +225,7 @@ export default function LoginPage() {
   const redirectByRole = (role?: string, userId?: string, employeeVendorId?: string | null) => {
     setTimeout(() => {
       if (role === "CUSTOMER") {
-        router.push(`/user-dashboard?userid=${userId}`);
+        router.push(`/user-dashboard`);
       } else if (role === "VENDOR") {
         router.push("/vendor-dashboard");
       } else if (role === "ADMIN") {
