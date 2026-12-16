@@ -281,6 +281,7 @@ export interface OrderItemSummary {
 export interface CourierProvider {
   name: string;
   displayName?: string;
+  logo?: string;
 }
 
 export interface TrackingHistoryEntry {

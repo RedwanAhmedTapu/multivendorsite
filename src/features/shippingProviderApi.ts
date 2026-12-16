@@ -1,4 +1,10 @@
 // src/redux/shippingProviderApi.ts
+//
+// RETAINED SCOPE (Phase 2): the Shipping API admin module was retired, but the
+// courier-data endpoints below are still consumed by app/area
+// (LocationManager) and the legacy checkout DeliveryLocation component. Those
+// flows are pending the Phase 3 Area Delivery redesign — do not remove these
+// endpoints or their types until Phase 3 replaces them.
 import { createApi } from "@reduxjs/toolkit/query/react";
 import baseQueryWithReauth from "./baseQueryWithReauth";
 
@@ -11,12 +17,6 @@ export interface ShippingProvider {
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
-}
-
-export interface CreateShippingProvider {
-  name: string;
-  baseUrl: string;
-  config?: any;
 }
 
 // For location data
@@ -35,97 +35,16 @@ export interface Area {
   pickup_available: boolean;
 }
 
-// Balance
-export interface BalanceInfo {
-  balance: number;
-  currency?: string;
-}
-
-// Stores
-export interface Store {
-  id: number;
-  name: string;
-  address?: string;
-}
-
-// Orders
-export interface Order {
-  trackingId: string;
-  status: string;
-  [key: string]: any;
-}
-export interface CreateOrderPayload {
-  provider: string;
-  [key: string]: any;
-}
-export interface CalculateCostPayload {
-  provider: string;
-  [key: string]: any;
-}
-
 // ------- API -------
 export const shippingProviderApi = createApi({
   reducerPath: "shippingProviderApi",
   baseQuery: baseQueryWithReauth,
-  tagTypes: ["ShippingProviders", "CourierData", "Orders"],
+  tagTypes: ["CourierData"],
 
   endpoints: (builder) => ({
-    // ------- Provider CRUD -------
-    getProviders: builder.query<ShippingProvider[], void>({
-      query: () => "/shippingapi",
-      providesTags: ["ShippingProviders"],
-    }),
-
+    // ------- Legacy provider lookup (consumed by DeliveryLocation) -------
     getActiveProvider: builder.query<ShippingProvider, void>({
       query: () => "/shippingapi/active",
-    }),
-
-    createProvider: builder.mutation<ShippingProvider, CreateShippingProvider>({
-      query: (body) => ({
-        url: "/shippingapi",
-        method: "POST",
-        body,
-      }),
-      invalidatesTags: ["ShippingProviders"],
-    }),
-
-    updateProvider: builder.mutation<
-      ShippingProvider,
-      { id: string; data: Partial<CreateShippingProvider> }
-    >({
-      query: ({ id, data }) => ({
-        url: `/shippingapi/${id}`,
-        method: "PUT",
-        body: data,
-      }),
-      invalidatesTags: (result, error, { id }) => [
-        { type: "ShippingProviders", id },
-        "ShippingProviders",
-      ],
-    }),
-
-    activateProvider: builder.mutation<ShippingProvider, string>({
-      query: (id) => ({
-        url: `/shippingapi/${id}/activate`,
-        method: "PATCH",
-      }),
-      invalidatesTags: ["ShippingProviders"],
-    }),
-
-    deactivateProvider: builder.mutation<ShippingProvider, string>({
-      query: (id) => ({
-        url: `/shippingapi/${id}/deactivate`,
-        method: "PATCH",
-      }),
-      invalidatesTags: ["ShippingProviders"],
-    }),
-
-    deleteProvider: builder.mutation<{ message: string }, string>({
-      query: (id) => ({
-        url: `/shippingapi/${id}`,
-        method: "DELETE",
-      }),
-      invalidatesTags: ["ShippingProviders"],
     }),
 
     // ------- Courier API (3rd Party Providers like Pathao, REDX, etc.) -------
@@ -156,45 +75,9 @@ export const shippingProviderApi = createApi({
       providesTags: ["CourierData"],
     }),
 
-    // Get balance
-    getBalance: builder.query<BalanceInfo, string>({
-      query: (provider) => `/courier/${provider}/balance`,
-      providesTags: ["CourierData"],
-    }),
-
-    // Get pickup stores
-    getStores: builder.query<Store[], string>({
-      query: (provider) => `/courier/${provider}/stores`,
-      providesTags: ["CourierData"],
-    }),
-
-    // ------- Orders -------
-    createOrder: builder.mutation<Order, CreateOrderPayload>({
-      query: (body) => ({
-        url: `/courier/create-order`,
-        method: "POST",
-        body,
-      }),
-      invalidatesTags: ["Orders"],
-    }),
-
-    calculateCost: builder.mutation<any, CalculateCostPayload>({
+    calculateCost: builder.mutation<any, any>({
       query: (body) => ({
         url: `/courier/calculate-cost`,
-        method: "POST",
-        body,
-      }),
-    }),
-
-    trackOrder: builder.query<Order, { provider: string; trackingId: string }>({
-      query: ({ provider, trackingId }) =>
-        `/courier/${provider}/track/${trackingId}`,
-      providesTags: ["Orders"],
-    }),
-
-    batchTrackOrders: builder.mutation<Order[], { trackingIds: string[] }>({
-      query: (body) => ({
-        url: `/courier/batch-track`,
         method: "POST",
         body,
       }),
@@ -204,25 +87,9 @@ export const shippingProviderApi = createApi({
 
 // ------- Export hooks -------
 export const {
-  // Provider CRUD
-  useGetProvidersQuery,
   useGetActiveProviderQuery,
-  useCreateProviderMutation,
-  useUpdateProviderMutation,
-  useActivateProviderMutation,
-  useDeactivateProviderMutation,
-  useDeleteProviderMutation,
-
-  // Courier data
   useGetCitiesQuery,
   useGetZonesQuery,
   useGetAreasQuery,
-  useGetBalanceQuery,
-  useGetStoresQuery,
-
-  // Orders
-  useCreateOrderMutation,
   useCalculateCostMutation,
-  useTrackOrderQuery,
-  useBatchTrackOrdersMutation,
 } = shippingProviderApi;

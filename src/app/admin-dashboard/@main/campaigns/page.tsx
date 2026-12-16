@@ -18,7 +18,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
-  useListCampaignsQuery,
+  useGetCampaignByIdQuery,
   useCreateCampaignMutation,
   useUpdateCampaignMutation,
   useDeleteCampaignMutation,
@@ -29,24 +29,27 @@ import {
 } from "@/features/campaignPageApi";
 import {
   buildCampaignUpdate,
-  campaignStats,
   campaignToForm,
   campaignWindow,
-  filterCampaigns,
   fromDateTimeLocal,
   validateCampaignForm,
   type CampaignFormErrors,
   type CampaignFormState,
-  type CampaignStatusFilter,
-  type CampaignWindow,
 } from "@/lib/campaign/campaign-editor";
 import { SectionCard, FieldLabel, FieldError } from "@/components/ui/section-card";
 import { GradientButton, OutlineButton, SmallOutlineButton } from "@/components/ui/section-buttons";
 import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { DataPagination } from "@/components/ui/data-pagination";
 import { usePermissions } from "@/hooks/usePermissions";
-import { CampaignProgrammeTabs, ProgrammeChip, useProgrammeSummaries } from "@/components/marketing/admin/CampaignProgrammeTabs";
+import { CampaignProgrammeTabs } from "@/components/marketing/admin/CampaignProgrammeTabs";
+import {
+  useListMarketingCampaignPagesQuery,
+  type CampaignPageSummary,
+  type CampaignPageStats,
+} from "@/features/marketingAdminApi";
 import { StaffCampaignsView } from "@/components/marketing/admin/StaffCampaignsView";
-import type { CampaignPageSummary } from "@/features/marketingAdminApi";
+import { CampaignCard, CampaignStatusBadge as StatusBadge, CAMPAIGN_WINDOW_META as WINDOW_META } from "@/components/marketing/admin/CampaignCard";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -96,114 +99,6 @@ const C = {
 };
 const GRADIENT = "linear-gradient(135deg,#1682D4,#7C3AED)";
 
-const STATUS_META: Record<CampaignPage["status"], { label: string; bg: string; fg: string }> = {
-  PUBLISHED: { label: "Live", bg: C.successBg, fg: C.success },
-  DRAFT: { label: "Draft", bg: C.panelBg, fg: C.textFaint },
-  ARCHIVED: { label: "Archived", bg: "#F1F5F9", fg: "#64748B" },
-  SCHEDULED: { label: "Scheduled", bg: C.warnBg, fg: C.warn },
-};
-
-const WINDOW_META: Record<CampaignWindow, { label: string; fg: string }> = {
-  ALWAYS: { label: "No date limits", fg: C.textFaint },
-  UPCOMING: { label: "Starts later", fg: C.warn },
-  RUNNING: { label: "In date window", fg: C.success },
-  ENDED: { label: "Ended", fg: C.danger },
-};
-
-function StatusBadge({ status }: { status: CampaignPage["status"] }) {
-  const s = STATUS_META[status] ?? STATUS_META.DRAFT;
-  return (
-    <span
-      style={{
-        fontSize: 10,
-        fontWeight: 700,
-        letterSpacing: "0.05em",
-        textTransform: "uppercase",
-        padding: "3px 9px",
-        borderRadius: 20,
-        background: s.bg,
-        color: s.fg,
-        border: `1px solid ${status === "PUBLISHED" ? C.successBorder : C.border}`,
-        whiteSpace: "nowrap",
-      }}
-    >
-      {s.label}
-    </span>
-  );
-}
-
-const fmtDate = (iso?: string | null) =>
-  iso ? new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : null;
-
-/* ─── List item ──────────────────────────────────────────────────────────── */
-
-function CampaignListItem({
-  campaign,
-  selected,
-  onSelect,
-  programme,
-}: {
-  campaign: CampaignPage;
-  selected: boolean;
-  onSelect: () => void;
-  /** Vendor programme summary (Marketing Center), if the campaign has one. */
-  programme?: CampaignPageSummary["programme"];
-}) {
-  const win = WINDOW_META[campaignWindow(campaign)];
-  return (
-    <button
-      type="button"
-      onClick={onSelect}
-      aria-current={selected ? "true" : undefined}
-      className="w-full text-left"
-      style={{
-        display: "flex",
-        gap: 12,
-        alignItems: "center",
-        padding: 10,
-        borderRadius: 12,
-        border: `1.5px solid ${selected ? C.primary : C.border}`,
-        background: selected ? C.primarySoft : "#fff",
-        cursor: "pointer",
-        fontFamily: "inherit",
-        transition: "border-color 0.15s ease, background 0.15s ease",
-      }}
-    >
-      <div
-        style={{
-          width: 56,
-          height: 40,
-          borderRadius: 9,
-          flexShrink: 0,
-          background: campaign.heroImage ? `url(${campaign.heroImage}) center/cover` : C.iconBg,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          border: `1px solid ${C.borderSoft}`,
-        }}
-      >
-        {!campaign.heroImage && <Megaphone size={16} color={C.primary} />}
-      </div>
-      <div style={{ minWidth: 0, flex: 1 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 6, justifyContent: "space-between" }}>
-          <span style={{ fontSize: 13, fontWeight: 700, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-            {campaign.title}
-          </span>
-          <StatusBadge status={campaign.status} />
-        </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 3, fontSize: 10.5, color: C.textFaint }}>
-          <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>/campaign/{campaign.slug}</span>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 3, flexShrink: 0 }}>
-            <Layers size={10} /> {campaign._count?.components ?? 0}
-          </span>
-        </div>
-        <div style={{ fontSize: 10, fontWeight: 600, color: win.fg, marginTop: 2 }}>{win.label}</div>
-        {programme && <ProgrammeChip status={programme.status} pending={programme.counts?.pending ?? 0} />}
-      </div>
-    </button>
-  );
-}
-
 /* ─── Editor ─────────────────────────────────────────────────────────────── */
 
 function CampaignEditor({
@@ -211,11 +106,14 @@ function CampaignEditor({
   onBack,
   onDeleted,
   onDirtyChange,
+  onChanged,
 }: {
   campaign: CampaignPage;
   onBack: () => void;
   onDeleted: () => void;
   onDirtyChange: (dirty: boolean) => void;
+  /** Called after save/publish/unpublish so the (separate) list query refetches. */
+  onChanged?: () => void;
 }) {
   const router = useRouter();
   const [updateCampaign, { isLoading: saving }] = useUpdateCampaignMutation();
@@ -258,6 +156,7 @@ function CampaignEditor({
       setSaved(updated);
       setForm(campaignToForm(updated));
       toast.success("Campaign saved");
+      onChanged?.();
     } catch {
       toast.error("Failed to save campaign");
     }
@@ -289,6 +188,7 @@ function CampaignEditor({
         await publish(campaign.id).unwrap();
         toast.success("Campaign is live");
       }
+      onChanged?.();
     } catch {
       toast.error("Failed to update status");
     }
@@ -324,42 +224,27 @@ function CampaignEditor({
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       {/* Editor header */}
-      <div
-        style={{
-          background: "#fff",
-          border: `1.5px solid ${C.border}`,
-          borderRadius: 14,
-          padding: "14px 16px",
-          display: "flex",
-          flexWrap: "wrap",
-          gap: 12,
-          alignItems: "center",
-          justifyContent: "space-between",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/90 bg-white px-4 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <div className="flex min-w-0 items-center gap-2.5">
           <button
             type="button"
             onClick={onBack}
             aria-label="Back to campaigns"
-            className="lg:hidden"
-            style={{ border: `1.5px solid ${C.border}`, background: "#fff", borderRadius: 9, width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", color: C.textMuted }}
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50"
           >
             <ArrowLeft size={15} />
           </button>
-          <div style={{ minWidth: 0 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-              <h2 style={{ fontSize: 16, fontWeight: 800, color: C.text, margin: 0, letterSpacing: "-0.2px" }}>
-                {saved.title}
-              </h2>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-[15px] font-semibold tracking-tight text-slate-900">{saved.title}</h2>
               <StatusBadge status={campaign.status} />
               {dirty && (
-                <span style={{ fontSize: 10, fontWeight: 700, color: C.warn, background: C.warnBg, borderRadius: 20, padding: "3px 9px" }}>
+                <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
                   Unsaved changes
                 </span>
               )}
             </div>
-            <p style={{ fontSize: 11, color: C.textFaint, margin: "3px 0 0" }}>
+            <p className="mt-0.5 text-[11.5px] text-slate-400">
               {publicVisible
                 ? "Visible on the storefront"
                 : live
@@ -368,28 +253,23 @@ function CampaignEditor({
             </p>
           </div>
         </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <SmallOutlineButton onClick={() => router.push(`/admin-dashboard/campaigns/${campaign.id}`)} icon={<Layers size={13} />}>
-            Edit page blocks
-          </SmallOutlineButton>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => router.push(`/admin-dashboard/campaigns/${campaign.id}`)}
+            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-[12px] font-semibold text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50"
+          >
+            <Layers size={13} /> Edit page blocks
+          </button>
           <button
             type="button"
             onClick={togglePublish}
             disabled={publishing || unpublishing}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 6,
-              padding: "7px 13px",
-              borderRadius: 9,
-              fontSize: 12,
-              fontWeight: 700,
-              cursor: publishing || unpublishing ? "not-allowed" : "pointer",
-              fontFamily: "inherit",
-              border: `1.5px solid ${live ? C.successBorder : "transparent"}`,
-              background: live ? C.successBg : GRADIENT,
-              color: live ? C.success : "#fff",
-            }}
+            className={`inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-[12px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+              live
+                ? "border-emerald-200 bg-[#E9F8F0] text-[#12805A] hover:bg-emerald-50"
+                : "border-primary bg-primary text-white hover:border-primary-hover hover:bg-primary-hover"
+            }`}
           >
             {publishing || unpublishing ? <Loader2 size={13} className="animate-spin" /> : live ? <EyeOff size={13} /> : <Eye size={13} />}
             {live ? "Unpublish" : "Publish"}
@@ -575,51 +455,50 @@ function CampaignEditor({
       </SectionCard>
 
       {/* Danger zone */}
-      <div style={{ background: "#fff", border: `1.5px solid ${C.dangerBorder}`, borderRadius: 14, padding: "14px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-white px-4 py-3">
         <div>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 700, color: C.danger }}>
+          <div className="flex items-center gap-1.5 text-[13px] font-semibold text-red-600">
             <AlertTriangle size={14} /> Delete campaign
           </div>
-          <p style={{ fontSize: 11, color: C.textFaint, margin: "3px 0 0" }}>Removes the page and all of its blocks. Banners linking to it will lead nowhere.</p>
+          <p className="mt-0.5 text-[11px] text-slate-400">Removes the page and all of its blocks. Banners linking to it will lead nowhere.</p>
         </div>
         {confirmDelete ? (
-          <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-            <span style={{ fontSize: 11.5, fontWeight: 700, color: C.danger }}>Delete permanently?</span>
-            <button type="button" onClick={handleDelete} disabled={deleting} style={{ ...pillBtn, background: C.danger, color: "#fff", border: "none" }}>
+          <div className="flex items-center gap-2">
+            <span className="text-[11.5px] font-semibold text-red-600">Delete permanently?</span>
+            <button
+              type="button"
+              onClick={handleDelete}
+              disabled={deleting}
+              className="inline-flex h-8 items-center rounded-md border border-transparent bg-red-600 px-3 text-[12px] font-semibold text-white transition-colors hover:bg-red-700 disabled:opacity-50"
+            >
               {deleting ? "Deleting…" : "Delete"}
             </button>
-            <button type="button" onClick={() => setConfirmDelete(false)} disabled={deleting} style={pillBtn}>
+            <button
+              type="button"
+              onClick={() => setConfirmDelete(false)}
+              disabled={deleting}
+              className="inline-flex h-8 items-center rounded-md border border-slate-300 bg-white px-3 text-[12px] font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+            >
               Cancel
             </button>
           </div>
         ) : (
-          <button type="button" onClick={() => setConfirmDelete(true)} style={{ ...pillBtn, color: C.danger, borderColor: C.dangerBorder }}>
+          <button
+            type="button"
+            onClick={() => setConfirmDelete(true)}
+            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-red-200 bg-white px-3 text-[12px] font-semibold text-red-600 transition-colors hover:bg-red-50"
+          >
             <Trash2 size={13} /> Delete
           </button>
         )}
       </div>
 
       {/* Save bar */}
-      <div
-        className="sticky bottom-0 z-10"
-        style={{
-          background: "rgba(255,255,255,0.96)",
-          backdropFilter: "blur(6px)",
-          border: `1.5px solid ${dirty ? "#C7D9F7" : C.border}`,
-          borderRadius: 14,
-          padding: "10px 14px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 10,
-          flexWrap: "wrap",
-          boxShadow: dirty ? "0 -6px 20px rgba(29,78,216,0.08)" : "none",
-        }}
-      >
-        <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: dirty ? C.warn : C.textFaint, fontWeight: 600 }}>
-          {dirty ? "You have unsaved changes" : <><Check size={13} color={C.success} /> All changes saved</>}
+      <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-slate-200 bg-white/95 px-4 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] backdrop-blur">
+        <span className={`flex items-center gap-1.5 text-[12px] font-semibold ${dirty ? "text-amber-600" : "text-slate-400"}`}>
+          {dirty ? "You have unsaved changes" : <><Check size={13} className="text-emerald-600" /> All changes saved</>}
         </span>
-        <div style={{ display: "flex", gap: 8 }}>
+        <div className="flex items-center gap-2">
           <OutlineButton onClick={handleDiscard} disabled={!dirty || saving} icon={<RotateCcw size={14} />}>
             Discard
           </OutlineButton>
@@ -637,28 +516,13 @@ const iconBtn: React.CSSProperties = {
   height: 36,
   flexShrink: 0,
   borderRadius: 8,
-  border: `1px solid ${C.border}`,
+  border: "1px solid #E2E8F0",
   background: "#fff",
-  color: C.textMuted,
+  color: "#64748B",
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
   cursor: "pointer",
-};
-
-const pillBtn: React.CSSProperties = {
-  display: "inline-flex",
-  alignItems: "center",
-  gap: 5,
-  fontSize: 11.5,
-  fontWeight: 700,
-  color: C.textMuted,
-  background: "#fff",
-  border: `1.5px solid ${C.border}`,
-  borderRadius: 8,
-  padding: "6px 12px",
-  cursor: "pointer",
-  fontFamily: "inherit",
 };
 
 /* ─── Create dialog ──────────────────────────────────────────────────────── */
@@ -683,15 +547,15 @@ function CreateCampaignDialog({ onClose, onCreated }: { onClose: () => void; onC
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="New campaign"
-      style={{ position: "fixed", inset: 0, background: "rgba(13,27,46,0.5)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 50, padding: 16 }}
-      onClick={onClose}
-    >
-      <div onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 440 }}>
-        <SectionCard icon={<Megaphone size={15} color={C.primary} />} title="New campaign" subtitle="The page URL is generated from the title" badge="required">
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2 text-[15px]">
+            <Megaphone className="h-4 w-4 text-primary" /> New campaign
+          </DialogTitle>
+          <DialogDescription>The page URL is generated from the title.</DialogDescription>
+        </DialogHeader>
+        <div>
           <FieldLabel required>Title</FieldLabel>
           <Input
             autoFocus
@@ -705,26 +569,39 @@ function CreateCampaignDialog({ onClose, onCreated }: { onClose: () => void; onC
             style={{ fontSize: 13 }}
           />
           <FieldError message={error} />
-          <p style={{ fontSize: 10.5, color: C.textFainter, marginTop: 8 }}>
+          <p className="mt-2 text-[11px] text-slate-400">
             It starts as a draft. Add the hero banner, dates and page blocks next, then publish.
           </p>
-          <div style={{ display: "flex", gap: 8, marginTop: 14, justifyContent: "flex-end" }}>
-            <OutlineButton onClick={onClose} disabled={creating}>
-              Cancel
-            </OutlineButton>
-            <GradientButton onClick={submit} isLoading={creating} icon={<Plus size={15} />}>
-              Create campaign
-            </GradientButton>
-          </div>
-        </SectionCard>
-      </div>
-    </div>
+        </div>
+        <DialogFooter>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={creating}
+            className="inline-flex h-9 items-center rounded-md border border-slate-300 bg-white px-3 text-[12px] font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={submit}
+            disabled={creating}
+            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-primary bg-primary px-3 text-[12px] font-semibold text-white transition-colors hover:border-primary-hover hover:bg-primary-hover disabled:opacity-50"
+          >
+            {creating ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
+            Create campaign
+          </button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
 /* ─── Page ───────────────────────────────────────────────────────────────── */
 
-const FILTERS: { value: CampaignStatusFilter; label: string }[] = [
+type StatusFilter = "ALL" | "PUBLISHED" | "DRAFT" | "SCHEDULED" | "ARCHIVED";
+
+const FILTERS: { value: StatusFilter; label: string }[] = [
   { value: "ALL", label: "All" },
   { value: "PUBLISHED", label: "Live" },
   { value: "DRAFT", label: "Drafts" },
@@ -732,195 +609,269 @@ const FILTERS: { value: CampaignStatusFilter; label: string }[] = [
   { value: "ARCHIVED", label: "Archived" },
 ];
 
+const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
+
+function useDebounced<T>(value: T, ms = 350): T {
+  const [v, setV] = useState(value);
+  useEffect(() => {
+    const t = setTimeout(() => setV(value), ms);
+    return () => clearTimeout(t);
+  }, [value, ms]);
+  return v;
+}
+
 export default function CampaignsPage() {
   // Marketing Center: ADMIN gets the vendor tabs next to Details; admin-side
   // staff with marketingManagement get only the vendor tabs (StaffCampaignsView).
-  // The ADMIN-only list waits for the role, so staff never request it.
   const { role, can, isLoading: permsLoading } = usePermissions();
   const staffView = role === "EMPLOYEE" && can("marketingManagement");
-  const { data: campaigns, isLoading: listLoading, isError, refetch } = useListCampaignsQuery(undefined, { skip: staffView || permsLoading });
-  const isLoading = listLoading || permsLoading;
-  const programmes = useProgrammeSummaries(role === "ADMIN");
-  const [query, setQuery] = useState("");
-  const [status, setStatus] = useState<CampaignStatusFilter>("ALL");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const noAccess = role === "EMPLOYEE" && !permsLoading && !can("marketingManagement");
+
+  const [searchInput, setSearchInput] = useState("");
+  const search = useDebounced(searchInput.trim());
+  const [status, setStatus] = useState<StatusFilter>("ALL");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [selected, setSelected] = useState<CampaignPageSummary | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const dirtyRef = useRef(false);
 
-  const list = useMemo(() => campaigns ?? [], [campaigns]);
-  const stats = campaignStats(list);
-  const visible = filterCampaigns(list, query, status);
-  const selected = list.find((c) => c.id === selectedId) ?? null;
-  // Only offer status filters that exist (plus All / Live / Drafts).
-  const filters = FILTERS.filter((f) => f.value === "ALL" || f.value === "PUBLISHED" || f.value === "DRAFT" || list.some((c) => c.status === f.value));
+  const { data, isLoading, isFetching, isError, refetch } = useListMarketingCampaignPagesQuery(
+    {
+      search: search || undefined,
+      status: status === "ALL" ? undefined : status,
+      page,
+      limit: pageSize,
+    },
+    { skip: staffView || permsLoading || noAccess }
+  );
+  // Full page record for the editor (the list only carries the summary).
+  const {
+    data: fullCampaign,
+    isLoading: detailLoading,
+    isError: detailError,
+    refetch: refetchDetail,
+  } = useGetCampaignByIdQuery(selected?.id ?? "", { skip: !selected || staffView });
 
-  // Deleted elsewhere / no longer in the list → close the editor.
-  useEffect(() => {
-    if (selectedId && campaigns && !campaigns.some((c) => c.id === selectedId)) setSelectedId(null);
-  }, [campaigns, selectedId]);
+  const pages = data?.data ?? [];
+  const pg = data?.pagination;
+  const stats: CampaignPageStats | undefined = data?.stats;
+
+  // Search/filter/page-size changes restart at page 1.
+  useEffect(() => setPage(1), [search, status, pageSize]);
+  // A page-size change should also re-query (limit is part of the args already).
 
   const confirmLeave = () => !dirtyRef.current || window.confirm("Discard your unsaved changes to this campaign?");
 
-  const select = (id: string | null) => {
-    if (id === selectedId) return;
+  const select = (row: CampaignPageSummary | null) => {
+    if (row?.id === selected?.id) return;
     if (!confirmLeave()) return;
     dirtyRef.current = false;
-    setSelectedId(id);
+    setSelected(row);
+  };
+
+  const refreshAll = () => {
+    refetch();
+    if (selected) refetchDetail();
   };
 
   if (staffView) return <StaffCampaignsView />;
+  if (noAccess) {
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center px-4">
+        <div className="max-w-md rounded-xl border border-slate-200 bg-white px-6 py-10 text-center shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <Megaphone size={26} className="mx-auto mb-2.5 text-slate-300" />
+          <p className="text-[14px] font-semibold text-slate-900">No access to campaign management</p>
+          <p className="mt-1 text-[12px] text-slate-500">Ask an administrator to grant the marketing management permission.</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", background: C.pageBg, minHeight: "100vh" }} className="px-3 py-5 sm:px-4 sm:py-6">
-      <div style={{ maxWidth: 1280, margin: "0 auto", display: "flex", flexDirection: "column", gap: 16 }}>
-        {/* Header */}
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <div style={{ width: 38, height: 38, borderRadius: 11, background: GRADIENT, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 14px rgba(124,58,237,0.25)" }}>
-              <Megaphone size={18} color="#fff" />
-            </div>
-            <div>
-              <h1 style={{ fontSize: 18, fontWeight: 800, color: C.text, letterSpacing: "-0.3px", margin: 0 }}>Campaign Pages</h1>
-              <p style={{ fontSize: 11.5, color: C.textFaint, margin: 0 }}>Landing pages a homepage banner can link to — flash sales, brand events and more</p>
+    <div className="px-3 py-4 sm:px-4">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-3">
+        {/* Compact header — Design Studio top-bar language */}
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="mr-auto flex min-w-0 items-center gap-2.5">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary-tint text-primary">
+              <Megaphone className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <h1 className="text-lg font-semibold tracking-tight text-slate-900">Campaign Pages &amp; Programmes</h1>
+              <p className="mt-0.5 text-[12px] text-slate-500">
+                Landing pages and their vendor programmes{stats ? ` — ${stats.total} page${stats.total === 1 ? "" : "s"}` : ""}
+              </p>
             </div>
           </div>
-          <GradientButton onClick={() => confirmLeave() && setShowCreate(true)} icon={<Plus size={15} />}>
-            New campaign
-          </GradientButton>
+          <div className="relative w-full sm:w-60">
+            <Search size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Input
+              placeholder="Search title or URL…"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              className="h-9 rounded-md border-slate-200 bg-white pl-8 text-[12px]"
+              aria-label="Search campaigns"
+            />
+          </div>
+          <select
+            value={status}
+            onChange={(e) => setStatus(e.target.value as StatusFilter)}
+            aria-label="Filter by status"
+            className="h-9 rounded-md border border-slate-200 bg-white px-2.5 text-[12px] font-semibold text-slate-600 focus:outline-none focus:ring-2 focus:ring-primary/30"
+          >
+            {FILTERS.map((f) => (
+              <option key={f.value} value={f.value}>{f.label}</option>
+            ))}
+          </select>
+          <button
+            type="button"
+            onClick={refreshAll}
+            disabled={isFetching}
+            aria-label="Refresh"
+            title="Refresh"
+            className="grid h-8 w-8 place-items-center rounded-md border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 disabled:opacity-50"
+          >
+            <RotateCcw size={13} className={isFetching ? "animate-spin" : undefined} />
+          </button>
+          <button
+            type="button"
+            onClick={() => confirmLeave() && setShowCreate(true)}
+            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-primary bg-primary px-3 text-[12px] font-semibold text-white transition-colors hover:border-primary-hover hover:bg-primary-hover"
+          >
+            <Plus size={14} /> New campaign
+          </button>
         </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {[
-            { label: "Total", value: stats.total, fg: C.text },
-            { label: "Live", value: stats.live, fg: C.success },
-            { label: "Drafts", value: stats.draft, fg: C.textMuted },
-            { label: "Scheduled / Archived", value: stats.scheduled + stats.archived, fg: C.warn },
-          ].map((s) => (
-            <div key={s.label} style={{ background: "#fff", border: `1.5px solid ${C.border}`, borderRadius: 12, padding: "10px 14px" }}>
-              <div style={{ fontSize: 10.5, fontWeight: 700, color: C.textFaint, textTransform: "uppercase", letterSpacing: "0.05em" }}>{s.label}</div>
-              <div style={{ fontSize: 20, fontWeight: 800, color: s.fg, marginTop: 2 }}>{isLoading ? "—" : s.value}</div>
-            </div>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)]">
-          {/* List */}
-          <div className={selected ? "hidden lg:block" : "block"}>
-            <SectionCard icon={<Layers size={15} color={C.primary} />} title="Campaigns" subtitle={`${visible.length} of ${list.length} shown`}>
-              <div style={{ position: "relative", marginBottom: 10 }}>
-                <Search size={14} color="#94A3B8" style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }} />
-                <Input placeholder="Search by title or URL…" value={query} onChange={(e) => setQuery(e.target.value)} style={{ paddingLeft: 32, fontSize: 13 }} aria-label="Search campaigns" />
+        {/* KPI cards — compact tiles in the shared card language */}
+        {stats && (
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
+            {(
+              [
+                { label: "Total pages", value: stats.total, fg: "text-slate-900" },
+                { label: "Live", value: stats.PUBLISHED, fg: "text-[#12805A]" },
+                { label: "Drafts", value: stats.DRAFT, fg: "text-slate-500" },
+                { label: "Scheduled / Archived", value: (stats.SCHEDULED ?? 0) + (stats.ARCHIVED ?? 0), fg: "text-amber-600" },
+                { label: "Pending reviews", value: stats.pendingReviews, fg: "text-primary" },
+              ] as const
+            ).map((k) => (
+              <div key={k.label} className="rounded-xl border border-slate-200/90 bg-white px-3 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{k.label}</p>
+                <p className={`mt-1 text-lg font-semibold tabular-nums leading-6 ${k.fg}`}>{k.value}</p>
               </div>
-              <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 12 }}>
-                {filters.map((f) => {
-                  const active = status === f.value;
-                  return (
-                    <button
-                      key={f.value}
-                      type="button"
-                      onClick={() => setStatus(f.value)}
-                      aria-pressed={active}
-                      style={{
-                        fontSize: 11.5,
-                        fontWeight: 700,
-                        padding: "5px 11px",
-                        borderRadius: 20,
-                        border: `1.5px solid ${active ? C.primary : C.border}`,
-                        background: active ? C.primarySoft : "#fff",
-                        color: active ? C.primary : C.textMuted,
-                        cursor: "pointer",
-                        fontFamily: "inherit",
-                      }}
-                    >
-                      {f.label}
-                    </button>
-                  );
-                })}
-              </div>
+            ))}
+          </div>
+        )}
 
-              {isLoading ? (
-                <div style={{ display: "flex", flexDirection: "column", gap: 8 }} aria-busy="true" aria-label="Loading campaigns">
-                  {[1, 2, 3, 4].map((i) => (
-                    <div
-                      key={i}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 10,
-                        borderRadius: 12,
-                        border: `1px solid ${C.border}`,
-                        background: "#fff",
-                        padding: "10px 12px",
-                      }}
-                    >
-                      <div className="animate-pulse" style={{ height: 38, width: 38, borderRadius: 9, background: C.primarySoft, flexShrink: 0 }} />
-                      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 6 }}>
-                        <div className="animate-pulse" style={{ height: 10, width: "45%", borderRadius: 4, background: C.borderSoft }} />
-                        <div className="animate-pulse" style={{ height: 8, width: "65%", borderRadius: 4, background: C.borderSoft }} />
-                      </div>
-                      <div className="animate-pulse" style={{ height: 20, width: 62, borderRadius: 999, background: C.borderSoft, flexShrink: 0 }} />
-                    </div>
-                  ))}
-                </div>
-              ) : isError ? (
-                <div style={{ textAlign: "center", padding: "24px 8px" }}>
-                  <p style={{ fontSize: 12.5, fontWeight: 700, color: C.danger, margin: 0 }}>Couldn&apos;t load campaigns</p>
-                  <div style={{ display: "flex", justifyContent: "center", marginTop: 10 }}>
-                    <SmallOutlineButton onClick={() => refetch()} icon={<RotateCcw size={13} />}>
-                      Try again
-                    </SmallOutlineButton>
+        {/* Campaign grid */}
+        <div className="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          {isLoading || permsLoading ? (
+            <div className="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" aria-busy="true" aria-label="Loading campaigns">
+              {[1, 2, 3, 4, 5, 6].map((i) => (
+                <div key={i} className="overflow-hidden rounded-xl border border-slate-200">
+                  <div className="aspect-[16/9] animate-pulse bg-slate-100" />
+                  <div className="space-y-2 p-3">
+                    <div className="h-3.5 w-2/3 animate-pulse rounded bg-slate-100" />
+                    <div className="h-2.5 w-1/2 animate-pulse rounded bg-slate-100" />
                   </div>
                 </div>
-              ) : !list.length ? (
-                <div style={{ textAlign: "center", padding: "28px 8px" }}>
-                  <Megaphone size={26} color="#B4C0D0" style={{ margin: "0 auto 8px" }} />
-                  <p style={{ fontSize: 12.5, fontWeight: 700, color: C.textMuted, margin: 0 }}>No campaigns yet</p>
-                  <p style={{ fontSize: 11, color: C.textFaint, marginTop: 4 }}>Create one, then link a homepage banner to it</p>
-                </div>
-              ) : !visible.length ? (
-                <p style={{ fontSize: 12, color: C.textFaint, textAlign: "center", padding: "20px 8px", margin: 0 }}>No campaigns match your search</p>
-              ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: "70vh", overflowY: "auto", paddingRight: 2 }}>
-                  {visible.map((c) => (
-                    <CampaignListItem key={c.id} campaign={c} selected={c.id === selectedId} onSelect={() => select(c.id)} programme={programmes.get(c.id)} />
-                  ))}
-                </div>
-              )}
-            </SectionCard>
-          </div>
-
-          {/* Editor */}
-          <div className={selected ? "block" : "hidden lg:block"}>
-            {selected ? (
-              <CampaignProgrammeTabs
-                pageId={selected.id}
-                details={
-                  <CampaignEditor
-                    key={selected.id}
-                    campaign={selected}
-                    onBack={() => select(null)}
-                    onDeleted={() => {
-                      dirtyRef.current = false;
-                      setSelectedId(null);
-                    }}
-                    onDirtyChange={(d) => {
-                      dirtyRef.current = d;
-                    }}
-                  />
-                }
-              />
-            ) : (
-              <div style={{ background: "#fff", border: `1.5px dashed ${C.border}`, borderRadius: 14, padding: "56px 16px", textAlign: "center" }}>
-                <div style={{ width: 48, height: 48, margin: "0 auto 12px", borderRadius: 14, background: C.iconBg, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <Megaphone size={22} color={C.primary} />
-                </div>
-                <p style={{ fontSize: 13.5, fontWeight: 700, color: C.textMuted, margin: 0 }}>Select a campaign to edit it</p>
-                <p style={{ fontSize: 11.5, color: C.textFaint, marginTop: 4 }}>Or create a new one to get started</p>
+              ))}
+            </div>
+          ) : isError ? (
+            <div className="px-4 py-8 text-center">
+              <p className="text-[12.5px] font-semibold text-red-600">Couldn&apos;t load campaigns</p>
+              <div className="mt-2 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => refetch()}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-[12px] font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+                >
+                  <RotateCcw size={13} /> Try again
+                </button>
               </div>
-            )}
-          </div>
+            </div>
+          ) : pages.length === 0 ? (
+            <div className="px-4 py-10 text-center">
+              <Megaphone size={24} className="mx-auto mb-2 text-slate-300" />
+              <p className="text-[12.5px] font-semibold text-slate-700">{search || status !== "ALL" ? "No campaigns match" : "No campaigns yet"}</p>
+              <p className="mt-1 text-[11px] text-slate-400">{search || status !== "ALL" ? "Try a different search or filter" : "Create one, then link a homepage banner to it"}</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" aria-busy={isFetching}>
+              {pages.map((c) => (
+                <CampaignCard key={c.id} campaign={c} selected={c.id === selected?.id} onSelect={() => select(c)} />
+              ))}
+            </div>
+          )}
+          {pg && pg.total > 0 && (
+            <DataPagination
+              page={pg.page}
+              pageSize={pg.limit}
+              total={pg.total}
+              totalPages={pg.totalPages}
+              isFetching={isFetching}
+              noun="campaigns"
+              onPageChange={setPage}
+              onPageSizeChange={(n) => { setPageSize(n); setPage(1); }}
+              pageSizeOptions={PAGE_SIZE_OPTIONS}
+            />
+          )}
         </div>
+
+        {/* Editor — full width below the grid */}
+        {selected && (
+          <div>
+            {detailError ? (
+                <div className="rounded-xl border border-slate-200/90 bg-white px-4 py-10 text-center shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                  <p className="text-[13px] font-semibold text-red-600">This campaign could not be loaded</p>
+                  <div className="mt-3 flex justify-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => refetchDetail()}
+                      className="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-[12px] font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+                    >
+                      <RotateCcw size={13} /> Retry
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => select(null)}
+                      className="inline-flex h-8 items-center rounded-md border border-slate-300 bg-white px-3 text-[12px] font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+                    >
+                      Back to list
+                    </button>
+                  </div>
+                </div>
+              ) : detailLoading || !fullCampaign ? (
+                <div className="rounded-xl border border-slate-200/90 bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)]" aria-busy="true">
+                  <div className="animate-pulse space-y-3">
+                    <div className="h-5 w-1/3 rounded bg-slate-100" />
+                    <div className="h-24 rounded-lg bg-slate-100" />
+                    <div className="h-24 rounded-lg bg-slate-100" />
+                  </div>
+                </div>
+              ) : (
+                <CampaignProgrammeTabs
+                  pageId={selected.id}
+                  details={
+                    <CampaignEditor
+                      key={selected.id}
+                      campaign={fullCampaign}
+                      onBack={() => select(null)}
+                      onDeleted={() => {
+                        dirtyRef.current = false;
+                        setSelected(null);
+                        refreshAll();
+                      }}
+                      onDirtyChange={(d) => {
+                        dirtyRef.current = d;
+                      }}
+                      onChanged={refreshAll}
+                    />
+                  }
+                />
+              )}
+            </div>
+          )}
       </div>
 
       {showCreate && (
@@ -929,9 +880,20 @@ export default function CampaignsPage() {
           onCreated={(c) => {
             setShowCreate(false);
             setStatus("ALL");
-            setQuery("");
+            setSearchInput("");
             dirtyRef.current = false;
-            setSelectedId(c.id);
+            refreshAll();
+            // Select by id once the refreshed list contains the new page.
+            setSelected({
+              id: c.id,
+              title: c.title,
+              slug: c.slug,
+              status: c.status,
+              heroImage: c.heroImage ?? null,
+              startDate: c.startDate ?? null,
+              endDate: c.endDate ?? null,
+              programme: null,
+            });
           }}
         />
       )}

@@ -13,7 +13,6 @@ import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import {
-  Building2,
   Store,
   MapPin,
   Check,
@@ -41,6 +40,7 @@ import { StoreFormFields } from "./StoreFormFields";
 import { PathaoLocationFields } from "./PathaoLocationFields";
 import { RedxLocationFields } from "./RedxLocationFields";
 import { useStoreFormPrefill } from "./useStoreFormPrefill";
+import { CourierProviderBrand } from "@/components/courier/CourierProviderLogo";
 import { validatePathaoStoreForm, validateRedxStoreForm, hasErrors } from "@/lib/validation/store-validation";
 import type { VendorRow } from "@/types/courier-store";
 
@@ -270,13 +270,13 @@ export function CreateStoreDrawer({ open, vendor, environment, onClose, onSucces
                       onClick={() => setSelectedProvider(p)}
                       className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl border-2 transition-all duration-150 text-left ${colorCls}`}
                     >
-                      <div className={`p-1.5 rounded-lg flex-shrink-0 ${
-                        color === "indigo" ? "bg-primary-tint text-primary"
-                        : color === "rose" ? "bg-rose-100 text-rose-700"
-                        : "bg-slate-100 text-slate-600"
-                      }`}>
-                        <Building2 className="w-4 h-4" />
-                      </div>
+                      <CourierProviderBrand
+                        name={p.name}
+                        displayName={p.displayName}
+                        logo={p.logo}
+                        size={36}
+                        className="rounded-lg"
+                      />
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-semibold text-slate-900">{p.displayName || p.name}</p>
                         {p.description && (

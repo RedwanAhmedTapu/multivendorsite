@@ -6,6 +6,7 @@ import { ServerBreadcrumb } from "@/components/seo/ServerBreadcrumb";
 import { ProductListJsonLd } from "@/components/seo/ProductListJsonLd";
 import { SharedProductCard } from "@/components/product/card/SharedProductCard";
 import { ProductListingGrid, gridImageSizes } from "@/components/product/card/ProductListingGrid";
+import { SponsoredSlot } from "@/components/ads/SponsoredSlot";
 import { getPublishedProductCardConfig } from "@/lib/theme-utils";
 import { FilterSidebar } from "@/components/product/filter/FilterSidebar"; 
 import { Container } from "@/components/Container";
@@ -130,6 +131,9 @@ export default async function ProductsServerPage({
                 ))}
               </ProductListingGrid>
             )}
+            <div className="mt-8">
+              <SponsoredSlot placement="SEARCH_SPONSORED_PRODUCTS" limit={6} />
+            </div>
           </div>
         </div>
       </Container>

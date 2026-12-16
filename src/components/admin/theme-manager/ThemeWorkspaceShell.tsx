@@ -8,7 +8,7 @@ import { useGetActiveHomeLayoutQuery } from "@/features/storefrontThemeApi";
 import { usePermissions } from "@/hooks/usePermissions";
 import type { HomeLayout } from "@/lib/storefront-theme/model";
 
-export type WorkspaceTab = "overview" | "header" | "home" | "layout" | "product-card" | "palette";
+export type WorkspaceTab = "design" | "overview" | "header" | "home" | "layout" | "product-card" | "palette";
 
 const LAYOUT_SHORT_LABEL: Record<HomeLayout, string> = {
   layout_1: "Layout 1 · Modern",
@@ -35,6 +35,7 @@ export function ThemeWorkspaceShell({
   const liveLayout = (activeLayoutRes?.data?.layoutType ?? "layout_1") as HomeLayout;
 
   const primaryTabs: { id: WorkspaceTab; label: string; href: string; icon: typeof Layout; adminOnly?: boolean }[] = [
+    { id: "design", label: "Design Studio", href: "/admin-dashboard/theme-manage/design", icon: Layout, adminOnly: true },
     { id: "overview", label: "Layouts & Studio", href: "/admin-dashboard/theme-manage", icon: Layout },
     { id: "header", label: "Header & Navigation", href: "/admin-dashboard/theme-manage/header", icon: PanelTop, adminOnly: true },
     { id: "home", label: "Homepage & Sections", href: "/admin-dashboard/theme-manage/home", icon: Home, adminOnly: true },

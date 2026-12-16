@@ -1,0 +1,21 @@
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+const require = createRequire('E:/project/finixmartproject/multivendorbackend/package.json');
+const puppeteer = require('puppeteer');
+const PERSIST = fs.readFileSync('C:/Users/redwa/AppData/Local/Temp/admin_persist.json','utf8').trim();
+const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const b = await puppeteer.launch({ headless: true, executablePath: CHROME, args: ['--no-sandbox'] });
+const pg = await b.newPage();
+pg.on('pageerror', e => console.log('PAGEERR:', String(e).slice(0,150)));
+await pg.setViewport({ width: 1440, height: 900 });
+await pg.evaluateOnNewDocument((pr) => { try { localStorage.setItem('persist:root', pr); } catch {} }, PERSIST);
+await pg.goto('http://localhost:3000/admin-dashboard/order', { waitUntil: 'domcontentloaded', timeout: 120000 });
+await sleep(9000);
+await pg.click('header input[aria-label="Search pages"]');
+await sleep(300);
+await pg.keyboard.type('refunds', { delay: 50 });
+await sleep(700);
+await pg.keyboard.press('Enter');
+for (let i=0;i<10;i++){ await sleep(1500); const u=await pg.evaluate(()=>location.href); if(u.includes('refunds')){console.log('navigated:',u);break;} if(i===9) console.log('final:',u); }
+await b.close();

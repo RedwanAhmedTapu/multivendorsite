@@ -1,150 +1,58 @@
 "use client";
-import React, { useState } from "react";
-import { Loader2, AlertCircle, Check, Sparkles, ArrowRight } from "lucide-react";
+import React from "react";
+import { AlertCircle, Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
+import type { BlogPostStatus } from "@/features/blogApi";
 
-/* ─── Colors (same palette as AddProductForm) ───────────────────────────── */
+/* ─── Shared class tokens (theme-aware, match Design Editor chrome) ─────── */
 
-export const COLORS = {
-  pageBg: "#F0F4FA",
-  cardBorder: "#E5EAF2",
-  cardHeaderBg: "#FAFBFD",
-  title: "#0D1B2E",
-  subtitle: "#7A90AB",
-  label: "#3D5068",
-  hint: "#9BAABB",
-  danger: "#DC5252",
-  dangerBorder: "#FCA5A5",
-  dangerBg: "#FEF2F2",
-  success: "#16A36A",
-  successBg: "#F0F9F0",
-  successBorder: "#BBF7D0",
-  successBorderStrong: "#6EE7B7",
-  iconBoxBg: "#EEF3FB",
-  muted: "#64748B",
-};
+export const PANEL =
+  "rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]";
 
-/* ─── Error-glow keyframe injection (once) ──────────────────────────────── */
+export const INPUT =
+  "h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-[13px] text-slate-800 placeholder:text-slate-400 transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15 disabled:bg-slate-50 disabled:text-slate-400";
 
-const ERROR_GLOW_CLASS = "fm-blogadmin-error-glow";
+export const TEXTAREA =
+  "w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-800 placeholder:text-slate-400 transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15 disabled:bg-slate-50";
 
-export function useInjectErrorGlowStyle() {
-  if (typeof document !== "undefined" && !document.getElementById("fm-blogadmin-error-glow-style")) {
-    const s = document.createElement("style");
-    s.id = "fm-blogadmin-error-glow-style";
-    s.textContent = `
-      @keyframes fm-blogadmin-error-pulse {
-        0%, 100% { box-shadow: 0 0 0 2px rgba(168,85,247,0.35), 0 0 10px 0 rgba(239,68,68,0.12); border-color: #A855F7 !important; }
-        50% { box-shadow: 0 0 0 4px rgba(239,68,68,0.28), 0 0 20px 2px rgba(168,85,247,0.18); border-color: #DC5252 !important; }
-      }
-      .${ERROR_GLOW_CLASS} { animation: fm-blogadmin-error-pulse 0.9s ease-in-out 4 !important; }
-      @keyframes fm-blogadmin-spin { to { transform: rotate(360deg); } }
-    `;
-    document.head.appendChild(s);
-  }
-}
-export { ERROR_GLOW_CLASS };
+export const SELECT =
+  "h-9 w-full rounded-md border border-slate-200 bg-white px-2.5 text-[13px] text-slate-800 transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15";
 
-/* ─── SectionCard ────────────────────────────────────────────────────────── */
+export const LABEL =
+  "mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-500";
 
-export function SectionCard({
-  icon,
-  title,
-  subtitle,
-  badge,
+export const BTN_PRIMARY =
+  "inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-primary px-4 text-[13px] font-semibold text-primary-foreground transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50";
+
+export const BTN_SECONDARY =
+  "inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white px-3.5 text-[13px] font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50";
+
+export const BTN_DANGER =
+  "inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-rose-200 bg-white px-3.5 text-[13px] font-semibold text-rose-600 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50";
+
+export const ICON_BTN =
+  "inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 disabled:cursor-not-allowed disabled:opacity-35";
+
+/* ─── Small primitives ──────────────────────────────────────────────────── */
+
+export function FieldLabel({
   children,
-  error,
-  id,
-  right,
+  required,
+  hint,
+  className,
 }: {
-  icon: React.ReactNode;
-  title: string;
-  subtitle?: string;
-  badge?: "required" | "optional";
   children: React.ReactNode;
-  error?: boolean;
-  id?: string;
-  right?: React.ReactNode;
+  required?: boolean;
+  hint?: string;
+  className?: string;
 }) {
   return (
-    <div
-      id={id}
-      style={{
-        background: "#fff",
-        border: `1.5px solid ${error ? COLORS.dangerBorder : COLORS.cardBorder}`,
-        borderRadius: 14,
-        boxShadow: error ? "0 0 0 3px rgba(239,68,68,0.08)" : "0 1px 3px rgba(0,0,0,0.04)",
-        transition: "box-shadow 0.3s, border-color 0.3s",
-      }}
-    >
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "12px 18px",
-          borderBottom: "1px solid #F0F4FA",
-          background: COLORS.cardHeaderBg,
-          borderRadius: "12px 12px 0 0",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <div
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: 9,
-              background: error ? COLORS.dangerBg : COLORS.iconBoxBg,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              flexShrink: 0,
-            }}
-          >
-            {icon}
-          </div>
-          <div>
-            <div style={{ fontSize: 13.5, fontWeight: 700, color: COLORS.title, letterSpacing: "-0.2px" }}>
-              {title}
-            </div>
-            {subtitle && <div style={{ fontSize: 11, color: COLORS.subtitle, marginTop: 1 }}>{subtitle}</div>}
-          </div>
-        </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          {badge && (
-            <span
-              style={{
-                fontSize: 10,
-                fontWeight: 700,
-                letterSpacing: "0.06em",
-                textTransform: "uppercase",
-                padding: "2px 9px",
-                borderRadius: 20,
-                background: badge === "required" ? COLORS.dangerBg : COLORS.successBg,
-                color: badge === "required" ? COLORS.danger : "#16A34A",
-                border: `1px solid ${badge === "required" ? "#FECACA" : COLORS.successBorder}`,
-              }}
-            >
-              {badge === "required" ? "Required" : "Optional"}
-            </span>
-          )}
-          {right}
-        </div>
-      </div>
-      <div style={{ padding: "18px 18px" }}>{children}</div>
-    </div>
-  );
-}
-
-/* ─── FieldLabel / FieldError ────────────────────────────────────────────── */
-
-export function FieldLabel({ children, required, hint }: { children: React.ReactNode; required?: boolean; hint?: string }) {
-  return (
-    <div style={{ marginBottom: 6 }}>
-      <label style={{ fontSize: 12, fontWeight: 700, color: COLORS.label, letterSpacing: "0.01em", display: "flex", alignItems: "center", gap: 4 }}>
+    <div className={cn("mb-1.5", className)}>
+      <span className={LABEL}>
         {children}
-        {required && <span style={{ color: COLORS.danger, fontWeight: 800 }}>*</span>}
-      </label>
-      {hint && <p style={{ fontSize: 10.5, color: COLORS.hint, marginTop: 2 }}>{hint}</p>}
+        {required && <span className="ml-0.5 text-rose-500">*</span>}
+      </span>
+      {hint && <p className="mt-0.5 text-[11px] normal-case tracking-normal text-slate-400">{hint}</p>}
     </div>
   );
 }
@@ -152,195 +60,98 @@ export function FieldLabel({ children, required, hint }: { children: React.React
 export function FieldError({ message }: { message?: string }) {
   if (!message) return null;
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 5, marginTop: 5, fontSize: 11.5, color: COLORS.danger }}>
+    <p className="mt-1 flex items-center gap-1 text-[11.5px] text-rose-600">
       <AlertCircle size={12} />
       {message}
-    </div>
+    </p>
   );
 }
 
-/* ─── Shared text input style (matches shadcn Input visually) ──────────── */
-
-export const inputBaseStyle: React.CSSProperties = {
-  width: "100%",
-  fontSize: 13,
-  padding: "8px 12px",
-  borderRadius: 8,
-  border: `1px solid ${COLORS.cardBorder}`,
-  outline: "none",
-  fontFamily: "inherit",
-  background: "#fff",
-  color: COLORS.title,
-};
-
-export function TextInput(props: React.InputHTMLAttributes<HTMLInputElement> & { error?: boolean }) {
-  const { error, style, ...rest } = props;
-  return (
-    <input
-      {...rest}
-      style={{ ...inputBaseStyle, borderColor: error ? COLORS.dangerBorder : COLORS.cardBorder, ...style }}
-    />
-  );
-}
-
-export function TextArea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement> & { error?: boolean }) {
-  const { error, style, ...rest } = props;
-  return (
-    <textarea
-      {...rest}
-      style={{ ...inputBaseStyle, minHeight: 100, resize: "vertical", borderColor: error ? COLORS.dangerBorder : COLORS.cardBorder, ...style }}
-    />
-  );
-}
-
-export function Select(props: React.SelectHTMLAttributes<HTMLSelectElement> & { error?: boolean }) {
-  const { error, style, children, ...rest } = props;
-  return (
-    <select {...rest} style={{ ...inputBaseStyle, borderColor: error ? COLORS.dangerBorder : COLORS.cardBorder, ...style }}>
-      {children}
-    </select>
-  );
-}
-
-/* ─── Buttons (same gradient as SubmitProductButton) ────────────────────── */
-
-export function PrimaryButton({
-  isLoading,
-  onClick,
-  label = "Save",
-  loadingLabel = "Saving…",
-  icon,
-  disabled,
-  type = "button",
+export function SectionCard({
+  title,
+  subtitle,
+  children,
+  right,
+  className,
 }: {
-  isLoading?: boolean;
-  onClick?: () => void;
-  label?: string;
-  loadingLabel?: string;
-  icon?: React.ReactNode;
-  disabled?: boolean;
-  type?: "button" | "submit";
+  title?: string;
+  subtitle?: string;
+  children: React.ReactNode;
+  right?: React.ReactNode;
+  className?: string;
 }) {
-  const [isHovered, setIsHovered] = useState(false);
-  const [isPressed, setIsPressed] = useState(false);
-  const isDisabled = !!disabled || !!isLoading;
-
   return (
-    <button
-      type={type}
-      onClick={onClick}
-      disabled={isDisabled}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => { setIsHovered(false); setIsPressed(false); }}
-      onMouseDown={() => setIsPressed(true)}
-      onMouseUp={() => setIsPressed(false)}
-      style={{
-        padding: "10px 22px",
-        borderRadius: 11,
-        border: "none",
-        background: isDisabled ? "#C7D2E5" : isHovered ? "linear-gradient(135deg,#2997E8,#8B5CF6)" : "linear-gradient(135deg,#1682D4,#7C3AED)",
-        color: "#fff",
-        fontSize: 13,
-        fontWeight: 700,
-        letterSpacing: "0.01em",
-        cursor: isDisabled ? "not-allowed" : "pointer",
-        fontFamily: "inherit",
-        display: "inline-flex",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: 8,
-        boxShadow: isDisabled ? "none" : isHovered ? "0 10px 24px rgba(124,58,237,0.35), 0 2px 6px rgba(29,78,216,0.25)" : "0 4px 14px rgba(124,58,237,0.25)",
-        transform: isPressed ? "scale(0.97)" : isHovered ? "translateY(-1px)" : "translateY(0)",
-        transition: "all 0.18s ease",
-      }}
-    >
-      {isLoading ? (
-        <>
-          <Loader2 size={14} style={{ animation: "fm-blogadmin-spin 1s linear infinite" }} />
-          {loadingLabel}
-        </>
-      ) : (
-        <>
-          {icon ?? <Sparkles size={13} style={{ opacity: 0.9 }} />}
-          {label}
-        </>
+    <section className={cn(PANEL, className)}>
+      {(title || right) && (
+        <header className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-2.5">
+          <div className="min-w-0">
+            {title && <h3 className="text-[13px] font-bold text-slate-800">{title}</h3>}
+            {subtitle && <p className="mt-0.5 truncate text-[11.5px] text-slate-500">{subtitle}</p>}
+          </div>
+          {right}
+        </header>
       )}
-    </button>
+      <div className="p-4">{children}</div>
+    </section>
   );
 }
 
-export function SecondaryButton({ onClick, label, disabled, danger }: { onClick?: () => void; label: string; disabled?: boolean; danger?: boolean }) {
-  return (
-    <button
-      onClick={onClick}
-      disabled={disabled}
-      style={{
-        padding: "9px 18px",
-        borderRadius: 9,
-        border: `1.5px solid ${danger ? "#FECACA" : COLORS.cardBorder}`,
-        background: "#fff",
-        fontSize: 12.5,
-        fontWeight: 600,
-        color: danger ? COLORS.danger : COLORS.muted,
-        cursor: disabled ? "not-allowed" : "pointer",
-        opacity: disabled ? 0.6 : 1,
-        fontFamily: "inherit",
-      }}
-    >
-      {label}
-    </button>
-  );
-}
-
-export function IconButton({ onClick, title, danger, children, disabled }: { onClick?: () => void; title?: string; danger?: boolean; children: React.ReactNode; disabled?: boolean }) {
-  return (
-    <button
-      onClick={onClick}
-      title={title}
-      disabled={disabled}
-      style={{
-        width: 28,
-        height: 28,
-        borderRadius: 7,
-        border: `1px solid ${danger ? "#FECACA" : COLORS.cardBorder}`,
-        background: danger ? COLORS.dangerBg : "#fff",
-        color: danger ? COLORS.danger : COLORS.muted,
-        display: "inline-flex",
-        alignItems: "center",
-        justifyContent: "center",
-        cursor: disabled ? "not-allowed" : "pointer",
-        opacity: disabled ? 0.5 : 1,
-        flexShrink: 0,
-      }}
-    >
-      {children}
-    </button>
-  );
-}
-
-export function StatusBadge({ status }: { status: "DRAFT" | "PUBLISHED" | "SCHEDULED" | "ARCHIVED" }) {
-  const map: Record<string, { bg: string; color: string; border: string }> = {
-    DRAFT: { bg: "#F1F5F9", color: "#475569", border: "#E2E8F0" },
-    PUBLISHED: { bg: COLORS.successBg, color: "#16A34A", border: COLORS.successBorder },
-    SCHEDULED: { bg: "#EAF5FF", color: "#2997E8", border: "#BFDBFE" },
-    ARCHIVED: { bg: COLORS.dangerBg, color: COLORS.danger, border: "#FECACA" },
+export function StatusBadge({ status }: { status: BlogPostStatus | string }) {
+  const map: Record<string, { dot: string; text: string; bg: string }> = {
+    DRAFT: { dot: "bg-slate-400", text: "text-slate-600", bg: "bg-slate-100" },
+    PUBLISHED: { dot: "bg-emerald-500", text: "text-emerald-700", bg: "bg-emerald-50" },
+    SCHEDULED: { dot: "bg-sky-500", text: "text-sky-700", bg: "bg-sky-50" },
+    ARCHIVED: { dot: "bg-rose-500", text: "text-rose-700", bg: "bg-rose-50" },
   };
   const c = map[status] ?? map.DRAFT;
   return (
-    <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", padding: "2px 8px", borderRadius: 20, background: c.bg, color: c.color, border: `1px solid ${c.border}` }}>
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wide",
+        c.bg,
+        c.text
+      )}
+    >
+      <span className={cn("h-1.5 w-1.5 rounded-full", c.dot)} />
       {status}
     </span>
   );
 }
 
-export function SuccessNote({ children }: { children: React.ReactNode }) {
+export function Spinner({ className }: { className?: string }) {
+  return <Loader2 className={cn("animate-spin text-slate-400", className)} size={16} />;
+}
+
+/* ─── Backwards-compatible aliases kept for any missed import site ──────── */
+
+export function TextInput(props: React.InputHTMLAttributes<HTMLInputElement> & { error?: boolean }) {
+  const { error, className, ...rest } = props;
   return (
-    <p style={{ fontSize: 11, color: COLORS.success, marginTop: 4, display: "flex", alignItems: "center", gap: 4 }}>
-      <Check size={11} /> {children}
-    </p>
+    <input
+      {...rest}
+      className={cn(INPUT, error && "border-rose-300 focus:border-rose-400 focus:ring-rose-100", className)}
+    />
   );
 }
 
-export function ArrowIcon() {
-  return <ArrowRight size={13} />;
+export function TextArea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement> & { error?: boolean }) {
+  const { error, className, ...rest } = props;
+  return (
+    <textarea
+      {...rest}
+      className={cn(TEXTAREA, "min-h-[90px]", error && "border-rose-300 focus:border-rose-400 focus:ring-rose-100", className)}
+    />
+  );
+}
+
+export function Select(props: React.SelectHTMLAttributes<HTMLSelectElement> & { error?: boolean }) {
+  const { error, className, children, ...rest } = props;
+  return (
+    <select
+      {...rest}
+      className={cn(SELECT, error && "border-rose-300 focus:border-rose-400 focus:ring-rose-100", className)}
+    >
+      {children}
+    </select>
+  );
 }

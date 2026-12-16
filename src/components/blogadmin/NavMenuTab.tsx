@@ -1,8 +1,12 @@
 "use client";
 import React, { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Menu, Plus, Pencil, Trash2, ArrowUp, ArrowDown, Eye, EyeOff } from "lucide-react";
+import { Plus, Pencil, Trash2, ArrowUp, ArrowDown, Eye, EyeOff } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Sk } from "@/components/admin/ui/AdminSkeletons";
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
 import {
   useListBlogNavItemsQuery,
   useCreateBlogNavItemMutation,
@@ -11,7 +15,7 @@ import {
   useReorderBlogNavItemsMutation,
   type BlogNavItem,
 } from "@/features/blogApi";
-import { SectionCard, FieldLabel, FieldError, TextInput, Select, PrimaryButton, SecondaryButton, IconButton, COLORS } from "./ui";
+import { BTN_PRIMARY, BTN_SECONDARY, FieldError, FieldLabel, ICON_BTN, INPUT, PANEL, SELECT } from "./ui";
 
 interface FormState {
   id?: string;
@@ -27,7 +31,7 @@ export default function NavMenuTab() {
   const { data, isLoading } = useListBlogNavItemsQuery();
   const [createItem, { isLoading: isCreating }] = useCreateBlogNavItemMutation();
   const [updateItem, { isLoading: isUpdating }] = useUpdateBlogNavItemMutation();
-  const [deleteItem] = useDeleteBlogNavItemMutation();
+  const [deleteItem, { isLoading: isDeleting }] = useDeleteBlogNavItemMutation();
   const [reorderItems] = useReorderBlogNavItemsMutation();
 
   const flat: BlogNavItem[] = data?.data || [];
@@ -38,26 +42,31 @@ export default function NavMenuTab() {
   const childrenOf = (parentId: string) =>
     flat.filter((i) => i.parentId === parentId).sort((a, b) => a.sortOrder - b.sortOrder);
 
-  const [form, setForm] = useState<FormState>(emptyForm);
-  const [showForm, setShowForm] = useState(false);
+  const [form, setForm] = useState<FormState | null>(null);
   const [labelError, setLabelError] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<BlogNavItem | null>(null);
   const isSaving = isCreating || isUpdating;
 
   function startCreate(parentId?: string) {
     setForm({ ...emptyForm, parentId: parentId || "" });
-    setShowForm(true);
     setLabelError(false);
   }
   function startEdit(item: BlogNavItem) {
-    setForm({ id: item.id, label: item.label, url: item.url || "", parentId: item.parentId || "", isVisible: item.isVisible, openInNewTab: item.openInNewTab });
-    setShowForm(true);
+    setForm({
+      id: item.id,
+      label: item.label,
+      url: item.url || "",
+      parentId: item.parentId || "",
+      isVisible: item.isVisible,
+      openInNewTab: item.openInNewTab,
+    });
     setLabelError(false);
   }
 
   async function handleSave() {
+    if (!form) return;
     if (!form.label.trim()) {
       setLabelError(true);
-      toast.error("Label is required");
       return;
     }
     const payload = {
@@ -75,20 +84,19 @@ export default function NavMenuTab() {
         await createItem(payload).unwrap();
         toast.success("Nav item created");
       }
-      setShowForm(false);
-      setForm(emptyForm);
+      setForm(null);
     } catch (err: any) {
       toast.error(err?.data?.message || "Failed to save nav item");
     }
   }
 
-  async function handleDelete(item: BlogNavItem) {
-    const childCount = childrenOf(item.id).length;
-    const warn = childCount ? ` and its ${childCount} sub-item(s)` : "";
-    if (!confirm(`Delete "${item.label}"${warn}?`)) return;
+  async function confirmDelete() {
+    if (!deleteTarget) return;
+    const childCount = childrenOf(deleteTarget.id).length;
     try {
-      await deleteItem(item.id).unwrap();
-      toast.success("Nav item deleted");
+      await deleteItem(deleteTarget.id).unwrap();
+      toast.success(childCount ? `Nav item and ${childCount} sub-item(s) deleted` : "Nav item deleted");
+      setDeleteTarget(null);
     } catch (err: any) {
       toast.error(err?.data?.message || "Failed to delete nav item");
     }
@@ -115,22 +123,26 @@ export default function NavMenuTab() {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <SectionCard
-        icon={<Menu size={15} color="#1682D4" />}
-        title="Header Navigation"
-        subtitle="Two-layer dropdown menu — top-level items with optional sub-items"
-        right={<SecondaryButton label="+ Top-level Item" onClick={() => startCreate()} />}
-      >
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[12px] text-slate-500">
+          Two-level dropdown menu — top-level items with optional sub-items.
+        </p>
+        <button type="button" onClick={() => startCreate()} className={BTN_PRIMARY}>
+          <Plus size={14} /> Top-level item
+        </button>
+      </div>
+
+      <div className={cn(PANEL, "overflow-hidden")}>
         {isLoading ? (
-          <div aria-busy="true" aria-label="Loading nav menu" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <div className="flex flex-col gap-2 p-4" aria-busy="true" aria-label="Loading nav menu">
             {Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 12px", borderRadius: 9, border: `1px solid ${COLORS.cardBorder}`, background: "#FAFBFD" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 10, flex: 1 }}>
+              <div key={i} className="flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2.5">
+                <div className="flex items-center gap-2.5">
                   <Sk soft className="h-7 w-7 rounded-md" />
-                  <Sk soft className="h-3.5 w-36 max-w-full" />
+                  <Sk soft className="h-3.5 w-36" />
                 </div>
-                <div style={{ display: "flex", gap: 6 }}>
+                <div className="flex gap-1.5">
                   {Array.from({ length: 4 }).map((_, j) => (
                     <Sk key={j} soft className="h-7 w-7 rounded-md" />
                   ))}
@@ -139,9 +151,12 @@ export default function NavMenuTab() {
             ))}
           </div>
         ) : topLevel.length === 0 ? (
-          <p style={{ fontSize: 12.5, color: COLORS.hint }}>No nav items yet — add "Discover", "Electronics", etc.</p>
+          <div className="flex flex-col items-center gap-1.5 px-4 py-12 text-center">
+            <p className="text-[13px] font-semibold text-slate-700">No nav items yet</p>
+            <p className="text-[12px] text-slate-500">Add items like “Discover” or “Electronics”.</p>
+          </div>
         ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <div className="flex flex-col gap-1.5 p-3">
             {topLevel.map((item, idx) => {
               const children = childrenOf(item.id);
               return (
@@ -149,7 +164,7 @@ export default function NavMenuTab() {
                   <NavRow
                     item={item}
                     onEdit={() => startEdit(item)}
-                    onDelete={() => handleDelete(item)}
+                    onDelete={() => setDeleteTarget(item)}
                     onToggleVisible={() => toggleVisible(item)}
                     onMoveUp={() => move(topLevel, idx, -1)}
                     onMoveDown={() => move(topLevel, idx, 1)}
@@ -158,14 +173,14 @@ export default function NavMenuTab() {
                     canMoveDown={idx < topLevel.length - 1}
                   />
                   {children.length > 0 && (
-                    <div style={{ marginLeft: 26, marginTop: 6, display: "flex", flexDirection: "column", gap: 6 }}>
+                    <div className="ml-7 mt-1.5 flex flex-col gap-1.5 border-l border-slate-200 pl-3">
                       {children.map((child, cidx) => (
                         <NavRow
                           key={child.id}
                           item={child}
                           isChild
                           onEdit={() => startEdit(child)}
-                          onDelete={() => handleDelete(child)}
+                          onDelete={() => setDeleteTarget(child)}
                           onToggleVisible={() => toggleVisible(child)}
                           onMoveUp={() => move(children, cidx, -1)}
                           onMoveDown={() => move(children, cidx, 1)}
@@ -180,49 +195,111 @@ export default function NavMenuTab() {
             })}
           </div>
         )}
-      </SectionCard>
+      </div>
 
-      {showForm && (
-        <SectionCard icon={<Plus size={15} color="#16A34A" />} title={form.id ? "Edit Nav Item" : "New Nav Item"} badge="required" error={labelError}>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
-            <div>
-              <FieldLabel required>Label</FieldLabel>
-              <TextInput value={form.label} onChange={(e) => { setForm((f) => ({ ...f, label: e.target.value })); setLabelError(false); }} error={labelError} placeholder="e.g. Electronics" />
-              {labelError && <FieldError message="Label is required" />}
+      {/* Create / edit dialog */}
+      <Dialog open={!!form} onOpenChange={(o) => !o && setForm(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>{form?.id ? "Edit nav item" : "New nav item"}</DialogTitle>
+            <DialogDescription>
+              Menu entries shown in the blog header dropdown.
+            </DialogDescription>
+          </DialogHeader>
+          {form && (
+            <div className="flex flex-col gap-3.5">
+              <div>
+                <FieldLabel required>Label</FieldLabel>
+                <input
+                  value={form.label}
+                  onChange={(e) => { setForm((f) => f && { ...f, label: e.target.value }); setLabelError(false); }}
+                  className={cn(INPUT, labelError && "border-rose-300 focus:border-rose-400 focus:ring-rose-100")}
+                  placeholder="e.g. Electronics"
+                />
+                <FieldError message={labelError ? "Label is required" : undefined} />
+              </div>
+              <div>
+                <FieldLabel hint="Leave blank if this is just a dropdown parent">Link URL</FieldLabel>
+                <input
+                  value={form.url}
+                  onChange={(e) => setForm((f) => f && { ...f, url: e.target.value })}
+                  className={INPUT}
+                  placeholder="/category/electronics"
+                />
+              </div>
+              <div>
+                <FieldLabel hint="Two levels only — a child can't have its own children">Parent item</FieldLabel>
+                <select
+                  value={form.parentId}
+                  onChange={(e) => setForm((f) => f && { ...f, parentId: e.target.value })}
+                  className={SELECT}
+                >
+                  <option value="">— Top level —</option>
+                  {topLevel.filter((i) => i.id !== form.id).map((i) => (
+                    <option key={i.id} value={i.id}>{i.label}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex gap-5">
+                <label className="flex items-center gap-2 text-[12.5px] font-medium text-slate-700">
+                  <input
+                    type="checkbox"
+                    checked={form.isVisible}
+                    onChange={(e) => setForm((f) => f && { ...f, isVisible: e.target.checked })}
+                    className="h-4 w-4 rounded border-slate-300 text-primary focus:ring-primary/30"
+                  />
+                  Visible on site
+                </label>
+                <label className="flex items-center gap-2 text-[12.5px] font-medium text-slate-700">
+                  <input
+                    type="checkbox"
+                    checked={form.openInNewTab}
+                    onChange={(e) => setForm((f) => f && { ...f, openInNewTab: e.target.checked })}
+                    className="h-4 w-4 rounded border-slate-300 text-primary focus:ring-primary/30"
+                  />
+                  Open in new tab
+                </label>
+              </div>
             </div>
-            <div>
-              <FieldLabel hint="Leave blank if this is just a dropdown parent">Link URL</FieldLabel>
-              <TextInput value={form.url} onChange={(e) => setForm((f) => ({ ...f, url: e.target.value }))} placeholder="/category/electronics" />
-            </div>
-          </div>
+          )}
+          <DialogFooter>
+            <button type="button" onClick={() => setForm(null)} className={BTN_SECONDARY} disabled={isSaving}>
+              Cancel
+            </button>
+            <button type="button" onClick={handleSave} className={BTN_PRIMARY} disabled={isSaving}>
+              {isSaving ? "Saving…" : form?.id ? "Update item" : "Create item"}
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
-          <div style={{ marginTop: 14 }}>
-            <FieldLabel hint="Two levels only — a child can't have its own children">Parent Item</FieldLabel>
-            <Select value={form.parentId} onChange={(e) => setForm((f) => ({ ...f, parentId: e.target.value }))}>
-              <option value="">— Top level —</option>
-              {topLevel.filter((i) => i.id !== form.id).map((i) => (
-                <option key={i.id} value={i.id}>{i.label}</option>
-              ))}
-            </Select>
-          </div>
-
-          <div style={{ display: "flex", gap: 20, marginTop: 14 }}>
-            <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: COLORS.label, fontWeight: 600 }}>
-              <input type="checkbox" checked={form.isVisible} onChange={(e) => setForm((f) => ({ ...f, isVisible: e.target.checked }))} />
-              Visible on site
-            </label>
-            <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: COLORS.label, fontWeight: 600 }}>
-              <input type="checkbox" checked={form.openInNewTab} onChange={(e) => setForm((f) => ({ ...f, openInNewTab: e.target.checked }))} />
-              Open in new tab
-            </label>
-          </div>
-
-          <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: 16 }}>
-            <SecondaryButton label="Cancel" onClick={() => { setShowForm(false); setForm(emptyForm); }} />
-            <PrimaryButton isLoading={isSaving} onClick={handleSave} label={form.id ? "Update Item" : "Create Item"} />
-          </div>
-        </SectionCard>
-      )}
+      {/* Delete confirmation */}
+      <Dialog open={!!deleteTarget} onOpenChange={(o) => !o && setDeleteTarget(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Delete nav item</DialogTitle>
+            <DialogDescription>
+              Delete “{deleteTarget?.label}”
+              {childrenOf(deleteTarget?.id || "").length > 0 &&
+                ` and its ${childrenOf(deleteTarget?.id || "").length} sub-item(s)`}
+              ? This cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <button type="button" onClick={() => setDeleteTarget(null)} className={BTN_SECONDARY} disabled={isDeleting}>
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={confirmDelete}
+              disabled={isDeleting}
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-rose-600 px-4 text-[13px] font-semibold text-white transition hover:bg-rose-700 disabled:opacity-50"
+            >
+              {isDeleting ? "Deleting…" : "Delete"}
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
@@ -230,22 +307,43 @@ export default function NavMenuTab() {
 function NavRow({
   item, isChild, onEdit, onDelete, onToggleVisible, onMoveUp, onMoveDown, onAddChild, canMoveUp, canMoveDown,
 }: {
-  item: BlogNavItem; isChild?: boolean; onEdit: () => void; onDelete: () => void; onToggleVisible: () => void;
-  onMoveUp: () => void; onMoveDown: () => void; onAddChild?: () => void; canMoveUp: boolean; canMoveDown: boolean;
+  item: BlogNavItem; isChild?: boolean;
+  onEdit: () => void; onDelete: () => void; onToggleVisible: () => void;
+  onMoveUp: () => void; onMoveDown: () => void;
+  onAddChild?: () => void; canMoveUp: boolean; canMoveDown: boolean;
 }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "9px 12px", borderRadius: 9, border: `1px solid ${COLORS.cardBorder}`, background: isChild ? "#fff" : "#FAFBFD", opacity: item.isVisible ? 1 : 0.55 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <span style={{ fontSize: 13, fontWeight: isChild ? 500 : 700, color: COLORS.title }}>{item.label}</span>
-        {item.url && <span style={{ fontSize: 10.5, color: COLORS.hint }}>{item.url}</span>}
+    <div className={cn(
+      "flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 transition hover:border-slate-300 hover:bg-slate-50/60",
+      !item.isVisible && "opacity-60"
+    )}>
+      <div className="flex min-w-0 items-center gap-2">
+        <span className={cn("truncate text-[13px] text-slate-800", isChild ? "font-medium" : "font-bold")}>
+          {item.label}
+        </span>
+        {item.url && <span className="truncate text-[11px] text-slate-400">{item.url}</span>}
       </div>
-      <div style={{ display: "flex", gap: 5 }}>
-        <IconButton title="Move up" onClick={onMoveUp} disabled={!canMoveUp}><ArrowUp size={13} /></IconButton>
-        <IconButton title="Move down" onClick={onMoveDown} disabled={!canMoveDown}><ArrowDown size={13} /></IconButton>
-        <IconButton title={item.isVisible ? "Hide" : "Show"} onClick={onToggleVisible}>{item.isVisible ? <Eye size={13} /> : <EyeOff size={13} />}</IconButton>
-        {onAddChild && <IconButton title="Add sub-item" onClick={onAddChild}><Plus size={13} /></IconButton>}
-        <IconButton title="Edit" onClick={onEdit}><Pencil size={13} /></IconButton>
-        <IconButton title="Delete" danger onClick={onDelete}><Trash2 size={13} /></IconButton>
+      <div className="flex shrink-0 items-center gap-0.5">
+        <button type="button" onClick={onMoveUp} disabled={!canMoveUp} className={ICON_BTN} title="Move up">
+          <ArrowUp size={13} />
+        </button>
+        <button type="button" onClick={onMoveDown} disabled={!canMoveDown} className={ICON_BTN} title="Move down">
+          <ArrowDown size={13} />
+        </button>
+        <button type="button" onClick={onToggleVisible} className={ICON_BTN} title={item.isVisible ? "Hide" : "Show"}>
+          {item.isVisible ? <Eye size={13} /> : <EyeOff size={13} />}
+        </button>
+        {onAddChild && (
+          <button type="button" onClick={onAddChild} className={ICON_BTN} title="Add sub-item">
+            <Plus size={13} />
+          </button>
+        )}
+        <button type="button" onClick={onEdit} className={ICON_BTN} title="Edit">
+          <Pencil size={13} />
+        </button>
+        <button type="button" onClick={onDelete} className={cn(ICON_BTN, "text-rose-500 hover:bg-rose-50 hover:text-rose-600")} title="Delete">
+          <Trash2 size={13} />
+        </button>
       </div>
     </div>
   );

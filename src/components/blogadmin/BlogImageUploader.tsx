@@ -2,8 +2,8 @@
 import React, { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Upload, Loader2, X, ImageIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { useUploadBlogImageMutation } from "@/features/blogApi";
-import { COLORS } from "./ui";
 
 // R2 returns a KEY, not a full URL (see blog-module README). Set this
 // once for the whole admin app — same convention as the blog site's
@@ -71,20 +71,15 @@ export function BlogImageUploader({
           if (file) handleFile(file);
         }}
         onClick={() => inputRef.current?.click()}
-        style={{
-          aspectRatio: aspect,
-          width: "100%",
-          borderRadius: 10,
-          border: `1.5px dashed ${error ? COLORS.dangerBorder : isDragging ? "#7C3AED" : COLORS.cardBorder}`,
-          background: isDragging ? "#F5F3FF" : "#FAFBFD",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          cursor: "pointer",
-          position: "relative",
-          overflow: "hidden",
-        }}
+        className={cn(
+          "relative w-full cursor-pointer overflow-hidden rounded-lg border border-dashed transition",
+          error
+            ? "border-rose-300 bg-rose-50/40"
+            : isDragging
+              ? "border-primary bg-primary-tint/50"
+              : "border-slate-200 bg-slate-50/60 hover:border-slate-300 hover:bg-slate-50"
+        )}
+        style={{ aspectRatio: aspect }}
       >
         <input
           ref={inputRef}
@@ -100,41 +95,35 @@ export function BlogImageUploader({
 
         {previewUrl ? (
           <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={previewUrl} alt={label} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+            { }
+            <img src={previewUrl} alt={label} className="h-full w-full object-cover" />
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); onChange(null); }}
-              style={{
-                position: "absolute", top: 8, right: 8, width: 26, height: 26, borderRadius: 999,
-                background: "rgba(15,23,42,0.65)", color: "#fff", border: "none", cursor: "pointer",
-                display: "flex", alignItems: "center", justifyContent: "center",
-              }}
-              title="Remove"
+              className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-slate-900/60 text-white transition hover:bg-slate-900/80"
+              title="Remove image"
             >
-              <X size={13} />
+              <X size={12} />
             </button>
           </>
         ) : value && !R2_PUBLIC_DOMAIN ? (
-          <div style={{ textAlign: "center", padding: 12 }}>
-            <ImageIcon size={20} color={COLORS.hint} />
-            <p style={{ fontSize: 10.5, color: COLORS.hint, marginTop: 6 }}>
-              Key saved (<code>{value}</code>) — set NEXT_PUBLIC_R2_PUBLIC_DOMAIN to preview
+          <div className="flex flex-col items-center justify-center px-3 py-4 text-center">
+            <ImageIcon size={18} className="text-slate-400" />
+            <p className="mt-1.5 text-[10.5px] text-slate-400">
+              Key saved (<code className="rounded bg-slate-100 px-1">{value}</code>) — set NEXT_PUBLIC_R2_PUBLIC_DOMAIN to preview
             </p>
           </div>
         ) : isLoading ? (
-          <>
-            <Loader2 size={20} color="#7C3AED" style={{ animation: "fm-blogadmin-spin 1s linear infinite" }} />
-            <p style={{ fontSize: 11, color: COLORS.muted, marginTop: 8 }}>Uploading…</p>
-          </>
+          <div className="flex flex-col items-center justify-center gap-1.5 py-6">
+            <Loader2 size={18} className="animate-spin text-primary" />
+            <p className="text-[11px] font-medium text-slate-500">Uploading…</p>
+          </div>
         ) : (
-          <>
-            <Upload size={18} color={COLORS.hint} />
-            <p style={{ fontSize: 11.5, color: COLORS.muted, marginTop: 8, fontWeight: 600 }}>
-              Click or drag an image
-            </p>
-            <p style={{ fontSize: 10, color: COLORS.hint, marginTop: 2 }}>PNG, JPG, WEBP — up to 5MB</p>
-          </>
+          <div className="flex flex-col items-center justify-center gap-0.5 px-3 py-5 text-center">
+            <Upload size={17} className="text-slate-400" />
+            <p className="text-[11.5px] font-semibold text-slate-600">Click or drag an image</p>
+            <p className="text-[10px] text-slate-400">PNG, JPG, WEBP — up to 5MB</p>
+          </div>
         )}
       </div>
     </div>

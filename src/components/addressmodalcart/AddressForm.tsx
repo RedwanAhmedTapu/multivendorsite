@@ -16,6 +16,7 @@ import {
   useGetThanasQuery,
   Location,
 } from '@/features/locationApi';
+import { normalizeBdPhone, isValidBdPhone, digitsOnly } from '@/lib/phone';
 
 interface AddressFormProps {
   onSuccess: () => void;
@@ -101,13 +102,26 @@ const AddressForm: React.FC<AddressFormProps> = ({ onSuccess, onCancel }) => {
     if (!formData.fullName) newErrors.fullName = 'Name is required';
     if (formData.fullName.length < 2) newErrors.fullName = 'Name must be at least 2 characters';
 
-    if (!formData.phone) newErrors.phone = 'Phone number is required';
-    if (!/^[\+]?[(]?[0-9]{1,4}[)]?[-\s\.]?[(]?[0-9]{1,4}[)]?[-\s\.]?[0-9]{1,9}$/.test(formData.phone)) {
-      newErrors.phone = 'Invalid phone number format';
+    if (!formData.phone) {
+      newErrors.phone = 'Phone number is required';
+    } else if (!isValidBdPhone(formData.phone)) {
+      newErrors.phone = 'Enter a valid Bangladeshi mobile number (e.g. 01XXXXXXXXX)';
     }
 
-    if (!formData.addressLine1) newErrors.addressLine1 = 'Address is required';
-    if (formData.addressLine1.length < 5) newErrors.addressLine1 = 'Address must be at least 5 characters';
+    // Courier booking needs a complete address (Pathao: 10-220 chars on the
+    // composed street address). Validate the same combined text the backend
+    // snapshots, so "dhaka"-style one-word addresses are caught here.
+    const combinedAddress = [formData.addressLine1, formData.addressLine2, formData.landmark]
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .join(', ');
+    if (!formData.addressLine1.trim()) {
+      newErrors.addressLine1 = 'Address is required';
+    } else if (combinedAddress.length < 10) {
+      newErrors.addressLine1 = 'Enter a complete address — house, road and area (at least 10 characters)';
+    } else if (combinedAddress.length > 220) {
+      newErrors.addressLine1 = 'Address is too long (maximum 220 characters)';
+    }
 
     if (!selectedThanaId) newErrors.locationId = 'Please select Division, District and Thana/Upazila';
 
@@ -123,7 +137,8 @@ const AddressForm: React.FC<AddressFormProps> = ({ onSuccess, onCancel }) => {
 
     setFormData(prev => ({
       ...prev,
-      [name]: type === 'checkbox' ? checked : value,
+      // Phone keeps digits only so pasted "+880…"/separators normalize cleanly.
+      [name]: name === 'phone' ? digitsOnly(value) : type === 'checkbox' ? checked : value,
     }));
 
     if (errors[name]) {
@@ -144,7 +159,7 @@ const AddressForm: React.FC<AddressFormProps> = ({ onSuccess, onCancel }) => {
       await createAddress({
         locationId: selectedThanaId,
         fullName: formData.fullName,
-        phone: formData.phone,
+        phone: normalizeBdPhone(formData.phone) ?? formData.phone,
         addressLine1: formData.addressLine1,
         addressLine2: formData.addressLine2,
         landmark: formData.landmark,
@@ -197,7 +212,8 @@ const AddressForm: React.FC<AddressFormProps> = ({ onSuccess, onCancel }) => {
               value={formData.phone}
               onChange={handleChange}
               className={`flex-1 ${inputCls(errors.phone)}`}
-              placeholder="1234567890"
+              placeholder="1XXXXXXXXX"
+              inputMode="numeric"
             />
           </div>
           {errors.phone && (

@@ -45,6 +45,11 @@ export const TRUST_TONES = ["primary", "success", "warning", "danger", "info", "
 export const HOME_LAYOUTS = ["layout_1", "layout_2", "layout_3"] as const;
 export const PRODUCT_LISTING_LAYOUTS = ["sidebar", "top-filter", "compact"] as const;
 export const PRODUCT_LAYOUTS = ["classic", "gallery-left", "sticky-buybox"] as const;
+// Single product page visual design presets (pages.product.design +
+// layoutOverrides.*.product). Presets only — the admin never types raw
+// spacing values; each maps to literal classes in the product page client.
+export const PRODUCT_META_ROWS = ["split", "stacked"] as const;
+export const PRODUCT_DENSITIES = ["compact", "standard", "spacious"] as const;
 export const CART_LAYOUTS = ["two-column", "single-column"] as const;
 export const CHECKOUT_LAYOUTS = ["single-column", "two-column"] as const;
 
@@ -110,6 +115,8 @@ export type TrustTone = (typeof TRUST_TONES)[number];
 export type HomeLayout = (typeof HOME_LAYOUTS)[number];
 export type ProductListingLayout = (typeof PRODUCT_LISTING_LAYOUTS)[number];
 export type ProductLayout = (typeof PRODUCT_LAYOUTS)[number];
+export type ProductMetaRow = (typeof PRODUCT_META_ROWS)[number];
+export type ProductDensity = (typeof PRODUCT_DENSITIES)[number];
 export type CartLayout = (typeof CART_LAYOUTS)[number];
 export type CheckoutLayout = (typeof CHECKOUT_LAYOUTS)[number];
 export type ProductSource = (typeof PRODUCT_SOURCES)[number];

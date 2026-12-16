@@ -394,6 +394,9 @@ export interface PosSubscriptionStatus {
   enforcement: "enforce" | "monitor";
   subscription: PosSubscription | null;
   graceDays: number;
+  /** True when POS access comes from the FinixMart plan (or a plan offer),
+   *  not a legacy PosSubscription row. */
+  viaPlan?: boolean;
 }
 
 export interface PosSubscriptionPayment {

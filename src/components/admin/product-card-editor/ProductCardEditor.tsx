@@ -295,8 +295,9 @@ export function ProductCardEditor() {
         </p>
       </header>
 
-      {/* status + actions */}
-      <section aria-label="Draft status" className="rounded-lg border border-gray-200 bg-white p-4">
+      {/* status + actions — sticky inside the scrollable inspector so draft
+          controls stay reachable while card settings scroll underneath */}
+      <section aria-label="Draft status" className="sticky top-0 z-20 -mx-4 rounded-lg border border-gray-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] md:-mx-6">
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="text-gray-700">{SOURCE_TEXT[baseline.source]}</span>
           {dirty && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">Unsaved changes</span>}

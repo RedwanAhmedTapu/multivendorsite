@@ -25,6 +25,8 @@ import type {
   ProductGridVariant,
   ProductLayout,
   ProductListingLayout,
+  ProductMetaRow,
+  ProductDensity,
   ProductSource,
   PromoSlot,
   SectionSpacing,
@@ -54,6 +56,8 @@ export type {
   ProductGridVariant,
   ProductLayout,
   ProductListingLayout,
+  ProductMetaRow,
+  ProductDensity,
   ProductSource,
   PromoSlot,
   SectionSpacing,
@@ -265,6 +269,19 @@ export interface PromoPlacement {
   compactPosition?: "navbar" | "footer";
 }
 
+/**
+ * Visual design presets for the single product page. Stored at
+ * `pages.product.design` (global) and optionally overridden per layout at
+ * `layoutOverrides[layout].product`. Every field is optional — an absent
+ * config resolves to the compact defaults (see resolveProductPageDesign).
+ */
+export interface ProductPageDesign {
+  /** "split" = Sold By + Warranty & Returns side by side; "stacked" = two rows. */
+  metaRow?: ProductMetaRow;
+  /** Vertical rhythm of the details column, tab bar and tab panels. */
+  density?: ProductDensity;
+}
+
 export interface LayoutHomeOverride {
   sections?: HomeSection[];
   container?: ContainerWidth;
@@ -278,6 +295,8 @@ export interface LayoutHomeOverride {
 export interface LayoutOverride {
   header?: LayoutHeaderOverride;
   home?: LayoutHomeOverride;
+  /** Per-layout product page design override (inherits pages.product.design). */
+  product?: ProductPageDesign;
 }
 
 export interface StorefrontThemeConfig {
@@ -294,7 +313,7 @@ export interface StorefrontThemeConfig {
   pages: {
     home: { layout: HomeLayout; sections: HomeSection[]; promoPlacement?: PromoPlacement };
     productListing: { layout: ProductListingLayout };
-    product: { layout: ProductLayout };
+    product: { layout: ProductLayout; design?: ProductPageDesign };
     cart: { layout: CartLayout };
     /** visualOnly is a fixed contract marker: checkout never gains logic keys. */
     checkout: { layout: CheckoutLayout; visualOnly: true };
@@ -341,6 +360,53 @@ export function legacyTopbarVisible(layoutType: string | null | undefined): bool
  * 'published' source is ever applied; 'default' / 'fallback' mean the
  * storefront keeps its legacy rendering (exactly like the product card).
  */
+/** Resolved product page design — every field concrete after fallbacks. */
+export interface ResolvedProductPageDesign {
+  metaRow: ProductMetaRow;
+  density: ProductDensity;
+}
+
+/** Compact is the built-in default: layouts without any saved design get it. */
+export const DEFAULT_PRODUCT_PAGE_DESIGN: ResolvedProductPageDesign = {
+  metaRow: "split",
+  density: "compact",
+};
+
+const PRODUCT_META_ROWS: readonly ProductMetaRow[] = ["split", "stacked"];
+const PRODUCT_DENSITIES: readonly ProductDensity[] = ["compact", "standard", "spacious"];
+
+/**
+ * Resolve the product page design for the active layout. Cascade:
+ * layoutOverrides[layout].product → pages.product.design → compact defaults.
+ * Unknown preset values are ignored (same fallback philosophy as layout.ts);
+ * a missing/invalid theme still yields the compact default, never throws.
+ */
+export function resolveProductPageDesign(
+  config: StorefrontThemeConfig | null | undefined,
+  layoutType: string | null | undefined,
+): ResolvedProductPageDesign {
+  const override =
+    config && layoutType
+      ? config.layoutOverrides?.[layoutType as HomeLayout]?.product
+      : undefined;
+  // Merge field-by-field so an absent override key inherits the global value
+  // (a plain spread would let an explicit `undefined` wipe it out).
+  const merged: ProductPageDesign = {};
+  for (const d of [config?.pages?.product?.design, override]) {
+    if (d?.metaRow) merged.metaRow = d.metaRow;
+    if (d?.density) merged.density = d.density;
+  }
+  const design = merged;
+  return {
+    metaRow: PRODUCT_META_ROWS.includes(design.metaRow as ProductMetaRow)
+      ? (design.metaRow as ProductMetaRow)
+      : DEFAULT_PRODUCT_PAGE_DESIGN.metaRow,
+    density: PRODUCT_DENSITIES.includes(design.density as ProductDensity)
+      ? (design.density as ProductDensity)
+      : DEFAULT_PRODUCT_PAGE_DESIGN.density,
+  };
+}
+
 export function shouldApplyStorefrontTheme(payload: unknown): boolean {
   if (!payload || typeof payload !== "object") return false;
   const data = (payload as { data?: unknown }).data;

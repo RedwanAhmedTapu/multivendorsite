@@ -55,7 +55,8 @@ import {
   useGetVendorOrderShippingLabelQuery,
   type VendorAllowedStatus,
 } from "@/features/vendorOrderApi";
-import { VENDOR_NOTE_COPY, vendorActionError } from "@/lib/orders/vendor-order-actions";
+import { VENDOR_NOTE_COPY, formatPaymentMethod, vendorActionError } from "@/lib/orders/vendor-order-actions";
+import { CourierProviderBrand } from "@/components/courier/CourierProviderLogo";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -76,6 +77,18 @@ function SectionTitle({ icon, title }: { icon: React.ReactNode; title: string })
       <h4 className="text-xs font-bold text-slate-600 uppercase tracking-widest">{title}</h4>
     </div>
   );
+}
+
+/** "Color: Red · Size: M" from the variant attribute tree (already in payload). */
+function itemVariantLabel(item: { variant: { attributes?: { attributeValue?: { value?: string; attribute?: { name?: string } } | null }[] } }): string {
+  return (item.variant.attributes ?? [])
+    .map((a) => {
+      const name = a.attributeValue?.attribute?.name;
+      const value = a.attributeValue?.value;
+      return name && value ? `${name}: ${value}` : null;
+    })
+    .filter(Boolean)
+    .join(" · ");
 }
 
 function CopyButton({ value }: { value: string }) {
@@ -215,18 +228,46 @@ function MarkForDeliveryDialog({
   onOpenChange: (v: boolean) => void;
 }) {
   const [instruction, setInstruction] = useState("");
+  const [error, setError] = useState<string | null>(null);
   const [markForDelivery, { isLoading }] = useMarkVendorOrderForDeliveryMutation();
 
+  // Booking failures split into two fixable-by-different-people classes:
+  // the customer's delivery details (phone/address — they must update the
+  // order address) vs courier configuration (area mapping, pickup store,
+  // provider outage — admin/support must fix). The backend message names
+  // the failing field; we surface it verbatim and add the right hint.
+  const classifyBookingError = (msg: string): { hint: string } => {
+    if (/recipient_(phone|secondary_phone|address|name)/i.test(msg)) {
+      return { hint: "Customer delivery details are incomplete — ask the customer to correct the delivery phone/address, then retry." };
+    }
+    if (/service\s?able|mapping|pickup|coverage|provider|courier|timeout|unresolved|reconcil/i.test(msg)) {
+      return { hint: "Courier configuration or provider issue — contact support. Do not retry repeatedly." };
+    }
+    return { hint: "Check the order details and try again. If it keeps failing, contact support." };
+  };
+
   const handleSubmit = async () => {
+    setError(null);
     try {
-      await markForDelivery({
+      const res = await markForDelivery({
         vendorOrderId,
         specialInstruction: instruction || undefined,
       }).unwrap();
-      toast.success("Courier booked — shipping label ready");
+      const booked = res?.data?.newlyBooked ?? [];
+      const tracking = booked
+        .map((b) => b.courierTrackingId ?? (b.consignmentNo != null ? `consignment ${b.consignmentNo}` : null))
+        .filter(Boolean)
+        .join(", ");
+      toast.success(
+        tracking
+          ? `Courier booked — tracking ${tracking}. Print the shipping label and hand over the parcel.`
+          : "Courier booked — shipping label ready",
+      );
       onOpenChange(false);
     } catch (err) {
-      toast.error(vendorActionError(err, "Courier booking failed. Please try again."));
+      const msg = vendorActionError(err, "Courier booking failed. Please try again.");
+      setError(msg);
+      toast.error(msg);
     }
   };
 
@@ -255,6 +296,13 @@ function MarkForDeliveryDialog({
               rows={3}
             />
           </div>
+          {error && (
+            <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2" role="alert">
+              <p className="text-xs font-semibold text-red-700">Booking failed</p>
+              <p className="mt-0.5 text-xs text-red-600 break-words">{error}</p>
+              <p className="mt-1 text-[11px] text-red-500">{classifyBookingError(error).hint}</p>
+            </div>
+          )}
         </div>
 
         <DialogFooter>
@@ -463,7 +511,13 @@ function ShippingLabelDialog({
                         Shipment {idx + 1} of {shipments.length}
                       </p>
                     )}
-                    <p className="text-sm font-semibold text-slate-800">
+                    <p className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+                      <CourierProviderBrand
+                        name={co.courier_providers?.name}
+                        displayName={co.courier_providers?.displayName}
+                        logo={co.courier_providers?.logo}
+                        size={24}
+                      />
                       {co.courier_providers?.displayName || co.courier_providers?.name || "Courier"}
                     </p>
                   </div>
@@ -724,8 +778,17 @@ export function VendorOrderDetailDrawer({ vendorOrderId, onClose }: Props) {
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium text-slate-800 truncate">{item.variant.product.name}</p>
                           <p className="text-[11px] text-slate-400 font-mono mt-0.5">SKU: {item.variant.sku}</p>
+                          {itemVariantLabel(item) && (
+                            <p className="text-[11px] text-slate-500 mt-0.5">{itemVariantLabel(item)}</p>
+                          )}
                           <p className="text-[11px] text-slate-500 mt-0.5">
                             Qty: <span className="font-semibold">{item.quantity}</span>
+                            {(item.deliveredQuantity ?? 0) > 0 && (
+                              <span className="ml-2 text-[#12805A]">· delivered {item.deliveredQuantity}</span>
+                            )}
+                            {(item.returnedQuantity ?? 0) > 0 && (
+                              <span className="ml-2 text-orange-600">· returned {item.returnedQuantity}</span>
+                            )}
                           </p>
                         </div>
                         <div className="text-right flex-shrink-0">
@@ -812,6 +875,53 @@ export function VendorOrderDetailDrawer({ vendorOrderId, onClose }: Props) {
                         <p className="text-sm font-bold text-slate-900 font-mono">{fmtCurrency(order.order.totalAmount == null ? undefined : Number(order.order.totalAmount))}</p>
                       </div>
                     </div>
+
+                    {formatPaymentMethod(order.order.paymentmethod) && (
+                      <div className="flex items-center justify-between px-1">
+                        <span className="text-xs text-slate-500">Method</span>
+                        <span className="text-xs font-semibold text-slate-700">{formatPaymentMethod(order.order.paymentmethod)}</span>
+                      </div>
+                    )}
+
+                    {(order.order.payments?.length ?? 0) > 0 && (
+                      <div className="rounded-xl border border-slate-200 overflow-hidden">
+                        {order.order.payments!.map((p, i) => (
+                          <div key={i} className="flex items-center justify-between px-3 py-2 text-xs border-b border-slate-100 last:border-0">
+                            <div className="min-w-0">
+                              <p className="font-medium text-slate-700 capitalize">{formatPaymentMethod(p.method) || p.method}</p>
+                              {p.paidAt && <p className="text-[10px] text-slate-400">{fmtDate(p.paidAt)}</p>}
+                            </div>
+                            <div className="text-right flex-shrink-0 ml-3">
+                              <p className="font-mono font-semibold text-slate-800">{fmtCurrency(p.amount)}</p>
+                              <PaymentStatusBadge status={p.status} />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Order-level amounts — these cover the WHOLE master order
+                        (all vendors), not just this store's slice. */}
+                    {(Number(order.order.tax) > 0 || Number(order.order.discountAmount) > 0) && (
+                      <div className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 space-y-1">
+                        <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                          Whole-order amounts (all vendors)
+                        </p>
+                        {Number(order.order.discountAmount) > 0 && (
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="text-slate-500">Order discount</span>
+                            <span className="font-mono text-slate-700">−{fmtCurrency(Number(order.order.discountAmount))}</span>
+                          </div>
+                        )}
+                        {Number(order.order.tax) > 0 && (
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="text-slate-500">Order tax</span>
+                            <span className="font-mono text-slate-700">{fmtCurrency(Number(order.order.tax))}</span>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
                     <div className="flex items-start gap-1.5 px-1">
                       <Info className="w-3 h-3 text-slate-400 mt-0.5 flex-shrink-0" />
                       <p className="text-[11px] text-slate-400">
@@ -836,7 +946,12 @@ export function VendorOrderDetailDrawer({ vendorOrderId, onClose }: Props) {
                           )}
                           <div className="flex items-center justify-between mb-2">
                             <div className="flex items-center gap-2">
-                              <Truck className="w-4 h-4 text-blue-600" />
+                              <CourierProviderBrand
+                                name={co.courier_providers?.name}
+                                displayName={co.courier_providers?.displayName}
+                                logo={co.courier_providers?.logo}
+                                size={24}
+                              />
                               <span className="text-sm font-semibold text-blue-800">
                                 {co.courier_providers?.displayName || co.courier_providers?.name || "Courier"}
                               </span>
@@ -857,6 +972,24 @@ export function VendorOrderDetailDrawer({ vendorOrderId, onClose }: Props) {
                             </div>
                           )}
                           <p className="text-[10px] text-blue-500 mt-1">Last update: {fmtDate(co.lastStatusUpdate)}</p>
+                          {(co.courier_tracking_history?.length ?? 0) > 0 && (
+                            <div className="mt-2 max-h-36 space-y-1.5 overflow-y-auto border-t border-blue-100/70 pt-2">
+                              {co.courier_tracking_history!.slice(0, 12).map((t) => (
+                                <div key={t.id} className="flex items-start gap-2">
+                                  <span className="mt-1 size-1.5 shrink-0 rounded-full bg-blue-300" aria-hidden />
+                                  <div className="min-w-0 flex-1">
+                                    <p className="truncate text-[11px] font-medium text-blue-900">
+                                      {t.messageEn || t.courierStatus}
+                                    </p>
+                                    <p className="text-[10px] text-blue-400">
+                                      {fmtDate(t.timestamp)}
+                                      {t.location ? ` · ${t.location}` : ""}
+                                    </p>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
                         </div>
                       ))}
                     </div>
@@ -877,6 +1010,7 @@ export function VendorOrderDetailDrawer({ vendorOrderId, onClose }: Props) {
                       {[
                         { label: "Order placed", date: order.order.createdAt, done: true },
                         { label: "Confirmed", date: order.order.confirmedAt, done: order.status !== "PENDING" },
+                        { label: "Accepted by store", date: order.acceptedAt, done: !!order.acceptedAt },
                         { label: "Processing", date: null, done: ["PROCESSING", "PACKAGING", "SHIPPED", "DELIVERED"].includes(order.status) },
                         { label: "Packaging", date: null, done: ["PACKAGING", "SHIPPED", "DELIVERED"].includes(order.status) },
                         { label: "Shipped", date: order.shippedAt, done: ["SHIPPED", "DELIVERED"].includes(order.status) },
@@ -890,6 +1024,23 @@ export function VendorOrderDetailDrawer({ vendorOrderId, onClose }: Props) {
                       ))}
                     </div>
                   </div>
+                  {order.promisedDispatchAt && !["DELIVERED", "CANCELLED", "RETURNED"].includes(order.status) && (
+                    <p className="mt-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-500">
+                      Promised dispatch by{" "}
+                      <span className="font-semibold text-slate-700">{fmtDate(order.promisedDispatchAt)}</span>
+                    </p>
+                  )}
+                  {order.cancelledAt && (
+                    <div className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2">
+                      <p className="text-[11px] font-semibold text-rose-700">
+                        Cancelled {fmtDate(order.cancelledAt)}
+                        {order.cancelledByType ? ` · by ${order.cancelledByType.toLowerCase()}` : ""}
+                      </p>
+                      {order.cancelReason && (
+                        <p className="mt-0.5 text-[11px] text-rose-600/90">{order.cancelReason}</p>
+                      )}
+                    </div>
+                  )}
                 </section>
               </div>
             )}

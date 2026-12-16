@@ -15,8 +15,13 @@ import {
 import { CourierShell } from "@/components/courier/CourierShell";
 import { useCourierEnvironment } from "@/components/courier/CourierEnvironment";
 import {
+  CourierProviderBrand,
+  CourierProviderLogoField,
+} from "@/components/courier/CourierProviderLogo";
+import {
   useGetCourierProvidersQuery,
   useCreateCourierProviderMutation,
+  useUpdateCourierProviderMutation,
   useCreateCourierCredentialsMutation,
   useUpdateCourierCredentialsMutation,
   useDeleteCourierCredentialsMutation,
@@ -360,14 +365,12 @@ function ProviderCard({
     <Card className={cx("p-4", isSelected && "ring-2 ring-primary")}>
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <span
-            className={cx(
-              "grid h-9 w-9 shrink-0 place-items-center rounded-lg [&>svg]:h-4 [&>svg]:w-4",
-              provider.isActive ? "bg-[#E9F8F0] text-[#12805A]" : "bg-slate-100 text-slate-500"
-            )}
-          >
-            <Building2 />
-          </span>
+          <CourierProviderBrand
+            name={provider.name}
+            displayName={provider.displayName}
+            logo={provider.logo}
+            size={36}
+          />
           <div className="min-w-0">
             <p className="truncate text-[13px] font-semibold text-slate-800">{provider.displayName}</p>
             <p className="truncate text-[11px] text-slate-500">{AUTH_LABEL[provider.authType]}</p>
@@ -465,6 +468,7 @@ function AddProviderAndCredentialsTab({
     name: "",
     displayName: "",
     description: "",
+    logo: "" as string | null,
     productionBaseUrl: "",
     sandboxBaseUrl: "",
     authType: "API_KEY" as CourierAuthType,
@@ -509,6 +513,7 @@ function AddProviderAndCredentialsTab({
         name: "",
         displayName: "",
         description: "",
+        logo: null,
         productionBaseUrl: "",
         sandboxBaseUrl: "",
         authType: "API_KEY",
@@ -524,6 +529,7 @@ function AddProviderAndCredentialsTab({
         name: template.name,
         displayName: template.displayName,
         description: template.description,
+        logo: null,
         productionBaseUrl: template.productionBaseUrl,
         sandboxBaseUrl: template.sandboxBaseUrl,
         authType: template.authType,
@@ -546,6 +552,7 @@ function AddProviderAndCredentialsTab({
         name: providerForm.name,
         displayName: providerForm.displayName,
         description: providerForm.description,
+        logo: providerForm.logo || undefined,
         productionBaseUrl: providerForm.productionBaseUrl,
         sandboxBaseUrl: providerForm.sandboxBaseUrl,
         authType: providerForm.authType,
@@ -752,6 +759,14 @@ function AddProviderAndCredentialsTab({
                   value={providerForm.description}
                   onChange={(e) => setProviderForm({ ...providerForm, description: e.target.value })}
                   placeholder="Brief description of the courier service"
+                />
+              </Field>
+
+              <Field label="Provider Logo" hint="Shown wherever this provider appears. Optional.">
+                <CourierProviderLogoField
+                  value={providerForm.logo}
+                  onChange={(key) => setProviderForm({ ...providerForm, logo: key })}
+                  disabled={isCreatingProvider}
                 />
               </Field>
 
@@ -1359,6 +1374,24 @@ function ManageProviderTab({
   const { environment, requestConfirm } = useCourierEnvironment();
   const [testConnection, { isLoading: isTestingConnection }] = useTestCourierConnectionMutation();
   const [refreshToken] = useRefreshCredentialTokenMutation();
+  const [updateProvider, { isLoading: isSavingLogo }] = useUpdateCourierProviderMutation();
+  const [logoKey, setLogoKey] = useState<string | null>(provider.logo ?? null);
+  useEffect(() => {
+    setLogoKey(provider.logo ?? null);
+  }, [provider.id, provider.logo]);
+
+  const handleLogoChange = async (key: string | null) => {
+    try {
+      await updateProvider({ providerId: provider.id, logo: key }).unwrap();
+      setLogoKey(key);
+      onRefetch();
+      toast.success(key ? "Provider logo updated" : "Provider logo removed");
+    } catch (error: any) {
+      toast.error("Could not save logo", {
+        description: error?.data?.message || "Please try again.",
+      });
+    }
+  };
   const {
     data: historyData,
     isFetching: historyFetching,
@@ -1464,6 +1497,12 @@ function ManageProviderTab({
           <Button size="sm" variant="secondary" onClick={onBack}>
             <ChevronLeft className="h-3.5 w-3.5" /> Back
           </Button>
+          <CourierProviderBrand
+            name={provider.name}
+            displayName={provider.displayName}
+            logo={logoKey}
+            size={32}
+          />
           <h2 className="text-[16px] font-semibold text-slate-900">{provider.displayName}</h2>
           <Badge tone={provider.isActive ? "green" : "slate"} dot>
             {provider.isActive ? "Active" : "Inactive"}
@@ -1509,6 +1548,14 @@ function ManageProviderTab({
               </div>
             )}
           </dl>
+          <div className="mt-3 border-t border-slate-100 pt-3">
+            <p className="mb-2 text-[11px] font-medium text-slate-500">Logo</p>
+            <CourierProviderLogoField
+              value={logoKey}
+              onChange={(key) => void handleLogoChange(key)}
+              disabled={isSavingLogo}
+            />
+          </div>
         </Card>
 
         <Card title="Credentials Summary">

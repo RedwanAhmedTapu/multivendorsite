@@ -65,7 +65,7 @@ export function VendorPermissionRow({
       <TableCell>
         <input
           type="checkbox"
-          className="rounded border-gray-300"
+          className="rounded border-slate-300"
           checked={isSelected}
           onChange={onSelect}
         />
@@ -158,7 +158,7 @@ export function VendorPermissionRow({
           className={
             permission.requiresApproval 
               ? "bg-orange-100 text-orange-800 hover:bg-orange-100" 
-              : "bg-green-100 text-green-800 hover:bg-green-100"
+              : "bg-[#E9F8F0] text-[#12805A] hover:bg-[#E9F8F0]"
           }
         >
           {permission.requiresApproval ? "Approval Required" : "Auto-Approved"}

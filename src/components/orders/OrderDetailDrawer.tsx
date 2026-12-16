@@ -43,6 +43,7 @@ import {
   CourierStatusBadge,
   ORDER_STATUS_CONFIG,
 } from "./OrderStatusBadge";
+import { CourierProviderBrand } from "@/components/courier/CourierProviderLogo";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -359,9 +360,14 @@ export function OrderDetailDrawer({ orderId, onClose }: Props) {
                         <div className="px-4 py-3 bg-blue-50 border-t border-blue-100">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                              <Truck className="w-3.5 h-3.5 text-blue-600" />
+                              <CourierProviderBrand
+                                name={vo.courierOrder.courier_providers?.name}
+                                displayName={vo.courierOrder.courier_providers?.displayName}
+                                logo={vo.courierOrder.courier_providers?.logo}
+                                size={22}
+                              />
                               <span className="text-xs font-semibold text-blue-800">
-                                Courier
+                                {vo.courierOrder.courier_providers?.displayName || "Courier"}
                               </span>
                               {vo.courierOrder.courierTrackingId && (
                                 <span className="text-[10px] text-blue-600 font-mono">

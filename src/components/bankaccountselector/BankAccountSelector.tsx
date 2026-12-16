@@ -76,10 +76,10 @@ const SearchIcon = () => (
 );
 
 const inputCls = (hasError?: boolean, disabled?: boolean) =>
-  `w-full px-4 py-3 rounded-xl border-2 text-sm text-slate-900 font-medium placeholder-slate-300 focus:outline-none transition-all ${
+  `w-full rounded-md border text-[13px] font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 transition-colors ${
     hasError
-      ? 'border-red-300 bg-red-50 focus:border-red-400'
-      : 'border-slate-200 focus:border-blue-500'
+      ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-200'
+      : 'border-slate-300 focus:border-primary focus:ring-2 focus:ring-primary/20'
   } ${disabled ? 'opacity-60 cursor-not-allowed' : ''}`;
 
 const FieldWrap = ({
@@ -98,12 +98,12 @@ const FieldWrap = ({
   children: React.ReactNode;
 }) => (
   <div className="space-y-1.5">
-    <label htmlFor={id} className="block text-xs font-black uppercase tracking-widest text-slate-500">
-      {label} {required && <span className="text-red-500 normal-case">*</span>}
+    <label htmlFor={id} className="block text-xs font-semibold uppercase tracking-widest text-slate-500">
+      {label} {required && <span className="text-rose-500 normal-case">*</span>}
     </label>
     {children}
     {hint && !error ? <p className="text-xs text-slate-400">{hint}</p> : null}
-    {error ? <p className="text-xs text-red-500 font-semibold">{error}</p> : null}
+    {error ? <p className="text-xs text-rose-500 font-semibold">{error}</p> : null}
   </div>
 );
 
@@ -197,7 +197,7 @@ const SearchableSelect = ({
       </button>
 
       {open && !disabled && (
-        <div className="absolute z-20 mt-1 w-full rounded-xl border-2 border-slate-200 bg-white shadow-xl overflow-hidden">
+        <div className="absolute z-20 mt-1 w-full rounded-xl border border-slate-200 bg-white shadow-xl overflow-hidden">
           <div className="flex items-center gap-2 px-3 py-2 border-b border-slate-100">
             <SearchIcon />
             <input
@@ -221,8 +221,8 @@ const SearchableSelect = ({
                     onChange(opt.id);
                     setOpen(false);
                   }}
-                  className={`w-full text-left px-4 py-2.5 text-sm transition-colors hover:bg-blue-50 ${
-                    opt.id === value ? 'bg-blue-50 font-bold text-blue-700' : 'text-slate-700'
+                  className={`w-full text-left px-4 py-2.5 text-sm transition-colors hover:bg-primary-tint ${
+                    opt.id === value ? 'bg-primary-tint font-semibold text-primary-hover' : 'text-slate-700'
                   }`}
                 >
                   {opt.label}
@@ -256,7 +256,7 @@ const BankAccountRow = ({
     role={selectable ? 'button' : undefined}
     onClick={selectable ? onSelectClick : undefined}
     className={`rounded-2xl border p-4 flex items-center justify-between gap-3 transition-all ${
-      selectable ? 'cursor-pointer hover:border-blue-300' : ''
+      selectable ? 'cursor-pointer hover:border-primary/40' : ''
     }`}
     style={{
       backgroundColor: isSelected || account.isDefault ? '#f0fdf4' : '#fff',
@@ -266,18 +266,18 @@ const BankAccountRow = ({
     <div className="flex items-center gap-3 min-w-0">
       {selectable && (
         <span
-          className={`flex-shrink-0 h-4 w-4 rounded-full border-2 ${
+          className={`flex-shrink-0 h-4 w-4 rounded-full border ${
             isSelected ? 'border-blue-600 bg-blue-600' : 'border-slate-300'
           }`}
         />
       )}
       <div className="min-w-0">
         <div className="flex items-center gap-2 mb-1">
-          <p className="text-sm font-black text-slate-900 truncate">
+          <p className="text-sm font-semibold text-slate-900 truncate">
             {account.bankBranch?.bank?.name}
           </p>
           {account.isDefault && (
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-green-100 text-green-700 flex-shrink-0">
+            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-green-100 text-green-700 flex-shrink-0">
               Default
             </span>
           )}
@@ -299,7 +299,7 @@ const BankAccountRow = ({
           onSetDefault(account.id);
         }}
         disabled={settingDefaultId === account.id}
-        className="flex-shrink-0 text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:border-blue-400 hover:text-blue-600 disabled:opacity-50 transition-all"
+        className="flex-shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:border-blue-400 hover:text-primary disabled:opacity-50 transition-all"
       >
         {settingDefaultId === account.id ? 'Setting…' : 'Set default'}
       </button>
@@ -452,19 +452,19 @@ const BankAccountSelector: React.FC<BankAccountSelectorProps> = ({
   };
 
   return (
-    <div className={`bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden ${className}`}>
-      <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-slate-100" style={{ backgroundColor: '#f2f3ff' }}>
+    <div className={`rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] ${className}`}>
+      <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-slate-100" >
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'linear-gradient(135deg,#2997E8,#7c3aed)' }}>
+          <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: '#E9F2FC', color: '#1573BD' }}>
             <CardIcon />
           </div>
-          <h3 className="text-sm font-black uppercase tracking-wider text-slate-700">{title}</h3>
+          <h3 className="text-[13px] font-semibold text-slate-900">{title}</h3>
         </div>
         {allowAdd && !showAddForm && (
           <button
             type="button"
             onClick={() => setShowAddForm(true)}
-            className="text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-200 text-blue-600 hover:border-blue-400 transition-all"
+            className="inline-flex h-8 items-center rounded-md border border-slate-300 bg-white px-2.5 text-[12px] font-semibold text-primary transition-colors hover:bg-slate-50"
           >
             + Add account
           </button>
@@ -473,7 +473,7 @@ const BankAccountSelector: React.FC<BankAccountSelectorProps> = ({
 
       <div className="p-6 space-y-4">
         {formError && (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-600">
+          <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-600">
             {formError}
           </div>
         )}
@@ -524,7 +524,7 @@ const BankAccountSelector: React.FC<BankAccountSelectorProps> = ({
                   )}
                 />
                 {banksError && (
-                  <p className="text-xs text-red-500 font-semibold mt-1">
+                  <p className="text-xs text-rose-500 font-semibold mt-1">
                     Couldn't load the bank list. Please refresh and try again.
                   </p>
                 )}
@@ -563,7 +563,7 @@ const BankAccountSelector: React.FC<BankAccountSelectorProps> = ({
                   )}
                 />
                 {branchesError && (
-                  <p className="text-xs text-red-500 font-semibold mt-1">
+                  <p className="text-xs text-rose-500 font-semibold mt-1">
                     Couldn't load branches for this bank. Please try again.
                   </p>
                 )}
@@ -574,15 +574,15 @@ const BankAccountSelector: React.FC<BankAccountSelectorProps> = ({
             {selectedBranch && (
               <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
                 <div>
-                  <p className="text-slate-400 font-bold uppercase tracking-wide">Bank</p>
+                  <p className="text-slate-400 font-semibold uppercase tracking-wide">Bank</p>
                   <p className="text-slate-700 font-semibold">{selectedBank?.name || '—'}</p>
                 </div>
                 <div>
-                  <p className="text-slate-400 font-bold uppercase tracking-wide">Branch</p>
+                  <p className="text-slate-400 font-semibold uppercase tracking-wide">Branch</p>
                   <p className="text-slate-700 font-semibold">{selectedBranch.branchName}</p>
                 </div>
                 <div>
-                  <p className="text-slate-400 font-bold uppercase tracking-wide">Routing No.</p>
+                  <p className="text-slate-400 font-semibold uppercase tracking-wide">Routing No.</p>
                   <p className="text-slate-700 font-semibold">
                     {selectedBranch.routingNumber || '—'}
                   </p>
@@ -597,7 +597,7 @@ const BankAccountSelector: React.FC<BankAccountSelectorProps> = ({
                 {...registerAccount('accountName', { required: 'Account holder name is required' })}
                 className={inputCls(!!accountErrors.accountName)}
                 placeholder="Enter account holder name"
-                style={{ backgroundColor: '#faf8ff' }}
+                
               />
             </FieldWrap>
 
@@ -608,11 +608,11 @@ const BankAccountSelector: React.FC<BankAccountSelectorProps> = ({
                 {...registerAccount('accountNumber', { required: 'Account number is required' })}
                 className={inputCls(!!accountErrors.accountNumber)}
                 placeholder="Enter bank account number"
-                style={{ backgroundColor: '#faf8ff' }}
+                
               />
             </FieldWrap>
 
-            <label className="flex items-center gap-2 text-xs font-bold text-slate-600">
+            <label className="flex items-center gap-2 text-xs font-semibold text-slate-600">
               <input type="checkbox" {...registerAccount('isDefault')} className="rounded border-slate-300" />
               Set as default payout account
             </label>
@@ -625,7 +625,7 @@ const BankAccountSelector: React.FC<BankAccountSelectorProps> = ({
                     setShowAddForm(false);
                     resetAccountForm();
                   }}
-                  className="px-5 py-2.5 border-2 border-slate-200 text-slate-600 text-sm font-bold rounded-xl hover:bg-slate-50 transition-all"
+                  className="inline-flex h-10 items-center rounded-md border border-slate-300 bg-white px-4 text-[13px] font-semibold text-slate-700 transition-colors hover:bg-slate-50"
                 >
                   Cancel
                 </button>
@@ -633,7 +633,7 @@ const BankAccountSelector: React.FC<BankAccountSelectorProps> = ({
               <button
                 type="submit"
                 disabled={isAdding || banksLoading || !selectedBranchId}
-                className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-blue-600 to-blue-700 text-white text-sm font-bold rounded-xl shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 disabled:opacity-50 transition-all"
+                className="inline-flex h-10 items-center gap-2 rounded-md border border-primary bg-primary px-4 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isAdding && <SpinnerIcon />}
                 {isAdding ? 'Adding…' : 'Add Account'}

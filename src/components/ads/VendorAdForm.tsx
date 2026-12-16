@@ -1,51 +1,46 @@
 "use client";
 
-// Create / edit an advertisement campaign (vendor). FRONTEND-ONLY:
-//   - "Save draft" and "Submit for review" validate the form and then show a
-//     dialog that says plainly that nothing was saved or submitted — there is
-//     no advertisement API yet, and nothing is charged.
-//   - Product choices come from the existing read-only product picker (your
-//     own products); category names from the existing public category list.
-//   - Logo and banner files are previewed locally (object URLs) and never
-//     uploaded.
+// Create / edit an advertisement campaign (vendor) — backed by /api/ads.
+// Supports all three ad types (PRODUCT / STORE / BANNER) and both billing
+// models (FIXED_DURATION packages / CPC wallet billing). Placements and
+// packages come from the admin-managed config endpoints.
 
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CalendarClock, Eye, ImageIcon, LayoutGrid, Megaphone, Package, Store, Type as TypeIcon, X } from "lucide-react";
+import { toast } from "sonner";
+import { CalendarClock, CreditCard, ImageIcon, LayoutGrid, Megaphone, MousePointerClick, Package, Store, Type as TypeIcon, X } from "lucide-react";
 import { SectionCard } from "@/components/ui/section-card";
 import { GradientButton, OutlineButton } from "@/components/ui/section-buttons";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Skeleton } from "@/components/ui/skeleton";
 import { StoreProductPicker, type PickedProduct } from "@/app/store-editor/Storeproductpicker";
-import { useGetCategoriesQuery } from "@/features/apiSlice";
-import type { Category } from "@/types/type";
+import { AdDestinationPicker } from "./AdDestinationPicker";
 import {
-  AD_DURATIONS_DAYS,
+  useCreateVendorAdMutation,
+  useGetVendorPackagesQuery,
+  useGetVendorPlacementsQuery,
+  useUpdateVendorAdMutation,
+  type AdType,
+  type AdBillingModel,
+} from "@/features/adsApi";
+import {
   AD_TYPE_LABEL,
-  MAX_AD_PRODUCTS,
-  MAX_HEADLINE,
-  MAX_TITLE,
-  placementById,
-  placementsFor,
-  switchAdType,
+  BILLING_LABEL,
+  emptyAdForm,
+  formToInput,
+  money,
+  num,
+  packageCovers,
   validateAdForm,
   type AdFormErrors,
   type AdFormState,
-  type AdType,
-} from "@/lib/ads/ads-demo";
-import { AdCreativePreview, DemoNotice, ProductThumb } from "./AdsShared";
+} from "@/lib/ads/ads-ui";
+import { AdCreativePreview, ProductThumb } from "./AdsShared";
 
-function flattenCategories(list: Category[] | undefined, out: { id: string; name: string }[] = []) {
-  for (const c of list ?? []) {
-    out.push({ id: c.id, name: c.name });
-    flattenCategories(c.children, out);
-  }
-  return out;
-}
+const MAX_PRODUCTS = 24;
 
 function FieldError({ id, message }: { id: string; message?: string }) {
   return message ? (
@@ -55,38 +50,105 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   ) : null;
 }
 
-/** Local file preview — the file never leaves the browser. */
-function useObjectUrl() {
-  const [url, setUrl] = React.useState<string | undefined>();
-  React.useEffect(() => () => {
-    if (url?.startsWith("blob:")) URL.revokeObjectURL(url);
-  }, [url]);
-  return [url, (file?: File | null) => setUrl(file ? URL.createObjectURL(file) : undefined)] as const;
-}
-
-export function VendorAdForm({ mode, initial, storeName }: { mode: "create" | "edit"; initial: AdFormState; storeName: string }) {
+export function VendorAdForm({
+  mode,
+  initial,
+  campaignId,
+  storeName,
+  vendorId,
+  productNames = {},
+}: {
+  mode: "create" | "edit";
+  initial: AdFormState;
+  campaignId?: string;
+  storeName: string;
+  vendorId?: string | null;
+  productNames?: Record<string, string>;
+}) {
   const router = useRouter();
   const [form, setForm] = React.useState<AdFormState>(initial);
+  const [names, setNames] = React.useState<Record<string, string>>(productNames);
   const [errors, setErrors] = React.useState<AdFormErrors>({});
   const [pickerOpen, setPickerOpen] = React.useState(false);
-  const [result, setResult] = React.useState<null | "draft" | "submit">(null);
-  const [logoUrl, setLogoFile] = useObjectUrl();
-  const [bannerUrl, setBannerFile] = useObjectUrl();
-  const { data: categories, isLoading: categoriesLoading, isError: categoriesError } = useGetCategoriesQuery();
-  const categoryOptions = React.useMemo(() => flattenCategories(categories), [categories]);
+  const [submitting, setSubmitting] = React.useState(false);
+  const [serverError, setServerError] = React.useState<string | null>(null);
+
+  const {
+    data: placementsData,
+    isLoading: placementsLoading,
+    isError: placementsError,
+    refetch: refetchPlacements,
+  } = useGetVendorPlacementsQuery();
+  const {
+    data: packagesData,
+    isLoading: packagesLoading,
+    isError: packagesError,
+    refetch: refetchPackages,
+  } = useGetVendorPackagesQuery();
+  // The API envelope is unwrapped by transformResponse; still guard against any
+  // unexpected payload shape so the form can never crash on `.filter`.
+  const placements = Array.isArray(placementsData) ? placementsData : [];
+  const packages = Array.isArray(packagesData) ? packagesData : [];
+  const [createAd] = useCreateVendorAdMutation();
+  const [updateAd] = useUpdateVendorAdMutation();
 
   const set = <K extends keyof AdFormState>(key: K, value: AdFormState[K]) => setForm((f) => ({ ...f, [key]: value }));
-  const placement = form.placement ? placementById(form.placement) : undefined;
 
-  const attempt = (kind: "draft" | "submit") => {
-    const e = validateAdForm(form, kind);
+  const availablePlacements = React.useMemo(
+    () => (placements ?? []).filter((p) => !p.adTypes?.length || p.adTypes.includes(form.type)),
+    [placements, form.type],
+  );
+  const availablePackages = React.useMemo(
+    () => (packages ?? []).filter((p) => packageCovers(p, form.type, form.placement)),
+    [packages, form.type, form.placement],
+  );
+
+  const switchType = (type: AdType) =>
+    setForm((f) => ({
+      ...f,
+      type,
+      placement: "",
+      packageId: "",
+      productIds: type === "PRODUCT" ? f.productIds : [],
+      bannerImage: type === "BANNER" ? f.bannerImage : "",
+      // Store ads naturally land on the vendor's own storefront.
+      ...(type === "STORE" && !f.destinationType ? { destinationType: "STORE" as const, destinationId: vendorId ?? "" } : {}),
+    }));
+
+  const switchBilling = (billingModel: AdBillingModel) =>
+    setForm((f) => ({ ...f, billingModel, packageId: "" }));
+
+  const submit = async () => {
+    const e = validateAdForm(form, { placements, packages });
     setErrors(e);
-    if (Object.keys(e).length === 0) setResult(kind);
+    setServerError(null);
+    if (Object.keys(e).length > 0) return;
+    setSubmitting(true);
+    try {
+      const body = formToInput(form);
+      if (mode === "create") {
+        await createAd(body as any).unwrap();
+        toast.success("Advertisement submitted for review");
+      } else if (campaignId) {
+        await updateAd({ id: campaignId, body }).unwrap();
+        toast.success("Advertisement updated and resubmitted for review");
+      }
+      router.push("/vendor-dashboard/advertisements");
+    } catch (err: any) {
+      setServerError(err?.data?.error || "Could not save the advertisement. Please try again.");
+      setSubmitting(false);
+    }
   };
 
   const typeOptions: { type: AdType; icon: React.ReactNode; text: string }[] = [
-    { type: "STORE", icon: <Store className="h-5 w-5" aria-hidden />, text: "Promote your store with its logo and a headline" },
-    { type: "PRODUCT", icon: <Package className="h-5 w-5" aria-hidden />, text: `Promote up to ${MAX_AD_PRODUCTS} of your products` },
+    { type: "PRODUCT", icon: <Package className="h-5 w-5" aria-hidden />, text: "Promote selected products in sponsored rows" },
+    { type: "STORE", icon: <Store className="h-5 w-5" aria-hidden />, text: "Promote your store in featured-store placements" },
+    { type: "BANNER", icon: <Megaphone className="h-5 w-5" aria-hidden />, text: "Show a banner image with a destination link" },
+  ];
+
+  const billingOptions: { model: AdBillingModel; icon: React.ReactNode; text: string }[] = [
+    { model: "FIXED_DURATION", icon: <CalendarClock className="h-5 w-5" aria-hidden />, text: "Pay once for a fixed number of days" },
+    { model: "CPC", icon: <MousePointerClick className="h-5 w-5" aria-hidden />, text: "Pay per click from your ad wallet" },
   ];
 
   return (
@@ -97,14 +159,11 @@ export function VendorAdForm({ mode, initial, storeName }: { mode: "create" | "e
         </Link>
         <h1 className="text-xl font-bold text-[#0D1B2E]">{mode === "create" ? "Create Advertisement" : "Edit Advertisement"}</h1>
       </div>
-      <DemoNotice>
-        This form works, but it does not save anything yet: drafts and submissions are not stored, nothing is sent for review, and nothing is charged. Logo and banner files stay on your device.
-      </DemoNotice>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,420px)]">
         <div className="space-y-4">
-          <SectionCard icon={<Megaphone className="h-4 w-4" />} title="Campaign type" subtitle="What do you want to promote?" badge="required">
-            <div role="radiogroup" aria-label="Campaign type" className="grid gap-3 sm:grid-cols-2">
+          <SectionCard icon={<Megaphone className="h-4 w-4" />} title="Ad type" subtitle="What do you want to promote?" badge="required">
+            <div role="radiogroup" aria-label="Ad type" className="grid gap-3 sm:grid-cols-3">
               {typeOptions.map((o) => {
                 const active = form.type === o.type;
                 return (
@@ -113,7 +172,7 @@ export function VendorAdForm({ mode, initial, storeName }: { mode: "create" | "e
                     type="button"
                     role="radio"
                     aria-checked={active}
-                    onClick={() => setForm((f) => switchAdType(f, o.type))}
+                    onClick={() => switchType(o.type)}
                     className={`flex items-start gap-3 rounded-xl border-[1.5px] p-3 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1e40af] ${active ? "border-[#1e40af] bg-[#EEF3FB]" : "border-[#E5EAF2] bg-white hover:border-[#C7D2E3]"}`}
                   >
                     <span className={active ? "text-[#1e40af]" : "text-[#7A90AB]"}>{o.icon}</span>
@@ -127,75 +186,68 @@ export function VendorAdForm({ mode, initial, storeName }: { mode: "create" | "e
             </div>
           </SectionCard>
 
-          <SectionCard icon={<TypeIcon className="h-4 w-4" />} title="Campaign details" badge="required" error={!!errors.title}>
-            <Label htmlFor="ad-title">Campaign title</Label>
-            <Input
-              id="ad-title"
-              className="mt-1.5"
-              value={form.title}
-              maxLength={MAX_TITLE + 20}
-              onChange={(e) => set("title", e.target.value)}
-              aria-invalid={!!errors.title}
-              aria-describedby={errors.title ? "ad-title-error" : undefined}
-              placeholder="e.g. Spring store spotlight"
-            />
-            <FieldError id="ad-title-error" message={errors.title} />
-            <p className="mt-1 text-[11px] text-[#7A90AB]">Only you and the review team see the title.</p>
+          <SectionCard icon={<CreditCard className="h-4 w-4" />} title="Billing" subtitle="How you pay for this campaign" badge="required">
+            <div role="radiogroup" aria-label="Billing model" className="grid gap-3 sm:grid-cols-2">
+              {billingOptions.map((o) => {
+                const active = form.billingModel === o.model;
+                return (
+                  <button
+                    key={o.model}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => switchBilling(o.model)}
+                    className={`flex items-start gap-3 rounded-xl border-[1.5px] p-3 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1e40af] ${active ? "border-[#1e40af] bg-[#EEF3FB]" : "border-[#E5EAF2] bg-white hover:border-[#C7D2E3]"}`}
+                  >
+                    <span className={active ? "text-[#1e40af]" : "text-[#7A90AB]"}>{o.icon}</span>
+                    <span>
+                      <span className="block text-[13.5px] font-bold text-[#0D1B2E]">{BILLING_LABEL[o.model]}</span>
+                      <span className="block text-[12px] text-[#7A90AB]">{o.text}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </SectionCard>
 
-          {form.type === "STORE" ? (
-            <SectionCard icon={<ImageIcon className="h-4 w-4" />} title="Store creative" subtitle="Logo, headline and an optional banner" badge="required" error={!!errors.headline}>
-              <div className="space-y-4">
-                <div>
-                  <Label htmlFor="ad-logo">Store logo</Label>
-                  <Input id="ad-logo" type="file" accept="image/*" className="mt-1.5" onChange={(e) => setLogoFile(e.target.files?.[0])} />
-                  <p className="mt-1 text-[11px] text-[#7A90AB]">Preview only — not uploaded.</p>
-                </div>
-                <div>
-                  <Label htmlFor="ad-headline">Headline</Label>
-                  <Input
-                    id="ad-headline"
-                    className="mt-1.5"
-                    value={form.headline}
-                    onChange={(e) => set("headline", e.target.value)}
-                    aria-invalid={!!errors.headline}
-                    aria-describedby={errors.headline ? "ad-headline-error" : "ad-headline-count"}
-                    placeholder="e.g. New season, new arrivals"
-                  />
-                  <FieldError id="ad-headline-error" message={errors.headline} />
-                  <p id="ad-headline-count" className="mt-1 text-[11px] text-[#7A90AB]">
-                    {form.headline.trim().length}/{MAX_HEADLINE}
-                  </p>
-                </div>
-                <div>
-                  <Label htmlFor="ad-banner">Banner image (optional)</Label>
-                  <Input id="ad-banner" type="file" accept="image/*" className="mt-1.5" onChange={(e) => setBannerFile(e.target.files?.[0])} />
-                  <p className="mt-1 text-[11px] text-[#7A90AB]">Preview only — not uploaded.</p>
-                </div>
-              </div>
-            </SectionCard>
-          ) : (
+          <SectionCard icon={<TypeIcon className="h-4 w-4" />} title="Campaign details" badge="required" error={!!errors.name}>
+            <Label htmlFor="ad-name">Campaign name</Label>
+            <Input
+              id="ad-name"
+              className="mt-1.5"
+              value={form.name}
+              maxLength={140}
+              onChange={(e) => set("name", e.target.value)}
+              aria-invalid={!!errors.name}
+              aria-describedby={errors.name ? "ad-name-error" : undefined}
+              placeholder="e.g. Spring store spotlight"
+            />
+            <FieldError id="ad-name-error" message={errors.name} />
+            <p className="mt-1 text-[11px] text-[#7A90AB]">Only you and the review team see the name.</p>
+          </SectionCard>
+
+          {form.type === "PRODUCT" ? (
             <SectionCard
               icon={<Package className="h-4 w-4" />}
               title="Products"
-              subtitle={`${form.products.length} of ${MAX_AD_PRODUCTS} selected`}
+              subtitle={`${form.productIds.length} selected`}
               badge="required"
               error={!!errors.products}
               actions={
                 <Button type="button" variant="outline" size="sm" onClick={() => setPickerOpen(true)}>
-                  {form.products.length ? "Change products" : "Select products"}
+                  {form.productIds.length ? "Change products" : "Select products"}
                 </Button>
               }
             >
-              {form.products.length === 0 ? (
-                <p className="text-[13px] text-[#7A90AB]">No products selected yet. You can choose up to {MAX_AD_PRODUCTS} of your own products.</p>
+              {form.productIds.length === 0 ? (
+                <p className="text-[13px] text-[#7A90AB]">No products selected yet. Choose your own products to promote.</p>
               ) : (
                 <ul className="divide-y divide-[#F0F4FA]" aria-label="Selected products">
-                  {form.products.map((p) => (
-                    <li key={p.id} className="flex items-center gap-3 py-2">
-                      <ProductThumb product={p} size={44} />
-                      <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-[#0D1B2E]">{p.name}</span>
-                      <Button type="button" variant="ghost" size="sm" aria-label={`Remove ${p.name}`} onClick={() => set("products", form.products.filter((x) => x.id !== p.id))}>
+                  {form.productIds.map((pid) => (
+                    <li key={pid} className="flex items-center gap-3 py-2">
+                      <ProductThumb name={names[pid] ?? pid} size={44} />
+                      <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-[#0D1B2E]">{names[pid] ?? pid}</span>
+                      <Button type="button" variant="ghost" size="sm" aria-label={`Remove product ${pid}`} onClick={() => set("productIds", form.productIds.filter((x) => x !== pid))}>
                         <X className="h-4 w-4" />
                       </Button>
                     </li>
@@ -203,125 +255,177 @@ export function VendorAdForm({ mode, initial, storeName }: { mode: "create" | "e
                 </ul>
               )}
               <FieldError id="ad-products-error" message={errors.products} />
-              <p className="mt-2 text-[11px] text-[#7A90AB]">The {MAX_AD_PRODUCTS}-product limit is applied by this form; the final rules will come from the advertising service.</p>
+            </SectionCard>
+          ) : form.type === "BANNER" ? (
+            <SectionCard icon={<ImageIcon className="h-4 w-4" />} title="Banner creative" badge="required" error={!!errors.bannerImage}>
+              <Label htmlFor="ad-banner-url">Banner image URL</Label>
+              <Input
+                id="ad-banner-url"
+                className="mt-1.5"
+                value={form.bannerImage}
+                onChange={(e) => set("bannerImage", e.target.value)}
+                aria-invalid={!!errors.bannerImage}
+                placeholder="https://…"
+              />
+              <FieldError id="ad-banner-error" message={errors.bannerImage} />
+              <p className="mt-1 text-[11px] text-[#7A90AB]">Use a publicly reachable https image URL. Desktop and mobile use the same image.</p>
+            </SectionCard>
+          ) : null}
+
+          <SectionCard icon={<LayoutGrid className="h-4 w-4" />} title="Placement" subtitle="Where the ad should appear" badge="required" error={!!errors.placement}>
+            {placementsLoading ? (
+              <Skeleton className="h-20 w-full" />
+            ) : placementsError ? (
+              <div className="rounded-xl border-[1.5px] border-red-200 bg-red-50 px-3 py-3 text-[13px] text-red-700">
+                Couldn&apos;t load placements.{" "}
+                <button type="button" className="font-semibold underline" onClick={() => refetchPlacements()}>
+                  Retry
+                </button>
+              </div>
+            ) : (
+              <div role="radiogroup" aria-label="Placement" className="space-y-2">
+                {availablePlacements.map((p) => {
+                  const active = form.placement === p.placement;
+                  return (
+                    <button
+                      key={p.placement}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => setForm((f) => ({ ...f, placement: p.placement, packageId: "" }))}
+                      className={`flex w-full items-start justify-between gap-3 rounded-xl border-[1.5px] px-3 py-2.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1e40af] ${active ? "border-[#1e40af] bg-[#EEF3FB]" : "border-[#E5EAF2] hover:border-[#C7D2E3]"}`}
+                    >
+                      <span>
+                        <span className="block text-[13px] font-semibold text-[#0D1B2E]">{p.label}</span>
+                        {p.maxSlots != null && <span className="block text-[12px] text-[#7A90AB]">Limited slots</span>}
+                      </span>
+                    </button>
+                  );
+                })}
+                {availablePlacements.length === 0 && <p className="text-[13px] text-[#7A90AB]">No placements accept {AD_TYPE_LABEL[form.type]} ads yet.</p>}
+              </div>
+            )}
+            <FieldError id="ad-placement-error" message={errors.placement} />
+          </SectionCard>
+
+          {form.billingModel === "FIXED_DURATION" && (
+            <SectionCard icon={<CalendarClock className="h-4 w-4" />} title="Duration package" subtitle="Choose how long the ad runs" badge="required" error={!!errors.packageId}>
+              <div className="space-y-2" role="radiogroup" aria-label="Duration package">
+                {packagesLoading ? (
+                  <Skeleton className="h-16 w-full" />
+                ) : packagesError ? (
+                  <div className="rounded-xl border-[1.5px] border-red-200 bg-red-50 px-3 py-3 text-[13px] text-red-700">
+                    Couldn&apos;t load packages.{" "}
+                    <button type="button" className="font-semibold underline" onClick={() => refetchPackages()}>
+                      Retry
+                    </button>
+                  </div>
+                ) : null}
+                {!packagesLoading && !packagesError && availablePackages.map((p) => {
+                  const active = form.packageId === p.id;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => set("packageId", p.id)}
+                      className={`flex w-full items-center justify-between gap-3 rounded-xl border-[1.5px] px-3 py-2.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1e40af] ${active ? "border-[#1e40af] bg-[#EEF3FB]" : "border-[#E5EAF2] hover:border-[#C7D2E3]"}`}
+                    >
+                      <span>
+                        <span className="block text-[13px] font-semibold text-[#0D1B2E]">{p.name}</span>
+                        <span className="block text-[12px] text-[#7A90AB]">{p.durationDays} days{p.maxSlots != null ? ` · ${p.maxSlots} slots` : ""}</span>
+                      </span>
+                      <span className="text-[13px] font-bold text-[#0D1B2E]">{money(p.price)}</span>
+                    </button>
+                  );
+                })}
+                {form.placement && availablePackages.length === 0 && (
+                  <p className="text-[13px] text-[#7A90AB]">No packages cover this placement yet.</p>
+                )}
+              </div>
+              <FieldError id="ad-package-error" message={errors.packageId} />
+              <p className="mt-2 text-[11px] text-[#7A90AB]">Payment is due after admin approval — the ad activates only when the gateway confirms payment.</p>
             </SectionCard>
           )}
 
-          <SectionCard icon={<LayoutGrid className="h-4 w-4" />} title="Placement" subtitle="Where you would like the ad to appear" badge="required" error={!!errors.placement || !!errors.category}>
-            <div role="radiogroup" aria-label="Placement" className="space-y-2">
-              {placementsFor(form.type).map((p) => {
-                const active = form.placement === p.id;
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    onClick={() => setForm((f) => ({ ...f, placement: p.id, ...(p.needsCategory ? {} : { categoryId: "", categoryName: "" }) }))}
-                    className={`flex w-full items-start justify-between gap-3 rounded-xl border-[1.5px] px-3 py-2.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1e40af] ${active ? "border-[#1e40af] bg-[#EEF3FB]" : "border-[#E5EAF2] hover:border-[#C7D2E3]"}`}
-                  >
-                    <span>
-                      <span className="block text-[13px] font-semibold text-[#0D1B2E]">{p.label}</span>
-                      <span className="block text-[12px] text-[#7A90AB]">{p.description}</span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-            <FieldError id="ad-placement-error" message={errors.placement} />
-            {placement?.needsCategory && (
-              <div className="mt-3">
-                <Label htmlFor="ad-category">Category page</Label>
-                <Select
-                  value={form.categoryId || undefined}
-                  onValueChange={(id) => setForm((f) => ({ ...f, categoryId: id, categoryName: categoryOptions.find((c) => c.id === id)?.name ?? "" }))}
-                  disabled={categoriesLoading || categoriesError}
-                >
-                  <SelectTrigger id="ad-category" className="mt-1.5 w-full" aria-invalid={!!errors.category}>
-                    <SelectValue placeholder={categoriesLoading ? "Loading categories…" : categoriesError ? "Categories unavailable" : form.categoryName || "Choose a category"} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {categoryOptions.map((c) => (
-                      <SelectItem key={c.id} value={c.id}>
-                        {c.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FieldError id="ad-category-error" message={errors.category} />
-                <p className="mt-1 text-[11px] text-[#7A90AB]">Each category page has its own limited number of ad slots.</p>
+          {form.billingModel === "CPC" && (
+            <SectionCard icon={<MousePointerClick className="h-4 w-4" />} title="Cost-per-click settings" badge="required" error={!!errors.bidCpc || !!errors.dailyBudget}>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div>
+                  <Label htmlFor="ad-bid">Bid per click (৳)</Label>
+                  <Input id="ad-bid" className="mt-1.5" type="number" min="0" step="0.01" value={form.bidCpc} onChange={(e) => set("bidCpc", e.target.value)} aria-invalid={!!errors.bidCpc} placeholder="e.g. 5" />
+                  <FieldError id="ad-bid-error" message={errors.bidCpc} />
+                </div>
+                <div>
+                  <Label htmlFor="ad-daily">Daily budget (৳)</Label>
+                  <Input id="ad-daily" className="mt-1.5" type="number" min="0" step="0.01" value={form.dailyBudget} onChange={(e) => set("dailyBudget", e.target.value)} aria-invalid={!!errors.dailyBudget} placeholder="e.g. 200" />
+                </div>
+                <div>
+                  <Label htmlFor="ad-total">Total budget (৳, optional)</Label>
+                  <Input id="ad-total" className="mt-1.5" type="number" min="0" step="0.01" value={form.totalBudget} onChange={(e) => set("totalBudget", e.target.value)} placeholder="Unlimited" />
+                </div>
               </div>
-            )}
-          </SectionCard>
+              <FieldError id="ad-cpc-error" message={errors.dailyBudget} />
+              <p className="mt-2 text-[11px] text-[#7A90AB]">
+                Clicks are charged from your <Link href="/vendor-dashboard/advertisements/wallet" className="font-medium text-[#1e40af] underline">ad wallet</Link>. One charge per visitor per hour.
+              </p>
+            </SectionCard>
+          )}
 
-          <SectionCard icon={<CalendarClock className="h-4 w-4" />} title="Duration" badge="required" error={!!errors.durationDays}>
-            <Label htmlFor="ad-duration">Campaign length</Label>
-            <Select value={form.durationDays ? String(form.durationDays) : undefined} onValueChange={(v) => set("durationDays", Number(v))}>
-              <SelectTrigger id="ad-duration" className="mt-1.5 w-full sm:w-[220px]" aria-invalid={!!errors.durationDays}>
-                <SelectValue placeholder="Choose a duration" />
-              </SelectTrigger>
-              <SelectContent>
-                {AD_DURATIONS_DAYS.map((d) => (
-                  <SelectItem key={d} value={String(d)}>
-                    {d} days
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <FieldError id="ad-duration-error" message={errors.durationDays} />
-            <p className="mt-1 text-[11px] text-[#7A90AB]">The campaign starts once it has been approved and paid for. Pricing is not available yet.</p>
+          <SectionCard
+            icon={<LayoutGrid className="h-4 w-4" />}
+            title="Destination"
+            subtitle={form.type === "STORE" ? "Store ads always link to your own storefront" : "Where shoppers land when they click (optional)"}
+            badge="optional"
+            error={!!errors.destination}
+          >
+            <AdDestinationPicker
+              value={{ destinationType: form.destinationType, destinationId: form.destinationId, destinationUrl: form.destinationUrl }}
+              onChange={(patch) => setForm((f) => ({ ...f, ...patch }))}
+              vendorId={vendorId}
+              storeName={storeName}
+              allowExternal={!!placements?.some((p) => p.allowExternalUrl)}
+              error={errors.destination}
+            />
           </SectionCard>
         </div>
 
         <div className="space-y-4 lg:sticky lg:top-4 lg:self-start">
-          <SectionCard icon={<Eye className="h-4 w-4" />} title="Preview">
-            <AdCreativePreview type={form.type} storeName={storeName} logoUrl={logoUrl ?? form.logoPreviewUrl} headline={form.headline} bannerUrl={bannerUrl ?? form.bannerPreviewUrl} products={form.products} />
+          <SectionCard icon={<LayoutGrid className="h-4 w-4" />} title="Preview">
+            <AdCreativePreview campaign={null} storeName={storeName} />
           </SectionCard>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <OutlineButton onClick={() => attempt("draft")} style={{ flex: 1 }}>
-              Save draft
-            </OutlineButton>
-            <GradientButton onClick={() => attempt("submit")} style={{ flex: 1 }}>
-              Submit for review
-            </GradientButton>
-          </div>
-          {Object.keys(errors).length > 0 && (
-            <p role="alert" className="text-[12px] font-medium text-red-600">
-              Please fix the highlighted fields.
+          {serverError && (
+            <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] font-medium text-red-700">
+              {serverError}
             </p>
           )}
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <OutlineButton onClick={() => router.push("/vendor-dashboard/advertisements")} disabled={submitting} style={{ flex: 1 }}>
+              Cancel
+            </OutlineButton>
+            <GradientButton onClick={submit} disabled={submitting} style={{ flex: 1 }}>
+              {submitting ? "Submitting…" : mode === "create" ? "Submit for review" : "Save & resubmit"}
+            </GradientButton>
+          </div>
+          <p className="text-[11px] text-[#7A90AB]">
+            Submitting sends the campaign to the admin review queue. Nothing is charged until it is approved — fixed-duration ads are then paid via the payment gateway, CPC ads draw from your wallet.
+          </p>
         </div>
       </div>
 
       <StoreProductPicker
         open={pickerOpen}
         onClose={() => setPickerOpen(false)}
-        selectedProductIds={form.products.map((p) => p.id)}
-        maxSelect={MAX_AD_PRODUCTS}
+        selectedProductIds={form.productIds}
+        maxSelect={MAX_PRODUCTS}
         onConfirm={(picked: PickedProduct[]) => {
-          set("products", picked.slice(0, MAX_AD_PRODUCTS).map((p) => ({ id: p.id, name: p.name, image: p.image, price: p.price })));
+          const keep = picked.slice(0, MAX_PRODUCTS);
+          set("productIds", keep.map((p) => p.id));
+          setNames((n) => ({ ...n, ...Object.fromEntries(keep.map((p) => [p.id, p.name])) }));
           setPickerOpen(false);
         }}
       />
-
-      <Dialog open={result !== null} onOpenChange={(open) => !open && setResult(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{result === "submit" ? "Ready to submit — demo only" : "Draft is valid — demo only"}</DialogTitle>
-            <DialogDescription>
-              {result === "submit"
-                ? "The campaign passed every check, but it was not submitted: advertising is not live yet, so nothing was sent for review and nothing was charged."
-                : "The draft passed its checks, but it was not saved: advertising is not live yet. Leaving this page discards your changes."}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setResult(null)}>
-              Keep editing
-            </Button>
-            <Button onClick={() => router.push("/vendor-dashboard/advertisements")}>Back to My Advertisements</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

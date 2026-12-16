@@ -64,12 +64,12 @@ export function VendorOffersTable({ offers, isLoading, isFetching, error, onRetr
     return (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-[#3D5068] hover:bg-[#EEF3FB]" aria-label={`Actions for ${offer.title}`}>
+          <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-slate-600 hover:bg-slate-100" aria-label={`Actions for ${offer.title}`}>
             <MoreHorizontal className="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-48 rounded-xl">
-          <DropdownMenuLabel className="text-xs text-[#7A90AB]">Offer actions</DropdownMenuLabel>
+          <DropdownMenuLabel className="text-xs text-slate-500">Offer actions</DropdownMenuLabel>
           <DropdownMenuItem onClick={() => onEdit(offer)}>
             <Edit className="mr-2 h-4 w-4" /> Edit details
           </DropdownMenuItem>

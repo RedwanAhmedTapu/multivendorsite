@@ -63,6 +63,15 @@ export function vendorActionError(error: unknown, fallback: string): string {
   return typeof msg === "string" && msg.trim() ? msg.trim() : fallback;
 }
 
+/** Display label for the master order's payment method (COD, bKash, …). */
+export function formatPaymentMethod(method?: string | null): string {
+  if (!method) return "";
+  const m = method.trim().toUpperCase();
+  if (m === "COD") return "Cash on Delivery";
+  if (m === "SSLCOMMERZ" || m === "SSL_COMMERCE") return "SSLCommerz";
+  return m.charAt(0) + m.slice(1).toLowerCase().replace(/_/g, " ");
+}
+
 export function formatTaka(v: number | string | null | undefined, digits = 0): string {
   const n = Number(v);
   if (v === null || v === undefined || v === "" || !Number.isFinite(n)) return "—";

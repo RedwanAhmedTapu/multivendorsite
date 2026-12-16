@@ -127,7 +127,7 @@ export function VendorOffersManagement() {
           description="Discounts, vouchers and sales for your store"
           count={rows.length}
         />
-        <div className="flex flex-col gap-3 border-b border-[#EEF2F7] bg-[#FCFDFF] p-3 sm:p-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 border-b border-slate-200/80 bg-slate-50/60 p-3 sm:p-4 lg:flex-row lg:items-center lg:justify-between">
           <OfferStatusTabs label="Filter offers by status" value={tab} onChange={changeTab} tabs={OFFER_STATUS_TABS} />
           <div className="flex w-full flex-col gap-2 sm:flex-row lg:w-auto lg:min-w-[26rem]">
             <OfferSearchInput label="Search offers on this page" value={search} onChange={setSearch} placeholder="Search title, description or code" />
@@ -135,7 +135,7 @@ export function VendorOffersManagement() {
           </div>
         </div>
         {query && (
-          <p className="border-b border-[#EEF2F7] bg-[#FAFBFD] px-4 py-1.5 text-xs text-[#7A90AB]" aria-live="polite">
+          <p className="border-b border-slate-200/80 bg-slate-50/60 px-4 py-1.5 text-xs text-slate-500" aria-live="polite">
             {rows.length} match{rows.length === 1 ? "" : "es"} on this page for “{query}”
           </p>
         )}

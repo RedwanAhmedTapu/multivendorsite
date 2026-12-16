@@ -244,11 +244,11 @@ export const PreviewArea = ({
       />
     ) : (
       <div
-        className={`border rounded-lg p-4 bg-gray-100 ${isSelected ? "ring-2 ring-primary ring-offset-2" : ""}`}
+        className={`border rounded-lg p-4 bg-muted ${isSelected ? "ring-2 ring-primary ring-offset-2" : ""}`}
       >
         <div className="flex items-center gap-2">
           <img src={module.icon} alt={module.name} className="w-6 h-6" />
-          <span className="text-sm font-medium">{module.name}</span>
+          <span className="text-sm font-medium text-foreground">{module.name}</span>
         </div>
       </div>
     );
@@ -287,8 +287,11 @@ export const PreviewArea = ({
   // ── Layout config ────────────────────────────────────────────────────────
 
   const { width: cw, height: ch } = {
-    mobile: { width: "w-[375px]", height: "min-h-[630px]" },
-    desktop: { width: "w-[90%] mx-auto", height: "min-h-[800px]" },
+    // w-[375px] capped by max-w-full so the frame can never exceed the
+    // canvas at ~390px viewports; desktop is capped at a readable storefront
+    // width instead of stretching to 90% of a 1920px screen (reference §15.3).
+    mobile: { width: "w-[375px] max-w-full mx-auto", height: "min-h-[630px]" },
+    desktop: { width: "w-full max-w-[1100px] mx-auto", height: "min-h-[800px]" },
   }[currentView];
 
   return (
@@ -300,9 +303,9 @@ export const PreviewArea = ({
       onDragEnd={handleDragEnd}
       onDragOver={(e) => e.preventDefault()}
     >
-      <div className="bg-card rounded-lg shadow-lg">
+      <div className="bg-card rounded-xl border border-border shadow-[0_1px_2px_rgba(21,50,75,0.04)] overflow-hidden">
         <div className={`${cw} ${ch} bg-card transition-all duration-300`}>
-          <div className="space-y-2 p-2">
+          <div className="space-y-2 p-2 sm:p-3">
             {activeModules.map((module, index) => (
               <React.Fragment key={module.id}>
                 {/*

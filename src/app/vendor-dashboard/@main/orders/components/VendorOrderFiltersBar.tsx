@@ -2,7 +2,6 @@
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -10,18 +9,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { DateRangePicker } from "@/components/ui/date-range-picker";
 import {
   Search,
   X,
-  CalendarRange,
-  Download,
-  RefreshCw,
-  ChevronDown,
 } from "lucide-react";
 import type { VendorOrderUiFilters } from "./useVendorOrderFilters";
 
@@ -48,9 +39,6 @@ interface Props {
   setFilter: <K extends keyof VendorOrderUiFilters>(key: K, value: VendorOrderUiFilters[K]) => void;
   resetFilters: () => void;
   activeFilterCount: number;
-  isLoading?: boolean;
-  onExport?: () => void;
-  onRefresh?: () => void;
 }
 
 export function VendorOrderFiltersBar({
@@ -58,15 +46,11 @@ export function VendorOrderFiltersBar({
   setFilter,
   resetFilters,
   activeFilterCount,
-  isLoading,
-  onExport,
-  onRefresh,
 }: Props) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 space-y-3">
-      {/* Row 1: search + actions */}
-      <div className="flex items-center gap-2 flex-wrap">
-        <div className="relative flex-1 min-w-[200px]">
+    <div className="rounded-xl border border-slate-200/90 bg-white px-4 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative min-w-[180px] flex-1 sm:max-w-xs">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
           <Input
             className="pl-9 h-9 text-sm bg-slate-50 border-slate-200 focus:bg-white"
@@ -84,41 +68,6 @@ export function VendorOrderFiltersBar({
           )}
         </div>
 
-        <div className="flex items-center gap-2 flex-shrink-0">
-          {activeFilterCount > 0 && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={resetFilters}
-              className="h-9 text-xs text-slate-500 hover:text-slate-700 gap-1.5"
-            >
-              <X className="w-3.5 h-3.5" />
-              Clear ({activeFilterCount})
-            </Button>
-          )}
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onRefresh}
-            disabled={isLoading}
-            className="h-9 w-9 p-0"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onExport}
-            className="h-9 text-xs gap-1.5"
-          >
-            <Download className="w-3.5 h-3.5" />
-            Export
-          </Button>
-        </div>
-      </div>
-
-      {/* Row 2: filter selects */}
-      <div className="flex flex-wrap gap-2">
         {/* Order Status */}
         <Select
           value={filters.status || "ALL"}
@@ -156,76 +105,15 @@ export function VendorOrderFiltersBar({
           </SelectContent>
         </Select>
 
-        {/* Date range */}
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button
-              variant="outline"
-              size="sm"
-              className={`h-8 text-xs border-slate-200 bg-slate-50 gap-1.5 ${
-                filters.dateFrom || filters.dateTo
-                  ? "border-border-strong bg-primary-tint text-primary"
-                  : ""
-              }`}
-            >
-              <CalendarRange className="w-3.5 h-3.5" />
-              {filters.dateFrom || filters.dateTo
-                ? `${filters.dateFrom || "…"} → ${filters.dateTo || "…"}`
-                : "Date Range"}
-              <ChevronDown className="w-3 h-3 opacity-50" />
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-72 p-4" align="start">
-            <div className="space-y-3">
-              <div className="space-y-1.5">
-                <Label className="text-xs text-slate-500">From</Label>
-                <Input
-                  type="date"
-                  className="h-8 text-xs"
-                  value={filters.dateFrom}
-                  onChange={(e) => setFilter("dateFrom", e.target.value)}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-xs text-slate-500">To</Label>
-                <Input
-                  type="date"
-                  className="h-8 text-xs"
-                  value={filters.dateTo}
-                  onChange={(e) => setFilter("dateTo", e.target.value)}
-                />
-              </div>
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {[
-                  { label: "Today", days: 0 },
-                  { label: "7 days", days: 7 },
-                  { label: "30 days", days: 30 },
-                  { label: "90 days", days: 90 },
-                ].map(({ label, days }) => (
-                  <button
-                    key={label}
-                    className="px-2 py-1 text-[11px] rounded-md bg-slate-100 hover:bg-primary-tint hover:text-primary text-slate-600 transition-colors"
-                    onClick={() => {
-                      const to = new Date();
-                      const from = new Date();
-                      from.setDate(from.getDate() - days);
-                      setFilter("dateFrom", from.toISOString().split("T")[0]);
-                      setFilter("dateTo", to.toISOString().split("T")[0]);
-                    }}
-                  >
-                    {label}
-                  </button>
-                ))}
-                <button
-                  className="px-2 py-1 text-[11px] rounded-md bg-slate-100 hover:bg-red-100 hover:text-red-600 text-slate-600 transition-colors"
-                  onClick={() => { setFilter("dateFrom", ""); setFilter("dateTo", ""); }}
-                >
-                  Clear
-                </button>
-              </div>
-            </div>
-          </PopoverContent>
-        </Popover>
+        {/* Date range — same picker as Admin Ledger (shared component) */}
+        <DateRangePicker
+          value={{ from: filters.dateFrom, to: filters.dateTo }}
+          onChange={({ from, to }) => {
+            setFilter("dateFrom", from);
+            setFilter("dateTo", to);
+          }}
+          triggerClassName="h-8 w-full border-slate-200 bg-slate-50 text-slate-600 sm:w-[200px]"
+        />
 
         {/* Per page — the only "sort-like" control the backend actually supports */}
         <Select
@@ -241,6 +129,18 @@ export function VendorOrderFiltersBar({
             ))}
           </SelectContent>
         </Select>
+
+        {activeFilterCount > 0 && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={resetFilters}
+            className="h-9 flex-shrink-0 text-xs text-slate-500 hover:text-slate-700 gap-1.5"
+          >
+            <X className="w-3.5 h-3.5" />
+            Clear ({activeFilterCount})
+          </Button>
+        )}
       </div>
     </div>
   );

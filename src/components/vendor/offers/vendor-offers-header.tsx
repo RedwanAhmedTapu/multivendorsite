@@ -56,7 +56,7 @@ export function VendorOffersHeader({
             disabled={!canCreateVoucher}
             title={canCreateVoucher ? undefined : noAccessTitle}
           >
-            {canCreateVoucher || permissionsLoading ? <Ticket className="mr-1.5 h-4 w-4 text-violet-600" /> : <Lock className="mr-1.5 h-4 w-4" />}
+            {canCreateVoucher || permissionsLoading ? <Ticket className="mr-1.5 h-4 w-4 text-primary" /> : <Lock className="mr-1.5 h-4 w-4" />}
             Create voucher
           </Button>
           <Button

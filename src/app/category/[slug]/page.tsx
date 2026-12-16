@@ -4,6 +4,7 @@ import { ServerBreadcrumb } from "@/components/seo/ServerBreadcrumb";
 import { ProductListJsonLd } from "@/components/seo/ProductListJsonLd";
 import { SharedProductCard } from "@/components/product/card/SharedProductCard";
 import { ProductListingGrid, gridImageSizes } from "@/components/product/card/ProductListingGrid";
+import { SponsoredSlot } from "@/components/ads/SponsoredSlot";
 import { getPublishedProductCardConfig } from "@/lib/theme-utils";
 import { FilterSidebar } from "@/components/product/filter/FilterSidebar"; 
 import { Container } from "@/components/Container";
@@ -114,6 +115,11 @@ export default async function CategoryPage({
                 ))}
               </ProductListingGrid>
             )}
+
+            <div className="mt-8 space-y-6">
+              <SponsoredSlot placement="CATEGORY_SPONSORED_PRODUCTS" limit={6} />
+              <SponsoredSlot placement="CATEGORY_FEATURED_STORES" limit={4} />
+            </div>
           </div>
         </div>
       </Container>

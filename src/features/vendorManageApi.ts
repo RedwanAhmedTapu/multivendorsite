@@ -561,6 +561,43 @@ export interface StorageStats {
   documentFiles: number;
 }
 
+export interface StoragePlan {
+  key: string;
+  name: string;
+  gb: number;
+  /** Two-decimal string in BDT, e.g. "1000.00". */
+  price: string;
+  description?: string | null;
+  features?: string[];
+  popular?: boolean;
+}
+
+export interface StoragePurchase {
+  id: string;
+  planKey: string;
+  planName: string;
+  storageGb: number;
+  amount: string;
+  currency: string;
+  status: "PENDING" | "PAID" | "FAILED" | "CANCELLED" | string;
+  gateway: string;
+  tranId: string;
+  paidAt: string | null;
+  createdAt: string;
+  failureReason: string | null;
+}
+
+export interface StorageOverview {
+  plans: StoragePlan[];
+  usage: {
+    freeQuotaGB: number;
+    paidQuotaGB: number;
+    totalQuotaGB: number;
+    usedGB: number;
+  } | null;
+  purchases: StoragePurchase[];
+}
+
 export interface QuotaCheckResponse {
   success: boolean;
   available: boolean;
@@ -1283,6 +1320,21 @@ export const vendorManageApi = createApi({
         { type: "VendorDocument", id: documentId },
       ],
     }),
+    // Vendor self-service: set expiry date on a time-boxed document
+    // (TRADE_LICENSE / VAT_CERTIFICATE). Backend enforces ownership + type.
+    updateDocumentExpiry: builder.mutation<
+      VendorDocument,
+      { vendorId: string; documentId: string; expiresAt: string }
+    >({
+      query: ({ vendorId, documentId, expiresAt }) => ({
+        url: `/vendormanagement/${vendorId}/documents/${documentId}/expiry`,
+        method: "PATCH",
+        body: { expiresAt },
+      }),
+      invalidatesTags: (result, error, { vendorId }) => [
+        { type: "VendorDocument", id: vendorId },
+      ],
+    }),
     // Delete a document
     deleteDocument: builder.mutation<
       { success: boolean; message: string },
@@ -1468,6 +1520,31 @@ export const vendorManageApi = createApi({
         method: "POST",
         body: { vendorId, requiredSpace },
       }),
+    }),
+
+    // Storage plan catalog + the vendor's quota/purchase state
+    getStoragePlans: builder.query<StorageOverview, void>({
+      query: () => "/vendor-storage/plans",
+      transformResponse: (response: { success: boolean; data: StorageOverview }) => response.data,
+      providesTags: ["VendorStorage"],
+    }),
+
+    // Start a gateway checkout for a storage plan (returns redirectUrl)
+    checkoutStoragePlan: builder.mutation<
+      { tranId: string; redirectUrl: string; plan: StoragePlan; currency: string },
+      { planKey: string }
+    >({
+      query: ({ planKey }) => ({
+        url: "/vendor-storage/checkout",
+        method: "POST",
+        body: { planKey },
+      }),
+    }),
+
+    // Re-verify unfinished storage payments with the gateway
+    syncStoragePayments: builder.mutation<{ checked: number; applied: number }, void>({
+      query: () => ({ url: "/vendor-storage/sync-payments", method: "POST" }),
+      invalidatesTags: ["VendorStorage"],
     }),
 
     // Purchase additional storage
@@ -1664,6 +1741,7 @@ export const {
   useGetDocumentsQuery,
   useDeleteDocumentMutation,
   useUpdateDocumentStatusMutation,
+  useUpdateDocumentExpiryMutation,
   useGetRequiredDocumentTypesQuery,
   useCheckDocumentsCompleteQuery,
   // vendor subscription
@@ -1735,6 +1813,9 @@ export const {
   useUploadMultipleFilesMutation,
   useDeleteFileMutation,
   useGetStorageStatsQuery,
+  useGetStoragePlansQuery,
+  useCheckoutStoragePlanMutation,
+  useSyncStoragePaymentsMutation,
   useCheckQuotaMutation,
   usePurchaseStorageMutation,
   useGetVendorFilesQuery,

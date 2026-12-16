@@ -42,6 +42,11 @@ import { toast } from "sonner";
 import { useTrackProductView } from "@/lib/analytics/useAnalytics";
 import { TryOnSheet } from "@/components/try-on/TryOnSheet";
 import { useTryOnConfigQuery } from "@/features/tryOnApi";
+import {
+  DEFAULT_PRODUCT_PAGE_DESIGN,
+  type ProductDensity,
+  type ResolvedProductPageDesign,
+} from "@/lib/storefront-theme/model";
 
 // =============================
 // SHARED PRIMITIVES
@@ -101,6 +106,46 @@ const getVariantSpecLabel = (variant: any): string => {
     })
     .filter(Boolean)
     .join(" / ");
+};
+
+// Vertical rhythm presets resolved from the published storefront theme
+// (pages.product.design / layoutOverrides[layout].product). "compact" is the
+// default for every layout without an explicit saved design.
+const PRODUCT_DENSITY_STYLES: Record<
+  ProductDensity,
+  {
+    sectionY: string;
+    row: string;
+    rowFirst: string;
+    tabsMb: string;
+    tabBtn: string;
+    tabPanel: string;
+  }
+> = {
+  compact: {
+    sectionY: "py-6",
+    row: "py-2.5",
+    rowFirst: "pb-2.5",
+    tabsMb: "mb-4",
+    tabBtn: "px-4 py-2.5",
+    tabPanel: "p-4 sm:p-5",
+  },
+  standard: {
+    sectionY: "py-8",
+    row: "py-3",
+    rowFirst: "pb-3",
+    tabsMb: "mb-6",
+    tabBtn: "px-4 py-3",
+    tabPanel: "p-6",
+  },
+  spacious: {
+    sectionY: "py-10",
+    row: "py-4",
+    rowFirst: "pb-4",
+    tabsMb: "mb-8",
+    tabBtn: "px-5 py-3.5",
+    tabPanel: "p-8",
+  },
 };
 
 enum TabType {
@@ -297,7 +342,7 @@ const formatDiscountLabel = (o: Offer) => {
   return o.title;
 };
 
-const VoucherSection = ({ offers, sku }: { offers: Offer[]; sku?: string }) => {
+const VoucherSection = ({ offers, sku, rowPad = "py-3" }: { offers: Offer[]; sku?: string; rowPad?: string }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<VoucherTab>("all");
   const [collectedIds, setCollectedIds] = useState<string[]>([]);
@@ -329,7 +374,7 @@ const VoucherSection = ({ offers, sku }: { offers: Offer[]; sku?: string }) => {
   };
 
   return (
-    <div className="py-3">
+    <div className={rowPad}>
       <div className="flex items-center justify-between gap-3 text-sm">
         <div className="flex items-center gap-3 min-w-0">
           <span className="text-gray-500 flex-shrink-0">Voucher</span>
@@ -414,9 +459,14 @@ const VoucherSection = ({ offers, sku }: { offers: Offer[]; sku?: string }) => {
 
 interface SingleProductClientProps {
   initialProduct: any;
+  /** Resolved product page design presets; defaults to compact when absent. */
+  productDesign?: ResolvedProductPageDesign;
 }
 
-const SingleProductClient: React.FC<SingleProductClientProps> = ({ initialProduct }) => {
+const SingleProductClient: React.FC<SingleProductClientProps> = ({
+  initialProduct,
+  productDesign = DEFAULT_PRODUCT_PAGE_DESIGN,
+}) => {
   const product = initialProduct;
   // Business Advisor: one genuine product-page view (deduplicated per session).
   useTrackProductView(product?.id, "PRODUCT_PAGE");
@@ -595,12 +645,16 @@ const SingleProductClient: React.FC<SingleProductClientProps> = ({ initialProduc
   const shownPrice = effectivePrice(price, specialPrice);
   const sku = variant?.sku || product?.sku;
 
+  // Theme-resolved design presets (compact default when nothing is published).
+  const density = PRODUCT_DENSITY_STYLES[productDesign.density] ?? PRODUCT_DENSITY_STYLES.compact;
+  const metaRow = productDesign.metaRow;
+
   const renderTabContent = () => {
     switch (activeTab) {
       case TabType.DESCRIPTION:
         return (
           <div
-            className="p-6 bg-white rounded-lg prose prose-sm md:prose-base max-w-none"
+            className={`${density.tabPanel} bg-white rounded-lg prose prose-sm md:prose-base max-w-none`}
             dangerouslySetInnerHTML={{
               __html:
                 product?.description ||
@@ -610,7 +664,7 @@ const SingleProductClient: React.FC<SingleProductClientProps> = ({ initialProduc
         );
      case TabType.SPECIFICATIONS:
   return (
-    <div className="p-6 bg-white rounded-lg">
+    <div className={`${density.tabPanel} bg-white rounded-lg`}>
       <h3 className="text-xl font-semibold mb-6 text-primary-hover">Specifications</h3>
       <table className="min-w-full divide-y divide-gray-100">
         <tbody className="divide-y divide-gray-100">
@@ -661,7 +715,7 @@ const SingleProductClient: React.FC<SingleProductClientProps> = ({ initialProduc
   );
       case TabType.REVIEWS:
         return (
-          <div className="p-6 bg-white rounded-lg">
+          <div className={`${density.tabPanel} bg-white rounded-lg`}>
             <h3 className="text-xl font-semibold mb-6 text-primary-hover">Customer Reviews</h3>
             <div className="flex items-center gap-6 mb-8 p-4 bg-gray-50 rounded-lg">
               <div className="text-center">
@@ -729,6 +783,56 @@ const SingleProductClient: React.FC<SingleProductClientProps> = ({ initialProduc
   // route-level skeleton. So `product` is guaranteed to be present by the
   // time this renders — that early-return was dead code.
 
+  // Seller + warranty content blocks, shared by the "split" (side-by-side)
+  // and "stacked" metaRow arrangements below.
+  const soldByBlock = (
+    <div className="min-w-0 space-y-1.5">
+      <h3 className="font-semibold text-sm">Sold by</h3>
+      <p className="text-sm text-gray-700">{product.vendor?.storeName || "Unknown Seller"}</p>
+      <div className="flex flex-wrap gap-2 pt-1">
+        {product.vendor && (
+          <VendorChatButton
+            vendorId={product.vendor.id}
+            vendorName={product.vendor.storeName}
+            vendorAvatar={product.vendor.avatar}
+            productId={product.id}
+            productName={product.name}
+          />
+        )}
+        {product.vendor?.id ? (
+          <Button variant="outline" size="sm" asChild className="flex items-center gap-1 text-xs">
+            <Link href={`/store/${product.vendor.id}`}>
+              <Store className="w-4 h-4" /> Visit Store
+              <span className="sr-only"> — {product.vendor?.storeName}</span>
+            </Link>
+          </Button>
+        ) : (
+          <Button variant="outline" size="sm" disabled className="flex items-center gap-1 text-xs">
+            <Store className="w-4 h-4" /> Visit Store
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+
+  const warrantyBlock = (
+    <div className="min-w-0 space-y-1.5">
+      <h3 className="font-semibold text-sm">Warranty &amp; Returns</h3>
+      <div className="flex items-center gap-2 text-sm text-gray-700">
+        <RotateCcw className="w-4 h-4 flex-shrink-0" />
+        <span>7 Day Return Policy</span>
+      </div>
+      <div className="flex items-center gap-2 text-sm text-gray-700">
+        <ShieldAlert className="w-4 h-4 flex-shrink-0" />
+        <span>
+          {product.warranty?.type === "NO_WARRANTY"
+            ? "No Warranty"
+            : `${product.warranty?.duration} ${product.warranty?.unit} Warranty`}
+        </span>
+      </div>
+    </div>
+  );
+
   return (
     <div className="min-h-screen bg-white">
       <div className="max-w-7xl mx-auto px-4" data-fm-page-x="">
@@ -737,7 +841,7 @@ const SingleProductClient: React.FC<SingleProductClientProps> = ({ initialProduc
 
       <div className="border-t border-gray-100" />
 
-      <section className="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-2 gap-8" data-fm-page-x="">
+      <section className={`max-w-7xl mx-auto px-4 ${density.sectionY} grid grid-cols-1 md:grid-cols-2 gap-8`} data-fm-page-x="">
         {/* Left — Gallery */}
         <div className="relative">
           <div
@@ -796,7 +900,7 @@ const SingleProductClient: React.FC<SingleProductClientProps> = ({ initialProduc
         {/* Right — Details, hairline-separated rows */}
         <div className="text-gray-800 divide-y divide-gray-100">
           {/* Title + rating + share/wishlist icons */}
-          <div className="pb-3 space-y-2">
+          <div className={`${density.rowFirst} space-y-2`}>
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 {product.vendor?.verificationStatus === "VERIFIED" && (
@@ -853,7 +957,7 @@ const SingleProductClient: React.FC<SingleProductClientProps> = ({ initialProduc
           </div>
 
           {/* Brand + free shipping */}
-          <div className="py-3 flex items-center justify-between text-sm">
+          <div className={`${density.row} flex items-center justify-between text-sm`}>
             <span>
               Brand: <span className="text-primary font-medium">{product.brand?.name || "No Brand"}</span>
             </span>
@@ -862,13 +966,13 @@ const SingleProductClient: React.FC<SingleProductClientProps> = ({ initialProduc
 
           {/* Flash sale banner */}
           {flashSaleOffer && (
-            <div className="py-3">
+            <div className={density.row}>
               <FlashSaleBanner offer={flashSaleOffer} />
             </div>
           )}
 
           {/* Price + stock */}
-          <div className="py-3 flex items-center justify-between gap-3 flex-wrap">
+          <div className={`${density.row} flex items-center justify-between gap-3 flex-wrap`}>
             <div className="flex items-center gap-3">
               <span className="text-2xl font-semibold text-primary-hover">৳{shownPrice.price}</span>
               {shownPrice.discounted && <span className="line-through text-gray-400">৳{price}</span>}
@@ -886,11 +990,11 @@ const SingleProductClient: React.FC<SingleProductClientProps> = ({ initialProduc
           </div>
 
           {/* Voucher — hidden field automatically when there's no offer */}
-          <VoucherSection offers={offers} sku={sku} />
+          <VoucherSection offers={offers} sku={sku} rowPad={density.row} />
 
           {/* Variants */}
           {product.variants?.length > 1 && (
-            <div className="py-3">
+            <div className={density.row}>
               {/* FIX: label was "Color:" but these are spec variants
                   (RAM/Storage/Warranty combos), not colors. */}
               <h4 className="text-sm text-gray-500 mb-2">Options:</h4>
@@ -937,7 +1041,7 @@ const SingleProductClient: React.FC<SingleProductClientProps> = ({ initialProduc
           )}
 
           {/* Quantity */}
-          <div className="py-3">
+          <div className={density.row}>
             <h4 className="text-sm text-gray-500 mb-2">Quantity</h4>
             <div className="flex items-center border border-gray-200 rounded-lg w-fit">
               <button
@@ -959,7 +1063,7 @@ const SingleProductClient: React.FC<SingleProductClientProps> = ({ initialProduc
           </div>
 
           {/* Buy buttons */}
-          <div className="py-3 flex gap-3">
+          <div className={`${density.row} flex gap-3`}>
             <Button
               onClick={() => handleCartAction(true)}
               disabled={isAddingToCart || totalStock <= 0}
@@ -977,66 +1081,33 @@ const SingleProductClient: React.FC<SingleProductClientProps> = ({ initialProduc
             </Button>
           </div>
 
-          {/* Sold by */}
-          <div className="py-3">
-            <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-sm">Sold by</h3>
+          {/* Sold by + Warranty & Returns — one hairline-separated row.
+              "split" (default) puts them side by side on sm+ and stacks on
+              narrow screens; "stacked" keeps the original two rows. */}
+          {metaRow === "split" ? (
+            <div className={`${density.row} grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2`}>
+              {soldByBlock}
+              {warrantyBlock}
             </div>
-            <p className="text-sm text-gray-700 mt-1">{product.vendor?.storeName || "Unknown Seller"}</p>
-            <div className="flex gap-2 pt-2">
-              {product.vendor && (
-                <VendorChatButton
-                  vendorId={product.vendor.id}
-                  vendorName={product.vendor.storeName}
-                  vendorAvatar={product.vendor.avatar}
-                  productId={product.id}
-                  productName={product.name}
-                />
-              )}
-              {product.vendor?.id ? (
-                <Button variant="outline" size="sm" asChild className="flex items-center gap-1 text-xs">
-                  <Link href={`/store/${product.vendor.id}`}>
-                    <Store className="w-4 h-4" /> Visit Store
-                    <span className="sr-only"> — {product.vendor?.storeName}</span>
-                  </Link>
-                </Button>
-              ) : (
-                <Button variant="outline" size="sm" disabled className="flex items-center gap-1 text-xs">
-                  <Store className="w-4 h-4" /> Visit Store
-                </Button>
-              )}
-            </div>
-          </div>
-
-          {/* Warranty */}
-          <div className="py-3 space-y-2">
-            <h3 className="font-semibold text-sm">Warranty &amp; Returns</h3>
-            <div className="flex items-center gap-2 text-sm text-gray-700">
-              <RotateCcw className="w-4 h-4 flex-shrink-0" />
-              <span>7 Day Return Policy</span>
-            </div>
-            <div className="flex items-center gap-2 text-sm text-gray-700">
-              <ShieldAlert className="w-4 h-4 flex-shrink-0" />
-              <span>
-                {product.warranty?.type === "NO_WARRANTY"
-                  ? "No Warranty"
-                  : `${product.warranty?.duration} ${product.warranty?.unit} Warranty`}
-              </span>
-            </div>
-          </div>
+          ) : (
+            <>
+              <div className={density.row}>{soldByBlock}</div>
+              <div className={density.row}>{warrantyBlock}</div>
+            </>
+          )}
         </div>
       </section>
 
       <div className="border-t border-gray-100" />
 
-      <section className="max-w-7xl mx-auto px-4 py-8" data-fm-page-x="">
-        <div className="border-b border-gray-100 mb-6">
+      <section className={`max-w-7xl mx-auto px-4 ${density.sectionY}`} data-fm-page-x="">
+        <div className={`border-b border-gray-100 ${density.tabsMb}`}>
           <nav className="flex gap-2 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {Object.values(TabType).map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`px-4 py-3 text-sm font-medium rounded-t-lg transition-colors whitespace-nowrap flex-shrink-0 ${
+                className={`${density.tabBtn} text-sm font-medium rounded-t-lg transition-colors whitespace-nowrap flex-shrink-0 ${
                   activeTab === tab
                     ? "border-b-2 border-primary-hover text-primary-hover"
                     : "text-gray-400 hover:text-gray-600"
@@ -1052,7 +1123,7 @@ const SingleProductClient: React.FC<SingleProductClientProps> = ({ initialProduc
 
       <div className="border-t border-gray-100" />
 
-      <section className="max-w-7xl mx-auto px-4 py-8" data-fm-page-x="">
+      <section className={`max-w-7xl mx-auto px-4 ${density.sectionY}`} data-fm-page-x="">
         <div className="border-t border-gray-100" />
         <ProductReviews
           productId={product.id}

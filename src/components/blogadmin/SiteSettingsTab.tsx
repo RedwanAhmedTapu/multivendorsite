@@ -1,10 +1,12 @@
 "use client";
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { toast } from "sonner";
-import { Palette } from "lucide-react";
+import { ExternalLink } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Sk } from "@/components/admin/ui/AdminSkeletons";
 import { useGetBlogSiteSettingsQuery, useUpdateBlogSiteSettingsMutation } from "@/features/blogApi";
-import { SectionCard, FieldLabel, TextInput, PrimaryButton, SuccessNote, COLORS } from "./ui";
+import { BTN_PRIMARY, FieldLabel, INPUT, PANEL, SectionCard, TEXTAREA } from "./ui";
 import { BlogImageUploader } from "./BlogImageUploader";
 
 // Brand colours are NOT edited here any more. The single source of truth for
@@ -62,16 +64,16 @@ export default function SiteSettingsTab() {
 
   if (isFetching) {
     return (
-      <div aria-busy="true" aria-label="Loading site settings" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <div className="flex flex-col gap-3" aria-busy="true" aria-label="Loading site settings">
         {Array.from({ length: 2 }).map((_, section) => (
-          <div key={section} style={{ borderRadius: 12, border: `1px solid ${COLORS.cardBorder}`, background: "#fff", padding: 18 }}>
+          <div key={section} className={cn(PANEL, "p-4")}>
             <Sk className="h-4 w-40" />
             <Sk soft className="mt-2 h-2.5 w-64 max-w-full" />
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginTop: 16 }}>
+            <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
               {Array.from({ length: 4 }).map((_, field) => (
-                <div key={field} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                <div key={field} className="flex flex-col gap-1.5">
                   <Sk soft className="h-2.5 w-20" />
-                  <Sk className="h-9 w-full rounded-lg" />
+                  <Sk className="h-9 w-full rounded-md" />
                 </div>
               ))}
             </div>
@@ -82,20 +84,19 @@ export default function SiteSettingsTab() {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <SectionCard icon={<Palette size={15} color="#7C3AED" />} title="Brand Identity" subtitle="Logo, name, and tagline shown across the blog" badge="required">
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
+    <div className="flex flex-col gap-3">
+      <SectionCard title="Brand identity" subtitle="Logo, name, and tagline shown across the blog">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <div>
-            <FieldLabel required>Site Name</FieldLabel>
-            <TextInput value={siteName} onChange={(e) => setSiteName(e.target.value)} placeholder="Finixmart Blog" />
+            <FieldLabel required>Site name</FieldLabel>
+            <input value={siteName} onChange={(e) => setSiteName(e.target.value)} placeholder="Finixmart Blog" className={INPUT} />
           </div>
           <div>
             <FieldLabel hint="Shown under the site name in some layouts">Tagline</FieldLabel>
-            <TextInput value={tagline} onChange={(e) => setTagline(e.target.value)} placeholder="Insights, guides & deals from Finixmart" />
+            <input value={tagline} onChange={(e) => setTagline(e.target.value)} placeholder="Insights, guides & deals from Finixmart" className={INPUT} />
           </div>
         </div>
-
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginTop: 14 }}>
+        <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
           <div>
             <FieldLabel hint="Shown in the header, recommended: transparent PNG/SVG">Logo</FieldLabel>
             <BlogImageUploader value={logoUrl} onChange={setLogoUrl} aspect="3 / 1" />
@@ -107,43 +108,42 @@ export default function SiteSettingsTab() {
         </div>
       </SectionCard>
 
-      <SectionCard icon={<Palette size={15} color="#0891B2" />} title="Brand Colors" subtitle="Governed by the Global Color Palette" badge="optional">
-        <p style={{ fontSize: 12.5, color: COLORS.hint, lineHeight: 1.6, margin: 0 }}>
+      <SectionCard title="Brand colors" subtitle="Governed by the Global Color Palette">
+        <p className="text-[12.5px] leading-6 text-slate-500">
           Colours are no longer configured per surface. Pick a palette once in{" "}
-          <a href={GLOBAL_PALETTE_HREF} style={{ color: "#1682D4", fontWeight: 700, textDecoration: "underline" }}>
-            Admin → Themes → Global Color Palette
-          </a>{" "}
+          <Link href={GLOBAL_PALETTE_HREF} className="inline-flex items-center gap-1 font-semibold text-primary underline underline-offset-2">
+            Admin → Themes <ExternalLink size={11} />
+          </Link>{" "}
           and it applies to the storefront, every dashboard and this blog together.
         </p>
-        <div style={{ marginTop: 14, borderRadius: 10, overflow: "hidden", border: `1px solid ${COLORS.cardBorder}` }}>
-          <div style={{ padding: 16, background: "var(--background)" }}>
-            <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--muted-foreground)", marginBottom: 6 }}>
+        <div className="mt-3.5 overflow-hidden rounded-lg border border-slate-200">
+          <div className="bg-background p-4">
+            <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.06em] text-muted-foreground">
               Live preview
             </p>
-            <p style={{ fontSize: 15, fontWeight: 800, color: "var(--foreground)" }}>
-              How to Choose the Right Air Fryer
-            </p>
-            <span
-              style={{
-                display: "inline-block", marginTop: 8, padding: "4px 12px", borderRadius: 999,
-                fontSize: 11, fontWeight: 700, color: "var(--primary-foreground)",
-                background: "var(--primary)",
-              }}
-            >
+            <p className="text-[15px] font-extrabold text-foreground">How to Choose the Right Air Fryer</p>
+            <span className="mt-2 inline-block rounded-full bg-primary px-3 py-1 text-[11px] font-bold text-primary-foreground">
               Electronics
             </span>
           </div>
         </div>
-        <SuccessNote>Following the active global palette</SuccessNote>
+        <p className="mt-2 text-[11.5px] text-emerald-600">Following the active global palette</p>
       </SectionCard>
 
-      <SectionCard icon={<Palette size={15} color="#E9A23B" />} title="Analytics" subtitle="Optional Google Analytics measurement ID" badge="optional">
+      <SectionCard title="Analytics" subtitle="Optional Google Analytics measurement ID">
         <FieldLabel hint="e.g. G-XXXXXXXXXX">Google Analytics ID</FieldLabel>
-        <TextInput value={googleAnalyticsId} onChange={(e) => setGoogleAnalyticsId(e.target.value)} placeholder="G-XXXXXXXXXX" />
+        <input
+          value={googleAnalyticsId}
+          onChange={(e) => setGoogleAnalyticsId(e.target.value)}
+          placeholder="G-XXXXXXXXXX"
+          className={cn(INPUT, "max-w-sm")}
+        />
       </SectionCard>
 
-      <div style={{ display: "flex", justifyContent: "flex-end", padding: "14px 18px", background: "#fff", border: `1.5px solid ${COLORS.cardBorder}`, borderRadius: 14 }}>
-        <PrimaryButton isLoading={isSaving} onClick={handleSave} label="Save Site Settings" loadingLabel="Saving…" />
+      <div className={cn(PANEL, "flex justify-end p-3")}>
+        <button type="button" onClick={handleSave} disabled={isSaving} className={BTN_PRIMARY}>
+          {isSaving ? "Saving…" : "Save site settings"}
+        </button>
       </div>
     </div>
   );

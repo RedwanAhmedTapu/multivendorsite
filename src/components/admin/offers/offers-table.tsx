@@ -226,14 +226,14 @@ export function OffersTable({
     return (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-[#3D5068] hover:bg-[#EEF3FB]" aria-label={`Actions for ${offer.title}`}>
+          <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-slate-600 hover:bg-slate-100" aria-label={`Actions for ${offer.title}`}>
             <MoreHorizontal className="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-52 rounded-xl">
           {requiresApproval && (
             <>
-              <DropdownMenuLabel className="text-xs text-[#7A90AB]">Vendor approval</DropdownMenuLabel>
+              <DropdownMenuLabel className="text-xs text-slate-500">Vendor approval</DropdownMenuLabel>
               <DropdownMenuItem onClick={() => handleApproveVendorOffer(offer, true)} className="text-[#12805A] focus:text-[#12805A]">
                 <CheckCircle className="mr-2 h-4 w-4" /> Approve
               </DropdownMenuItem>
@@ -243,7 +243,7 @@ export function OffersTable({
               <DropdownMenuSeparator />
             </>
           )}
-          <DropdownMenuLabel className="text-xs text-[#7A90AB]">Offer actions</DropdownMenuLabel>
+          <DropdownMenuLabel className="text-xs text-slate-500">Offer actions</DropdownMenuLabel>
           <DropdownMenuItem onClick={() => handleEdit(offer)}>
             <Edit className="mr-2 h-4 w-4" /> Edit offer
           </DropdownMenuItem>
@@ -290,7 +290,7 @@ export function OffersTable({
 
       {/* Confirmation Dialog */}
       <Dialog open={confirmationDialog.isOpen} onOpenChange={(open) => { if (!working) setConfirmationDialog(prev => ({ ...prev, isOpen: open })); }}>
-        <DialogContent className="rounded-2xl sm:max-w-md">
+        <DialogContent className="rounded-xl sm:max-w-md">
           <DialogHeader>
             <div className="flex items-start gap-3">
               <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-xl ring-1",
@@ -298,14 +298,14 @@ export function OffersTable({
                 {tone === 'destructive' ? <AlertTriangle className="h-4 w-4" /> : <Info className="h-4 w-4" />}
               </span>
               <div className="space-y-1 text-left">
-                <DialogTitle className="text-base text-[#0D1B2E]">{confirmationDialog.title}</DialogTitle>
-                <DialogDescription className="text-sm text-[#3D5068]">{confirmationDialog.description}</DialogDescription>
+                <DialogTitle className="text-base text-slate-900">{confirmationDialog.title}</DialogTitle>
+                <DialogDescription className="text-sm text-slate-600">{confirmationDialog.description}</DialogDescription>
               </div>
             </div>
           </DialogHeader>
           {confirmationDialog.action === 'reject' && (
             <div className="space-y-2">
-              <Label htmlFor="offer-reject-reason" className="text-xs font-semibold text-[#3D5068]">Reason for rejection</Label>
+              <Label htmlFor="offer-reject-reason" className="text-xs font-semibold text-slate-600">Reason for rejection</Label>
               <Textarea
                 id="offer-reject-reason"
                 value={rejectReason}
@@ -313,9 +313,9 @@ export function OffersTable({
                 placeholder="Explain why this offer is being rejected"
                 rows={3}
                 maxLength={500}
-                className="rounded-lg border-[#E5EAF2]"
+                className="rounded-lg border-slate-300"
               />
-              <p className="text-right text-[11px] text-[#7A90AB]">{rejectReason.length}/500</p>
+              <p className="text-right text-[11px] text-slate-500">{rejectReason.length}/500</p>
             </div>
           )}
           <DialogFooter className="gap-2 sm:gap-2">

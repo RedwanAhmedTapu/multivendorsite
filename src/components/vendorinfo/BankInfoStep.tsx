@@ -29,10 +29,10 @@ const SpinnerIcon = ({ className = 'h-4 w-4 text-white' }: { className?: string 
 );
 
 const inputCls = (hasError?: boolean) =>
-  `w-full px-4 py-3 rounded-xl border-2 text-sm text-slate-900 font-medium placeholder-slate-300 focus:outline-none transition-all ${
+  `w-full rounded-md border text-[13px] font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 transition-colors ${
     hasError
-      ? 'border-red-300 bg-red-50 focus:border-red-400'
-      : 'border-slate-200 focus:border-blue-500'
+      ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-200'
+      : 'border-slate-300 focus:border-primary focus:ring-2 focus:ring-primary/20'
   }`;
 
 const FieldWrap = ({
@@ -49,11 +49,11 @@ const FieldWrap = ({
   children: React.ReactNode;
 }) => (
   <div className="space-y-1.5">
-    <label htmlFor={id} className="block text-xs font-black uppercase tracking-widest text-slate-500">
-      {label} {required && <span className="text-red-500 normal-case">*</span>}
+    <label htmlFor={id} className="block text-xs font-semibold  text-slate-500">
+      {label} {required && <span className="text-rose-500 normal-case">*</span>}
     </label>
     {children}
-    {error ? <p className="text-xs text-red-500 font-semibold">{error}</p> : null}
+    {error ? <p className="text-xs text-rose-500 font-semibold">{error}</p> : null}
   </div>
 );
 
@@ -69,13 +69,13 @@ const InfoCard = ({
   tone: 'blue' | 'green';
 }) => {
   const styles = {
-    blue: { bg: '#EAF5FF', border: '#C9DEF2', fg: '#1573BD', title: '#312e81' },
-    green: { bg: '#f0fdf4', border: '#bbf7d0', fg: '#166534', title: '#14532d' },
+    blue: { bg: '#E9F2FC', border: '#C9DEF2', fg: '#1677C8', title: '#172B45' },
+    green: { bg: '#f0fdf4', border: '#bbf7d0', fg: '#047857', title: '#047857' },
   } as const;
   const s = styles[tone];
   return (
-    <div className="rounded-2xl border p-5" style={{ backgroundColor: s.bg, borderColor: s.border }}>
-      <h3 className="font-black text-sm mb-3 flex items-center gap-2" style={{ color: s.title }}>
+    <div className="rounded-xl border p-5" style={{ backgroundColor: s.bg, borderColor: s.border }}>
+      <h3 className="font-semibold text-sm mb-3 flex items-center gap-2" style={{ color: s.title }}>
         {icon}
         {title}
       </h3>
@@ -136,7 +136,7 @@ const BankInfoStep: React.FC<BankInfoStepProps> = ({
       {/* Left Column - Form */}
       <div className="lg:col-span-2 space-y-6">
         <div className="text-center lg:text-left">
-          <h2 className="text-2xl font-black text-slate-900 tracking-tight">Bank Information</h2>
+          <h2 className="text-2xl font-semibold text-slate-900 tracking-tight">Bank Information</h2>
           <p className="text-slate-500 mt-1 text-sm">
             {accountType === 'INDIVIDUAL'
               ? 'Confirm your identity details and add a payout bank account'
@@ -148,21 +148,21 @@ const BankInfoStep: React.FC<BankInfoStepProps> = ({
               <svg className="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
               </svg>
-              <span className="text-xs font-bold text-green-700">Some information is pre-filled from your existing profile</span>
+              <span className="text-xs font-semibold text-green-700">Some information is pre-filled from your existing profile</span>
             </div>
           )}
         </div>
 
         {formError && (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-600">
+          <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-600">
             {formError}
           </div>
         )}
 
         {/* Identity fields */}
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-          <div className="flex items-center gap-3 px-6 py-4 border-b border-slate-100" style={{ backgroundColor: '#f2f3ff' }}>
-            <h3 className="text-sm font-black uppercase tracking-wider text-slate-700">
+        <div className="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+          <div className="flex items-center gap-3 px-6 py-4 border-b border-slate-100" >
+            <h3 className="text-sm font-semibold r text-slate-700">
               {accountType === 'INDIVIDUAL' ? 'Identity Information' : 'Business Information'}
             </h3>
           </div>
@@ -176,7 +176,7 @@ const BankInfoStep: React.FC<BankInfoStepProps> = ({
                     {...personalForm.register('idName', { onChange: () => onClearError('submit') })}
                     className={inputCls(!!personalErrors.idName)}
                     placeholder="Enter name exactly as on your ID"
-                    style={{ backgroundColor: '#faf8ff' }}
+                    
                   />
                 </FieldWrap>
                 <FieldWrap id="idNumber" label="ID Number" error={personalErrors.idNumber?.message as string}>
@@ -186,7 +186,7 @@ const BankInfoStep: React.FC<BankInfoStepProps> = ({
                     {...personalForm.register('idNumber', { onChange: () => onClearError('submit') })}
                     className={inputCls(!!personalErrors.idNumber)}
                     placeholder="National ID / Passport number"
-                    style={{ backgroundColor: '#faf8ff' }}
+                    
                   />
                 </FieldWrap>
               </div>
@@ -199,7 +199,7 @@ const BankInfoStep: React.FC<BankInfoStepProps> = ({
                     {...personalForm.register('companyName', { onChange: () => onClearError('submit') })}
                     className={inputCls(!!personalErrors.companyName)}
                     placeholder="Registered company name"
-                    style={{ backgroundColor: '#faf8ff' }}
+                    
                   />
                 </FieldWrap>
                 <FieldWrap id="businessRegNo" label="Business Reg. No." error={personalErrors.businessRegNo?.message as string}>
@@ -209,7 +209,7 @@ const BankInfoStep: React.FC<BankInfoStepProps> = ({
                     {...personalForm.register('businessRegNo', { onChange: () => onClearError('submit') })}
                     className={inputCls(!!personalErrors.businessRegNo)}
                     placeholder="RJSC registration number"
-                    style={{ backgroundColor: '#faf8ff' }}
+                    
                   />
                 </FieldWrap>
                 <FieldWrap id="taxIdNumber" label="Tax ID (TIN)" error={personalErrors.taxIdNumber?.message as string}>
@@ -219,7 +219,7 @@ const BankInfoStep: React.FC<BankInfoStepProps> = ({
                     {...personalForm.register('taxIdNumber', { onChange: () => onClearError('submit') })}
                     className={inputCls(!!personalErrors.taxIdNumber)}
                     placeholder="Tax identification number"
-                    style={{ backgroundColor: '#faf8ff' }}
+                    
                   />
                 </FieldWrap>
               </div>
@@ -240,7 +240,7 @@ const BankInfoStep: React.FC<BankInfoStepProps> = ({
             type="button"
             onClick={onBack}
             disabled={busy}
-            className="px-6 py-3 border-2 border-slate-200 text-slate-700 text-sm font-bold rounded-xl hover:bg-slate-50 disabled:opacity-50 transition-all"
+            className="inline-flex h-10 items-center rounded-md border border-slate-300 bg-white px-4 text-[13px] font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50 transition-all"
           >
             Back
           </button>
@@ -248,7 +248,7 @@ const BankInfoStep: React.FC<BankInfoStepProps> = ({
             type="button"
             onClick={handleContinue}
             disabled={busy}
-            className="flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white text-sm font-bold rounded-xl shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 transition-all"
+            className="flex items-center gap-2 inline-flex h-10 items-center gap-2 rounded-md border border-primary bg-primary px-4 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
             {busy && <SpinnerIcon />}
             {busy ? 'Submitting...' : 'Complete Onboarding'}

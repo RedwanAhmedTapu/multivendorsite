@@ -17,7 +17,6 @@ import {
   ReceiptText,
   ShieldAlert,
   ShieldCheck,
-  Truck,
   Wallet,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -159,7 +158,6 @@ const GROUPS: HubGroup[] = [
     dot: "bg-slate-400",
     cards: [
       { id: "productFields", title: "Product Required Fields", href: "/admin-dashboard/settings/product-required-settings", icon: ListChecks, tint: "slate" },
-      { id: "shippingApis", title: "Shipping APIs", href: "/admin-dashboard/shippingapi", icon: Truck, tint: "blue" },
       { id: "orderCharges", title: "Order Charges", href: "/admin-dashboard/ordercharge", icon: ReceiptText, tint: "orange" },
     ],
   },

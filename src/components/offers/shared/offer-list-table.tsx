@@ -30,28 +30,28 @@ import {
 } from "./offer-ui";
 
 const TYPE_META: Record<string, { icon: LucideIcon; tile: string; bar: string }> = {
-  REGULAR_DISCOUNT: { icon: Percent, tile: "from-primary to-blue-600", bar: "bg-primary" },
-  VOUCHER: { icon: Ticket, tile: "from-violet-500 to-fuchsia-600", bar: "bg-violet-500" },
-  COUNTDOWN_DEAL: { icon: Timer, tile: "from-cyan-500 to-blue-600", bar: "bg-cyan-500" },
-  FLASH_SALE: { icon: Zap, tile: "from-orange-500 to-rose-600", bar: "bg-orange-500" },
-  BUY_X_GET_Y: { icon: Gift, tile: "from-[#16A36A] to-primary", bar: "bg-[#16A36A]" },
-  FREE_SHIPPING: { icon: Truck, tile: "from-sky-500 to-cyan-600", bar: "bg-sky-500" },
-  BUNDLE_DEAL: { icon: Package, tile: "from-amber-500 to-orange-600", bar: "bg-amber-500" },
-  SEASONAL_SALE: { icon: Sun, tile: "from-pink-500 to-rose-600", bar: "bg-pink-500" },
-  LOYALTY_REWARD: { icon: Award, tile: "from-yellow-500 to-amber-600", bar: "bg-yellow-500" },
-  REFERRAL_BONUS: { icon: Users, tile: "from-blue-500 to-primary", bar: "bg-blue-500" },
+  REGULAR_DISCOUNT: { icon: Percent, tile: "bg-primary-tint text-primary ring-border-strong", bar: "bg-primary" },
+  VOUCHER: { icon: Ticket, tile: "bg-primary-tint text-primary ring-border-strong", bar: "bg-primary" },
+  COUNTDOWN_DEAL: { icon: Timer, tile: "bg-sky-50 text-sky-700 ring-sky-200", bar: "bg-sky-500" },
+  FLASH_SALE: { icon: Zap, tile: "bg-orange-50 text-orange-700 ring-orange-200", bar: "bg-orange-500" },
+  BUY_X_GET_Y: { icon: Gift, tile: "bg-[#E9F8F0] text-[#12805A] ring-[#A7E3C7]", bar: "bg-[#16A36A]" },
+  FREE_SHIPPING: { icon: Truck, tile: "bg-sky-50 text-sky-700 ring-sky-200", bar: "bg-sky-500" },
+  BUNDLE_DEAL: { icon: Package, tile: "bg-amber-50 text-amber-700 ring-amber-200", bar: "bg-amber-500" },
+  SEASONAL_SALE: { icon: Sun, tile: "bg-rose-50 text-rose-700 ring-rose-200", bar: "bg-rose-500" },
+  LOYALTY_REWARD: { icon: Award, tile: "bg-amber-50 text-amber-700 ring-amber-200", bar: "bg-amber-500" },
+  REFERRAL_BONUS: { icon: Users, tile: "bg-primary-tint text-primary ring-border-strong", bar: "bg-primary" },
 };
 
 function OfferThumb({ offer }: { offer: Offer }) {
-  const meta = TYPE_META[offer.type] ?? { icon: Gift, tile: "from-primary to-violet-600" };
+  const meta = TYPE_META[offer.type] ?? { icon: Gift, tile: "bg-primary-tint text-primary ring-border-strong" };
   const Icon = meta.icon;
   if (offer.bannerImage && /^https?:\/\//i.test(offer.bannerImage)) {
     return (
-      <img src={offer.bannerImage} alt="" className="h-10 w-10 shrink-0 rounded-xl object-cover shadow-sm ring-1 ring-[#E5EAF2]" loading="lazy" />
+      <img src={offer.bannerImage} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover shadow-sm ring-1 ring-slate-200" loading="lazy" />
     );
   }
   return (
-    <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br text-white shadow-sm ring-1 ring-white/50", meta.tile)}>
+    <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-lg ring-1 ring-inset", meta.tile)}>
       <Icon className="h-4 w-4" aria-hidden />
     </span>
   );
@@ -61,13 +61,13 @@ function CreatorCell({ offer }: { offer: Offer }) {
   if (offer.createdByType === "VENDOR") {
     const name = (offer.createdByVendor as { storeName?: string } | undefined)?.storeName;
     return (
-      <span className="inline-flex max-w-[11rem] items-center gap-1 truncate text-xs text-[#3D5068]">
-        <Store className="h-3.5 w-3.5 shrink-0 text-violet-500" aria-hidden />
+      <span className="inline-flex max-w-[11rem] items-center gap-1 truncate text-xs text-slate-600">
+        <Store className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden />
         <span className="truncate">{name || "Vendor"}</span>
       </span>
     );
   }
-  return <span className="text-xs text-[#3D5068]">{offer.createdByType === "SYSTEM" ? "System" : "Admin"}</span>;
+  return <span className="text-xs text-slate-600">{offer.createdByType === "SYSTEM" ? "System" : "Admin"}</span>;
 }
 
 export interface OfferListTableProps {
@@ -105,7 +105,7 @@ export function OfferListTable({
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-[#EEF2F7] bg-gradient-to-r from-[#F4F7FF] to-[#FAF8FF] text-left text-[10px] font-bold uppercase tracking-[0.08em] text-[#7A90AB]">
+            <tr className="border-b border-slate-200/80 bg-slate-50/80 text-left text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-500">
               <th scope="col" className="px-4 py-2.5">Offer</th>
               <th scope="col" className="px-3 py-2.5">Discount</th>
               <th scope="col" className="px-3 py-2.5">Status</th>
@@ -115,40 +115,40 @@ export function OfferListTable({
               <th scope="col" className="px-4 py-2.5 text-right"><span className="sr-only">Actions</span></th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#EEF2F7]">
+          <tbody className="divide-y divide-slate-100">
             {offers.map((offer) => {
               const status = getOfferDisplayStatus(offer, now);
               const validity = describeValidity(offer, now);
               const pct = usagePercent(offer);
               return (
-                <tr key={offer.id} className="group align-top transition-colors hover:bg-primary-tint/40">
+                <tr key={offer.id} className="group align-top transition-colors hover:bg-slate-50">
                   <td className="px-4 py-3">
                     <div className="flex min-w-0 items-start gap-3">
                       <OfferThumb offer={offer} />
                       <div className="min-w-0">
-                        <p className="max-w-[18rem] truncate font-semibold text-[#0D1B2E] transition-colors group-hover:text-primary" title={offer.title}>{offer.title}</p>
+                        <p className="max-w-[18rem] truncate font-semibold text-slate-900 transition-colors group-hover:text-primary" title={offer.title}>{offer.title}</p>
                         <div className="mt-1 flex flex-wrap items-center gap-1.5">
                           <OfferTypeBadge type={offer.type} />
                           {offer.voucherConfig?.code && <VoucherCode code={offer.voucherConfig.code} />}
                           {!offer.isPublic && <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600">Private</span>}
                         </div>
-                        {offer.description && <p className="mt-1 line-clamp-1 max-w-[18rem] text-xs text-[#7A90AB]">{offer.description}</p>}
+                        {offer.description && <p className="mt-1 line-clamp-1 max-w-[18rem] text-xs text-slate-500">{offer.description}</p>}
                       </div>
                     </div>
                   </td>
                   <td className="px-3 py-3">
-                    <p className="whitespace-nowrap font-medium text-[#0D1B2E]">{formatOfferDiscount(offer)}</p>
-                    {(offer.minOrderAmount ?? 0) > 0 && <p className="mt-0.5 whitespace-nowrap text-xs text-[#7A90AB]">Min. order {formatTaka(offer.minOrderAmount)}</p>}
+                    <p className="whitespace-nowrap font-medium text-slate-900">{formatOfferDiscount(offer)}</p>
+                    {(offer.minOrderAmount ?? 0) > 0 && <p className="mt-0.5 whitespace-nowrap text-xs text-slate-500">Min. order {formatTaka(offer.minOrderAmount)}</p>}
                   </td>
                   <td className="px-3 py-3"><OfferStatusBadge status={status} /></td>
                   <td className="px-3 py-3">
-                    <p className="whitespace-nowrap tabular-nums text-[#0D1B2E]">{formatUsage(offer)}</p>
+                    <p className="whitespace-nowrap tabular-nums text-slate-900">{formatUsage(offer)}</p>
                     {pct !== null && <UsageMeter percent={pct} />}
-                    {(offer.userUsageLimit ?? 0) > 0 && <p className="mt-0.5 whitespace-nowrap text-[11px] text-[#7A90AB]">{offer.userUsageLimit} per customer</p>}
+                    {(offer.userUsageLimit ?? 0) > 0 && <p className="mt-0.5 whitespace-nowrap text-[11px] text-slate-500">{offer.userUsageLimit} per customer</p>}
                   </td>
                   <td className="px-3 py-3">
-                    <p className={cn("whitespace-nowrap", status === "expired" ? "text-rose-500" : "text-[#0D1B2E]")}>{validity.primary}</p>
-                    {validity.hint && <p className={cn("mt-0.5 whitespace-nowrap text-xs", /left$/.test(validity.hint) ? "font-medium text-orange-600" : "text-[#7A90AB]")}>{validity.hint}</p>}
+                    <p className={cn("whitespace-nowrap", status === "expired" ? "text-rose-500" : "text-slate-900")}>{validity.primary}</p>
+                    {validity.hint && <p className={cn("mt-0.5 whitespace-nowrap text-xs", /left$/.test(validity.hint) ? "font-medium text-orange-600" : "text-slate-500")}>{validity.hint}</p>}
                   </td>
                   {showCreator && <td className="px-3 py-3"><CreatorCell offer={offer} /></td>}
                   <td className="px-4 py-2.5 text-right">{renderActions(offer)}</td>
@@ -160,20 +160,20 @@ export function OfferListTable({
       </div>
 
       {/* phones : cards */}
-      <ul className="divide-y divide-[#EEF2F7] md:hidden">
+      <ul className="divide-y divide-slate-100 md:hidden">
         {offers.map((offer) => {
           const status = getOfferDisplayStatus(offer, now);
           const validity = describeValidity(offer, now);
           const pct = usagePercent(offer);
           const meta = TYPE_META[offer.type] ?? { bar: "bg-primary" };
           return (
-            <li key={offer.id} className="relative overflow-hidden px-4 py-3.5 pl-5 transition-colors hover:bg-primary-tint/30">
+            <li key={offer.id} className="relative overflow-hidden px-4 py-3.5 pl-5 transition-colors hover:bg-slate-50">
               <span aria-hidden className={cn("absolute inset-y-0 left-0 w-1", meta.bar)} />
               <div className="flex items-start gap-3">
                 <OfferThumb offer={offer} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
-                    <p className="min-w-0 truncate font-semibold text-[#0D1B2E]">{offer.title}</p>
+                    <p className="min-w-0 truncate font-semibold text-slate-900">{offer.title}</p>
                     <div className="-mr-2 -mt-1 shrink-0">{renderActions(offer)}</div>
                   </div>
                   <div className="mt-1 flex flex-wrap items-center gap-1.5">
@@ -182,13 +182,13 @@ export function OfferListTable({
                     {offer.voucherConfig?.code && <VoucherCode code={offer.voucherConfig.code} />}
                   </div>
                   <dl className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
-                    <div><dt className="text-[#7A90AB]">Discount</dt><dd className="font-medium text-[#0D1B2E]">{formatOfferDiscount(offer)}</dd></div>
+                    <div><dt className="text-slate-500">Discount</dt><dd className="font-medium text-slate-900">{formatOfferDiscount(offer)}</dd></div>
                     <div>
-                      <dt className="text-[#7A90AB]">Usage</dt>
-                      <dd className="tabular-nums text-[#0D1B2E]">{formatUsage(offer)}</dd>
+                      <dt className="text-slate-500">Usage</dt>
+                      <dd className="tabular-nums text-slate-900">{formatUsage(offer)}</dd>
                       {pct !== null && <UsageMeter percent={pct} />}
                     </div>
-                    <div className="col-span-2"><dt className="sr-only">Validity</dt><dd className={status === "expired" ? "text-rose-500" : "text-[#3D5068]"}>{validity.primary}{validity.hint ? ` · ${validity.hint}` : ""}</dd></div>
+                    <div className="col-span-2"><dt className="sr-only">Validity</dt><dd className={status === "expired" ? "text-rose-500" : "text-slate-600"}>{validity.primary}{validity.hint ? ` · ${validity.hint}` : ""}</dd></div>
                     {showCreator && <div className="col-span-2"><dt className="sr-only">Created by</dt><dd><CreatorCell offer={offer} /></dd></div>}
                   </dl>
                 </div>

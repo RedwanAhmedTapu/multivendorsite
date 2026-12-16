@@ -1,4 +1,5 @@
 import React from "react";
+import { Plus } from "lucide-react";
 
 export const DropZone = ({
   onDrop,
@@ -35,18 +36,18 @@ export const DropZone = ({
 
   return (
     <div
-      className={`h-32 border-2 border-dashed rounded-lg transition-all duration-200 ${
+      className={`h-14 border-2 border-dashed rounded-lg transition-all duration-200 flex items-center justify-center gap-2 ${
         isVisible
-          ? "border-primary bg-primary-tint/50 opacity-100 scale-105"
+          ? "border-primary bg-primary-tint/60 opacity-100"
           : "border-transparent bg-transparent opacity-0"
       }`}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={(e) => { e.preventDefault(); onDrop(e); }}
+      aria-hidden={!isVisible}
     >
-      <div className="flex items-center justify-center h-full text-primary text-xs font-medium">
-        {isVisible && "Drop here to add module"}
-      </div>
+      <Plus size={14} className="text-primary" />
+      <span className="text-primary text-xs font-semibold">Drop here to add module</span>
     </div>
   );
 };

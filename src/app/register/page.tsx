@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRegisterMutation, useVerifyOtpMutation } from "@/features/authApi";
 import SocialAuth from "@/components/sociallogin/SocialAuth";
 import { useRouter } from "next/navigation";
+import { normalizeBdPhone, digitsOnly } from "@/lib/phone";
 
 // Mock toast function
 const toast = {
@@ -38,7 +39,12 @@ export default function RegisterPage() {
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    // Phone accepts digits only (NSN or canonical); the shared normalizer
+    // decides validity — never silently truncate pasted numbers.
+    setFormData((prev) => ({
+      ...prev,
+      [name]: name === "phone" ? digitsOnly(value) : value,
+    }));
   };
 
   const handleOtpChange = (value: string, idx: number) => {
@@ -66,8 +72,9 @@ export default function RegisterPage() {
       toast.error("Please enter your full name");
       return;
     }
-    if (!formData.phone) {
-      toast.error("Please enter your phone number");
+    const canonicalPhone = normalizeBdPhone(formData.phone);
+    if (!canonicalPhone) {
+      toast.error("Please enter a valid Bangladeshi mobile number (e.g. 01XXXXXXXXX)");
       return;
     }
     if (!formData.password) {
@@ -86,7 +93,7 @@ export default function RegisterPage() {
     try {
       await register({
         name: `${formData.firstName} ${formData.lastName}`,
-        phone: formData.phone,
+        phone: canonicalPhone,
         password: formData.password,
         role: "CUSTOMER",
       }).unwrap();
@@ -112,7 +119,7 @@ export default function RegisterPage() {
     }
     try {
       await verifyOtp({
-        phone: formData.phone,
+        phone: normalizeBdPhone(formData.phone) ?? formData.phone,
         otp: otpCode,
         password: formData.password,
         role: "CUSTOMER",
@@ -235,7 +242,7 @@ export default function RegisterPage() {
                   Enter the 6-digit code sent to
                 </p>
                 <p className="text-sm font-semibold text-primary mt-1">
-                  +880{formData.phone}
+                  +880{(normalizeBdPhone(formData.phone) ?? formData.phone).replace(/^0/, "")}
                 </p>
               </div>
 
@@ -545,9 +552,10 @@ export default function RegisterPage() {
                       <input
                         type="tel"
                         name="phone"
-                        placeholder="1XXXXXXXXX"
+                        placeholder="1XXXXXXXXX or 01XXXXXXXXX"
                         value={formData.phone}
                         onChange={handleInputChange}
+                        inputMode="numeric"
                         className="flex-1 px-0 py-2 text-sm border-0 focus:ring-0 outline-none bg-transparent"
                         required
                       />

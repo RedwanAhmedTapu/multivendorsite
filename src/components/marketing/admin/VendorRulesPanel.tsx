@@ -260,10 +260,11 @@ function RulesForm({ page, programme }: { page: ProgrammePage; programme: AdminP
             </div>
           </SectionCard>
 
-          <SectionCard icon={<Gauge className="h-4 w-4" />} title={t("rules")} badge="required" error={!!(err("minDiscountPercent") || err("minStock") || err("maxProductsPerVendor"))}>
+          <SectionCard icon={<Gauge className="h-4 w-4" />} title={t("rules")} badge="required" error={!!(err("minDiscountPercent") || err("minStock") || err("maxProductsPerVendor") || err("priority"))}>
             {published && <p className="mb-3 text-[12px] text-amber-800">{t("rulesPublishedHint")}</p>}
-            <div className="grid gap-3 sm:grid-cols-3">
-              {(["minDiscountPercent", "minStock", "maxProductsPerVendor"] as const).map((k) => (
+            <p className="mb-3 text-[12px] text-[#7A90AB]">{t("priorityHint")}</p>
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {(["minDiscountPercent", "minStock", "maxProductsPerVendor", "priority"] as const).map((k) => (
                 <div key={k}>
                   <Label htmlFor={`rule-${k}`}>{tf(k)}</Label>
                   <Input

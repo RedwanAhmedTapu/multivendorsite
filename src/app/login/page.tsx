@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation";
 import ForgotPasswordModal from "@/components/auth/ForgotPasswordModal";
 import MfaChallengeModal from "@/components/auth/MfaChallengeModal";
 import type { AuthResponse } from "@/features/authApi";
+import { normalizeBdPhone, isValidBdPhone, digitsOnly } from "@/lib/phone";
 import { browserSupportsWebAuthn, startAuthentication } from "@simplewebauthn/browser";
 
 // Beautiful Alert Dialog Component
@@ -173,38 +174,38 @@ export default function LoginPage() {
     setPasskeySupported(browserSupportsWebAuthn());
   }, []);
 
+  // Shared BD-mobile policy (src/lib/phone.ts): accepts 1XXXXXXXXX,
+  // 01XXXXXXXXX, +880/880 forms; canonical is 01XXXXXXXXX.
   const validatePhoneNumber = (phone: string): boolean => {
-    const cleanPhone = phone.replace(/\D/g, '');
-
-    if (cleanPhone.length !== 10) {
-      setPhoneError("Phone number must be exactly 10 digits");
+    if (!phone) {
+      setPhoneError("");
       return false;
     }
-
-    const validPrefixes = ['13', '14', '15', '16', '17', '18', '19'];
-    const prefix = cleanPhone.substring(0, 2);
-
-    if (!validPrefixes.includes(prefix)) {
-      setPhoneError("Invalid phone number format");
-      return false;
+    if (isValidBdPhone(phone)) {
+      setPhoneError("");
+      return true;
     }
-
-    setPhoneError("");
-    return true;
+    setPhoneError("Enter a valid Bangladeshi mobile number (e.g. 01XXXXXXXXX)");
+    return false;
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
 
     if (name === 'phone') {
-      const numbersOnly = value.replace(/\D/g, '').slice(0, 10);
+      // Digits only, no truncation — validity is decided by the normalizer.
+      const numbersOnly = digitsOnly(value);
       setCredentials(prev => ({
         ...prev,
         [name]: numbersOnly,
       }));
 
-      if (numbersOnly.length > 0 && numbersOnly.length !== 10) {
-        setPhoneError("Phone number must be 10 digits");
+      if (numbersOnly.length === 0) {
+        setPhoneError("");
+      } else if (numbersOnly.length > 11) {
+        setPhoneError("Phone number is too long");
+      } else if (numbersOnly.length === 11 && !isValidBdPhone(numbersOnly)) {
+        setPhoneError("Enter a valid Bangladeshi mobile number (e.g. 01XXXXXXXXX)");
       } else {
         setPhoneError("");
       }
@@ -261,16 +262,20 @@ export default function LoginPage() {
     e.preventDefault();
 
     try {
-      if (!useEmail && credentials.phone) {
-        if (!validatePhoneNumber(credentials.phone)) {
-          showAlert('error', 'Invalid Phone Number', 'Please enter a valid 10-digit phone number');
+      // Submit only the ACTIVE tab's identifier — the inactive field is
+      // cleared on tab switch, and the payload below never sends both.
+      let canonicalPhone: string | null = null;
+      if (useEmail) {
+        if (!credentials.email) {
+          showAlert('error', 'Missing Email', 'Please enter your email address');
           return;
         }
-      }
-
-      if ((!credentials.email && !credentials.phone) || (credentials.email && credentials.phone)) {
-        showAlert('error', 'Login Error', 'Please provide either email or phone, but not both.');
-        return;
+      } else {
+        canonicalPhone = normalizeBdPhone(credentials.phone);
+        if (!canonicalPhone) {
+          showAlert('error', 'Invalid Phone Number', 'Please enter a valid Bangladeshi mobile number (e.g. 01XXXXXXXXX)');
+          return;
+        }
       }
 
       if (!credentials.password) {
@@ -278,19 +283,9 @@ export default function LoginPage() {
         return;
       }
 
-      if (useEmail && !credentials.email) {
-        showAlert('error', 'Missing Email', 'Please enter your email address');
-        return;
-      }
-
-      if (!useEmail && !credentials.phone) {
-        showAlert('error', 'Missing Phone', 'Please enter your phone number');
-        return;
-      }
-
       const response = await login({
-        email: credentials.email || undefined,
-        phone: credentials.phone ? `0${credentials.phone}` : undefined,
+        email: useEmail ? credentials.email : undefined,
+        phone: canonicalPhone ?? undefined,
         password: credentials.password,
       }).unwrap();
 
@@ -457,6 +452,9 @@ export default function LoginPage() {
                 type="button"
                 onClick={() => {
                   setUseEmail(true);
+                  // Clear the inactive identifier so a stale value can never
+                  // be submitted alongside the active tab's field.
+                  setCredentials(prev => ({ ...prev, phone: "" }));
                   setPhoneError("");
                 }}
                 className={`flex-1 py-2 px-3 rounded-md text-xs font-medium transition-all ${
@@ -474,6 +472,7 @@ export default function LoginPage() {
                 type="button"
                 onClick={() => {
                   setUseEmail(false);
+                  setCredentials(prev => ({ ...prev, email: "" }));
                   setPhoneError("");
                 }}
                 className={`flex-1 py-2 px-3 rounded-md text-xs font-medium transition-all ${
@@ -577,13 +576,13 @@ export default function LoginPage() {
                     <input
                       type="tel"
                       name="phone"
-                      placeholder="1XXXXXXXXX"
+                      placeholder="1XXXXXXXXX or 01XXXXXXXXX"
                       value={credentials.phone}
                       onChange={handleInputChange}
                       onBlur={handlePhoneBlur}
                       className="flex-1 px-0 py-2 text-sm border-0 focus:ring-0 outline-none bg-transparent disabled:opacity-50"
                       disabled={anyLoading}
-                      maxLength={10}
+                      inputMode="numeric"
                     />
                   </div>
                   {phoneError && (
@@ -592,7 +591,7 @@ export default function LoginPage() {
                       <span className="text-xs text-red-500">{phoneError}</span>
                     </div>
                   )}
-                  {!phoneError && credentials.phone.length === 10 && (
+                  {!phoneError && credentials.phone.length > 0 && isValidBdPhone(credentials.phone) && (
                     <div className="flex items-center mt-1 space-x-1">
                       <CheckCircle className="w-3 h-3 text-green-500" />
                       <span className="text-xs text-green-500">Valid phone number</span>

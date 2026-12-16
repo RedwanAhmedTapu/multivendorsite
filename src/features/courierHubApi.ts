@@ -152,11 +152,20 @@ export interface CourierHubProvider {
   slug: string;
   name: string;
   displayName: string;
+  /** R2 storage key (or full URL) for the provider logo; null when unset. */
+  logo?: string | null;
   isActive: boolean;
   hasAdapter: boolean;
   capabilities: ProviderCapabilities | null;
   lastRun: CourierSyncRun | null;
-  inventory: { total: number; present: number; absent: number };
+  /** Latest COMPLETED run — the "last successful sync" timestamp. */
+  lastCompletedRun?: CourierSyncRun | null;
+  inventory: {
+    total: number;
+    present: number;
+    absent: number;
+    levels?: Partial<Record<"CITY" | "ZONE" | "AREA" | "THANA", number>>;
+  };
 }
 
 // ==================== CONNECTION TEST + HISTORY ====================
@@ -254,6 +263,9 @@ export interface ProviderLocation {
   level: string;
   name: string;
   nameLocal?: string | null;
+  cityExternalId?: string | null;
+  zoneExternalId?: string | null;
+  areaExternalId?: string | null;
   cityName?: string | null;
   zoneName?: string | null;
   areaName?: string | null;
@@ -298,8 +310,24 @@ export interface ListProviderLocationsRequest {
   isPresent?: boolean;
   level?: string;
   q?: string;
+  /** "yes" = only units covered by a saved mapping; "no" = unmapped units. */
+  mapped?: "yes" | "no";
   take?: number;
   skip?: number;
+}
+
+/** Stored-state catalogue overview (no provider calls). */
+export interface CatalogueSummary {
+  providerId: string;
+  environment: Environment;
+  total: number;
+  present: number;
+  absent: number;
+  byLevel: Partial<Record<"CITY" | "ZONE" | "AREA" | "THANA", number>>;
+  mappings: number;
+  mappedUnits: number;
+  lastCompletedRun: CourierSyncRun | null;
+  completenessNote: string;
 }
 
 export interface ListSyncRunsRequest {
@@ -436,6 +464,7 @@ export interface CourierRateLimitView extends CourierRateLimitSettings {
   providerId: string;
   slug: string;
   displayName: string;
+  logo?: string | null;
   environment: Environment;
   /** True when no admin-set row exists yet (placeholder defaults apply). */
   usingDefaults: boolean;
@@ -457,8 +486,166 @@ export interface ListMappingsRequest {
   providerId: string;
   environment: Environment;
   q?: string;
+  isActive?: boolean;
+  legacyUnverified?: boolean;
   take?: number;
   skip?: number;
+}
+
+export interface MappingHistoryEntry {
+  id: string;
+  action: string;
+  entity: string;
+  entityId: string;
+  oldData?: unknown;
+  newData?: unknown;
+  userId?: string | null;
+  ipAddress?: string | null;
+  createdAt: string;
+}
+
+export interface BulkDeleteResult {
+  bulkOperationId: string;
+  environment: Environment;
+  requested: number;
+  deleted: number;
+  skipped: number;
+  errors: number;
+  results: Array<{ id: string; status: "deleted" | "skipped" | "error"; message?: string }>;
+}
+
+// ==================== MASTER LOCATION DIRECTORY ====================
+
+export type MappingCellStatus =
+  | "NOT_MAPPED"
+  | "AUTO_CANDIDATE"
+  | "NEEDS_REVIEW"
+  | "MANUALLY_MAPPED"
+  | "VERIFIED"
+  | "DISABLED"
+  | "CONFLICT";
+
+export interface DirectoryProvider {
+  id: string;
+  slug: string;
+  name: string;
+}
+
+export interface DirectoryRow {
+  id: string;
+  name: string;
+  externalCode: string | null;
+  districtId: string;
+  districtName: string;
+  overall: MappingCellStatus;
+  mappedProviders: number;
+  cells: Record<string, MappingCellStatus>;
+  lastMappingAt: string | null;
+  updatedAt: string | null;
+}
+
+export interface MappingDirectory {
+  environment: Environment;
+  providers: DirectoryProvider[];
+  providerIds: string[];
+  districts: Array<{ id: string; name: string }>;
+  rows: DirectoryRow[];
+  total: number;
+  page: number;
+  take: number;
+  stats: {
+    total: number;
+    notMapped: number;
+    autoCandidate: number;
+    needsReview: number;
+    conflict: number;
+    inProgress: number;
+  };
+}
+
+export interface DirectoryMappingEntry {
+  id: string;
+  environment: Environment;
+  courierAreaId: string;
+  courierZoneId?: string | null;
+  courierCityId?: string | null;
+  courierAreaName?: string | null;
+  courierZoneName?: string | null;
+  courierCityName?: string | null;
+  homeDeliveryAvailable: boolean;
+  pickupAvailable: boolean;
+  isActive: boolean;
+  legacyUnverified: boolean;
+  lastSyncedAt: string;
+  rawData?: unknown;
+}
+
+export interface DirectoryCandidateUnit {
+  unit: MappingUnit;
+  decision: MappingDecision;
+  existingMappingId: string | null;
+  pointsHere: boolean;
+}
+
+export interface DirectoryDetailProvider extends DirectoryProvider {
+  status: MappingCellStatus;
+  mappings: DirectoryMappingEntry[];
+  candidates: DirectoryCandidateUnit[];
+  mappingCount: number;
+}
+
+export interface MappingDirectoryDetail {
+  location: {
+    id: string;
+    name: string;
+    externalCode: string | null;
+    districtId: string | null;
+    districtName: string | null;
+    updatedAt: string | null;
+  };
+  environment: Environment;
+  providers: DirectoryDetailProvider[];
+  history: MappingHistoryEntry[];
+}
+
+export interface BulkApplyItemResult {
+  unitKey: string;
+  locationId: string;
+  status: "created" | "skipped" | "error";
+  message?: string;
+  mappingId?: string;
+}
+
+export interface BulkApplyResult {
+  providerId: string;
+  environment: Environment;
+  bulkOperationId: string;
+  requested: number;
+  created: number;
+  skipped: number;
+  errors: number;
+  results: BulkApplyItemResult[];
+}
+
+export interface DirectoryQuery {
+  environment: Environment;
+  q?: string;
+  districtId?: string;
+  providerId?: string;
+  status?: string;
+  page?: number;
+  take?: number;
+}
+
+export interface ExportCatalogueRequest {
+  providerId: string; // provider id or "all"
+  environment: Environment;
+  scope?: "locations" | "mappings" | "all";
+  q?: string;
+  level?: string;
+  isPresent?: boolean;
+  mapped?: "yes" | "no";
+  ids?: string[];
 }
 
 // ==================== ENDPOINTS ====================
@@ -472,6 +659,7 @@ export const courierHubApi = courierApi
       "CourierProviderLocations",
       "CourierDataQuality",
       "CourierMappings",
+      "CourierDirectory",
       "CourierConnectionChecks",
       "CourierRateLimits",
       "CourierServerInfo",
@@ -755,6 +943,164 @@ export const courierHubApi = courierApi
         providesTags: [{ type: "CourierMappings", id: "MASTER" }],
       }),
 
+      /** Stored-state catalogue overview for one provider + environment. */
+      getCourierCatalogueSummary: builder.query<
+        ApiResponse<CatalogueSummary>,
+        { providerId: string; environment: Environment }
+      >({
+        query: (params) => ({
+          url: "/courier/hub/catalogue-summary",
+          method: "GET",
+          params,
+        }),
+        providesTags: [{ type: "CourierProviderLocations", id: "SUMMARY" }],
+      }),
+
+      /** Server-side .xlsx export (catalogue + mappings). Returns a Blob. */
+      exportCourierCatalogue: builder.mutation<Blob, ExportCatalogueRequest>({
+        query: (params) => ({
+          url: "/courier/hub/export",
+          method: "GET",
+          params: {
+            ...params,
+            isPresent: params.isPresent === undefined ? undefined : params.isPresent ? "true" : "false",
+            ids: params.ids?.length ? params.ids.join(",") : undefined,
+          },
+          responseHandler: (response: Response) => response.blob(),
+        }),
+      }),
+
+      /** Dry-run mapping decisions as .xlsx. Returns a Blob. */
+      exportMappingPreview: builder.mutation<
+        Blob,
+        { providerId: string; environment: Environment }
+      >({
+        query: (params) => ({
+          url: "/courier/hub/mappings/preview-export",
+          method: "GET",
+          params,
+          responseHandler: (response: Response) => response.blob(),
+        }),
+      }),
+
+      /** Edit a mapping: re-point thana and/or set isActive / legacyUnverified. */
+      updateCourierMapping: builder.mutation<
+        ApiResponse<unknown>,
+        {
+          mappingId: string;
+          environment: Environment;
+          locationId?: string;
+          isActive?: boolean;
+          legacyUnverified?: boolean;
+          reason?: string;
+        }
+      >({
+        query: ({ mappingId, ...body }) => ({
+          url: `/courier/hub/mappings/${encodeURIComponent(mappingId)}`,
+          method: "PATCH",
+          body,
+        }),
+        invalidatesTags: [
+          { type: "CourierMappings", id: "PREVIEW" },
+          { type: "CourierMappings", id: "LIST" },
+        ],
+      }),
+
+      /** Hard delete with mandatory server-side audit snapshot. */
+      deleteCourierMapping: builder.mutation<
+        ApiResponse<{ id: string; deleted: boolean }>,
+        { mappingId: string; environment: Environment; confirm?: boolean; confirmPhrase?: string; reason?: string }
+      >({
+        query: ({ mappingId, ...body }) => ({
+          url: `/courier/hub/mappings/${encodeURIComponent(mappingId)}`,
+          method: "DELETE",
+          body,
+        }),
+        invalidatesTags: [
+          { type: "CourierMappings", id: "PREVIEW" },
+          { type: "CourierMappings", id: "LIST" },
+          { type: "CourierDataQuality", id: "LIST" },
+        ],
+      }),
+
+      /** Bulk delete; per-record audit rows share one bulkOperationId. */
+      bulkDeleteCourierMappings: builder.mutation<
+        ApiResponse<BulkDeleteResult>,
+        { ids: string[]; environment: Environment; confirm?: boolean; confirmPhrase?: string; reason?: string }
+      >({
+        query: (body) => ({ url: "/courier/hub/mappings/bulk-delete", method: "POST", body }),
+        invalidatesTags: [
+          { type: "CourierMappings", id: "PREVIEW" },
+          { type: "CourierMappings", id: "LIST" },
+          { type: "CourierDataQuality", id: "LIST" },
+        ],
+      }),
+
+      /** Audit-log history for one mapping. */
+      getCourierMappingHistory: builder.query<
+        ApiResponse<{ rows: MappingHistoryEntry[] }>,
+        { mappingId: string }
+      >({
+        query: ({ mappingId }) => ({
+          url: `/courier/hub/mappings/${encodeURIComponent(mappingId)}/history`,
+          method: "GET",
+        }),
+      }),
+
+      // ── master location directory ─────────────────────────────────────────
+
+      /** Master-location-first directory: one row per eligible THANA with a
+       *  per-provider mapping status cell. Server-side search/filters/page. */
+      getMappingDirectory: builder.query<ApiResponse<MappingDirectory>, DirectoryQuery>({
+        query: (params) => ({
+          url: "/courier/hub/mappings/directory",
+          method: "GET",
+          params: {
+            environment: params.environment,
+            q: params.q || undefined,
+            districtId: params.districtId || undefined,
+            providerId: params.providerId || undefined,
+            status: params.status || undefined,
+            page: params.page,
+            take: params.take,
+          },
+        }),
+        providesTags: [{ type: "CourierDirectory", id: "LIST" }],
+      }),
+
+      /** One master location: per-provider mappings, candidate provider units
+       *  and the audit history of its mapping rows. */
+      getMappingDirectoryDetail: builder.query<
+        ApiResponse<MappingDirectoryDetail>,
+        { locationId: string; environment: Environment }
+      >({
+        query: ({ locationId, environment }) => ({
+          url: `/courier/hub/mappings/directory/${encodeURIComponent(locationId)}`,
+          method: "GET",
+          params: { environment },
+        }),
+      }),
+
+      /** Explicit (unitKey → locationId) pairs for one provider+environment.
+       *  Per-row results; partial success is expected and reported. */
+      bulkApplyMappings: builder.mutation<
+        ApiResponse<BulkApplyResult>,
+        {
+          providerId: string;
+          environment: Environment;
+          items: Array<{ unitKey: string; locationId: string }>;
+          reason?: string;
+        }
+      >({
+        query: (body) => ({ url: "/courier/hub/mappings/bulk-apply", method: "POST", body }),
+        invalidatesTags: [
+          { type: "CourierDirectory", id: "LIST" },
+          { type: "CourierMappings", id: "PREVIEW" },
+          { type: "CourierMappings", id: "LIST" },
+          { type: "CourierDataQuality", id: "LIST" },
+        ],
+      }),
+
       // ── per-provider rate limits ───────────────────────────────────────────
 
       /** Settings + live limiter state for every provider in one environment. */
@@ -805,6 +1151,17 @@ export const {
   useGetMappingsQuery,
   useUpdateMappingLocationMutation,
   useGetMasterLocationsQuery,
+  useGetCourierCatalogueSummaryQuery,
+  useExportCourierCatalogueMutation,
+  useExportMappingPreviewMutation,
+  useUpdateCourierMappingMutation,
+  useDeleteCourierMappingMutation,
+  useBulkDeleteCourierMappingsMutation,
+  useGetCourierMappingHistoryQuery,
+  useGetMappingDirectoryQuery,
+  useLazyGetMappingDirectoryQuery,
+  useGetMappingDirectoryDetailQuery,
+  useBulkApplyMappingsMutation,
   useGetCourierRateLimitsQuery,
   useUpdateCourierRateLimitsMutation,
 } = courierHubApi;

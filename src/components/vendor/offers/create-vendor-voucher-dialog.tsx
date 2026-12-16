@@ -113,16 +113,16 @@ export function CreateVendorVoucherDialog({ open, onOpenChange, permissions }: C
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!isLoading) onOpenChange(o); }}>
-      <DialogContent className="flex max-h-[92vh] flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-2xl">
+      <DialogContent className="flex max-h-[92vh] flex-col gap-0 overflow-hidden rounded-xl p-0 sm:max-w-2xl">
         <form onSubmit={handleSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
-          <DialogHeader className="border-b border-[#EEF2F7] px-5 py-4 text-left">
+          <DialogHeader className="border-b border-slate-200/80 px-5 py-4 text-left">
             <div className="flex items-start gap-3">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-violet-600 to-primary text-white">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary text-white">
                 <Ticket className="h-4 w-4" />
               </span>
               <div className="space-y-1">
-                <DialogTitle className="text-base text-[#0D1B2E]">Create voucher</DialogTitle>
-                <DialogDescription className="text-xs text-[#7A90AB]">A code customers enter at checkout to get a discount from your store.</DialogDescription>
+                <DialogTitle className="text-base text-slate-900">Create voucher</DialogTitle>
+                <DialogDescription className="text-xs text-slate-500">A code customers enter at checkout to get a discount from your store.</DialogDescription>
               </div>
             </div>
           </DialogHeader>
@@ -135,7 +135,7 @@ export function CreateVendorVoucherDialog({ open, onOpenChange, permissions }: C
             )}
 
             {/* Live preview */}
-            <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-primary via-violet-600 to-fuchsia-600 p-4 text-white">
+            <div className="relative overflow-hidden rounded-xl bg-primary p-4 text-white">
               <div aria-hidden className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-white/10" />
               <p className="text-[11px] font-semibold uppercase tracking-wider text-white/70">Preview</p>
               <p className="mt-0.5 truncate text-lg font-bold">{formData.title.trim() || "Voucher title"}</p>
@@ -157,7 +157,7 @@ export function CreateVendorVoucherDialog({ open, onOpenChange, permissions }: C
                   <Input id="voucher-code" className={cn(offerInputClass, "font-mono uppercase tracking-wider")} value={formData.code ?? ""} placeholder="EID2026" aria-invalid={!!errors.code}
                     onChange={(e) => set("code", normalizeVoucherCode(e.target.value))} />
                   <Button type="button" variant="outline" className={cn("h-9 shrink-0", offerSecondaryButton)} onClick={generateVoucherCode}>
-                    <Shuffle className="mr-1.5 h-4 w-4 text-violet-600" /> Generate
+                    <Shuffle className="mr-1.5 h-4 w-4 text-primary" /> Generate
                   </Button>
                 </div>
               </OfferField>
@@ -168,7 +168,7 @@ export function CreateVendorVoucherDialog({ open, onOpenChange, permissions }: C
                 {(["PERCENTAGE", "FIXED_AMOUNT"] as const).map((t) => (
                   <button key={t} type="button" role="radio" aria-checked={formData.discountType === t} onClick={() => set("discountType", t)}
                     className={cn("rounded-lg border px-3 py-2 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-strong",
-                      formData.discountType === t ? "border-border-strong bg-primary-tint text-primary" : "border-[#E5EAF2] bg-white text-[#3D5068] hover:bg-[#F5F8FD]")}>
+                      formData.discountType === t ? "border-border-strong bg-primary-tint text-primary" : "border-slate-300 bg-white text-slate-600 hover:bg-slate-50")}>
                     <span className="font-semibold">{t === "PERCENTAGE" ? "Percentage" : "Fixed amount"}</span>
                     <span className="block text-xs opacity-80">{t === "PERCENTAGE" ? `Up to ${permissions?.maxDiscountPercent ?? 100}%` : permissions ? `Up to ${formatTaka(permissions.maxDiscountAmount)}` : "Taka off the order"}</span>
                   </button>
@@ -207,7 +207,7 @@ export function CreateVendorVoucherDialog({ open, onOpenChange, permissions }: C
             </OfferFormSection>
           </div>
 
-          <DialogFooter className="gap-2 border-t border-[#EEF2F7] bg-[#FAFBFD] px-5 py-3 sm:gap-2">
+          <DialogFooter className="gap-2 border-t border-slate-200/80 bg-slate-50/60 px-5 py-3 sm:gap-2">
             <Button type="button" variant="outline" className={offerSecondaryButton} onClick={() => onOpenChange(false)} disabled={isLoading}>
               Cancel
             </Button>

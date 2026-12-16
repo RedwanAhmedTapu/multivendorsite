@@ -721,8 +721,8 @@ const HeaderConfigForm = ({
       {(formData.headerBgImageMobile || formData.headerBgImageDesktop) && (
         <div>
           <div className="flex items-center justify-between mb-1">
-            <span className="text-[12.5px] font-medium text-[#3D5068]">Image overlay opacity</span>
-            <span className="text-[11px] font-mono text-[#7A90AB]">{formData.headerOverlayOpacity ?? 0}%</span>
+            <span className="text-[12.5px] font-medium text-foreground">Image overlay opacity</span>
+            <span className="text-[11px] font-mono text-muted-foreground">{formData.headerOverlayOpacity ?? 0}%</span>
           </div>
           <input
             type="range" min={0} max={100}
@@ -1120,10 +1120,10 @@ export const ConfigurationForm = ({
       return (
         <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
           <Loader2 size={22} className="animate-spin text-primary" />
-          <p className="text-sm text-[#7A90AB]">
+          <p className="text-sm text-muted-foreground">
             {missingComponentReason ?? "Syncing this component to the server…"}
           </p>
-          <p className="text-xs text-[#9BAABB]">This only takes a moment. Your changes will be editable as soon as it's done.</p>
+          <p className="text-xs text-muted-foreground">This only takes a moment. Your changes will be editable as soon as it's done.</p>
         </div>
       );
     }
@@ -1244,7 +1244,7 @@ export const ConfigurationForm = ({
             )}
 
             <Section title="Auto-fill settings">
-              <p className="text-xs text-[#9BAABB]">
+              <p className="text-xs text-muted-foreground">
                 {hasManualPicks
                   ? "Manually-picked products below are shown instead — clear them to use these settings."
                   : "No products picked below, so these settings choose what's shown automatically."}
@@ -1259,7 +1259,7 @@ export const ConfigurationForm = ({
                   onChange={(e) => onInputChange("productCount", Math.min(54, Math.max(1, Number(e.target.value) || 1)))}
                   className={INPUT_CLASS}
                 />
-                <p className="text-xs text-[#9BAABB] mt-1">Max 54</p>
+                <p className="text-xs text-muted-foreground mt-1">Max 54</p>
               </div>
               <div>
                 <label className={LABEL_CLASS}>Sort By</label>
@@ -1314,7 +1314,7 @@ export const ConfigurationForm = ({
                 onChange={(v) => onInputChange("mode", v)}
               />
               {mode === "auto" ? (
-                <p className="text-xs text-[#9BAABB]">
+                <p className="text-xs text-muted-foreground">
                   The system will display the four most recently added products automatically.
                 </p>
               ) : (
@@ -1549,10 +1549,10 @@ export const ConfigurationForm = ({
 
       default:
         return (
-          <div className="text-center text-[#7A90AB] py-8">
+          <div className="text-center text-muted-foreground py-8">
             <img src={displayModule?.icon} alt={displayModule?.name} className="w-12 h-12 mx-auto mb-2" />
             <p className="text-lg font-medium">{displayModule?.name}</p>
-            <p className="text-sm text-[#9BAABB] mt-1">Configuration options will be available soon.</p>
+            <p className="text-sm text-muted-foreground mt-1">Configuration options will be available soon.</p>
           </div>
         );
     }
@@ -1560,21 +1560,21 @@ export const ConfigurationForm = ({
 
   if (!displayModule) {
     return (
-      <div className="w-96 bg-muted/30 border-l border-border flex items-center justify-center h-screen">
+      <div className="w-full bg-muted/30 border-l border-border flex items-center justify-center h-full">
         <p className="text-muted-foreground text-[13px]">Select a module to configure</p>
       </div>
     );
   }
 
   return (
-    <div className="w-96 bg-card border-l border-border relative">
+    <div className="w-full bg-card border-l border-border relative">
       <button onClick={onClose}
-        className="absolute -left-6 top-1/2 -translate-y-1/2 bg-primary text-primary-foreground p-1 rounded-l-lg shadow-lg hover:bg-primary-hover transition-all z-10"
+        className="hidden lg:flex absolute -left-6 top-1/2 -translate-y-1/2 bg-primary text-primary-foreground p-1 rounded-l-lg shadow-lg hover:bg-primary-hover transition-all z-10"
         title="Close configuration">
         <ChevronRight size={16} />
       </button>
 
-      <div className="h-screen overflow-y-auto flex flex-col">
+      <div className="h-full overflow-y-auto flex flex-col">
         {/* Header */}
         <div className="px-3.5 py-3 border-b border-border flex items-center justify-between flex-shrink-0 bg-card">
           <div className="flex items-center gap-1.5">

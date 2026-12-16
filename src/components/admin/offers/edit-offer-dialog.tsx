@@ -97,7 +97,7 @@ const OFFER_TYPE_CONFIG: Record<OfferType, {
     showBuyXGetYConfig: false,
     showStackRules: true,
     icon: <Tag className="h-4 w-4" />,
-    color: "bg-blue-500"
+    color: "bg-primary"
   },
   VOUCHER: {
     discountTypes: ["PERCENTAGE", "FIXED_AMOUNT"],
@@ -110,7 +110,7 @@ const OFFER_TYPE_CONFIG: Record<OfferType, {
     showBuyXGetYConfig: false,
     showStackRules: true,
     icon: <TicketIcon className="h-4 w-4" />,
-    color: "bg-purple-500"
+    color: "bg-primary"
   },
   COUNTDOWN_DEAL: {
     discountTypes: ["PERCENTAGE", "FIXED_AMOUNT"],
@@ -149,7 +149,7 @@ const OFFER_TYPE_CONFIG: Record<OfferType, {
     showBuyXGetYConfig: true,
     showStackRules: false,
     icon: <GiftIcon className="h-4 w-4" />,
-    color: "bg-green-500"
+    color: "bg-[#16A36A]"
   },
   FREE_SHIPPING: {
     discountTypes: ["FREE_SHIPPING"],
@@ -175,7 +175,7 @@ const OFFER_TYPE_CONFIG: Record<OfferType, {
     showBuyXGetYConfig: false,
     showStackRules: true,
     icon: <Package className="h-4 w-4" />,
-    color: "bg-yellow-500"
+    color: "bg-amber-500"
   },
   SEASONAL_SALE: {
     discountTypes: ["PERCENTAGE", "FIXED_AMOUNT"],
@@ -188,7 +188,7 @@ const OFFER_TYPE_CONFIG: Record<OfferType, {
     showBuyXGetYConfig: false,
     showStackRules: true,
     icon: <SunIcon className="h-4 w-4" />,
-    color: "bg-pink-500"
+    color: "bg-rose-500"
   },
   LOYALTY_REWARD: {
     discountTypes: ["PERCENTAGE", "FIXED_AMOUNT"],
@@ -214,7 +214,7 @@ const OFFER_TYPE_CONFIG: Record<OfferType, {
     showBuyXGetYConfig: false,
     showStackRules: true,
     icon: <Users className="h-4 w-4" />,
-    color: "bg-cyan-500"
+    color: "bg-sky-500"
   },
 };
 
@@ -557,7 +557,7 @@ export function EditOfferPage({ offer, onSuccess, onCancel }: EditOfferPageProps
         subtitle="Changes apply to the live offer as soon as you save"
         onBack={handleCancel}
         badge={
-          <Badge variant="outline" className="gap-2 rounded-full border-white/70 bg-white/85 px-3 py-1 text-xs font-semibold text-[#0D1B2E] shadow-sm backdrop-blur">
+          <Badge variant="outline" className="gap-2 rounded-full border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-900 shadow-sm">
             <span className={cn("h-2 w-2 rounded-full", currentConfig.color)} aria-hidden />
             {currentConfig.icon}
             {formData.type.replace(/_/g, " ")}
@@ -647,7 +647,7 @@ export function EditOfferPage({ offer, onSuccess, onCancel }: EditOfferPageProps
                           {selectedCategoryPath ? (
                             <div className="flex items-center justify-between p-3 border rounded-lg bg-muted/50">
                               <div className="flex items-center gap-2">
-                                <Folder className="h-4 w-4 text-green-600" />
+                                <Folder className="h-4 w-4 text-[#12805A]" />
                                 <span className="font-medium">{selectedCategoryPath}</span>
                               </div>
                               <Button
@@ -946,7 +946,7 @@ export function EditOfferPage({ offer, onSuccess, onCancel }: EditOfferPageProps
                           </Button>
                         </div>
                       ) : (
-                        <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-gray-400 transition-colors cursor-pointer">
+                        <div className="border-2 border-dashed border-slate-300 rounded-lg p-6 text-center hover:border-slate-400 transition-colors cursor-pointer">
                           <input
                             id="edit-banner-upload"
                             type="file"
@@ -955,10 +955,10 @@ export function EditOfferPage({ offer, onSuccess, onCancel }: EditOfferPageProps
                             className="hidden"
                           />
                           <label htmlFor="edit-banner-upload" className="cursor-pointer">
-                            <Upload className="h-12 w-12 mx-auto text-gray-400 mb-2" />
-                            <div className="text-sm text-gray-600">
+                            <Upload className="h-12 w-12 mx-auto text-slate-400 mb-2" />
+                            <div className="text-sm text-slate-600">
                               Click to upload banner image
-                              <span className="text-xs block text-gray-400 mt-1">
+                              <span className="text-xs block text-slate-400 mt-1">
                                 PNG, JPG, WebP up to 5MB
                               </span>
                             </div>
@@ -990,9 +990,9 @@ export function EditOfferPage({ offer, onSuccess, onCancel }: EditOfferPageProps
                   <CardContent className="space-y-4">
                     {/* Discount Preview */}
                     {formData.discountValue > 0 && (
-                      <div className="p-6 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg border">
+                      <div className="p-6 bg-slate-50 rounded-lg border">
                         <div className="text-center">
-                          <div className="text-3xl font-bold text-blue-600">
+                          <div className="text-3xl font-bold text-primary">
                             {calculateDiscountPreview()}
                           </div>
                           {(formData.minOrderAmount ?? 0) > 0 && (
@@ -1225,21 +1225,21 @@ export function EditOfferPage({ offer, onSuccess, onCancel }: EditOfferPageProps
                   </CardHeader>
                   <CardContent className="space-y-3 text-sm">
                     <div className="flex items-start gap-2">
-                      <Percent className="h-4 w-4 text-green-500 mt-0.5" />
+                      <Percent className="h-4 w-4 text-[#16A36A] mt-0.5" />
                       <div>
                         <div className="font-medium">Percentage Discounts</div>
                         <p className="text-muted-foreground">Best for site-wide sales and category discounts</p>
                       </div>
                     </div>
                     <div className="flex items-start gap-2">
-                      <DollarSign className="h-4 w-4 text-blue-500 mt-0.5" />
+                      <DollarSign className="h-4 w-4 text-primary mt-0.5" />
                       <div>
                         <div className="font-medium">Fixed Amount</div>
                         <p className="text-muted-foreground">Ideal for cart value discounts and specific products</p>
                       </div>
                     </div>
                     <div className="flex items-start gap-2">
-                      <TruckIcon className="h-4 w-4 text-purple-500 mt-0.5" />
+                      <TruckIcon className="h-4 w-4 text-primary mt-0.5" />
                       <div>
                         <div className="font-medium">Free Shipping</div>
                         <p className="text-muted-foreground">Great for increasing average order value</p>
@@ -1464,14 +1464,14 @@ export function EditOfferPage({ offer, onSuccess, onCancel }: EditOfferPageProps
                       </div>
                     </div>
                     <div className="flex items-start gap-2">
-                      <Users className="h-4 w-4 text-green-500 mt-0.5" />
+                      <Users className="h-4 w-4 text-[#16A36A] mt-0.5" />
                       <div>
                         <div className="font-medium">Usage Limits</div>
                         <p className="text-muted-foreground">Prevent abuse with reasonable usage limits</p>
                       </div>
                     </div>
                     <div className="flex items-start gap-2">
-                      <Shield className="h-4 w-4 text-blue-500 mt-0.5" />
+                      <Shield className="h-4 w-4 text-primary mt-0.5" />
                       <div>
                         <div className="font-medium">Stacking Rules</div>
                         <p className="text-muted-foreground">Control how offers combine to prevent revenue loss</p>
@@ -1623,15 +1623,15 @@ export function EditOfferPage({ offer, onSuccess, onCancel }: EditOfferPageProps
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="ACTIVE" className="flex items-center gap-2">
-                            <div className="h-2 w-2 rounded-full bg-green-500" />
+                            <div className="h-2 w-2 rounded-full bg-[#16A36A]" />
                             Active
                           </SelectItem>
                           <SelectItem value="PENDING" className="flex items-center gap-2">
-                            <div className="h-2 w-2 rounded-full bg-yellow-500" />
+                            <div className="h-2 w-2 rounded-full bg-amber-500" />
                             Pending
                           </SelectItem>
                           <SelectItem value="PAUSED" className="flex items-center gap-2">
-                            <div className="h-2 w-2 rounded-full bg-gray-500" />
+                            <div className="h-2 w-2 rounded-full bg-slate-500" />
                             Paused
                           </SelectItem>
                           <SelectItem value="EXPIRED" className="flex items-center gap-2">
@@ -1741,7 +1741,7 @@ export function EditOfferPage({ offer, onSuccess, onCancel }: EditOfferPageProps
                           )}
                           <button
                             type="button"
-                            className={cn("text-left underline-offset-2 hover:underline", wizard.complete[step] ? "text-[#3D5068]" : "font-medium text-rose-600")}
+                            className={cn("text-left underline-offset-2 hover:underline", wizard.complete[step] ? "text-slate-600" : "font-medium text-rose-600")}
                             onClick={() => wizard.setActive(step)}
                           >
                             {WIZARD_STEP_META[step].label}

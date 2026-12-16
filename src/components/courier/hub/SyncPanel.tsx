@@ -20,7 +20,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle, CheckCircle2, Clock, Database, DownloadCloud,
-  Layers, MapPin, PlayCircle, RefreshCw, RotateCcw, Search, ServerCog,
+  FileSpreadsheet, Layers, MapPin, PlayCircle, RefreshCw, RotateCcw, Search, ServerCog,
   ShieldAlert, Square, XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -29,9 +29,12 @@ import {
   SearchBox, Skeleton, cx, tableCls, tdCls, thCls,
 } from "@/components/payouts/ui";
 import { CourierShell } from "@/components/courier/CourierShell";
+import { CourierProviderBrand } from "@/components/courier/CourierProviderLogo";
 import { useCourierEnvironment, type CourierEnv } from "@/components/courier/CourierEnvironment";
 import {
   useCancelCourierSyncRunMutation,
+  useExportCourierCatalogueMutation,
+  useGetCourierCatalogueSummaryQuery,
   useGetCourierHubDataQualityQuery,
   useGetCourierHubProvidersQuery,
   useGetCourierProviderCitiesQuery,
@@ -145,12 +148,20 @@ function ProviderCard({
   return (
     <Card className="flex h-full flex-col p-4">
       <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="truncate text-[14px] font-semibold text-slate-900">{provider.displayName}</p>
-          <p className="text-[11px] text-slate-500">
-            <span className="font-mono">{provider.slug}</span>
-            {!provider.isActive && " · inactive"}
-          </p>
+        <div className="flex min-w-0 items-center gap-2.5">
+          <CourierProviderBrand
+            name={provider.name}
+            displayName={provider.displayName}
+            logo={provider.logo}
+            size={36}
+          />
+          <div className="min-w-0">
+            <p className="truncate text-[14px] font-semibold text-slate-900">{provider.displayName}</p>
+            <p className="text-[11px] text-slate-500">
+              <span className="font-mono">{provider.slug}</span>
+              {!provider.isActive && " · inactive"}
+            </p>
+          </div>
         </div>
         {run ? <StatusBadge status={run.status} /> : <Badge tone="slate">Never synced</Badge>}
       </div>
@@ -172,6 +183,24 @@ function ProviderCard({
           <p className="text-[15px] font-semibold tabular-nums text-slate-900">{coverage}%</p>
           <p className="text-[10px] uppercase tracking-wide text-slate-500">In catalogue</p>
         </div>
+      </div>
+
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
+        <span>
+          Last successful sync:{" "}
+          <span className="font-medium text-slate-700">
+            {provider.lastCompletedRun?.completedAt
+              ? when(provider.lastCompletedRun.completedAt)
+              : "never"}
+          </span>
+        </span>
+        {provider.inventory.levels && (
+          <span className="tabular-nums">
+            {(["CITY", "ZONE", "AREA", "THANA"] as const)
+              .map((lvl) => `${lvl.toLowerCase()}s ${provider.inventory.levels?.[lvl] ?? 0}`)
+              .join(" · ")}
+          </span>
+        )}
       </div>
 
       {!canSync && (
@@ -322,6 +351,9 @@ export function SyncPanel() {
   };
 
   const loading = providersQuery.isLoading && !providers.length;
+  const providersError = providersQuery.isError;
+  const runsError = runsQuery.isError;
+  const qualityError = qualityQuery.isError;
 
   return (
     <CourierShell
@@ -334,6 +366,40 @@ export function SyncPanel() {
         </Button>
       }
     >
+
+      {providersError && (
+        <div className="mb-4">
+          <Notice tone="red">
+            <span className="flex flex-wrap items-center justify-between gap-2">
+              <span className="flex items-start gap-2">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>
+                  <b>Could not load courier providers.</b>{" "}
+                  {providersQuery.error && "message" in (providersQuery.error as any)
+                    ? String((providersQuery.error as any).data?.message || (providersQuery.error as any).message || "The server returned an error.")
+                    : "The server returned an error."}
+                </span>
+              </span>
+              <Button size="sm" variant="secondary" onClick={() => providersQuery.refetch()}>
+                <RefreshCw className="h-3.5 w-3.5" /> Retry
+              </Button>
+            </span>
+          </Notice>
+        </div>
+      )}
+
+      {qualityError && (
+        <div className="mb-4">
+          <Notice tone="amber">
+            <span className="flex flex-wrap items-center justify-between gap-2">
+              <span>Data-quality checks could not be loaded — sync history above may be incomplete.</span>
+              <Button size="sm" variant="secondary" onClick={() => qualityQuery.refetch()}>
+                <RefreshCw className="h-3.5 w-3.5" /> Retry
+              </Button>
+            </span>
+          </Notice>
+        </div>
+      )}
 
       {quality && (quality.legacyMappings.length > 0 || quality.duplicateRuleGroups > 0) && (
         <div className="mb-4 space-y-2">
@@ -378,7 +444,7 @@ export function SyncPanel() {
       <section className="mb-5" aria-label="Providers">
         {loading ? (
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3"><Skeleton rows={3} /></div>
-        ) : providers.length ? (
+        ) : providersError ? null : providers.length ? (
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
             {providers.map((p) => (
               <ProviderCard
@@ -407,6 +473,13 @@ export function SyncPanel() {
 
         {runsQuery.isLoading ? (
           <div className="p-4"><Skeleton rows={4} /></div>
+        ) : runsError ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-6">
+            <p className="text-[12.5px] text-slate-600">Could not load sync history.</p>
+            <Button size="sm" variant="secondary" onClick={() => runsQuery.refetch()}>
+              <RefreshCw className="h-3.5 w-3.5" /> Retry
+            </Button>
+          </div>
         ) : runs.length === 0 ? (
           <EmptyState icon={<DownloadCloud />} title="No sync runs yet" body="Start a sync from a provider card above." />
         ) : (
@@ -579,9 +652,19 @@ function StartSyncModal({
           <p className="text-[10px] font-semibold uppercase tracking-[0.09em] text-slate-500">
             Provider
           </p>
-          <p className="mt-0.5 text-xl font-semibold tracking-tight text-slate-900">
-            {provider?.displayName ?? "—"}
-          </p>
+          {provider ? (
+            <p className="mt-0.5 flex items-center gap-2 text-xl font-semibold tracking-tight text-slate-900">
+              <CourierProviderBrand
+                name={provider.name}
+                displayName={provider.displayName}
+                logo={provider.logo}
+                size={28}
+              />
+              {provider.displayName}
+            </p>
+          ) : (
+            <p className="mt-0.5 text-xl font-semibold tracking-tight text-slate-900">—</p>
+          )}
         </div>
 
         <div>
@@ -672,6 +755,18 @@ function StartSyncModal({
 // ==================== PROVIDER LOCATION INVENTORY ====================
 
 const PAGE_SIZE = 25;
+const LEVEL_OPTIONS = ["", "CITY", "ZONE", "AREA", "THANA"] as const;
+
+function downloadBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
 
 function ProviderLocationBrowser({
   providers,
@@ -687,6 +782,10 @@ function ProviderLocationBrowser({
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
   const [presentOnly, setPresentOnly] = useState(false);
+  const [level, setLevel] = useState("");
+  const [mapped, setMapped] = useState<"" | "yes" | "no">("");
+  const [exportScope, setExportScope] = useState<"provider" | "all">("provider");
+  const [exporting, setExporting] = useState(false);
 
   const effectiveProviderId = selectedProviderId || providers[0]?.id || "";
 
@@ -696,15 +795,49 @@ function ProviderLocationBrowser({
       environment,
       q: q.trim() || undefined,
       isPresent: presentOnly ? true : undefined,
+      level: level || undefined,
+      mapped: mapped || undefined,
       take: PAGE_SIZE,
       skip: (page - 1) * PAGE_SIZE,
     },
     { skip: !effectiveProviderId }
   );
 
+  const summaryQuery = useGetCourierCatalogueSummaryQuery(
+    { providerId: effectiveProviderId, environment },
+    { skip: !effectiveProviderId }
+  );
+  const summary = summaryQuery.data?.data;
+
+  const [exportCatalogue] = useExportCourierCatalogueMutation();
+
   const rows = data?.data?.rows ?? [];
   const total = data?.data?.total ?? 0;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      const blob = await exportCatalogue({
+        providerId: exportScope === "all" ? "all" : effectiveProviderId,
+        environment,
+        scope: "all",
+        q: q.trim() || undefined,
+        level: level || undefined,
+        isPresent: presentOnly ? true : undefined,
+        mapped: mapped || undefined,
+      }).unwrap();
+      downloadBlob(
+        blob,
+        `courier-catalogue-${exportScope === "all" ? "all" : "provider"}-${environment.toLowerCase()}-${new Date().toISOString().slice(0, 10)}.xlsx`
+      );
+      toast.success("Excel export downloaded");
+    } catch (error: any) {
+      toast.error("Export failed", { description: error?.data?.message || "Please try again" });
+    } finally {
+      setExporting(false);
+    }
+  };
 
   return (
     <Card className="mt-5 overflow-hidden">
@@ -723,12 +856,58 @@ function ProviderLocationBrowser({
             {providers.map((p) => <option key={p.id} value={p.id}>{p.displayName}</option>)}
           </select>
           <SearchBox value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Search name or id" className="w-52" />
+          <select
+            className="rounded border border-slate-300 bg-white px-2 py-1.5 text-[12px] text-slate-700"
+            value={level}
+            onChange={(e) => { setLevel(e.target.value); setPage(1); }}
+            aria-label="Level"
+          >
+            <option value="">All levels</option>
+            {LEVEL_OPTIONS.filter(Boolean).map((l) => <option key={l} value={l}>{l}</option>)}
+          </select>
+          <select
+            className="rounded border border-slate-300 bg-white px-2 py-1.5 text-[12px] text-slate-700"
+            value={mapped}
+            onChange={(e) => { setMapped(e.target.value as typeof mapped); setPage(1); }}
+            aria-label="Mapping status"
+          >
+            <option value="">Mapped + unmapped</option>
+            <option value="yes">Mapped only</option>
+            <option value="no">Unmapped only</option>
+          </select>
           <label className="flex items-center gap-1.5 text-[12px] text-slate-600">
             <input type="checkbox" checked={presentOnly} onChange={(e) => { setPresentOnly(e.target.checked); setPage(1); }} />
             Present only
           </label>
+          <select
+            className="rounded border border-slate-300 bg-white px-2 py-1.5 text-[12px] text-slate-700"
+            value={exportScope}
+            onChange={(e) => setExportScope(e.target.value as typeof exportScope)}
+            aria-label="Export scope"
+          >
+            <option value="provider">This provider</option>
+            <option value="all">All providers</option>
+          </select>
+          <Button size="sm" variant="secondary" onClick={handleExport} disabled={exporting || !effectiveProviderId}>
+            <FileSpreadsheet className="h-3.5 w-3.5" /> {exporting ? "Exporting…" : "Export Excel"}
+          </Button>
         </div>
       </div>
+
+      {summary && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-slate-100 bg-slate-50/60 px-4 py-2 text-[11px] text-slate-600">
+          <span><b className="tabular-nums">{fg(summary.present)}</b> present</span>
+          <span><b className="tabular-nums">{fg(summary.absent)}</b> removed</span>
+          <span>
+            {(["CITY", "ZONE", "AREA", "THANA"] as const)
+              .filter((l) => (summary.byLevel[l] ?? 0) > 0)
+              .map((l) => `${l.toLowerCase()}s ${summary.byLevel[l]}`)
+              .join(" · ") || "no levels"}
+          </span>
+          <span><b className="tabular-nums">{fg(summary.mappings)}</b> saved mappings</span>
+          <span className="text-slate-500">{summary.completenessNote}</span>
+        </div>
+      )}
 
       {!effectiveProviderId ? (
         <EmptyState icon={<Search />} title="Select a provider" body="Provider locations appear after the first sync." />

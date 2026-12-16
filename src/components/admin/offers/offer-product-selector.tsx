@@ -143,7 +143,7 @@ function ProductDetailsModal({ product, open, onOpenChange }: ProductDetailsModa
                 >
                   {status}
                 </Badge>
-                <div className="text-xl sm:text-2xl font-bold text-green-600">
+                <div className="text-xl sm:text-2xl font-bold text-[#12805A]">
                   ₹{price.toLocaleString()}
                 </div>
                 {product.vendor?.storeName && (
@@ -184,8 +184,8 @@ function ProductDetailsModal({ product, open, onOpenChange }: ProductDetailsModa
                   <Badge 
                     variant={status === "ACTIVE" ? "default" : "secondary"}
                     className={
-                      status === "ACTIVE" ? "bg-green-500" :
-                      status === "INACTIVE" ? "bg-gray-500" : "bg-yellow-500"
+                      status === "ACTIVE" ? "bg-[#16A36A]" :
+                      status === "INACTIVE" ? "bg-slate-500" : "bg-amber-500"
                     }
                   >
                     {status}
@@ -292,7 +292,7 @@ function ProductDetailsModal({ product, open, onOpenChange }: ProductDetailsModa
                         )}
                       </div>
                       <div className="text-right">
-                        <div className="font-bold text-green-600 text-sm sm:text-base">₹{(variant.price || 0).toLocaleString()}</div>
+                        <div className="font-bold text-[#12805A] text-sm sm:text-base">₹{(variant.price || 0).toLocaleString()}</div>
                         <Badge variant={variant.stockQuantity > 0 ? "default" : "destructive"} className="text-xs">
                           {variant.stockQuantity || 0} in stock
                         </Badge>
@@ -444,8 +444,8 @@ export function OfferProductSelector({
             className={cn(
               "cursor-pointer transition-all duration-200 hover:shadow-lg border-2",
               selectedProductIds.includes(product.id) 
-                ? "border-blue-500 bg-blue-50 ring-2 ring-blue-200" 
-                : "border-gray-200 hover:border-gray-300"
+                ? "border-primary bg-primary-tint ring-2 ring-border-strong" 
+                : "border-slate-200 hover:border-slate-300"
             )}
             onClick={() => toggleProductSelection(product.id)}
           >
@@ -456,8 +456,8 @@ export function OfferProductSelector({
                   className={cn(
                     "h-5 w-5 rounded border-2 flex items-center justify-center transition-all duration-200",
                     selectedProductIds.includes(product.id)
-                      ? "bg-blue-600 border-blue-600 text-white"
-                      : "border-gray-300 hover:border-blue-400"
+                      ? "bg-primary border-primary text-white"
+                      : "border-slate-300 hover:border-primary"
                   )}
                 >
                   {selectedProductIds.includes(product.id) && (
@@ -486,8 +486,8 @@ export function OfferProductSelector({
                     className="h-20 w-20 sm:h-24 sm:w-24 object-cover rounded-lg border-2"
                   />
                 ) : (
-                  <div className="h-20 w-20 sm:h-24 sm:w-24 bg-gradient-to-br from-gray-100 to-gray-200 rounded-lg border-2 flex items-center justify-center">
-                    <Package className="h-8 w-8 sm:h-10 sm:w-10 text-gray-400" />
+                  <div className="h-20 w-20 sm:h-24 sm:w-24 bg-slate-100 rounded-lg border-2 flex items-center justify-center">
+                    <Package className="h-8 w-8 sm:h-10 sm:w-10 text-slate-400" />
                   </div>
                 )}
               </div>
@@ -504,7 +504,7 @@ export function OfferProductSelector({
                   {category}
                 </Badge>
 
-                <div className="font-bold text-green-600 text-base sm:text-lg">
+                <div className="font-bold text-[#12805A] text-base sm:text-lg">
                   ₹{price.toLocaleString()}
                 </div>
 
@@ -522,9 +522,9 @@ export function OfferProductSelector({
                     variant={status === "ACTIVE" ? "default" : "secondary"}
                     className={cn(
                       "text-xs",
-                      status === "ACTIVE" && "bg-green-500",
-                      status === "INACTIVE" && "bg-gray-500",
-                      status === "PENDING" && "bg-yellow-500"
+                      status === "ACTIVE" && "bg-[#16A36A]",
+                      status === "INACTIVE" && "bg-slate-500",
+                      status === "PENDING" && "bg-amber-500"
                     )}
                   >
                     {status}
@@ -554,8 +554,8 @@ export function OfferProductSelector({
 
           {/* Debug Info - Remove in production */}
           {process.env.NODE_ENV === 'development' && (
-            <div className="px-4 sm:px-6 py-2 bg-yellow-50 border-b">
-              <div className="flex items-center gap-2 text-xs sm:text-sm text-yellow-800">
+            <div className="px-4 sm:px-6 py-2 bg-amber-50 border-b">
+              <div className="flex items-center gap-2 text-xs sm:text-sm text-amber-800">
                 <AlertCircle className="h-3 w-3 sm:h-4 sm:w-4" />
                 <span>Debug: Loaded {products.length} products</span>
               </div>
@@ -723,9 +723,9 @@ export function OfferProductSelector({
             </div>
 
             {/* Selection Info */}
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 p-3 sm:p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg border">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 p-3 sm:p-4 bg-slate-50 rounded-lg border">
               <div className="text-sm sm:text-lg">
-                <span className="font-bold text-blue-600">{selectedProductIds.length}</span> products selected
+                <span className="font-bold text-primary">{selectedProductIds.length}</span> products selected
                 {sortedProducts.length > 0 && (
                   <span className="text-muted-foreground text-xs sm:text-base"> • Showing {sortedProducts.length} of {products.length} total products</span>
                 )}
@@ -735,7 +735,7 @@ export function OfferProductSelector({
                   {sortedProducts.length} products found
                 </Badge>
                 {selectedProductIds.length > 0 && (
-                  <Badge variant="default" className="bg-blue-600 text-white text-xs sm:text-sm px-2 sm:px-3 py-1">
+                  <Badge variant="default" className="bg-primary text-white text-xs sm:text-sm px-2 sm:px-3 py-1">
                     {selectedProductIds.length} selected
                   </Badge>
                 )}
@@ -787,7 +787,7 @@ export function OfferProductSelector({
               ) : (
                 <div className="overflow-x-auto">
                   <Table>
-                    <TableHeader className="bg-gradient-to-r from-gray-50 to-gray-100">
+                    <TableHeader className="bg-slate-50">
                       <TableRow>
                         <TableHead className="w-12 text-center">Select</TableHead>
                         <TableHead className="text-sm sm:text-base font-semibold">Product</TableHead>
@@ -812,8 +812,8 @@ export function OfferProductSelector({
                             className={cn(
                               "cursor-pointer transition-all duration-200 border-b hover:shadow-sm",
                               selectedProductIds.includes(product.id) 
-                                ? "bg-blue-50 hover:bg-blue-100 border-l-4 border-l-blue-500" 
-                                : "hover:bg-gray-50"
+                                ? "bg-primary-tint hover:bg-primary/10 border-l-4 border-l-primary" 
+                                : "hover:bg-slate-50"
                             )}
                             onClick={() => toggleProductSelection(product.id)}
                           >
@@ -823,8 +823,8 @@ export function OfferProductSelector({
                                   className={cn(
                                     "h-5 w-5 rounded border-2 flex items-center justify-center transition-all duration-200",
                                     selectedProductIds.includes(product.id)
-                                      ? "bg-blue-600 border-blue-600 text-white shadow-sm"
-                                      : "border-gray-300 hover:border-blue-400 hover:bg-blue-50"
+                                      ? "bg-primary border-primary text-white shadow-sm"
+                                      : "border-slate-300 hover:border-primary hover:bg-primary-tint"
                                   )}
                                 >
                                   {selectedProductIds.includes(product.id) && (
@@ -842,8 +842,8 @@ export function OfferProductSelector({
                                     className="h-12 w-12 sm:h-16 sm:w-16 object-cover rounded-lg border"
                                   />
                                 ) : (
-                                  <div className="h-12 w-12 sm:h-16 sm:w-16 bg-gradient-to-br from-gray-100 to-gray-200 rounded-lg border flex items-center justify-center">
-                                    <Package className="h-6 w-6 sm:h-8 sm:w-8 text-gray-400" />
+                                  <div className="h-12 w-12 sm:h-16 sm:w-16 bg-slate-100 rounded-lg border flex items-center justify-center">
+                                    <Package className="h-6 w-6 sm:h-8 sm:w-8 text-slate-400" />
                                   </div>
                                 )}
                                 <div className="min-w-0 flex-1">
@@ -859,7 +859,7 @@ export function OfferProductSelector({
                             </TableCell>
                             <TableCell className="text-right">
                               <div className="space-y-1">
-                                <div className="font-bold text-green-600 text-sm sm:text-base">
+                                <div className="font-bold text-[#12805A] text-sm sm:text-base">
                                   ₹{price.toLocaleString()}
                                 </div>
                               </div>
@@ -883,9 +883,9 @@ export function OfferProductSelector({
                                 }
                                 className={cn(
                                   "text-xs px-2 py-1",
-                                  status === "ACTIVE" && "bg-green-500 hover:bg-green-600",
-                                  status === "INACTIVE" && "bg-gray-500 hover:bg-gray-600",
-                                  status === "PENDING" && "bg-yellow-500 hover:bg-yellow-600"
+                                  status === "ACTIVE" && "bg-[#16A36A] hover:bg-[#12805A]",
+                                  status === "INACTIVE" && "bg-slate-500 hover:bg-slate-600",
+                                  status === "PENDING" && "bg-amber-500 hover:bg-amber-600"
                                 )}
                               >
                                 {status}
@@ -900,7 +900,7 @@ export function OfferProductSelector({
                                     e.stopPropagation();
                                     viewProductDetails(product);
                                   }}
-                                  className="h-8 w-8 p-0 rounded hover:bg-blue-100 hover:text-blue-600 transition-colors"
+                                  className="h-8 w-8 p-0 rounded hover:bg-primary/10 hover:text-primary transition-colors"
                                 >
                                   <Eye className="h-4 w-4" />
                                 </Button>
@@ -917,7 +917,7 @@ export function OfferProductSelector({
           </div>
 
           {/* Footer Actions */}
-          <div className="flex flex-col sm:flex-row justify-between items-center gap-3 p-4 sm:p-6 border-t bg-gray-50">
+          <div className="flex flex-col sm:flex-row justify-between items-center gap-3 p-4 sm:p-6 border-t bg-slate-50">
             <div className="text-sm sm:text-lg text-center sm:text-left">
               <span className="font-semibold">{selectedProductIds.length}</span> products selected for offer
             </div>
@@ -934,7 +934,7 @@ export function OfferProductSelector({
                 onClick={() => onOpenChange(false)}
                 disabled={selectedProductIds.length === 0}
                 size="sm"
-                className="flex-1 sm:flex-none sm:px-6 bg-green-600 hover:bg-green-700"
+                className="flex-1 sm:flex-none sm:px-6 bg-[#16A36A] hover:bg-[#12805A]"
               >
                 Confirm ({selectedProductIds.length})
               </Button>

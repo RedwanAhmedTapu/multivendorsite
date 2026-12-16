@@ -8,7 +8,7 @@
 // shows an empty-data state rather than sample rows. Nothing here pretends a
 // send happened; the Create flow is disabled with its reason shown.
 //
-// The vendor-programme administration lives at /admin-dashboard/promotions/programmes.
+// The vendor-programme administration lives at /admin-dashboard/campaigns.
 
 import * as React from "react";
 import Link from "next/link";
@@ -203,7 +203,7 @@ export default function EmailSmsCampaignsScreen() {
               </div>
             </section>
 
-            <Link href="/admin-dashboard/promotions/programmes" className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30">
+            <Link href="/admin-dashboard/campaigns" className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30">
               Promotions &amp; Programmes
             </Link>
           </div>

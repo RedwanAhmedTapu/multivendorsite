@@ -201,7 +201,7 @@ export default function StorefrontHeaderEditor() {
   const resetHeaderOverride = (layout: HomeLayout) => update((c) => {
     if (!c.layoutOverrides?.[layout]?.header) return;
     delete c.layoutOverrides[layout]!.header;
-    if (!c.layoutOverrides[layout]!.home) delete c.layoutOverrides[layout];
+    if (!c.layoutOverrides[layout]!.home && !c.layoutOverrides[layout]!.product) delete c.layoutOverrides[layout];
     if (Object.keys(c.layoutOverrides).length === 0) delete c.layoutOverrides;
   });
 

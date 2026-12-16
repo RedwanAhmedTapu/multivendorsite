@@ -1,516 +1,361 @@
 "use client";
-import React, { useState } from "react";
+
+// Vendor › Storage: quota at a glance plus paid storage plans. Plans,
+// prices and purchase state all come from the API — checkout goes through
+// the platform's active payment gateway and quota is granted only after the
+// gateway verifies the payment (same rule as subscription billing).
+
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import {
+  CheckCircle2,
+  CloudUpload,
+  Crown,
+  Database,
+  FileText,
+  HardDrive,
+  Image as ImageIcon,
+  RefreshCw,
+  TriangleAlert,
+} from "lucide-react";
+import { toast } from "sonner";
+import {
+  useGetStoragePlansQuery,
+  useGetStorageStatsQuery,
+  useCheckoutStoragePlanMutation,
+  useSyncStoragePaymentsMutation,
+  type StoragePlan,
+  type StoragePurchase,
+} from "@/features/vendorManageApi";
+import { taka, takaShort } from "@/lib/billing/format";
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Notice,
+  PageHeader,
+  PayoutShell,
+  Skeleton,
+  cx,
+  tdCls,
+  thCls,
+} from "@/components/payouts/ui";
 import { useSelector } from "react-redux";
 import { RootState } from "@/store/store";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
-import {
-  HardDrive,
-  Image,
-  FileText,
-  Plus,
-  TrendingUp,
-  AlertCircle,
-  Database,
-  CloudUpload,
-  CheckCircle2,
-  Sparkles,
-  BarChart3,
-  Zap,
-  Crown,
-} from "lucide-react";
-import {
-  StorageStats,
-  useGetStorageStatsQuery,
-  usePurchaseStorageMutation,
-} from "@/features/vendorManageApi";
-import { toast } from "sonner";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+const PAYOUT_STATUS: Record<string, { tone: "green" | "red" | "amber" | "slate" | "blue" | "violet"; label: string }> = {
+  PENDING: { tone: "amber", label: "Pending" },
+  PAID: { tone: "green", label: "Paid" },
+  FAILED: { tone: "red", label: "Failed" },
+  CANCELLED: { tone: "slate", label: "Cancelled" },
+};
+
+function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
+  return (
+    <Card className="p-3.5">
+      <p className="text-[10px] font-semibold uppercase tracking-[0.09em] text-slate-500">{label}</p>
+      <p className="mt-1 text-[20px] font-semibold tracking-tight tabular-nums text-slate-900">{value}</p>
+      {sub && <p className="mt-0.5 text-[11px] text-slate-500">{sub}</p>}
+    </Card>
+  );
+}
 
 export default function StorageDashboard() {
   const { user } = useSelector((state: RootState) => state.auth);
   const vendorId = user?.vendorId;
 
-  const [selectedPlan, setSelectedPlan] = useState<number>(25);
-  const [activeTab, setActiveTab] = useState<"overview" | "upgrade">("overview");
-
-  const {
-    data: stats,
-    isLoading,
-    error,
-  } = useGetStorageStatsQuery(vendorId || "", {
+  const statsQuery = useGetStorageStatsQuery(vendorId || "", {
     skip: !vendorId,
     refetchOnMountOrArgChange: true,
   });
+  const plansQuery = useGetStoragePlansQuery(undefined, { refetchOnMountOrArgChange: true });
+  const [checkout, checkoutState] = useCheckoutStoragePlanMutation();
+  const [syncPayments, syncState] = useSyncStoragePaymentsMutation();
+  const [buying, setBuying] = useState<string | null>(null);
 
-  const [purchaseStorage, { isLoading: isPurchasing }] =
-    usePurchaseStorageMutation();
+  const stats = statsQuery.data;
+  const overview = plansQuery.data;
+  const plans = overview?.plans ?? [];
+  const purchases = overview?.purchases ?? [];
+  const pendingPurchase = purchases.find((p) => p.status === "PENDING");
 
-  const handlePurchase = async () => {
-    if (!vendorId) {
-      toast.error("Vendor ID not found");
-      return;
-    }
-
-    try {
-      const result = await purchaseStorage({
-        vendorId,
-        additionalGB: selectedPlan,
-      }).unwrap();
-      toast.success(
-        result.message || `Successfully purchased ${selectedPlan}GB of storage!`
-      );
-    } catch (error: any) {
-      toast.error(error.data?.message || "Failed to purchase storage");
-    }
-  };
-
-  // 🔄 Loading state
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <div className="text-center space-y-4">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto" />
-          <p className="text-muted-foreground">Loading storage data...</p>
-        </div>
-      </div>
-    );
-  }
-
-  // ⚠️ Error state
-  if (error) {
-    return (
-      <Card className="max-w-2xl mx-auto">
-        <CardContent className="p-8">
-          <Alert variant="destructive">
-            <AlertCircle className="h-4 w-4" />
-            <AlertDescription>
-              Failed to load storage data. Please try again later.
-            </AlertDescription>
-          </Alert>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  if (!stats) {
-    return (
-      <Card className="max-w-2xl mx-auto">
-        <CardContent className="p-8 text-center">
-          <Database className="w-16 h-16 mx-auto mb-4 opacity-50 text-muted-foreground" />
-          <h3 className="text-lg font-semibold mb-2">No storage data available</h3>
-          <p className="text-muted-foreground">
-            Start uploading files to see your storage usage
-          </p>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  // ✅ Extract and normalize values
-  const {
-    usedGB,
-    totalGB,
-    usedSize,
-    usedUnit,
-    remainingGB,
-    usagePercent,
-    freeQuotaGB,
-    paidQuotaGB,
-    totalFiles,
-    imageFiles,
-    documentFiles,
-  } = stats as StorageStats;
-
-  console.log(stats)
-
-  const displayPercent =
-    usagePercent < 0.01
-      ? usagePercent.toFixed(4)
-      : usagePercent < 1
-      ? usagePercent.toFixed(3)
-      : usagePercent.toFixed(2);
-
+  const usagePercent = stats ? Number(stats.usagePercent) : 0;
   const isNearLimit = usagePercent > 80;
   const isCritical = usagePercent > 95;
 
-  const storagePlans = [
-    { gb: 10, price: 5, popular: false },
-    { gb: 25, price: 10, popular: true },
-    { gb: 50, price: 18, popular: false },
-    { gb: 100, price: 30, popular: false },
-  ];
+  async function handleBuy(plan: StoragePlan) {
+    setBuying(plan.key);
+    try {
+      const res = await checkout({ planKey: plan.key }).unwrap();
+      if (res.redirectUrl) {
+        window.location.href = res.redirectUrl;
+        return;
+      }
+      toast.error("The payment gateway did not return a checkout URL");
+    } catch (e: any) {
+      toast.error(e?.data?.message || "Could not start checkout");
+    } finally {
+      setBuying(null);
+    }
+  }
+
+  async function handleSync() {
+    try {
+      const r = await syncPayments().unwrap();
+      if (r.applied > 0) {
+        toast.success(`${r.applied} payment${r.applied === 1 ? "" : "s"} verified — storage added to your quota.`);
+        void statsQuery.refetch();
+        void plansQuery.refetch();
+      } else {
+        toast.info(r.checked ? "The gateway is still confirming your payment." : "No unfinished payments to check.");
+      }
+    } catch (e: any) {
+      toast.error(e?.data?.message || "Could not check payments");
+    }
+  }
+
+  if (statsQuery.isLoading || plansQuery.isLoading) {
+    return (
+      <PayoutShell>
+        <div aria-busy="true" aria-label="Loading storage">
+          <Skeleton rows={6} />
+        </div>
+      </PayoutShell>
+    );
+  }
+
+  if (statsQuery.isError || plansQuery.isError) {
+    return (
+      <PayoutShell>
+        <PageHeader title="Vendor storage" icon={<HardDrive aria-hidden />} subtitle="Your file storage quota and plans." />
+        <Notice tone="red">
+          Could not load storage data.{" "}
+          <button type="button" className="font-semibold underline" onClick={() => { void statsQuery.refetch(); void plansQuery.refetch(); }}>
+            Try again
+          </button>
+        </Notice>
+      </PayoutShell>
+    );
+  }
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto p-4">
-      {/* 🎯 Header with Tabs */}
-      <div className="text-center space-y-2">
-        <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent">
-          Storage Management
-        </h1>
-        <p className="text-muted-foreground max-w-2xl mx-auto">
-          Monitor your storage usage and upgrade your capacity with flexible plans
-        </p>
+    <PayoutShell>
+      <Suspense fallback={null}><PaymentReturnBanner onPaid={() => { void statsQuery.refetch(); void plansQuery.refetch(); }} /></Suspense>
+
+      <PageHeader
+        title="Vendor storage"
+        icon={<HardDrive aria-hidden />}
+        subtitle="Monitor your storage usage and add capacity with a one-time purchase."
+        actions={
+          <Button variant="secondary" size="sm" onClick={() => { void statsQuery.refetch(); void plansQuery.refetch(); }}>
+            <RefreshCw className="h-3.5 w-3.5" /> Refresh
+          </Button>
+        }
+      />
+
+      {pendingPurchase && (
+        <div className="mt-3">
+          <Notice tone="amber">
+            <span className="flex flex-wrap items-center justify-between gap-2">
+              <span>
+                A payment for <b>{pendingPurchase.planName}</b> is still pending
+                {pendingPurchase.tranId ? ` (ref ${pendingPurchase.tranId})` : ""}.
+              </span>
+              <Button size="sm" variant="secondary" onClick={() => void handleSync()} disabled={syncState.isLoading}>
+                {syncState.isLoading ? "Checking…" : "Check payment status"}
+              </Button>
+            </span>
+          </Notice>
+        </div>
+      )}
+
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <Stat label="Storage used" value={stats ? `${stats.usedSize} ${stats.usedUnit}` : "—"} sub={stats ? `of ${Number(stats.totalGB).toFixed(1)} GB total` : undefined} />
+        <Stat label="Free quota" value={stats ? `${stats.freeQuotaGB} GB` : "—"} sub="Included with your account" />
+        <Stat label="Paid quota" value={stats ? `+${Number(stats.paidQuotaGB).toFixed(1)} GB` : "—"} sub="Purchased capacity" />
+        <Stat label="Files" value={stats ? String(stats.totalFiles) : "—"} sub={stats ? `${stats.imageFiles} images · ${stats.documentFiles} docs` : undefined} />
       </div>
 
-      <Tabs 
-        value={activeTab} 
-        onValueChange={(value) => setActiveTab(value as "overview" | "upgrade")}
-        className="space-y-6"
+      <Card className="mt-4" title="Usage" subtitle={stats ? `${usagePercent.toFixed(1)}% of total quota used` : undefined}>
+        <div className="space-y-3">
+          <div className="flex items-center justify-between text-[12px]">
+            <span className="font-medium text-slate-700">{stats?.usedSize} {stats?.usedUnit} used</span>
+            <span className={cx("font-semibold", isCritical ? "text-rose-600" : isNearLimit ? "text-amber-600" : "text-[#12805A]")}>
+              {usagePercent.toFixed(1)}%
+            </span>
+          </div>
+          <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+            <div
+              className={cx("h-full rounded-full transition-all", isCritical ? "bg-rose-500" : isNearLimit ? "bg-amber-500" : "bg-[#12805A]")}
+              style={{ width: `${Math.min(100, usagePercent)}%` }}
+            />
+          </div>
+          <div className="flex flex-wrap gap-x-5 gap-y-1 text-[11px] text-slate-500">
+            <span className="inline-flex items-center gap-1"><HardDrive className="h-3 w-3" /> {stats?.freeQuotaGB} GB free</span>
+            {(stats?.paidQuotaGB ?? 0) > 0 && <span className="inline-flex items-center gap-1"><Crown className="h-3 w-3" /> +{Number(stats?.paidQuotaGB).toFixed(1)} GB paid</span>}
+            <span className="inline-flex items-center gap-1"><ImageIcon className="h-3 w-3" /> {stats?.imageFiles} images</span>
+            <span className="inline-flex items-center gap-1"><FileText className="h-3 w-3" /> {stats?.documentFiles} docs</span>
+          </div>
+        </div>
+        {isCritical && (
+          <Notice tone="red">
+            <span className="inline-flex items-center gap-1.5"><TriangleAlert className="h-3.5 w-3.5" /> Critical: {usagePercent.toFixed(0)}% used — uploads will fail soon. Add storage below.</span>
+          </Notice>
+        )}
+        {isNearLimit && !isCritical && (
+          <Notice tone="amber">
+            <span className="inline-flex items-center gap-1.5"><TriangleAlert className="h-3.5 w-3.5" /> Approaching your limit ({usagePercent.toFixed(0)}% used).</span>
+          </Notice>
+        )}
+      </Card>
+
+      <Card
+        className="mt-4"
+        title="Add storage"
+        subtitle="One-time purchase — the GB is added to your quota permanently once the payment is verified."
+        flush
       >
-        <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 p-1 bg-muted/50 rounded-xl">
-          <TabsTrigger 
-            value="overview" 
-            className="flex items-center gap-2 rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
-          >
-            <BarChart3 className="w-4 h-4" />
-            Storage Overview
-          </TabsTrigger>
-          <TabsTrigger 
-            value="upgrade" 
-            className="flex items-center gap-2 rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
-          >
-            <Zap className="w-4 h-4" />
-            Upgrade Storage
-          </TabsTrigger>
-        </TabsList>
+        {plans.length === 0 ? (
+          <EmptyState icon={<Database />} title="No storage plans" body="Storage plans are not published yet." />
+        ) : (
+          <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
+            {plans.map((plan) => (
+              <PlanCard
+                key={plan.key}
+                plan={plan}
+                disabled={Boolean(pendingPurchase) || !vendorId}
+                buying={buying === plan.key}
+                checkoutLoading={checkoutState.isLoading}
+                onBuy={() => void handleBuy(plan)}
+              />
+            ))}
+          </div>
+        )}
+      </Card>
 
-        {/* 📊 Overview Tab */}
-        <TabsContent value="overview" className="space-y-6">
-          <Card className="border-2 shadow-lg">
-            <CardHeader className="pb-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle className="flex items-center gap-2 text-2xl">
-                    <Database className="w-7 h-7 text-primary" />
-                    Storage Overview
-                  </CardTitle>
-                  <CardDescription className="mt-1 text-base">
-                    Real-time monitoring of your cloud storage usage
-                  </CardDescription>
-                </div>
-                <div className="text-right bg-primary/5 rounded-xl px-4 py-3 border">
-                  <p className="text-sm text-muted-foreground">Total Quota</p>
-                  <p className="text-2xl font-bold text-primary">
-                    {totalGB.toFixed(2)}GB
-                  </p>
-                </div>
-              </div>
-            </CardHeader>
-
-            <CardContent className="space-y-8">
-              {/* ✅ Main Storage Display */}
-              <div className="bg-gradient-to-br from-primary/5 via-blue-50 to-primary/10 rounded-2xl p-8 space-y-6 border">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-muted-foreground mb-2 font-medium">
-                      Storage Used
-                    </p>
-                    <p className="text-4xl font-bold bg-gradient-to-r from-primary to-blue-600 bg-clip-text text-transparent">
-                      {usedSize} {usedUnit}
-                    </p>
-                    <p className="text-sm text-muted-foreground mt-2">
-                      of {totalGB} GB total capacity
-                    </p>
-                  </div>
-                  <div className="text-right bg-white rounded-xl px-6 py-4 shadow-sm border">
-                    <p className="text-sm text-muted-foreground mb-2 font-medium">Available</p>
-                    <p className="text-4xl font-bold text-green-600">
-                      {remainingGB} GB
-                    </p>
-                    <p className="text-sm text-muted-foreground mt-2">
-                      {(100 - usagePercent)}% free space
-                    </p>
-                  </div>
-                </div>
-
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="font-medium">Storage Usage</span>
-                    <span className={`font-bold ${
-                      isCritical ? "text-red-600" : 
-                      isNearLimit ? "text-orange-600" : "text-green-600"
-                    }`}>
-                      {displayPercent}% used
-                    </span>
-                  </div>
-                  <Progress
-                    value={usagePercent}
-                    className={`h-4 rounded-full ${
-                      isCritical
-                        ? "bg-red-100"
-                        : isNearLimit
-                        ? "bg-orange-100"
-                        : "bg-green-100"
-                    }`}
-                  />
-                </div>
-              </div>
-
-              {/* ⚠️ Alerts */}
-              {isCritical && (
-                <Alert variant="destructive" className="border-2">
-                  <AlertCircle className="h-5 w-5" />
-                  <AlertDescription className="font-medium">
-                    <strong>Critical Storage Alert:</strong> You've used {displayPercent}% of your storage.
-                    Please upgrade immediately to avoid upload failures and service interruption.
-                  </AlertDescription>
-                </Alert>
-              )}
-
-              {isNearLimit && !isCritical && (
-                <Alert className="border-2 border-orange-200 bg-orange-50">
-                  <AlertCircle className="h-5 w-5 text-orange-600" />
-                  <AlertDescription className="text-orange-800 font-medium">
-                    <strong>Storage Warning:</strong> You're approaching your storage limit ({displayPercent}% used). 
-                    Consider upgrading your plan to ensure uninterrupted service.
-                  </AlertDescription>
-                </Alert>
-              )}
-
-              {/* 📁 File Statistics */}
-              <div className="space-y-4">
-                <h3 className="text-lg font-semibold flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-primary" />
-                  File Statistics
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <Card className="bg-gradient-to-br from-blue-50 to-blue-100/50 border-blue-200">
-                    <CardContent className="p-6">
-                      <div className="flex items-center gap-4">
-                        <div className="p-3 bg-blue-100 rounded-xl">
-                          <HardDrive className="w-6 h-6 text-blue-600" />
-                        </div>
-                        <div>
-                          <p className="text-sm text-muted-foreground">Total Files</p>
-                          <p className="text-2xl font-bold">{totalFiles}</p>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  <Card className="bg-gradient-to-br from-purple-50 to-purple-100/50 border-purple-200">
-                    <CardContent className="p-6">
-                      <div className="flex items-center gap-4">
-                        <div className="p-3 bg-purple-100 rounded-xl">
-                          <Image className="w-6 h-6 text-purple-600" />
-                        </div>
-                        <div>
-                          <p className="text-sm text-muted-foreground">Images</p>
-                          <p className="text-2xl font-bold">{imageFiles}</p>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  <Card className="bg-gradient-to-br from-amber-50 to-amber-100/50 border-amber-200">
-                    <CardContent className="p-6">
-                      <div className="flex items-center gap-4">
-                        <div className="p-3 bg-amber-100 rounded-xl">
-                          <FileText className="w-6 h-6 text-amber-600" />
-                        </div>
-                        <div>
-                          <p className="text-sm text-muted-foreground">Documents</p>
-                          <p className="text-2xl font-bold">{documentFiles}</p>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </div>
-              </div>
-
-              {/* 📦 Quota Breakdown */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-xl">
-                    <Database className="w-5 h-5 text-primary" />
-                    Storage Breakdown
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between p-4 bg-muted/30 rounded-xl border">
-                      <div className="flex items-center gap-3">
-                        <CheckCircle2 className="w-5 h-5 text-green-600" />
-                        <div>
-                          <p className="font-medium">Free Quota</p>
-                          <p className="text-sm text-muted-foreground">Included with your account</p>
-                        </div>
-                      </div>
-                      <span className="text-lg font-bold">{freeQuotaGB} GB</span>
-                    </div>
-
-                    {paidQuotaGB > 0 && (
-                      <div className="flex items-center justify-between p-4 bg-primary/5 rounded-xl border border-primary/20">
-                        <div className="flex items-center gap-3">
-                          <Plus className="w-5 h-5 text-primary" />
-                          <div>
-                            <p className="font-medium">Additional Storage</p>
-                            <p className="text-sm text-muted-foreground">Purchased capacity</p>
-                          </div>
-                        </div>
-                        <span className="text-lg font-bold text-primary">
-                          +{paidQuotaGB.toFixed(1)} GB
-                        </span>
-                      </div>
-                    )}
-
-                    <div className="flex items-center justify-between p-4 bg-gradient-to-r from-primary/10 to-primary/5 rounded-xl border-2 border-primary/30">
-                      <div className="flex items-center gap-3">
-                        <Crown className="w-5 h-5 text-primary" />
-                        <div>
-                          <p className="font-bold">Total Available Storage</p>
-                          <p className="text-sm text-primary/80">Your complete capacity</p>
-                        </div>
-                      </div>
-                      <span className="text-xl font-bold text-primary">
-                        {totalGB.toFixed(2)} GB
-                      </span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {/* 💰 Upgrade Tab */}
-        <TabsContent value="upgrade" className="space-y-6">
-          <Card className="border-2 shadow-lg">
-            <CardHeader className="text-center pb-4">
-              <div className="mx-auto w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-4">
-                <TrendingUp className="w-6 h-6 text-primary" />
-              </div>
-              <CardTitle className="text-2xl">Upgrade Your Storage</CardTitle>
-              <CardDescription className="text-base">
-                Choose the perfect plan to scale your storage needs
-              </CardDescription>
-            </CardHeader>
-
-            <CardContent className="space-y-8">
-              {/* 📦 Storage Plans */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                {storagePlans.map(({ gb, price, popular }) => (
-                  <Card 
-                    key={gb}
-                    className={`relative cursor-pointer transition-all duration-300 hover:scale-105 ${
-                      selectedPlan === gb 
-                        ? "border-2 border-primary shadow-lg bg-primary/5" 
-                        : "border-2 border-muted hover:border-primary/50"
-                    }`}
-                    onClick={() => setSelectedPlan(gb)}
-                  >
-                    {popular && (
-                      <div className="absolute -top-2 left-1/2 -translate-x-1/2 z-10">
-                        <Badge className="bg-gradient-to-r from-primary to-purple-600 text-white px-3 py-1">
-                          <Crown className="w-3 h-3 mr-1" />
-                          Popular
-                        </Badge>
-                      </div>
-                    )}
-                    <CardContent className="p-6 text-center">
-                      <CloudUpload className={`w-10 h-10 mx-auto mb-4 ${
-                        selectedPlan === gb ? "text-primary" : "text-muted-foreground"
-                      }`} />
-                      <p className="text-3xl font-bold mb-2">{gb}GB</p>
-                      <p className="text-lg text-muted-foreground mb-4">
-                        ${price}/month
-                      </p>
-                      
-                      {selectedPlan === gb ? (
-                        <div className="flex items-center justify-center gap-2 text-primary font-semibold">
-                          <CheckCircle2 className="w-5 h-5" />
-                          Selected
-                        </div>
-                      ) : (
-                        <Button variant="outline" className="w-full">
-                          Select Plan
-                        </Button>
+      {purchases.length > 0 && (
+        <Card className="mt-4" title="Purchase history" subtitle="Verified payments add GB to your quota automatically" flush>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-[12px]">
+              <thead>
+                <tr className="border-b border-slate-100">
+                  <th className={thCls}>Plan</th>
+                  <th className={thCls}>Amount</th>
+                  <th className={thCls}>Status</th>
+                  <th className={thCls}>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {purchases.slice(0, 10).map((p) => (
+                  <tr key={p.id} className="border-b border-slate-50 last:border-0">
+                    <td className={tdCls}>
+                      <span className="font-medium text-slate-800">{p.planName}</span>
+                      <span className="ml-1.5 text-[11px] text-slate-500">+{p.storageGb} GB</span>
+                    </td>
+                    <td className={tdCls}>{taka(p.amount)}</td>
+                    <td className={tdCls}>
+                      <Badge tone={PAYOUT_STATUS[p.status]?.tone ?? "slate"} dot>
+                        {PAYOUT_STATUS[p.status]?.label ?? p.status}
+                      </Badge>
+                      {p.status === "FAILED" && p.failureReason && (
+                        <p className="mt-0.5 max-w-[220px] truncate text-[10px] text-slate-400" title={p.failureReason}>{p.failureReason}</p>
                       )}
-                    </CardContent>
-                  </Card>
+                    </td>
+                    <td className={cx(tdCls, "whitespace-nowrap text-[11px] text-slate-500")}>
+                      {new Date(p.paidAt ?? p.createdAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}
+                    </td>
+                  </tr>
                 ))}
-              </div>
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
+    </PayoutShell>
+  );
+}
 
-              {/* 🧮 Plan Summary */}
-              <Card className="bg-gradient-to-br from-primary/5 to-blue-50 border-primary/20">
-                <CardHeader>
-                  <CardTitle className="text-xl">Order Summary</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between p-3 bg-white rounded-lg border">
-                      <span className="text-muted-foreground">Selected Plan</span>
-                      <span className="font-bold text-lg">{selectedPlan} GB</span>
-                    </div>
-                    <div className="flex items-center justify-between p-3 bg-white rounded-lg border">
-                      <span className="text-muted-foreground">Monthly Cost</span>
-                      <span className="font-bold text-lg">
-                        ${storagePlans.find(p => p.gb === selectedPlan)?.price}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between p-4 bg-primary/10 rounded-lg border border-primary/30">
-                      <div>
-                        <p className="font-bold">New Total Storage</p>
-                        <p className="text-sm text-primary/80">After upgrade</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-2xl font-bold text-primary">
-                          {(totalGB + selectedPlan).toFixed(0)} GB
-                        </p>
-                        <p className="text-sm text-primary/80">
-                          +{selectedPlan}GB added
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+function PlanCard({
+  plan,
+  disabled,
+  buying,
+  checkoutLoading,
+  onBuy,
+}: {
+  plan: StoragePlan;
+  disabled: boolean;
+  buying: boolean;
+  checkoutLoading: boolean;
+  onBuy: () => void;
+}) {
+  return (
+    <div
+      className={cx(
+        "relative flex flex-col rounded-lg border p-4 transition-colors",
+        plan.popular ? "border-primary/50 bg-primary-tint/40" : "border-slate-200 bg-white hover:border-slate-300",
+      )}
+    >
+      {plan.popular && (
+        <span className="absolute -top-2.5 left-3">
+          <Badge tone="violet"><Crown className="h-3 w-3" /> Popular</Badge>
+        </span>
+      )}
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[15px] font-semibold text-slate-900">{plan.name}</p>
+        <CloudUpload className="h-4 w-4 text-slate-400" />
+      </div>
+      <p className="mt-1 text-[22px] font-bold tracking-tight text-slate-900">
+        {plan.gb} <span className="text-[12px] font-medium text-slate-500">GB</span>
+      </p>
+      <p className="mt-0.5 text-[13px] font-semibold text-primary">{takaShort(plan.price)} <span className="text-[11px] font-normal text-slate-500">one-time</span></p>
+      {plan.description && <p className="mt-1.5 text-[11px] leading-4 text-slate-500">{plan.description}</p>}
+      {plan.features && plan.features.length > 0 && (
+        <ul className="mt-2 space-y-1">
+          {plan.features.map((f) => (
+            <li key={f} className="flex items-center gap-1.5 text-[11px] text-slate-600">
+              <CheckCircle2 className="h-3 w-3 text-[#12805A]" /> {f}
+            </li>
+          ))}
+        </ul>
+      )}
+      <Button
+        size="sm"
+        className="mt-3 w-full"
+        disabled={disabled || buying || checkoutLoading}
+        onClick={onBuy}
+      >
+        {buying ? "Redirecting…" : `Buy ${plan.gb} GB`}
+      </Button>
+    </div>
+  );
+}
 
-              {/* 🎯 CTA Button */}
-              <div className="space-y-4">
-                <Button
-                  onClick={handlePurchase}
-                  disabled={isPurchasing || !vendorId}
-                  className="w-full h-14 text-lg font-bold bg-gradient-to-r from-primary to-purple-600 hover:from-primary/90 hover:to-purple-600/90"
-                  size="lg"
-                >
-                  {isPurchasing ? (
-                    <>
-                      <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-3" />
-                      Processing Your Order...
-                    </>
-                  ) : (
-                    <>
-                      <CloudUpload className="w-6 h-6 mr-3" />
-                      Upgrade to {selectedPlan}GB - $
-                      {storagePlans.find(p => p.gb === selectedPlan)?.price}/month
-                    </>
-                  )}
-                </Button>
+/** Reads ?payment= from the gateway return redirect, shows the outcome and
+ *  re-checks unfinished payments once. Display only — the server decided. */
+function PaymentReturnBanner({ onPaid }: { onPaid: () => void }) {
+  const params = useSearchParams();
+  const result = params.get("payment");
+  const [checked, setChecked] = useState(false);
 
-                <div className="text-center space-y-2">
-                  <p className="text-sm text-muted-foreground">
-                    💳 Storage is activated immediately • 🔄 Monthly billing • ⚡ Instant upgrade
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    Need a custom plan? <a href="#" className="text-primary hover:underline">Contact sales</a>
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+  useEffect(() => {
+    if (!result || checked) return;
+    setChecked(true);
+    if (result === "success" || result === "pending") onPaid();
+  }, [result]);
+
+  if (!result) return null;
+  const map: Record<string, { tone: "green" | "red" | "amber" | "violet"; text: string }> = {
+    success: { tone: "green", text: "Payment confirmed — your storage has been added to your quota." },
+    pending: { tone: "amber", text: "We're still confirming your payment with the gateway. Use “Check payment status” above in a moment." },
+    failed: { tone: "red", text: "The payment didn't go through. If money left your account, contact support with the reference shown." },
+    cancelled: { tone: "amber", text: "The payment was cancelled." },
+  };
+  const m = map[result];
+  if (!m) return null;
+  return (
+    <div className="mt-3">
+      <Notice tone={m.tone}>{m.text}</Notice>
     </div>
   );
 }

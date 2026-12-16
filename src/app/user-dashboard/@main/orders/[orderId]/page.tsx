@@ -9,6 +9,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { OrderCustomerActions } from "@/components/orders/customer/OrderCustomerActions";
+import { CourierProviderBrand } from "@/components/courier/CourierProviderLogo";
 import { OrderRefundList } from "@/components/orders/customer/OrderRefundList";
 
 const orderStatusSteps: OrderStatus[] = [
@@ -265,7 +266,11 @@ export default function OrderDetailPage() {
           {/* Courier info row */}
           {"courierOrder" in vo && vo.courierOrder && (
             <div className="border-t border-dashed border-slate-200 px-5 py-3 flex items-center gap-2 bg-slate-50">
-              <Truck className="w-4 h-4 text-slate-400 flex-shrink-0" />
+              <CourierProviderBrand
+                displayName={vo.courierOrder.courier_providers?.displayName ?? undefined}
+                logo={vo.courierOrder.courier_providers?.logo}
+                size={20}
+              />
               <span className="text-xs text-slate-600 font-medium">
                 {vo.courierOrder.courier_providers?.displayName ?? "Courier"}
               </span>

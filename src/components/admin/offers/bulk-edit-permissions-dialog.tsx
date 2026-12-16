@@ -181,17 +181,17 @@ export function BulkEditPermissionsDialog({
           </div>
 
           {/* Selected Vendors Info */}
-          <div className="bg-blue-50 dark:bg-blue-950 p-4 rounded-lg border border-blue-200 dark:border-blue-800">
+          <div className="bg-primary-tint dark:bg-slate-900 p-4 rounded-lg border border-border-strong dark:border-slate-700">
             <div className="flex items-center justify-between">
               <div>
-                <h4 className="font-medium text-sm text-blue-900 dark:text-blue-100">
+                <h4 className="font-medium text-sm text-slate-900 dark:text-slate-100">
                   Selected Vendors
                 </h4>
-                <p className="text-xs text-blue-700 dark:text-blue-300">
+                <p className="text-xs text-primary dark:text-slate-300">
                   This action will affect {vendorCount} vendor{vendorCount !== 1 ? 's' : ''}
                 </p>
               </div>
-              <Badge variant="secondary" className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+              <Badge variant="secondary" className="bg-primary/10 text-primary dark:bg-slate-800 dark:text-slate-200">
                 {vendorCount} selected
               </Badge>
             </div>

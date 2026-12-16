@@ -11,23 +11,17 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { MarketingIntlProvider } from "@/i18n/MarketingIntlProvider";
 import { useListMarketingCampaignPagesQuery, type CampaignPageSummary, type ProgrammeStatus } from "@/features/marketingAdminApi";
-import { LanguageSwitcher } from "./MarketingShared";
 import { VendorRulesPanel } from "./VendorRulesPanel";
 import { RegistrationsTab } from "./RegistrationsPanel";
 
 type TabKey = "details" | "rules" | "registrations";
 
-const PILL = (active: boolean): React.CSSProperties => ({
-  fontSize: 12,
-  fontWeight: 700,
-  padding: "6px 13px",
-  borderRadius: 20,
-  border: `1.5px solid ${active ? "#1682D4" : "#E5EAF2"}`,
-  background: active ? "#EEF3FB" : "#fff",
-  color: active ? "#1682D4" : "#3D5068",
-  cursor: "pointer",
-  fontFamily: "inherit",
-});
+const PILL = (active: boolean): string =>
+  `inline-flex h-8 items-center rounded-lg border px-3 text-[12px] font-semibold transition-colors ${
+    active
+      ? "border-primary bg-primary-tint text-primary shadow-[0_1px_2px_rgba(22,130,212,0.08)]"
+      : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+  }`;
 
 function Tabs({ pageId, details }: { pageId: string; details?: React.ReactNode }) {
   const t = useTranslations("marketing.tabs");
@@ -40,16 +34,15 @@ function Tabs({ pageId, details }: { pageId: string; details?: React.ReactNode }
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
-        <div role="tablist" aria-label={t("label")} style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div role="tablist" aria-label={t("label")} className="flex flex-wrap gap-1.5">
           {keys.map((k) => (
-            <button key={k} type="button" role="tab" id={`campaign-tab-${k}`} aria-selected={active === k} aria-controls={`campaign-panel-${k}`} onClick={() => open(k)} style={PILL(active === k)}>
+            <button key={k} type="button" role="tab" id={`campaign-tab-${k}`} aria-selected={active === k} aria-controls={`campaign-panel-${k}`} onClick={() => open(k)} className={PILL(active === k)}>
               {t(k)}
             </button>
           ))}
         </div>
-        {active !== "details" && <LanguageSwitcher />}
       </div>
       {keys.map((k) => (
         <div key={k} role="tabpanel" id={`campaign-panel-${k}`} aria-labelledby={`campaign-tab-${k}`} hidden={active !== k}>
@@ -62,25 +55,27 @@ function Tabs({ pageId, details }: { pageId: string; details?: React.ReactNode }
 
 /** `details` = the existing editor (ADMIN). Omit it for staff (vendor tabs only). */
 export function CampaignProgrammeTabs({ pageId, details }: { pageId: string; details?: React.ReactNode }) {
+  // English-only campaign management: pin the scoped provider to "en" — no
+  // locale restore from localStorage and no language switcher is rendered.
   return (
-    <MarketingIntlProvider>
+    <MarketingIntlProvider initialLocale="en">
       <Tabs key={pageId} pageId={pageId} details={details} />
     </MarketingIntlProvider>
   );
 }
 
-const CHIP: Record<ProgrammeStatus, { bg: string; fg: string }> = {
-  DRAFT: { bg: "#FAFBFD", fg: "#7A90AB" },
-  PUBLISHED: { bg: "#F0F9F0", fg: "#16A34A" },
-  ENDED: { bg: "#F1F5F9", fg: "#64748B" },
-  CANCELLED: { bg: "#FEF2F2", fg: "#DC5252" },
+const CHIP: Record<ProgrammeStatus, { chip: string }> = {
+  DRAFT: { chip: "border-slate-200 bg-slate-50 text-slate-500" },
+  PUBLISHED: { chip: "border-[#A7E3C7] bg-[#E9F8F0] text-[#12805A]" },
+  ENDED: { chip: "border-slate-200 bg-slate-50 text-slate-500" },
+  CANCELLED: { chip: "border-red-200 bg-red-50 text-red-700" },
 };
 
 function Chip({ status, pending }: { status: ProgrammeStatus; pending: number }) {
   const t = useTranslations("marketing.chip");
   const c = CHIP[status] ?? CHIP.DRAFT;
   return (
-    <span style={{ display: "inline-block", marginTop: 3, fontSize: 10, fontWeight: 700, padding: "1px 7px", borderRadius: 20, background: c.bg, color: c.fg, border: "1px solid #E5EAF2" }}>
+    <span className={`mt-0.5 inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-semibold leading-4 ${c.chip}`}>
       {t(status, { pending })}
     </span>
   );

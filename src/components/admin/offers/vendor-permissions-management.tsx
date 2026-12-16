@@ -183,7 +183,7 @@ export function VendorPermissionsManagement() {
         </div>
         <div className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-[104px] animate-pulse rounded-2xl border border-[#E5EAF2] bg-slate-50" />
+            <div key={i} className="h-[104px] animate-pulse rounded-xl border border-slate-300 bg-slate-50" />
           ))}
         </div>
         <div className={cn(offerCard, "overflow-hidden")}>
@@ -198,17 +198,15 @@ export function VendorPermissionsManagement() {
     <div className="space-y-4">
       {/* Header */}
       <section className={cn(offerCard, "relative overflow-hidden")}>
-        <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-primary-tint/90 via-white to-violet-50/80" />
-        <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-gradient-to-br from-border-strong/35 via-violet-300/25 to-fuchsia-300/20 blur-3xl" />
         <div className={cn(offerAccentBar, "absolute inset-x-0 top-0")} />
         <div className="relative flex flex-col gap-3 px-4 pb-4 pt-5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div className="flex min-w-0 items-start gap-3">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-primary via-violet-600 to-fuchsia-500 text-white shadow-lg shadow-primary/25 ring-1 ring-white/50">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-primary-tint text-primary ring-1 ring-inset ring-border-strong">
               <Users className="h-5 w-5" aria-hidden />
             </span>
             <div className="min-w-0">
-              <h2 className="text-xl font-extrabold tracking-tight text-[#0D1B2E]">Vendor permissions</h2>
-              <p className="mt-0.5 text-sm text-[#5B6B82]">
+              <h2 className="text-xl font-semibold tracking-tight text-slate-900">Vendor permissions</h2>
+              <p className="mt-0.5 text-sm text-slate-500">
                 Choose which offer types each vendor may create, and the limits they work within.
               </p>
             </div>
@@ -245,7 +243,7 @@ export function VendorPermissionsManagement() {
           description="Search a vendor, then edit limits or reset to defaults"
           count={filteredVendors.length}
         />
-        <div className="border-b border-[#EEF2F7] bg-[#FCFDFF] p-3 sm:p-4">
+        <div className="border-b border-slate-200/80 bg-slate-50/60 p-3 sm:p-4">
           <OfferSearchInput
             label="Search vendors"
             value={searchTerm}
@@ -264,7 +262,7 @@ export function VendorPermissionsManagement() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[940px] text-sm">
               <thead>
-                <tr className="border-b border-[#EEF2F7] bg-gradient-to-r from-[#F4F7FF] to-[#FAF8FF] text-left text-[10px] font-bold uppercase tracking-[0.08em] text-[#7A90AB]">
+                <tr className="border-b border-slate-200/80 bg-slate-50/80 text-left text-[10px] font-bold uppercase tracking-[0.08em] text-slate-500">
                   <th scope="col" className="w-12 px-4 py-2.5">
                     <input
                       type="checkbox"
@@ -282,7 +280,7 @@ export function VendorPermissionsManagement() {
                   <th scope="col" className="px-4 py-2.5 text-right"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF2F7]">
+              <tbody className="divide-y divide-slate-100">
                 {filteredVendors.map((vendor) => (
                   <VendorPermissionRow
                     key={vendor.vendorId}
@@ -367,20 +365,20 @@ function VendorPermissionRow({
     if (enabledCount <= totalPermissions * 0.3) return { text: "Limited", cls: "bg-amber-50 text-amber-700 ring-amber-200" };
     if (enabledCount <= totalPermissions * 0.6) return { text: "Moderate", cls: "bg-sky-50 text-sky-700 ring-sky-200" };
     if (enabledCount <= totalPermissions * 0.9) return { text: "Good", cls: "bg-[#E9F8F0] text-[#12805A] ring-[#A7E3C7]" };
-    return { text: "Full access", cls: "bg-gradient-to-r from-primary to-violet-600 text-white ring-primary/40" };
+    return { text: "Full access", cls: "bg-primary text-white ring-primary/40" };
   };
 
   const permissionChips = [
     { on: permission.canCreateRegular, label: "Regular", cls: "bg-primary-tint text-primary ring-border-strong" },
-    { on: permission.canCreateVoucher, label: "Voucher", cls: "bg-violet-50 text-violet-700 ring-violet-200" },
-    { on: permission.canCreateCountdown, label: "Countdown", cls: "bg-cyan-50 text-cyan-700 ring-cyan-200" },
+    { on: permission.canCreateVoucher, label: "Voucher", cls: "bg-primary-tint text-primary ring-border-strong" },
+    { on: permission.canCreateCountdown, label: "Countdown", cls: "bg-sky-50 text-sky-700 ring-sky-200" },
     { on: permission.canCreateFlashSale, label: "Flash sale", cls: "bg-orange-50 text-orange-700 ring-orange-200" },
     { on: permission.canCreateBuyXGetY, label: "Buy X get Y", cls: "bg-[#E9F8F0] text-[#12805A] ring-[#A7E3C7]" },
     { on: permission.canCreateBundleDeal, label: "Bundle", cls: "bg-amber-50 text-amber-700 ring-amber-200" },
-    { on: permission.canCreateSeasonalSale, label: "Seasonal", cls: "bg-pink-50 text-pink-700 ring-pink-200" },
+    { on: permission.canCreateSeasonalSale, label: "Seasonal", cls: "bg-rose-50 text-rose-700 ring-rose-200" },
     { on: permission.canCreateFreeShipping, label: "Free shipping", cls: "bg-sky-50 text-sky-700 ring-sky-200" },
-    { on: permission.canCreateLoyaltyReward, label: "Loyalty", cls: "bg-yellow-50 text-yellow-700 ring-yellow-200" },
-    { on: permission.canCreateReferralBonus, label: "Referral", cls: "bg-blue-50 text-blue-700 ring-blue-200" },
+    { on: permission.canCreateLoyaltyReward, label: "Loyalty", cls: "bg-amber-50 text-amber-700 ring-amber-200" },
+    { on: permission.canCreateReferralBonus, label: "Referral", cls: "bg-primary-tint text-primary ring-border-strong" },
   ];
   const enabledChips = permissionChips.filter((c) => c.on);
   const shownChips = enabledChips.slice(0, 4);
@@ -403,13 +401,13 @@ function VendorPermissionRow({
       </td>
       <td className="px-3 py-3">
         <div className="flex items-center gap-2.5">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary to-violet-600 text-[11px] font-bold text-white shadow-sm ring-1 ring-white/50">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary-tint text-[11px] font-bold text-primary ring-1 ring-inset ring-border-strong">
             {initials || "?"}
           </span>
           <div className="min-w-0">
-            <p className="truncate font-semibold text-[#0D1B2E] transition-colors group-hover:text-primary">{vendor.storeName || "N/A"}</p>
-            <p className="truncate text-xs text-[#7A90AB]">{vendor.user?.email || "—"}</p>
-            <p className="truncate font-mono text-[10px] text-[#9AABC1]">ID: {vendor.id}</p>
+            <p className="truncate font-semibold text-slate-900 transition-colors group-hover:text-primary">{vendor.storeName || "N/A"}</p>
+            <p className="truncate text-xs text-slate-500">{vendor.user?.email || "—"}</p>
+            <p className="truncate font-mono text-[10px] text-slate-400">ID: {vendor.id}</p>
           </div>
         </div>
       </td>
@@ -424,7 +422,7 @@ function VendorPermissionRow({
             {shownChips.map((c) => (
               <span key={c.label} className={cn("rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset", c.cls)}>{c.label}</span>
             ))}
-            {hiddenChips > 0 && <span className="rounded-md bg-white px-1.5 py-0.5 text-[11px] font-medium text-[#7A90AB] ring-1 ring-inset ring-[#E5EAF2]">+{hiddenChips} more</span>}
+            {hiddenChips > 0 && <span className="rounded-md bg-white px-1.5 py-0.5 text-[11px] font-medium text-slate-500 ring-1 ring-inset ring-slate-200">+{hiddenChips} more</span>}
             {enabledChips.length === 0 && <span className="text-[11px] text-slate-500">No offer types</span>}
           </div>
           <span className={cn("inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ring-1 ring-inset", permissionStatus.cls)}>
@@ -433,10 +431,10 @@ function VendorPermissionRow({
         </div>
       </td>
       <td className="px-3 py-3">
-        <ul className="space-y-0.5 text-xs text-[#3D5068]">
-          <li>Up to <b className="text-[#0D1B2E] tabular-nums">{permission.maxDiscountPercent}%</b> off</li>
-          <li>Cap <b className="text-[#0D1B2E] tabular-nums">{formatTaka(permission.maxDiscountAmount)}</b></li>
-          <li><b className="text-[#0D1B2E] tabular-nums">{permission.maxActiveOffers}</b> active offers</li>
+        <ul className="space-y-0.5 text-xs text-slate-600">
+          <li>Up to <b className="text-slate-900 tabular-nums">{permission.maxDiscountPercent}%</b> off</li>
+          <li>Cap <b className="text-slate-900 tabular-nums">{formatTaka(permission.maxDiscountAmount)}</b></li>
+          <li><b className="text-slate-900 tabular-nums">{permission.maxActiveOffers}</b> active offers</li>
         </ul>
       </td>
       <td className="px-3 py-3">
@@ -452,7 +450,7 @@ function VendorPermissionRow({
       <td className="px-4 py-2.5 text-right">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-[#3D5068] hover:bg-[#EEF3FB]" aria-label={`Actions for ${vendor.storeName || "vendor"}`}>
+            <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-slate-600 hover:bg-slate-100" aria-label={`Actions for ${vendor.storeName || "vendor"}`}>
               <MoreHorizontal className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>

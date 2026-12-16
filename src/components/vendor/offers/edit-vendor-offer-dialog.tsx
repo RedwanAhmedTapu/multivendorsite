@@ -102,16 +102,16 @@ export function EditVendorOfferDialog({ offer, onOpenChange, permissions }: Edit
 
   return (
     <Dialog open={!!offer} onOpenChange={(o) => { if (!isLoading) onOpenChange(o); }}>
-      <DialogContent className="flex max-h-[92vh] flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-2xl">
+      <DialogContent className="flex max-h-[92vh] flex-col gap-0 overflow-hidden rounded-xl p-0 sm:max-w-2xl">
         <form onSubmit={handleSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
-          <DialogHeader className="border-b border-[#EEF2F7] px-5 py-4 text-left">
+          <DialogHeader className="border-b border-slate-200/80 px-5 py-4 text-left">
             <div className="flex items-start gap-3">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary to-violet-600 text-white">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary text-white">
                 <Pencil className="h-4 w-4" />
               </span>
               <div className="min-w-0 space-y-1">
-                <DialogTitle className="text-base text-[#0D1B2E]">Edit offer</DialogTitle>
-                <DialogDescription className="text-xs text-[#7A90AB]">
+                <DialogTitle className="text-base text-slate-900">Edit offer</DialogTitle>
+                <DialogDescription className="text-xs text-slate-500">
                   Offer type and discount type can&apos;t be changed after creation.
                 </DialogDescription>
                 <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
@@ -129,7 +129,7 @@ export function EditVendorOfferDialog({ offer, onOpenChange, permissions }: Edit
                 <Input id="edit-title" className={offerInputClass} value={formData.title} maxLength={120} aria-invalid={!!errors.title} onChange={(e) => set("title", e.target.value)} />
               </OfferField>
               <OfferField id="edit-description" label="Description">
-                <Textarea id="edit-description" className="rounded-lg border-[#E5EAF2]" rows={2} value={formData.description ?? ""} onChange={(e) => set("description", e.target.value)} />
+                <Textarea id="edit-description" className="rounded-lg border-slate-300" rows={2} value={formData.description ?? ""} onChange={(e) => set("description", e.target.value)} />
               </OfferField>
             </OfferFormSection>
 
@@ -174,11 +174,11 @@ export function EditVendorOfferDialog({ offer, onOpenChange, permissions }: Edit
             </OfferFormSection>
 
             <OfferFormSection title="Terms & conditions">
-              <Textarea id="edit-terms" aria-label="Terms and conditions" className="rounded-lg border-[#E5EAF2]" rows={3} value={formData.termsAndConditions ?? ""} onChange={(e) => set("termsAndConditions", e.target.value)} />
+              <Textarea id="edit-terms" aria-label="Terms and conditions" className="rounded-lg border-slate-300" rows={3} value={formData.termsAndConditions ?? ""} onChange={(e) => set("termsAndConditions", e.target.value)} />
             </OfferFormSection>
           </div>
 
-          <DialogFooter className="gap-2 border-t border-[#EEF2F7] bg-[#FAFBFD] px-5 py-3 sm:gap-2">
+          <DialogFooter className="gap-2 border-t border-slate-200/80 bg-slate-50/60 px-5 py-3 sm:gap-2">
             <Button type="button" variant="outline" className={offerSecondaryButton} onClick={() => onOpenChange(false)} disabled={isLoading}>
               Cancel
             </Button>

@@ -29,9 +29,11 @@ import {
   LIMITS,
   NAVBAR_VARIANTS,
   NAV_ITEM_KINDS,
+  PRODUCT_DENSITIES,
   PRODUCT_GRID_VARIANTS,
   PRODUCT_LAYOUTS,
   PRODUCT_LISTING_LAYOUTS,
+  PRODUCT_META_ROWS,
   PRODUCT_SOURCES,
   PROMO_SLOTS,
   SECTION_SPACINGS,
@@ -97,6 +99,17 @@ export const simpleLinkSchema = z.strictObject({
 // an unrecognised preset falls back to undefined (= today's rendering) instead
 // of rejecting the whole config. Strictness still applies to key names/types.
 const optionalPreset = <T extends readonly [string, ...string[]]>(values: T) => z.enum(values).optional().catch(undefined);
+
+/**
+ * Single product page visual presets (pages.product.design and
+ * layoutOverrides.*.product). Presets tolerate unknown values via
+ * optionalPreset — a bad value falls back to the compact default instead of
+ * rejecting the whole theme config.
+ */
+const productPageDesignSchema = z.strictObject({
+  metaRow: optionalPreset(PRODUCT_META_ROWS),
+  density: optionalPreset(PRODUCT_DENSITIES),
+});
 
 export const topbarSchema = z.strictObject({
   enabled: z.boolean(),
@@ -286,7 +299,10 @@ export const storefrontThemeConfigSchema = z
           if (dupe) ctx.addIssue({ code: "custom", path: ["sections", ...dupe.path], message: dupe.message });
         }),
       productListing: z.strictObject({ layout: z.enum(PRODUCT_LISTING_LAYOUTS) }),
-      product: z.strictObject({ layout: z.enum(PRODUCT_LAYOUTS) }),
+      product: z.strictObject({
+        layout: z.enum(PRODUCT_LAYOUTS),
+        design: productPageDesignSchema.optional(),
+      }),
       cart: z.strictObject({ layout: z.enum(CART_LAYOUTS) }),
       checkout: z.strictObject({ layout: z.enum(CHECKOUT_LAYOUTS), visualOnly: z.literal(true) }),
     }),
@@ -336,6 +352,7 @@ function layoutOverrideSchema() {
         promoPlacement: promoPlacementSchema.optional(),
       })
       .optional(),
+    product: productPageDesignSchema.optional(),
   });
 }
 

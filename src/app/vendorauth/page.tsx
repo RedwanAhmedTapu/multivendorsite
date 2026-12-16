@@ -6,6 +6,7 @@ import { useLoginMutation, useRegisterMutation, useVerifyOtpMutation } from "@/f
 import { useDispatch } from "react-redux";
 import { setCredentials as setReduxCredentials } from "@/features/authSlice";
 import { useRouter } from "next/navigation";
+import { normalizeBdPhone, isValidBdPhone, digitsOnly } from "@/lib/phone";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -154,8 +155,9 @@ export default function VendorAuthPage() {
     `${Math.floor(s / 60).toString().padStart(2, "0")}:${(s % 60).toString().padStart(2, "0")}`;
 
   const set = (key: keyof FieldState) => (e: React.ChangeEvent<HTMLInputElement>) => {
-    let val = e.target.value;
-    if (key === "phone") val = val.replace(/\D/g, "").slice(0, 11);
+    // Phone: digits only, never silently truncated — the shared normalizer
+    // (src/lib/phone.ts) decides validity on submit.
+    const val = key === "phone" ? digitsOnly(e.target.value) : e.target.value;
     setFields((prev) => ({ ...prev, [key]: val }));
     if (key === "phone") setPhoneError("");
     if (key === "password" || key === "confirmPassword") setPassError("");
@@ -163,9 +165,10 @@ export default function VendorAuthPage() {
 
   const validatePhone = (phone: string) => {
     if (!phone) { setPhoneError("Phone number is required"); return false; }
-    const digits = phone.replace(/\D/g, "");
-    if (digits.length !== 10) { setPhoneError("Must be 10 digits (e.g. 1XXXXXXXXX)"); return false; }
-    if (!digits.startsWith("1")) { setPhoneError("Must start with 1"); return false; }
+    if (!isValidBdPhone(phone)) {
+      setPhoneError("Enter a valid Bangladeshi mobile number (e.g. 01XXXXXXXXX)");
+      return false;
+    }
     setPhoneError("");
     return true;
   };
@@ -176,7 +179,7 @@ export default function VendorAuthPage() {
     if (!fields.password) { setPassError("Password is required"); return; }
     try {
       const res = await loginMutation({
-        phone:    fields.phone,
+        phone:    normalizeBdPhone(fields.phone) ?? fields.phone,
         password: fields.password,
       }).unwrap();
       dispatch(setReduxCredentials({ user: res.user, accessToken: res.accessToken || "" }));
@@ -198,7 +201,7 @@ export default function VendorAuthPage() {
     try {
       await registerMutation({
         name:     `${fields.firstName.trim()} ${fields.lastName.trim()}`,
-        phone:    fields.phone,
+        phone:    normalizeBdPhone(fields.phone) ?? fields.phone,
         password: fields.password,
         role:     "VENDOR",
       }).unwrap();
@@ -217,7 +220,7 @@ export default function VendorAuthPage() {
     if (code.length !== 6) return;
     try {
       await verifyOtpMutation({
-        phone:    fields.phone,
+        phone:    normalizeBdPhone(fields.phone) ?? fields.phone,
         otp:      code,
         password: fields.password,
         role:     "VENDOR",
@@ -370,13 +373,13 @@ export default function VendorAuthPage() {
                     </div>
                     <input
                       type="tel"
-                      placeholder="1XXXXXXXXX"
+                      placeholder="1XXXXXXXXX or 01XXXXXXXXX"
                       value={fields.phone}
                       onChange={set("phone")}
-                      maxLength={11}
+                      inputMode="numeric"
                       className="flex-1 px-3 py-3 bg-transparent text-sm font-medium text-slate-800 placeholder-slate-400 outline-none"
                     />
-                    {fields.phone.length === 11 && !phoneError && (
+                    {isValidBdPhone(fields.phone) && !phoneError && (
                       <CheckCircle className="w-4 h-4 text-primary mr-3 shrink-0" />
                     )}
                   </div>
@@ -483,13 +486,13 @@ export default function VendorAuthPage() {
                     </div>
                     <input
                       type="tel"
-                      placeholder="01XXXXXXXXX"
+                      placeholder="1XXXXXXXXX or 01XXXXXXXXX"
                       value={fields.phone}
                       onChange={set("phone")}
-                      maxLength={11}
+                      inputMode="numeric"
                       className="flex-1 px-3 py-3 bg-transparent text-sm font-medium text-slate-800 placeholder-slate-400 outline-none"
                     />
-                    {fields.phone.length === 11 && !phoneError && (
+                    {isValidBdPhone(fields.phone) && !phoneError && (
                       <CheckCircle className="w-4 h-4 text-primary mr-3 shrink-0" />
                     )}
                   </div>
@@ -579,7 +582,7 @@ export default function VendorAuthPage() {
                   <p className="text-slate-400 text-sm">
                     Enter the 6-digit code sent to
                   </p>
-                  <p className="text-primary font-bold text-sm">+880 {fields.phone}</p>
+                  <p className="text-primary font-bold text-sm">+880 {(normalizeBdPhone(fields.phone) ?? fields.phone).replace(/^0/, "")}</p>
                 </div>
 
                 <OtpInput otp={otp} setOtp={setOtp} />

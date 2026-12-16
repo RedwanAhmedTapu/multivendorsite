@@ -29,6 +29,7 @@ export interface CourierPricingRuleProviderRef {
   name: string;
   slug: string;
   displayName?: string | null;
+  logo?: string | null;
   isActive: boolean;
 }
 

@@ -339,6 +339,7 @@ function renderThemeSections(
       layoutId={layoutId}
       slot={slot}
       heroVariant={promoHeroVariant}
+      heroSideWrap={heroSideWrap}
       containerWidth={geometry.container}
     />
   );

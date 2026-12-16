@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
 import LayoutProvider from "@/components/layout/LayoutProvider";
+import { SponsoredSlot } from "@/components/ads/SponsoredSlot";
 import { getCategoriesServer } from "@/lib/api-utils";
 import { getActiveLayoutType, getPublishedHomepageConfig } from "@/lib/theme-utils";
 import { getPublishedStorefrontTheme } from "@/lib/storefront-theme/active";
@@ -30,6 +31,12 @@ export default async function Home() {
           config={homepageConfig}
           storefrontTheme={storefrontTheme}
         />
+        {/* Sponsored placements — render only when eligible ads exist */}
+        <div className="mx-auto mt-8 w-full max-w-7xl space-y-8 px-4">
+          <SponsoredSlot placement="HOME_BANNERS" limit={4} />
+          <SponsoredSlot placement="HOME_SPONSORED_PRODUCTS" limit={12} />
+          <SponsoredSlot placement="HOME_FEATURED_STORES" limit={4} />
+        </div>
       </main>
     </Suspense>
   );

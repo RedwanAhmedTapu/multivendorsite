@@ -23,6 +23,7 @@ import {
   useGetThanasQuery,
   Location,
 } from "@/features/locationApi";
+import { normalizeBdPhone, isValidBdPhone, digitsOnly } from "@/lib/phone";
 
 /* ─────────────────────────────────────────────
    Constants
@@ -368,8 +369,8 @@ function AddressFormModal({
         fullName:     editAddress.fullName,
         phone:        editAddress.phone,
         addressLine1: editAddress.addressLine1,
-        // addressLine2: editAddress.addressLine2 ?? "",
-        // landmark:     editAddress.landmark     ?? "",
+        addressLine2: editAddress.addressLine2 ?? "",
+        landmark:     editAddress.landmark     ?? "",
         addressType:  (editAddress.addressType as AddressType) ?? "HOME",
         isDefault:    editAddress.isDefault,
       });
@@ -395,7 +396,9 @@ function AddressFormModal({
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     const { name, value, type } = e.target;
-    set(name as keyof typeof EMPTY_FORM, type === "checkbox" ? (e.target as HTMLInputElement).checked : value);
+    set(name as keyof typeof EMPTY_FORM,
+      name === "phone" ? digitsOnly(value)
+      : type === "checkbox" ? (e.target as HTMLInputElement).checked : value);
     clearErr(name);
   };
 
@@ -405,10 +408,18 @@ function AddressFormModal({
       e.fullName = "Name must be at least 2 characters";
     if (!form.phone.trim())
       e.phone = "Phone number is required";
-    if (!/^[\+]?[(]?[0-9]{1,4}[)]?[-\s\.]?[(]?[0-9]{1,4}[)]?[-\s\.]?[0-9]{1,9}$/.test(form.phone))
-      e.phone = "Invalid phone number format";
-    if (!form.addressLine1.trim() || form.addressLine1.trim().length < 5)
-      e.addressLine1 = "Address must be at least 5 characters";
+    else if (!isValidBdPhone(form.phone))
+      e.phone = "Enter a valid Bangladeshi mobile number (e.g. 01XXXXXXXXX)";
+    // Courier booking requires a complete street address (10-220 chars) —
+    // a bare city name like "dhaka" is rejected here instead of failing
+    // inside Pathao preflight after the order is placed.
+    const addrLen = form.addressLine1.trim().length;
+    if (!form.addressLine1.trim())
+      e.addressLine1 = "Address is required";
+    else if (addrLen < 10)
+      e.addressLine1 = "Enter a complete address — house, road and area (at least 10 characters)";
+    else if (addrLen > 220)
+      e.addressLine1 = "Address is too long (maximum 220 characters)";
     if (!loc.thanaId)
       e.locationId = "Please select complete location (District / Zone / Area)";
     setErrors(e);
@@ -422,7 +433,7 @@ function AddressFormModal({
       const payload = {
         locationId:   loc.thanaId,
         fullName:     form.fullName,
-        phone:        form.phone,
+        phone:        normalizeBdPhone(form.phone) ?? form.phone,
         addressLine1: form.addressLine1,
         // addressLine2: form.addressLine2 || undefined,
         // landmark:     form.landmark     || undefined,
@@ -497,7 +508,8 @@ function AddressFormModal({
                   name="phone"
                   type="tel"
                   className={fieldCls("phone")}
-                  placeholder="1234567890"
+                  placeholder="1XXXXXXXXX"
+                  inputMode="numeric"
                   value={form.phone}
                   onChange={handleChange}
                 />

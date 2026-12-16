@@ -26,6 +26,8 @@ interface UnifiedChatProps {
   otherParticipant?: { id: string; type: ParticipantType; displayName: string; displayImage?: string | null };
   initialConversation?: ChatConversationParticipant;
   onClose?: () => void;
+  /** Fill the parent's height instead of the default viewport calc — for pages that add their own header. */
+  fillParent?: boolean;
 }
 
 // Build the exact ChatConversationParticipant shape the rest of the UI expects.
@@ -90,6 +92,7 @@ export default function UnifiedChat({
   otherParticipant,
   initialConversation,
   onClose,
+  fillParent = false,
 }: UnifiedChatProps) {
   const user = useSelector((s: RootState) => s.auth.user);
   const store = useStore();
@@ -229,8 +232,8 @@ useEffect(() => {
     <div
       className="flex rounded-2xl overflow-hidden border border-gray-100"
       style={{
-        height: "calc(100vh - 48px)",
-        margin: "-12px -16px",
+        height: fillParent ? "100%" : "calc(100vh - 48px)",
+        margin: fillParent ? 0 : "-12px -16px",
         background: "#f5f5ff",
         boxShadow: "0 8px 30px rgba(79,70,229,0.12)",
       }}

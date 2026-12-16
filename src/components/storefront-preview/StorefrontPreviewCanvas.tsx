@@ -16,8 +16,10 @@
 
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { Lock } from "lucide-react";
 import type { HomeLayout, HomeSection, SectionVisibility, StorefrontThemeConfig } from "@/lib/storefront-theme/model";
+import { resolveProductPageDesign } from "@/lib/storefront-theme/model";
 import { getDefaultStorefrontThemeConfig } from "@/lib/storefront-theme/defaults";
 import { validateStorefrontThemeConfig } from "@/lib/storefront-theme/schema";
 import { resolveHeaderPlan } from "@/lib/storefront-theme/plan";
@@ -58,6 +60,14 @@ import BenefitsSection from "../../../public/svg/BenefitsSection";
 import HorizontalCategoryNav from "@/components/homesections/CategoryLayout_2";
 import CategoryLayout3 from "@/components/homesections/CategoryLayout_3";
 import Footer from "@/components/footer/Footer";
+
+// The product page is a large client component — load it only when the admin
+// actually previews the Single Product page (dynamic import keeps the home
+// preview bundle unchanged).
+const SingleProductClient = dynamic(
+  () => import("@/app/products/[id]/SingleProductClient"),
+  { ssr: false },
+);
 import { useGetCategoriesByTagQuery, useGetCategoriesQuery } from "@/features/apiSlice";
 import {
   useGetActiveHomeLayoutQuery,
@@ -74,6 +84,10 @@ export default function StorefrontPreviewCanvas() {
   const [draft, setDraft] = useState<StorefrontThemeConfig | null>(null);
   const [previewLayoutType, setPreviewLayoutType] = useState<HomeLayout | null>(null);
   const [paletteTokens, setPaletteTokens] = useState<PreviewPaletteTokens | undefined>(undefined);
+  const [previewPage, setPreviewPage] = useState<"home" | "product">("home");
+  const [productSlug, setProductSlug] = useState<string | null>(null);
+  const [previewProduct, setPreviewProduct] = useState<any>(null);
+  const [productState, setProductState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const isAdmin = nav.user?.role === "ADMIN";
 
   useEffect(() => {
@@ -96,6 +110,8 @@ export default function StorefrontPreviewCanvas() {
       setDraft(validation.config);
       if (msg.layoutType) setPreviewLayoutType(msg.layoutType);
       setPaletteTokens(msg.palette);
+      setPreviewPage(msg.page ?? "home");
+      setProductSlug(msg.page === "product" ? (msg.productSlug ?? null) : null);
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
@@ -126,6 +142,33 @@ export default function StorefrontPreviewCanvas() {
       .map(([cssVar, value]) => `  ${cssVar}: ${value};`);
     style.textContent = lines.length > 0 ? `:root {\n${lines.join("\n")}\n}` : "";
   }, [paletteTokens]);
+
+  // Single-product draft preview: fetch the real public product payload so the
+  // actual SingleProductClient renders with the draft's product design. The
+  // fetch is admin-session only (same trust level as the rest of this canvas)
+  // and hits the public product endpoint — no draft data is written anywhere.
+  useEffect(() => {
+    if (previewPage !== "product" || !productSlug) {
+      setPreviewProduct(null);
+      setProductState("idle");
+      return;
+    }
+    let cancelled = false;
+    setProductState("loading");
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/products/${encodeURIComponent(productSlug)}`, { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
+      .then((json) => {
+        if (cancelled) return;
+        if (json?.data) {
+          setPreviewProduct(json.data);
+          setProductState("ready");
+        } else {
+          setProductState("error");
+        }
+      })
+      .catch(() => { if (!cancelled) setProductState("error"); });
+    return () => { cancelled = true; };
+  }, [previewPage, productSlug]);
 
   // Until the draft arrives the default config renders, so the canvas is never empty.
   const previewConfig = draft ?? getDefaultStorefrontThemeConfig();
@@ -182,7 +225,7 @@ export default function StorefrontPreviewCanvas() {
         role="status"
         className="sticky top-0 z-50 border-b border-amber-200 bg-amber-50/95 px-3 py-1 text-center text-[11px] font-semibold uppercase tracking-wide text-amber-700"
       >
-        Draft — not live · nothing here is published · {effectiveLayoutId.replace("_", " ")}{draft ? "" : " · default draft"}
+        Draft — not live · nothing here is published · {previewPage === "product" ? "single product" : "homepage"} · {effectiveLayoutId.replace("_", " ")}{draft ? "" : " · default draft"}
       </div>
 
       {plan.mode === "configured" ? (
@@ -193,6 +236,25 @@ export default function StorefrontPreviewCanvas() {
         <DefaultNavbar nav={nav} />
       )}
 
+      {previewPage === "product" ? (
+        <main aria-label="Single product preview">
+          {productState === "ready" && previewProduct ? (
+            <SingleProductClient
+              initialProduct={previewProduct}
+              productDesign={resolveProductPageDesign(previewConfig, effectiveLayoutId)}
+            />
+          ) : productState === "error" ? (
+            <div className="mx-auto max-w-md px-6 py-16 text-center">
+              <p className="text-sm font-semibold text-slate-800">Couldn&apos;t load the preview product</p>
+              <p className="mt-1 text-xs text-slate-500">The product may have been removed, or the slug is unavailable.</p>
+            </div>
+          ) : (
+            <div className="mx-auto max-w-md px-6 py-16 text-center" aria-busy="true">
+              <p className="text-sm text-slate-500">Loading product preview…</p>
+            </div>
+          )}
+        </main>
+      ) : (
       <main aria-label="Homepage preview">
         {resolvedSections ? (
           <ThemeSections
@@ -213,6 +275,7 @@ export default function StorefrontPreviewCanvas() {
           />
         )}
       </main>
+      )}
     </div>
   );
 }
@@ -297,7 +360,7 @@ function ThemeSections({ config, sections, layoutId, categories, containerWidth,
     )
   ) : undefined;
   const promoSlotNode = (slot: "above-hero" | "below-hero") => (
-    <AppPromoSlot theme={config} layoutId={layoutId} slot={slot} heroVariant={promoHeroVariant} containerWidth={containerWidth} />
+    <AppPromoSlot theme={config} layoutId={layoutId} slot={slot} heroVariant={promoHeroVariant} heroSideWrap={heroSideWrap} containerWidth={containerWidth} />
   );
   const heroIndex = body.findIndex((section) => section.type === "hero");
 

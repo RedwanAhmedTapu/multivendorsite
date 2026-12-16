@@ -57,7 +57,11 @@ function Header({ strip }: { strip: ConfiguredCategoryStrip }) {
 function CirclesBody({ strip, items }: { strip: ConfiguredCategoryStrip; items: StorefrontCategory[] }) {
   return (
     <div className="overflow-x-auto overflow-y-hidden scrollbar-hide">
-      <div className="flex min-w-full items-start gap-5 px-2 py-2">
+      {/* justify-between: when the items fit, they spread evenly across the
+          full container width; when they overflow, there is no free space so
+          they keep their natural widths (min-w-max) and the row scrolls
+          horizontally with the scrollbar hidden. */}
+      <div className="flex min-w-full items-start justify-between gap-5 px-2 py-2">
         {items.map((category) => (
           <Link
             key={category.id}

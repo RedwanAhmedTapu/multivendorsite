@@ -1,10 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { BookOpen, CalendarDays, Download, Eye, Printer, Scale } from "lucide-react";
-import type { DateRange } from "react-day-picker";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useEffect, useMemo, useState } from "react";
+import { BookOpen, Download, Eye, Printer, Scale } from "lucide-react";
+import { DateRangePicker } from "@/components/ui/date-range-picker";
 import type { LedgerEntry, TrialBalanceItem } from "@/features/accountingApi";
 import {
   useGetChartOfAccountsQuery,
@@ -277,13 +275,6 @@ export function TrialBalanceReport({ entity }: { entity: AccountingEntity }) {
 
 const LEDGER_PAGE_SIZE = 50;
 
-const toISODate = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-const fromISODate = (s: string) => {
-  const [y, m, d] = s.split("-").map(Number);
-  return new Date(y, (m || 1) - 1, d || 1);
-};
-
 interface LedgerView {
   accountId: string;
   startDate: string;
@@ -301,11 +292,6 @@ export function LedgerReport({ entity }: { entity: AccountingEntity }) {
   const [endDate, setEndDate] = useState("");
   const [view, setView] = useState<LedgerView | null>(null);
   const [page, setPage] = useState(1);
-  const [rangeOpen, setRangeOpen] = useState(false);
-  // react-day-picker reports {from: d, to: d} on the FIRST click of an empty
-  // selection; this ref marks "start picked, waiting for end" so the popover
-  // only closes on a real two-date range (or deliberate same-day re-click).
-  const rangeStarted = useRef(false);
 
   const { data: coa, isError: coaError, error: coaErr, refetch: refetchCoa } = useGetChartOfAccountsQuery({
     entityType: entity.entityType,
@@ -352,46 +338,9 @@ export function LedgerReport({ entity }: { entity: AccountingEntity }) {
     setPage(1);
   };
 
-  const range: DateRange = useMemo(
-    () => ({
-      from: startDate ? fromISODate(startDate) : undefined,
-      to: endDate ? fromISODate(endDate) : undefined,
-    }),
-    [startDate, endDate],
-  );
-
-  const rangeLabel = !range.from
-    ? ""
-    : range.to
-      ? `${fmtDate(toISODate(range.from))} — ${fmtDate(toISODate(range.to))}`
-      : `${fmtDate(toISODate(range.from))} — …`;
-
-  const onRangeSelect = (r: DateRange | undefined) => {
-    if (!r?.from) {
-      setStartDate("");
-      setEndDate("");
-      rangeStarted.current = false;
-      markDirty();
-      return;
-    }
-    const fromKey = toISODate(r.from);
-    const toKey = r.to ? toISODate(r.to) : "";
-    const sameDay = !!r.to && fromKey === toKey;
-    setStartDate(fromKey);
-    setEndDate(r.to && !sameDay ? toKey : sameDay && rangeStarted.current ? toKey : "");
-    markDirty();
-    if ((r.to && !sameDay) || (sameDay && rangeStarted.current)) {
-      rangeStarted.current = false;
-      setRangeOpen(false);
-    } else {
-      rangeStarted.current = true;
-    }
-  };
-
-  const clearRange = () => {
-    setStartDate("");
-    setEndDate("");
-    rangeStarted.current = false;
+  const onRangeChange = ({ from, to }: { from: string; to: string }) => {
+    setStartDate(from);
+    setEndDate(to);
     markDirty();
   };
 
@@ -526,42 +475,10 @@ export function LedgerReport({ entity }: { entity: AccountingEntity }) {
             </select>
           </Field>
           <Field label="Date range (optional)">
-            <Popover open={rangeOpen} onOpenChange={setRangeOpen}>
-              <PopoverTrigger asChild>
-                <button
-                  type="button"
-                  className={cx(inputCls, "flex w-full items-center justify-between gap-2 text-left")}
-                >
-                  <span className={cx("truncate", !rangeLabel && "text-slate-400")}>
-                    {rangeLabel || "Pick a start and end date"}
-                  </span>
-                  <CalendarDays className="h-3.5 w-3.5 flex-none text-slate-400" />
-                </button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="start">
-                <Calendar
-                  mode="range"
-                  numberOfMonths={2}
-                  selected={range}
-                  onSelect={onRangeSelect}
-                  defaultMonth={range.from}
-                />
-                {(startDate || endDate) && (
-                  <div className="flex items-center justify-between border-t border-slate-100 px-3 py-2">
-                    <span className="text-[11px] text-slate-500">
-                      {startDate ? fmtDate(startDate) : "—"} → {endDate ? fmtDate(endDate) : "—"}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={clearRange}
-                      className="text-[11px] font-semibold text-primary hover:underline"
-                    >
-                      Clear
-                    </button>
-                  </div>
-                )}
-              </PopoverContent>
-            </Popover>
+            <DateRangePicker
+              value={{ from: startDate, to: endDate }}
+              onChange={onRangeChange}
+            />
           </Field>
           <div className="flex items-end">
             <Button size="sm" onClick={doView} disabled={!canView} className="w-full">

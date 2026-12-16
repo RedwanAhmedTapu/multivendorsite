@@ -162,6 +162,46 @@ export function formatJoined(iso: string | undefined | null): { date: string; re
   return { date, relative };
 }
 
+/** "3h ago" / "2d ago" / short date — for lastLoginAt. */
+export function formatLastLogin(iso: string | null | undefined): { text: string; title?: string } {
+  if (!iso) return { text: "Never" };
+  const d = new Date(iso);
+  if (!Number.isFinite(d.getTime())) return { text: "—" };
+  const diffMs = Date.now() - d.getTime();
+  const mins = Math.floor(diffMs / 60_000);
+  const hours = Math.floor(diffMs / 3_600_000);
+  const days = Math.floor(diffMs / 86_400_000);
+  const text =
+    mins < 1 ? "Just now" :
+    mins < 60 ? `${mins}m ago` :
+    hours < 24 ? `${hours}h ago` :
+    days < 30 ? `${days}d ago` :
+    d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+  return { text, title: d.toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) };
+}
+
+/** Trust-score colour: ≥80 green, ≥50 amber, below red; null = no data. */
+export function trustTone(score: number | null | undefined): "green" | "amber" | "red" | "slate" {
+  if (score === null || score === undefined) return "slate";
+  if (score >= 80) return "green";
+  if (score >= 50) return "amber";
+  return "red";
+}
+
+export const TRUST_TONE_TEXT: Record<string, string> = {
+  green: "text-[#12805A]",
+  amber: "text-amber-600",
+  red: "text-rose-600",
+  slate: "text-[#9AABC1]",
+};
+
+export const TRUST_TONE_DOT: Record<string, string> = {
+  green: "#16A36A",
+  amber: "#E9A23B",
+  red: "#E05252",
+  slate: "#C9D6E2",
+};
+
 /** "Showing 11–20 of 134". */
 export function rangeLabel(page: number, limit: number, total: number, shown: number): string {
   if (!total || !shown) return `Showing 0 of ${total.toLocaleString("en-BD")}`;

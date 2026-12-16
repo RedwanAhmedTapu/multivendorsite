@@ -14,6 +14,7 @@ import {
   tableCls, tdCls, thCls,
 } from "@/components/payouts/ui";
 import { CourierShell } from "@/components/courier/CourierShell";
+import { CourierProviderBrand } from "@/components/courier/CourierProviderLogo";
 import { useCourierEnvironment } from "@/components/courier/CourierEnvironment";
 import { RateLimitsPanel } from "@/components/courier/hub/RateLimitsPanel";
 import { useGetCourierProvidersQuery } from "@/features/courierApi";
@@ -174,14 +175,12 @@ function CourierOverview() {
               <Card key={provider.id} className="p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <span
-                      className={cx(
-                        "grid h-9 w-9 shrink-0 place-items-center rounded-lg [&>svg]:h-4 [&>svg]:w-4",
-                        provider.isActive ? "bg-[#E9F8F0] text-[#12805A]" : "bg-slate-100 text-slate-500"
-                      )}
-                    >
-                      <Building2 />
-                    </span>
+                    <CourierProviderBrand
+                      name={provider.name}
+                      displayName={provider.displayName}
+                      logo={provider.logo}
+                      size={36}
+                    />
                     <div className="min-w-0">
                       <p className="truncate text-[13px] font-semibold text-slate-800">
                         {provider.displayName || provider.name}
@@ -913,9 +912,21 @@ function PricingRulesManagement() {
                   {rules.map((rule) => (
                     <tr key={rule.id} className="transition-colors hover:bg-primary-tint/40">
                       <td className={`${tdCls} font-medium`}>
-                        {rule.courier_providers?.displayName ||
-                          rule.courier_providers?.name ||
-                          rule.courierProviderId}
+                        <span className="flex items-center gap-2">
+                          {rule.courier_providers && (
+                            <CourierProviderBrand
+                              name={rule.courier_providers.name}
+                              displayName={rule.courier_providers.displayName ?? undefined}
+                              logo={rule.courier_providers.logo}
+                              size={24}
+                            />
+                          )}
+                          <span>
+                            {rule.courier_providers?.displayName ||
+                              rule.courier_providers?.name ||
+                              rule.courierProviderId}
+                          </span>
+                        </span>
                       </td>
                       <td className={`${tdCls} text-[12px]`}>{laneLabel(rule)}</td>
                       <td className={tdCls}>{weightBandLabel(rule)}</td>

@@ -21,7 +21,6 @@ import { useGetActiveThemeQuery } from "@/features/themeApi";
 import { useGetProductCardDraftQuery } from "@/features/productCardConfigApi";
 import { useGetAssignmentsQuery, useGetPalettesQuery } from "@/features/themePaletteApi";
 import { useListPermissionScopesQuery } from "@/features/productrequiredfieldsettingsAdmin";
-import { useGetProvidersQuery } from "@/features/shippingProviderApi";
 import { useListOrderChargesQuery } from "@/features/orderChargeapi";
 
 export type SettingsCardId =
@@ -37,7 +36,6 @@ export type SettingsCardId =
   | "productCard"
   | "palettes"
   | "productFields"
-  | "shippingApis"
   | "orderCharges";
 
 export interface SettingsCardStatus {
@@ -78,14 +76,12 @@ export function useSettingsHubStatus(): Record<SettingsCardId, SettingsCardStatu
   const palettes = useGetPalettesQuery(undefined, { skip: !paletteAccess });
   const assignments = useGetAssignmentsQuery(undefined, { skip: !paletteAccess });
   const scopes = useListPermissionScopesQuery({ limit: 1 }, { skip: !finance });
-  const shipping = useGetProvidersQuery(undefined, { skip: !finance });
   const orderCharges = useListOrderChargesQuery(undefined, { skip: !finance });
 
   const bankList = banks.data?.data ?? [];
   const paymentList = payments.data?.data ?? [];
   const fraudList = fraud.data?.data ?? [];
   const termList = terms.data ?? [];
-  const shippingList = shipping.data ?? [];
   const chargeList = orderCharges.data?.data ?? [];
   const assignmentList = assignments.data?.data ?? [];
   // One global palette governs every surface; PLATFORM_WEBSITE is its anchor.
@@ -193,13 +189,6 @@ export function useSettingsHubStatus(): Record<SettingsCardId, SettingsCardStatu
       loading: scopes.isLoading,
       error: scopes.isError,
       retry: () => void scopes.refetch(),
-    },
-    shippingApis: {
-      value: ratio(shippingList.filter((p) => p.isActive).length, shippingList.length),
-      caption: "Shipping APIs active",
-      loading: shipping.isLoading,
-      error: shipping.isError,
-      retry: () => void shipping.refetch(),
     },
     orderCharges: {
       value: ratio(chargeList.filter((c) => c.isActive).length, chargeList.length),

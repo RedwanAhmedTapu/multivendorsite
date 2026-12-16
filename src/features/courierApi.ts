@@ -60,7 +60,8 @@ export interface UpdateProviderRequest {
   name?: string;
   displayName?: string;
   description?: string;
-  logo?: string;
+  /** R2 key/URL, or null/"" to clear the logo. */
+  logo?: string | null;
   sandboxBaseUrl?: string;
   productionBaseUrl?: string;
   authType?: CourierAuthType;
@@ -1445,6 +1446,20 @@ export const courierApi = createApi({
 
     // Steadfast: no webhook endpoint — see the note above
     // RedXWebhookRequest/PathaoWebhookRequest.
+
+    /**
+     * Upload a courier provider logo to R2 (PNG/JPG/WebP, max 1MB).
+     * POST /api/courier/admin/providers/logo
+     * Returns the storage key — save it on the provider via
+     * createCourierProvider / updateCourierProvider (`logo` field).
+     */
+    uploadCourierLogo: builder.mutation<ApiResponse<{ key: string }>, FormData>({
+      query: (formData) => ({
+        url: "/courier/admin/providers/logo",
+        method: "POST",
+        body: formData,
+      }),
+    }),
   }),
 });
 
@@ -1460,6 +1475,7 @@ export const {
   useUpdateCourierProviderMutation,
   useDeleteCourierProviderMutation,
   useToggleProviderStatusMutation,
+  useUploadCourierLogoMutation,
 
   // Credential Management
   useGetAllCredentialsQuery,

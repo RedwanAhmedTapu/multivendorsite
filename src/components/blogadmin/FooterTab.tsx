@@ -1,10 +1,11 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { PanelBottom, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Sk } from "@/components/admin/ui/AdminSkeletons";
 import { useGetBlogFooterQuery, useUpsertBlogFooterMutation, type BlogFooterColumn } from "@/features/blogApi";
-import { SectionCard, FieldLabel, TextInput, TextArea, PrimaryButton, SecondaryButton, IconButton, COLORS } from "./ui";
+import { BTN_PRIMARY, FieldLabel, INPUT, PANEL, SectionCard, TEXTAREA } from "./ui";
 
 export default function FooterTab() {
   const { data, isLoading } = useGetBlogFooterQuery();
@@ -92,16 +93,16 @@ export default function FooterTab() {
 
   if (isLoading) {
     return (
-      <div aria-busy="true" aria-label="Loading footer" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <div className="flex flex-col gap-3" aria-busy="true" aria-label="Loading footer">
         {Array.from({ length: 2 }).map((_, section) => (
-          <div key={section} style={{ borderRadius: 12, border: `1px solid ${COLORS.cardBorder}`, background: "#fff", padding: 18 }}>
+          <div key={section} className={cn(PANEL, "p-4")}>
             <Sk className="h-4 w-40" />
             <Sk soft className="mt-2 h-2.5 w-64 max-w-full" />
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr", gap: 14, marginTop: 16 }}>
+            <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
               {Array.from({ length: 3 }).map((_, field) => (
-                <div key={field} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                <div key={field} className="flex flex-col gap-1.5">
                   <Sk soft className="h-2.5 w-20" />
-                  <Sk className="h-9 w-full rounded-lg" />
+                  <Sk className="h-9 w-full rounded-md" />
                 </div>
               ))}
             </div>
@@ -112,59 +113,102 @@ export default function FooterTab() {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <SectionCard icon={<PanelBottom size={15} color="#0891B2" />} title="About & Social" subtitle="Shown in the footer's first column" badge="required">
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr", gap: 14 }}>
+    <div className="flex flex-col gap-3">
+      <SectionCard title="About & social" subtitle="Shown in the footer's first column">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_2fr]">
           <div>
-            <FieldLabel>About Title</FieldLabel>
-            <TextInput value={aboutTitle} onChange={(e) => setAboutTitle(e.target.value)} placeholder="About Us" />
+            <FieldLabel>About title</FieldLabel>
+            <input value={aboutTitle} onChange={(e) => setAboutTitle(e.target.value)} placeholder="About Us" className={INPUT} />
           </div>
           <div>
-            <FieldLabel required>About Text</FieldLabel>
-            <TextArea value={aboutText} onChange={(e) => setAboutText(e.target.value)} placeholder="Welcome to the Finixmart Blog…" />
+            <FieldLabel required>About text</FieldLabel>
+            <textarea
+              value={aboutText}
+              onChange={(e) => setAboutText(e.target.value)}
+              placeholder="Welcome to the Finixmart Blog…"
+              rows={3}
+              className={TEXTAREA}
+            />
           </div>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, marginTop: 14 }}>
-          <div><FieldLabel>Facebook</FieldLabel><TextInput value={facebookUrl} onChange={(e) => setFacebookUrl(e.target.value)} placeholder="https://facebook.com/…" /></div>
-          <div><FieldLabel>YouTube</FieldLabel><TextInput value={youtubeUrl} onChange={(e) => setYoutubeUrl(e.target.value)} placeholder="https://youtube.com/…" /></div>
-          <div><FieldLabel>Instagram</FieldLabel><TextInput value={instagramUrl} onChange={(e) => setInstagramUrl(e.target.value)} placeholder="https://instagram.com/…" /></div>
-          <div><FieldLabel>LinkedIn</FieldLabel><TextInput value={linkedinUrl} onChange={(e) => setLinkedinUrl(e.target.value)} placeholder="https://linkedin.com/…" /></div>
+        <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div><FieldLabel>Facebook</FieldLabel><input value={facebookUrl} onChange={(e) => setFacebookUrl(e.target.value)} placeholder="https://facebook.com/…" className={INPUT} /></div>
+          <div><FieldLabel>YouTube</FieldLabel><input value={youtubeUrl} onChange={(e) => setYoutubeUrl(e.target.value)} placeholder="https://youtube.com/…" className={INPUT} /></div>
+          <div><FieldLabel>Instagram</FieldLabel><input value={instagramUrl} onChange={(e) => setInstagramUrl(e.target.value)} placeholder="https://instagram.com/…" className={INPUT} /></div>
+          <div><FieldLabel>LinkedIn</FieldLabel><input value={linkedinUrl} onChange={(e) => setLinkedinUrl(e.target.value)} placeholder="https://linkedin.com/…" className={INPUT} /></div>
         </div>
-        <div style={{ marginTop: 14 }}>
-          <FieldLabel required>Copyright Text</FieldLabel>
-          <TextInput value={copyrightText} onChange={(e) => setCopyrightText(e.target.value)} placeholder="Copyright© 2026, Finixmart. All rights reserved." />
+        <div className="mt-3">
+          <FieldLabel required>Copyright text</FieldLabel>
+          <input
+            value={copyrightText}
+            onChange={(e) => setCopyrightText(e.target.value)}
+            placeholder="Copyright© 2026, Finixmart. All rights reserved."
+            className={INPUT}
+          />
         </div>
       </SectionCard>
 
       <SectionCard
-        icon={<PanelBottom size={15} color="#7C3AED" />}
-        title="Footer Columns & Links"
+        title="Footer columns & links"
         subtitle="Up to 6 columns, each with its own links"
-        badge="optional"
-        right={<SecondaryButton label="+ Add Column" onClick={addColumn} disabled={columns.length >= 6} />}
+        right={
+          <button type="button" onClick={addColumn} disabled={columns.length >= 6} className={BTN_PRIMARY}>
+            <Plus size={13} /> Add column
+          </button>
+        }
       >
         {columns.length === 0 ? (
-          <p style={{ fontSize: 12.5, color: COLORS.hint }}>No columns yet — add one (e.g. "Beauty News", "Discover").</p>
+          <p className="text-[12.5px] text-slate-400">No columns yet — add one (e.g. “Beauty News”, “Discover”).</p>
         ) : (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 14 }}>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
             {columns.map((col, colIdx) => (
-              <div key={colIdx} style={{ border: `1px solid ${COLORS.cardBorder}`, borderRadius: 10, padding: 12, background: "#FAFBFD" }}>
-                <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
-                  <TextInput value={col.title} onChange={(e) => updateColumnTitle(colIdx, e.target.value)} placeholder="Column title" style={{ fontWeight: 700 }} />
-                  <IconButton title="Remove column" danger onClick={() => removeColumn(colIdx)}><Trash2 size={13} /></IconButton>
+              <div key={colIdx} className="rounded-lg border border-slate-200 bg-slate-50/60 p-3">
+                <div className="mb-2.5 flex gap-2">
+                  <input
+                    value={col.title}
+                    onChange={(e) => updateColumnTitle(colIdx, e.target.value)}
+                    placeholder="Column title"
+                    className={cn(INPUT, "font-semibold")}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeColumn(colIdx)}
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                    title="Remove column"
+                  >
+                    <Trash2 size={14} />
+                  </button>
                 </div>
-                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                <div className="flex flex-col gap-2">
                   {col.elements.map((el, elIdx) => (
-                    <div key={elIdx} style={{ display: "flex", gap: 5 }}>
-                      <TextInput value={el.label} onChange={(e) => updateElement(colIdx, elIdx, "label", e.target.value)} placeholder="Link label" style={{ fontSize: 12 }} />
-                      <TextInput value={el.url} onChange={(e) => updateElement(colIdx, elIdx, "url", e.target.value)} placeholder="/blog/slug" style={{ fontSize: 12 }} />
-                      <IconButton title="Remove link" danger onClick={() => removeElement(colIdx, elIdx)}><Trash2 size={12} /></IconButton>
+                    <div key={elIdx} className="flex gap-1.5">
+                      <input
+                        value={el.label}
+                        onChange={(e) => updateElement(colIdx, elIdx, "label", e.target.value)}
+                        placeholder="Link label"
+                        className={cn(INPUT, "text-[12px]")}
+                      />
+                      <input
+                        value={el.url}
+                        onChange={(e) => updateElement(colIdx, elIdx, "url", e.target.value)}
+                        placeholder="/blog/slug"
+                        className={cn(INPUT, "text-[12px]")}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeElement(colIdx, elIdx)}
+                        className="inline-flex h-9 w-8 shrink-0 items-center justify-center rounded-md text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                        title="Remove link"
+                      >
+                        <Trash2 size={12} />
+                      </button>
                     </div>
                   ))}
                 </div>
                 <button
+                  type="button"
                   onClick={() => addElement(colIdx)}
-                  style={{ marginTop: 8, fontSize: 11.5, fontWeight: 600, color: "#7C3AED", background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: 4, padding: 0 }}
+                  className="mt-2 inline-flex items-center gap-1 text-[11.5px] font-semibold text-primary transition hover:text-primary-hover"
                 >
                   <Plus size={12} /> Add link
                 </button>
@@ -174,8 +218,10 @@ export default function FooterTab() {
         )}
       </SectionCard>
 
-      <div style={{ display: "flex", justifyContent: "flex-end", padding: "14px 18px", background: "#fff", border: `1.5px solid ${COLORS.cardBorder}`, borderRadius: 14 }}>
-        <PrimaryButton isLoading={isSaving} onClick={handleSave} label="Save Footer" loadingLabel="Saving…" />
+      <div className={cn(PANEL, "flex justify-end p-3")}>
+        <button type="button" onClick={handleSave} disabled={isSaving} className={BTN_PRIMARY}>
+          {isSaving ? "Saving…" : "Save footer"}
+        </button>
       </div>
     </div>
   );

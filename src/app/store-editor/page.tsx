@@ -6,7 +6,9 @@ import { StoreModulesSidebar } from "./StoreModulesSidebar";
 import { ModuleDemoModal } from "./ModuleDemoModal";
 import { PreviewArea } from "./PreviewArea";
 import { ConfigurationForm } from "./ConfigurationForm";
-import { ChevronRight, ChevronLeft, Loader2, AlertTriangle, X, Trash2 } from "lucide-react";
+import { ChevronLeft, Loader2, AlertTriangle, X, Trash2, LayoutGrid, Settings2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { ModulesGallery } from "./ModulesGallery";
 import { TopBar } from "./TopBar";
 // Renamed on import — this file already has a local `toast` state variable
@@ -93,7 +95,7 @@ interface DeleteModalProps {
 
 function DeleteConfirmModal({ moduleName, onConfirm, onCancel, isDeleting }: DeleteModalProps) {
   return (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-foreground/5 backdrop-blur-sm p-4">
+    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-foreground/50 backdrop-blur-sm p-4">
       <div className="bg-card rounded-2xl shadow-2xl w-full max-w-sm border border-border">
         <div className="flex items-center justify-between px-5 py-4 border-b border-border">
           <div className="flex items-center gap-2">
@@ -125,23 +127,20 @@ function DeleteConfirmModal({ moduleName, onConfirm, onCancel, isDeleting }: Del
           </div>
 
           <div className="flex items-center justify-end gap-2">
-            <button
-              onClick={onCancel}
-              disabled={isDeleting}
-              className="px-4 py-2 text-xs font-semibold text-muted-foreground bg-muted border border-border rounded-xl hover:bg-muted/80 transition-colors disabled:opacity-50"
-            >
+            <Button variant="outline" size="sm" onClick={onCancel} disabled={isDeleting}>
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="destructive"
+              size="sm"
               onClick={onConfirm}
               disabled={isDeleting}
-              className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-destructive rounded-xl hover:bg-destructive/90 disabled:opacity-60 shadow-sm shadow-destructive/20 transition-all active:scale-95"
             >
               {isDeleting
                 ? <><Loader2 size={12} className="animate-spin" /> Deleting&hellip;</>
                 : <><Trash2 size={12} /> Delete permanently</>
               }
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -182,6 +181,8 @@ const StoreLayoutEditor = () => {
   const [sidebarWidth, setSidebarWidth]                 = useState(280);
   const [showRightPanel, setShowRightPanel]             = useState(true);
   const [showConfigForm, setShowConfigForm]             = useState(false);
+  const [mobilePaletteOpen, setMobilePaletteOpen]       = useState(false);
+  const [mobilePanelOpen, setMobilePanelOpen]           = useState(false);
   const [selectedActiveModule, setSelectedActiveModule] = useState<ActiveModule | null>(null);
   const [currentView, setCurrentView]                   = useState<"mobile" | "desktop">("mobile");
 
@@ -748,14 +749,25 @@ const StoreLayoutEditor = () => {
   // ── UI helpers ─────────────────────────────────────────────────────────────
   const handleSidebarModuleClick  = (m: ModuleItem)   => { setSelectedModule(m); setIsDemoModalOpen(true); };
   const handleCloseModal          = ()                => { setIsDemoModalOpen(false); setSelectedModule(null); };
-  const handleActiveModuleSelect  = (m: ActiveModule)  => { setSelectedActiveModule(m); setShowConfigForm(true); };
-  const handleConfigFormClose     = ()                => { setShowConfigForm(false); setSelectedActiveModule(null); };
-  const handleGalleryModuleSelect = (m: ActiveModule)  => { setSelectedActiveModule(m); setShowConfigForm(true); };
-  const toggleRightPanel          = ()                => setShowRightPanel((v) => !v);
-  const togglePanelView           = ()                => {
-    if (selectedActiveModule) setShowConfigForm((v) => !v);
-    else setShowRightPanel((v) => !v);
+  const handleActiveModuleSelect  = (m: ActiveModule)  => {
+    setSelectedActiveModule(m);
+    setShowConfigForm(true);
+    if (typeof window !== "undefined" && window.innerWidth < 1024) setMobilePanelOpen(true);
   };
+  const handleConfigFormClose     = ()                => {
+    setShowConfigForm(false);
+    setSelectedActiveModule(null);
+    setMobilePanelOpen(false);
+  };
+  const handleGalleryModuleSelect = (m: ActiveModule)  => {
+    setSelectedActiveModule(m);
+    setShowConfigForm(true);
+    if (typeof window !== "undefined" && window.innerWidth < 1024) setMobilePanelOpen(true);
+  };
+  const toggleRightPanel          = ()                => setShowRightPanel((v) => !v);
+  // Mobile (<lg): the right panel lives in a Sheet — opening it shows the
+  // config form when a module is selected, otherwise the modules gallery.
+  const openMobilePanel = () => setMobilePanelOpen(true);
 
   const isGlobalLoading = isListLoading || isCreating || isBootstrapping || isDetailLoading;
 
@@ -768,11 +780,12 @@ const StoreLayoutEditor = () => {
           onViewChange={setCurrentView}
           onPublish={handlePublish}
           isPublishing={isPublishing}
+          onOpenModules={() => setMobilePaletteOpen(true)}
         />
       </div>
 
       {isGlobalLoading && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-foreground/5 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-foreground/50 backdrop-blur-sm">
           <div className="flex items-center gap-3 bg-card border border-border rounded-xl px-6 py-4 shadow-lg">
             <Loader2 className="animate-spin text-primary" size={22} />
             <span className="text-sm font-medium text-foreground">
@@ -782,9 +795,48 @@ const StoreLayoutEditor = () => {
         </div>
       )}
 
-      <div className="flex flex-1 pt-14">
-        {/* Left module palette — full sheet on small screens, fixed column on desktop */}
-        <div ref={sidebarRef} className="hidden md:flex h-[calc(100vh-56px)] w-80 sticky top-14 bg-card border-r border-border overflow-y-auto">
+      {/* Mobile module palette — left sheet (<md only; desktop uses the
+          fixed column below) */}
+      <Sheet open={mobilePaletteOpen} onOpenChange={setMobilePaletteOpen}>
+        <SheetContent side="left" className="w-[300px] sm:max-w-[320px] p-0 gap-0 bg-card">
+          <StoreModulesSidebar
+            showStoreModules={showStoreModules}
+            setShowStoreModules={setShowStoreModules}
+            moduleCategories={moduleCategories}
+            onModuleClick={handleSidebarModuleClick}
+            selectedModuleId={selectedModule?.id || null}
+          />
+        </SheetContent>
+      </Sheet>
+
+      {/* Mobile right panel — config form or modules gallery (<lg only) */}
+      <Sheet open={mobilePanelOpen} onOpenChange={setMobilePanelOpen}>
+        <SheetContent side="right" className="w-[340px] sm:max-w-[400px] p-0 gap-0 bg-card overflow-y-auto">
+          {selectedActiveModule && showConfigForm ? (
+            <ConfigurationForm
+              formData={getFormData(selectedActiveModule.id)}
+              onInputChange={handleInputChange}
+              selectedModule={selectedActiveModule}
+              onClose={handleConfigFormClose}
+              selectedSidebarModule={selectedModule}
+              onDeleteModule={handleDelete}
+              decorationId={decorationId ?? ""}
+            />
+          ) : (
+            <ModulesGallery
+              selectedSidebarModule={selectedModule}
+              moduleCategories={moduleCategories}
+              activeModules={activeModules}
+              onModuleSelect={handleGalleryModuleSelect}
+              onModuleDelete={handleDelete}
+            />
+          )}
+        </SheetContent>
+      </Sheet>
+
+      <div className="flex flex-1 pt-16">
+        {/* Left module palette — fixed column on md+; sheet below md */}
+        <div ref={sidebarRef} className="hidden md:flex h-[calc(100vh-64px)] w-80 shrink-0 sticky top-16 bg-card border-r border-border overflow-y-auto">
           <StoreModulesSidebar
             showStoreModules={showStoreModules}
             setShowStoreModules={setShowStoreModules}
@@ -794,7 +846,7 @@ const StoreLayoutEditor = () => {
           />
         </div>
 
-        <div className="flex-1 flex min-h-[calc(100vh-56px)] flex-col lg:flex-row">
+        <div className="flex-1 flex min-h-[calc(100vh-64px)] min-w-0 flex-col lg:flex-row">
           <div className="flex-1 min-w-0">
             <PreviewArea
               activeModules={activeModules}
@@ -810,17 +862,9 @@ const StoreLayoutEditor = () => {
             />
           </div>
 
-          {/* Right panel — overlays on tablet, fixed column on desktop */}
+          {/* Right panel — fixed column on lg+ only; <lg uses the Sheet above */}
           {showRightPanel && (
-            <div className="lg:w-96 lg:flex-shrink-0 bg-card border-l border-border h-[calc(100vh-56px)] overflow-y-auto sticky top-14">
-              <button
-                onClick={togglePanelView}
-                className="lg:hidden absolute -left-6 top-1/2 transform -translate-y-1/2 bg-primary text-primary-foreground p-1 rounded-l shadow-lg hover:bg-primary-hover transition-colors z-10"
-                title={showConfigForm ? "Show Modules" : "Show Configuration"}
-              >
-                {showConfigForm ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
-              </button>
-
+            <div className="hidden lg:block lg:w-96 lg:flex-shrink-0 bg-card border-l border-border h-[calc(100vh-64px)] overflow-y-auto sticky top-16">
               {selectedActiveModule && showConfigForm ? (
                 <ConfigurationForm
                   formData={getFormData(selectedActiveModule.id)}
@@ -843,16 +887,29 @@ const StoreLayoutEditor = () => {
             </div>
           )}
 
-          {/* Mobile: toggle right panel open/closed sheet */}
-          {!showRightPanel && typeof window !== "undefined" && window.innerWidth < 1024 && (
+          {/* Desktop: reopen the right panel when it's collapsed */}
+          {!showRightPanel && (
             <button
               onClick={toggleRightPanel}
-              className="fixed right-4 bottom-4 bg-primary text-primary-foreground p-3 rounded-full shadow-lg hover:bg-primary-hover transition-colors z-[60]"
-              aria-label="Open configuration panel"
+              className="hidden lg:flex fixed right-4 top-20 z-[60] items-center gap-1.5 h-9 px-3 rounded-lg bg-card border border-border text-[12px] font-semibold text-muted-foreground shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:text-foreground hover:border-border-strong transition-colors"
+              aria-label="Show modules panel"
             >
-              <ChevronRight size={20} />
+              <ChevronLeft size={14} /> Modules
             </button>
           )}
+
+          {/* Mobile: floating action that opens the right-side sheet
+              (config form when a module is selected, else the gallery) */}
+          <button
+            onClick={openMobilePanel}
+            className="lg:hidden fixed right-4 bottom-4 z-[60] flex items-center gap-2 h-11 pl-3 pr-4 rounded-full bg-primary text-primary-foreground text-[13px] font-semibold shadow-[0_6px_18px_-6px_rgba(41,151,232,0.65)] hover:bg-primary-hover transition-colors"
+            aria-label={selectedActiveModule && showConfigForm ? "Open module configuration" : "Open modules panel"}
+          >
+            {selectedActiveModule && showConfigForm
+              ? <Settings2 size={16} />
+              : <LayoutGrid size={16} />}
+            {selectedActiveModule && showConfigForm ? "Configure" : "Modules"}
+          </button>
         </div>
 
         <ModuleDemoModal

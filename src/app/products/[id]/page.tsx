@@ -2,6 +2,9 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import SingleProductClient from "./SingleProductClient";
+import { getPublishedStorefrontTheme } from "@/lib/storefront-theme/active";
+import { getActiveLayoutType } from "@/lib/theme-utils";
+import { resolveProductPageDesign } from "@/lib/storefront-theme/model";
 
 // ==========================================================
 // Next.js 15 Update: params is now a Promise
@@ -102,6 +105,15 @@ export default async function ProductPage({ params }: Props) {
   const jsonLd = product.seo?.schemaOverride?.jsonLd;
   const breadcrumbLd = product.seo?.schemaOverride?.breadcrumb;
 
+  // Product page design presets from the published storefront theme
+  // (layoutOverrides[activeLayout].product → pages.product.design → compact
+  // defaults). Both fetchers are cached and never throw.
+  const [storefrontTheme, activeLayoutType] = await Promise.all([
+    getPublishedStorefrontTheme(),
+    getActiveLayoutType(),
+  ]);
+  const productDesign = resolveProductPageDesign(storefrontTheme, activeLayoutType);
+
   return (
     <>
       {jsonLd && (
@@ -117,7 +129,7 @@ export default async function ProductPage({ params }: Props) {
         />
       )}
 
-      <SingleProductClient initialProduct={product} />
+      <SingleProductClient initialProduct={product} productDesign={productDesign} />
     </>
   );
 }

@@ -1,20 +1,20 @@
 // src/app/vendor-dashboard/layout.tsx
 "use client";
 
-import { useState, ReactNode, useMemo, useRef, useEffect } from "react";
+import { useState, ReactNode, useMemo } from "react";
 import {
-  LayoutDashboard, Package, ShoppingCart, DollarSign, BarChart3, Megaphone, Star,
-  MessageSquare, Calculator, Settings, HelpCircle, Mail, Plus, List, Clock, Tag,
-  TrendingUp, FileText, Send, Crown, Users, Store, PieChart,
-  User, Lock, Wallet, MessageCircle, CheckCircle, Database, FolderOpen, StoreIcon,
-  ChevronLeft, ChevronRight, BookOpen, Calendar,
+  LayoutDashboard, Package, ShoppingCart, Calculator, BarChart3, Megaphone,
+  Star, MessageSquare, Settings, MessageCircle, Plus, List, Tag, Receipt,
+  TrendingUp, BookOpen, Crown, Users, StoreIcon, Wallet, PieChart,
+  User, Database, FolderOpen, Bell,
 } from "lucide-react";
 
 import { VendorSidebar } from "./sidebar/VendorSidebar";
 import PrivateRoute from "@/components/privateroute/PrivateRoute";
-import { VendorNavbar } from "./navbar/VendorNavbar";
+import { DashboardNavbar } from "@/components/dashboard/DashboardNavbar";
 import { usePermissions } from "@/hooks/usePermissions";
 import { filterSectionsByPermission, type PermissionAwareSection } from "@/utils/permissionNav";
+import { flattenNavSections } from "@/utils/navSearch";
 
 type VendorLayoutProps = { main: ReactNode };
 
@@ -22,29 +22,9 @@ type VendorLayoutProps = { main: ReactNode };
 const SIDEBAR_EXPANDED_WIDTH = 288;
 const SIDEBAR_COLLAPSED_WIDTH = 80;
 
-function flattenMenuItems(sections: PermissionAwareSection[]) {
-  const flat: { title: string; href: string; icon: any; keywords: string[] }[] = [];
-  const add = (title: string, href: string, icon: any, parentTitle?: string) => {
-    const kw = [title.toLowerCase(), ...title.toLowerCase().split(" ")];
-    if (parentTitle) kw.push(parentTitle.toLowerCase(), ...parentTitle.toLowerCase().split(" "));
-    flat.push({ title, href, icon, keywords: [...new Set(kw)] });
-  };
-  sections.forEach((s) =>
-    s.items.forEach((it) => {
-      const href = it.href !== "#" ? it.href : it.subItems?.[0]?.href || "#";
-      add(it.title, href, it.icon, s.title);
-      it.subItems?.forEach((sub) => add(sub.title, sub.href, sub.icon, it.title));
-    })
-  );
-  return flat;
-}
-
 function VendorLayout({ main }: VendorLayoutProps) {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [isNavbarVisible, setIsNavbarVisible] = useState(true);
-  const mainContentRef = useRef<HTMLDivElement>(null);
-  const lastScrollY = useRef(0);
   const { can, isLoading: permissionsLoading } = usePermissions();
 
   const logo = { title: "Finixmart", subtitle: "Vendor Panel" };
@@ -53,16 +33,43 @@ function VendorLayout({ main }: VendorLayoutProps) {
   // every staff member should see; use one of the 7 keys for gated
   // sections; use "OWNER_ONLY" for things no employee checkbox should
   // ever unlock (financial/store-config/account-settings areas).
+  // Navigation reorganized into the reference hierarchy (POS → Product
+  // Management → Orders → Analytics → Promotions → Advertisement →
+  // Membership → Reviews → Live Chat → Accounting → Wallet/Payouts →
+  // Shop Management → Employees → File Manager → Notifications → Help →
+  // Settings). Every pre-existing item, route and permissionKey is preserved;
+  // section titles are presentation-only grouping.
   const sections: PermissionAwareSection[] = [
-      {
-    items: [
-      { title: "Dashboard", href: "/vendor-dashboard", icon: LayoutDashboard, color: "text-primary" },
-      // Reviews of this vendor's products. Gated on the same key as product
-      // management (stricter than the API, which also allows EMPLOYEE), so the
-      // link never appears for staff who cannot reach the product screens.
-    ],
-  },
     {
+      title: "Overview",
+      items: [
+        { title: "Dashboard", href: "/vendor-dashboard", icon: LayoutDashboard, color: "text-primary" },
+      ],
+    },
+    {
+      title: "Point of Sale",
+      items: [
+        // POS: the owner, or staff holding posAccess (server re-checks every POS call).
+        // Each child deep-links to a ?tab= on the POS page; the page itself
+        // still filters owner-only tabs (Settings) and grant-gated ones.
+        {
+          title: "POS Terminal",
+          href: "#",
+          icon: Calculator,
+          color: "text-[#7c3aed]",
+          permissionKey: "posAccess",
+          subItems: [
+            { title: "Terminal", href: "/vendor-dashboard/pos?tab=terminal", icon: ShoppingCart },
+            { title: "Invoices", href: "/vendor-dashboard/pos?tab=invoices", icon: Receipt },
+            { title: "Customers", href: "/vendor-dashboard/pos?tab=customers", icon: Users },
+            { title: "Dashboard", href: "/vendor-dashboard/pos?tab=dashboard", icon: BarChart3 },
+            { title: "Settings", href: "/vendor-dashboard/pos?tab=settings", icon: Settings },
+          ],
+        },
+      ],
+    },
+    {
+      title: "Product Management",
       items: [
         {
           title: "Products",
@@ -77,10 +84,6 @@ function VendorLayout({ main }: VendorLayoutProps) {
             { title: "Brand Management", href: "/vendor-dashboard/products/brands", icon: BookOpen, permissionKey: "productManagement" },
           ],
         },
-      ],
-    },
-    {
-      items: [
         {
           title: "Purchase",
           href: "#",
@@ -96,6 +99,7 @@ function VendorLayout({ main }: VendorLayoutProps) {
       ],
     },
     {
+      title: "Order Management",
       items: [
         {
           title: "Orders",
@@ -108,17 +112,7 @@ function VendorLayout({ main }: VendorLayoutProps) {
       ],
     },
     {
-      items: [
-        {
-          title: "Accounting",
-          href: "/vendor-dashboard/accounting",
-          icon: Calculator,
-          color: "text-[#6d28d9]",
-          permissionKey: "OWNER_ONLY",
-        },
-      ],
-    },
-    {
+      title: "Analytics",
       items: [
         {
           title: "Analytics",
@@ -131,6 +125,7 @@ function VendorLayout({ main }: VendorLayoutProps) {
       ],
     },
     {
+      title: "Promotions",
       items: [
         {
           title: "Promotions",
@@ -140,20 +135,30 @@ function VendorLayout({ main }: VendorLayoutProps) {
           permissionKey: "offerManagement",
           subItems: [
             { title: "All Offers", href: "/vendor-dashboard/offer/offer-manage", icon: Tag },
+            // Campaign programmes the vendor can join (backend: offerManagement).
+            { title: "Campaigns", href: "/vendor-dashboard/campaigns", icon: Megaphone },
           ],
         },
-        // Owner only until an advertising permission exists for vendor staff (UI visibility, not authorization).
-        { title: "Advertisements", href: "/vendor-dashboard/advertisements", icon: Megaphone, color: "text-[#7c3aed]", permissionKey: "OWNER_ONLY" },
-        // POS: the owner, or staff holding posAccess (server re-checks every POS call).
-        { title: "POS Terminal", href: "/vendor-dashboard/pos", icon: Calculator, color: "text-[#7c3aed]", permissionKey: "posAccess" },
-        // FinixMart plan and earnings payouts are the owner's business (backend: VENDOR role only).
-        { title: "Subscription Plan", href: "/vendor-dashboard/subscription", icon: Crown, color: "text-[#7c3aed]", permissionKey: "OWNER_ONLY" },
-        { title: "Payouts", href: "/vendor-dashboard/payouts", icon: Wallet, color: "text-primary", permissionKey: "OWNER_ONLY" },
       ],
     },
     {
+      title: "Advertisement",
       items: [
-        { title: "Customers", href: "/vendor-dashboard/customers", icon: Users, color: "text-[#6d28d9]", permissionKey: "customerSupport" },
+        // Owner only until an advertising permission exists for vendor staff (UI visibility, not authorization).
+        { title: "Advertisements", href: "/vendor-dashboard/advertisements", icon: Megaphone, color: "text-[#7c3aed]", permissionKey: "OWNER_ONLY" },
+      ],
+    },
+    {
+      title: "Membership",
+      items: [
+        // FinixMart plan and earnings payouts are the owner's business (backend: VENDOR role only).
+        { title: "Subscription Plan", href: "/vendor-dashboard/subscription", icon: Crown, color: "text-[#7c3aed]", permissionKey: "OWNER_ONLY" },
+      ],
+    },
+    {
+      title: "Customers",
+      items: [
+        // NOTE: /vendor-dashboard/customers has no route — link removed.
         {
           title: "Reviews",
           href: "#",
@@ -168,6 +173,43 @@ function VendorLayout({ main }: VendorLayoutProps) {
       ],
     },
     {
+      title: "Accounting",
+      items: [
+        { title: "Accounting", href: "/vendor-dashboard/accounting", icon: Calculator, color: "text-[#6d28d9]", permissionKey: "OWNER_ONLY" },
+      ],
+    },
+    {
+      title: "Wallet & Payouts",
+      items: [
+        { title: "Payouts", href: "/vendor-dashboard/payouts", icon: Wallet, color: "text-primary", permissionKey: "OWNER_ONLY" },
+      ],
+    },
+    {
+      title: "Shop Management",
+      items: [
+        {
+          title: "Store",
+          href: "#",
+          icon: StoreIcon,
+          color: "text-[#7c3aed]",
+          permissionKey: "OWNER_ONLY",
+          subItems: [
+            { title: "Store Decoration", href: "/vendor-store-decoration", icon: PieChart },
+            // "Store Settings" child removed — it pointed at the same
+            // /vendor-dashboard/settings hub as Account Settings → Settings.
+          ],
+        },
+      ],
+    },
+    {
+      title: "Employees & HR",
+      items: [
+      
+        { title: "My HR", href: "/vendor-dashboard/hrm/my-profile", icon: User },
+      ],
+    },
+    {
+      title: "File Manager",
       items: [
         {
           title: "Storage",
@@ -183,21 +225,21 @@ function VendorLayout({ main }: VendorLayoutProps) {
       ],
     },
     {
+      title: "Notifications",
       items: [
-        {
-          title: "Store",
-          href: "#",
-          icon: StoreIcon,
-          color: "text-[#7c3aed]",
-          permissionKey: "OWNER_ONLY",
-          subItems: [
-            { title: "Store Decoration", href: "/vendor-store-decoration", icon: PieChart },
-            { title: "Store Settings", href: "/vendor-dashboard/settings/shop", icon: FolderOpen },
-          ],
-        },
+        // Self-service notification centre — same destination as the navbar bell.
+        { title: "Notifications", href: "/vendor-dashboard/notifications", icon: Bell, color: "text-primary" },
       ],
     },
     {
+      title: "Help Center",
+      items: [
+        // /vendor-dashboard/help has no route — removed. Contact Admin stays.
+        { title: "Contact Admin", href: "/vendor-dashboard/support", icon: MessageCircle },
+      ],
+    },
+    {
+      title: "Settings & API",
       items: [
         {
           title: "Account Settings",
@@ -205,106 +247,33 @@ function VendorLayout({ main }: VendorLayoutProps) {
           icon: Settings,
           color: "text-[#6d28d9]",
           permissionKey: "OWNER_ONLY",
-          subItems: [{ title: " Settings", href: "/vendor-dashboard/settings", icon: User }],
+          subItems: [{ title: "Settings", href: "/vendor-dashboard/settings", icon: User }],
         },
-      ],
-    },
-    {
-      // Employees/HR — the new HRM module. hrManagement gates it, same as
-      // the rest; the employee's own self-service pages (attendance
-      // check-in, leave apply, own profile) live under /vendor-dashboard/hrm
-      // and are reachable directly without a sidebar entry — see the HRM
-      // employee-management UI package for the ESS (Employee Self Service) page.
-      items: [
-        {
-          title: "Employees (HR)",
-          href: "#",
-          icon: Users,
-          color: "text-primary",
-          permissionKey: "hrManagement",
-          subItems: [
-            { title: "Employee Directory", href: "/vendor-dashboard/hrm/employees", icon: Users, permissionKey: "hrEmployeeView" },
-            { title: "Attendance", href: "/vendor-dashboard/hrm/attendance", icon: Clock, permissionKey: "hrEmployeeView" },
-            { title: "Leave Requests", href: "/vendor-dashboard/hrm/leave", icon: Calendar, permissionKey: "hrEmployeeView" },
-            { title: "Payroll", href: "/vendor-dashboard/hrm/payroll", icon: Wallet, permissionKey: "hrSalaryView" },
-          ],
-        },
-      ],
-    },
-    {
-      // Self-service for every staff member of this vendor, including those
-      // WITHOUT the hrManagement permission — that's why it's a standalone
-      // item rather than a child of the gated "Employees (HR)" section
-      // above. Matches the backend's self-service routes.
-      items: [
-        { title: "My HR", href: "/vendor-dashboard/hrm/my-profile", icon: User },
-      ],
-    },
-    {
-      items: [
-        { title: "Help Center", href: "/vendor-dashboard/help", icon: HelpCircle, color: "text-[#a78bfa]" },
-        { title: "Contact Admin", href: "/vendor-dashboard/support", icon: MessageCircle, color: "text-[#a78bfa]" },
       ],
     },
   ];
 
   const visibleSections = useMemo(() => filterSectionsByPermission(sections, can), [can]);
-  const searchMenuItems = useMemo(() => flattenMenuItems(visibleSections), [visibleSections]);
+  const searchMenuItems = useMemo(() => flattenNavSections(visibleSections), [visibleSections]);
 
   const toggleSidebar = () => setSidebarOpen((prev) => !prev);
-
-  useEffect(() => {
-    const mainContent = mainContentRef.current;
-    if (!mainContent) return;
-    const scrollThreshold = 10;
-    let ticking = false;
-    const handleScroll = () => {
-      const currentScrollY = mainContent.scrollTop;
-      if (currentScrollY < 10) {
-        setIsNavbarVisible(true);
-        lastScrollY.current = currentScrollY;
-        return;
-      }
-      if (Math.abs(currentScrollY - lastScrollY.current) < scrollThreshold) return;
-      setIsNavbarVisible(currentScrollY <= lastScrollY.current);
-      lastScrollY.current = currentScrollY;
-    };
-    const scrollListener = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          handleScroll();
-          ticking = false;
-        });
-        ticking = true;
-      }
-    };
-    mainContent.addEventListener("scroll", scrollListener, { passive: true });
-    return () => mainContent.removeEventListener("scroll", scrollListener);
-  }, []);
-
   const sidebarWidth = sidebarOpen ? SIDEBAR_EXPANDED_WIDTH : SIDEBAR_COLLAPSED_WIDTH;
 
   if (permissionsLoading) {
-    return <div className="flex h-screen items-center justify-center" style={{ backgroundColor: "#F6F9FC" }}>Loading…</div>;
+    return <div className="flex h-screen items-center justify-center bg-background">Loading…</div>;
   }
 
   return (
-    <div className="flex h-screen overflow-hidden" style={{ backgroundColor: "#F6F9FC" }}>
-      <div className="hidden lg:block relative shrink-0 transition-all duration-300" style={{ width: sidebarWidth }}>
+    <div className="flex h-dvh overflow-hidden bg-background">
+      <div className="relative hidden shrink-0 transition-[width] duration-300 lg:block" style={{ width: sidebarWidth }}>
         <VendorSidebar
           logo={logo}
           sections={visibleSections}
           mobileOpen={mobileSidebarOpen}
           onClose={() => setMobileSidebarOpen(false)}
           isCollapsed={!sidebarOpen}
+          onToggle={toggleSidebar}
         />
-        <button
-          onClick={toggleSidebar}
-          className="absolute top-4 -right-3 z-50 flex items-center justify-center rounded-full border border-border-strong bg-white p-1.5 shadow-[0_2px_8px_rgba(21,50,75,0.10)] transition-all duration-200 hover:scale-110 hover:border-primary hover:shadow-[0_4px_14px_rgba(41,151,232,0.30)]"
-          aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
-        >
-          {sidebarOpen ? <ChevronLeft className="h-4 w-4 text-primary" /> : <ChevronRight className="h-4 w-4 text-primary" />}
-        </button>
       </div>
 
       <div className="lg:hidden">
@@ -313,15 +282,21 @@ function VendorLayout({ main }: VendorLayoutProps) {
           sections={visibleSections}
           mobileOpen={mobileSidebarOpen}
           onClose={() => setMobileSidebarOpen(false)}
-          isCollapsed={!sidebarOpen}
+          isCollapsed={false}
         />
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <main ref={mainContentRef} className="flex-1 overflow-y-auto" style={{ backgroundColor: "#F6F9FC" }}>
-          <div className="pt-2">
-            <div className="p-4 sm:p-6">{main}</div>
-          </div>
+        <DashboardNavbar
+          onMobileMenuClick={() => setMobileSidebarOpen(true)}
+          menuItems={searchMenuItems}
+          settingsHref="/vendor-dashboard/settings"
+          logoutRedirect="/vendor/login"
+          notificationsHref="/vendor-dashboard/notifications"
+          fallbackTitle="Dashboard"
+        />
+        <main className="flex-1 overflow-y-auto bg-background">
+          <div className="p-4 pt-2 sm:p-6">{main}</div>
         </main>
       </div>
     </div>

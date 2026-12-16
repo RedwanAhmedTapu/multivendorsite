@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Eye, EyeOff, Clock, Phone, Lock, CheckCircle, Store, User, TrendingUp, Shield, Package } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { normalizeBdPhone, digitsOnly } from "@/lib/phone";
 
 const OTP_EXPIRY_SECONDS = 300;
 
@@ -69,11 +70,12 @@ const VendorRegisterForm: React.FC = () => {
   };
 
   const handleSendOtp = async () => {
-    if (!phone) {
-      toast.error("Please enter your phone number");
+    const canonicalPhone = normalizeBdPhone(phone);
+    if (!canonicalPhone) {
+      toast.error("Please enter a valid Bangladeshi mobile number (e.g. 01XXXXXXXXX)");
       return;
     }
-    
+
     if (!password || password.length < 6) {
       toast.error("Password must be at least 6 characters");
       return;
@@ -85,7 +87,7 @@ const VendorRegisterForm: React.FC = () => {
     }
 
     try {
-      await register({ phone, password, role: "VENDOR", ...refBody }).unwrap();
+      await register({ phone: canonicalPhone, password, role: "VENDOR", ...refBody }).unwrap();
       setOtpSent(true);
       setTimer(OTP_EXPIRY_SECONDS);
       toast.success("OTP sent to your phone");
@@ -101,7 +103,7 @@ const VendorRegisterForm: React.FC = () => {
     }
 
     try {
-      await verifyOtp({ phone, otp, password, role: "VENDOR", ...refBody }).unwrap();
+      await verifyOtp({ phone: normalizeBdPhone(phone) ?? phone, otp, password, role: "VENDOR", ...refBody }).unwrap();
       setVerified(true);
       toast.success("Vendor account created successfully!");
     } catch (err: any) {
@@ -111,7 +113,7 @@ const VendorRegisterForm: React.FC = () => {
 
   const handleResendOtp = async () => {
     try {
-      await register({ phone, password, role: "VENDOR", ...refBody }).unwrap();
+      await register({ phone: normalizeBdPhone(phone) ?? phone, password, role: "VENDOR", ...refBody }).unwrap();
       setTimer(OTP_EXPIRY_SECONDS);
       setOtp("");
       toast.success("New OTP sent to your phone");
@@ -285,10 +287,11 @@ const VendorRegisterForm: React.FC = () => {
                   </span>
                   <input
                     type="tel"
-                    placeholder="1XXXXXXXXX"
+                    placeholder="1XXXXXXXXX or 01XXXXXXXXX"
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
+                    onChange={(e) => setPhone(digitsOnly(e.target.value))}
                     disabled={otpSent}
+                    inputMode="numeric"
                     className="flex-1 px-0 py-2 text-sm border-0 focus:ring-0 outline-none bg-transparent disabled:opacity-50"
                   />
                 </div>

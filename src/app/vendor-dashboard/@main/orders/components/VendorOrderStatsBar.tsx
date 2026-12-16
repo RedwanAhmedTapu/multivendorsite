@@ -2,7 +2,7 @@
 
 import {
   ShoppingBag,
-  TrendingUp,
+  Banknote,
   Clock,
   Package,
   Truck,
@@ -10,43 +10,61 @@ import {
 } from "lucide-react";
 import { useGetVendorOrderStatisticsQuery } from "@/features/vendorOrderApi";
 
+// Canonical card + tone palette — mirrors the accounting StatCard
+// (src/components/accounting/ui.tsx) so vendor KPIs share the same language.
+const CARD =
+  "rounded-xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]";
+
+const TONES = {
+  indigo: "border-border-strong bg-primary-tint text-primary",
+  green: "border-[#A7E3C7] bg-[#E9F8F0] text-[#12805A]",
+  amber: "border-amber-200 bg-amber-50 text-amber-700",
+  sky: "border-sky-200 bg-sky-50 text-sky-700",
+  violet: "border-violet-200 bg-violet-50 text-violet-700",
+  slate: "border-slate-200 bg-slate-50 text-slate-600",
+} as const;
+type Tone = keyof typeof TONES;
+
 function StatCard({
   icon,
   label,
   value,
   sub,
-  accentColor,
+  tone,
   isLoading,
 }: {
   icon: React.ReactNode;
   label: string;
   value: string | number;
   sub?: string;
-  accentColor: string;
+  tone: Tone;
   isLoading?: boolean;
 }) {
   return (
-    <div className="relative bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden hover:shadow-md transition-all duration-200 group">
-      <div className={`absolute top-0 left-0 right-0 h-0.5 ${accentColor}`} />
-      <div className="p-4">
-        <div
-          className={`inline-flex p-2 rounded-xl mb-3 ${accentColor
-            .replace("-500", "-50")
-            .replace("-400", "-50")
-            .replace("-600", "-50")
-            .replace("-700", "-50")}`}
+    <div className={CARD}>
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="truncate text-[10px] font-semibold uppercase tracking-[0.09em] text-slate-500">
+            {label}
+          </p>
+          {isLoading ? (
+            <div className="mt-1.5 h-6 w-14 animate-pulse rounded bg-slate-100" />
+          ) : (
+            <p
+              className="mt-1 truncate text-[19px] font-semibold leading-6 tracking-tight tabular-nums text-slate-900"
+              title={typeof value === "string" ? value : undefined}
+            >
+              {value}
+            </p>
+          )}
+          {sub && <p className="mt-1 truncate text-[11px] text-slate-500">{sub}</p>}
+        </div>
+        <span
+          className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg border [&>svg]:h-4 [&>svg]:w-4 ${TONES[tone]}`}
+          aria-hidden
         >
           {icon}
-        </div>
-        {isLoading ? (
-          <div className="h-7 w-16 bg-slate-100 rounded animate-pulse mb-1" />
-        ) : (
-          <p className="text-xl font-bold text-slate-900 font-mono tracking-tight">
-            {value}
-          </p>
-        )}
-        <p className="text-xs font-medium text-slate-500 mt-0.5">{label}</p>
-        {sub && <p className="text-[11px] text-slate-400 mt-0.5">{sub}</p>}
+        </span>
       </div>
     </div>
   );
@@ -76,50 +94,50 @@ export function VendorOrderStatsBar() {
   const totalRevenue  = s?.totalRevenue;
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
       <StatCard
-        icon={<ShoppingBag className="w-4 h-4 text-slate-600" />}
+        icon={<ShoppingBag />}
         label="Total Orders"
         value={num(totalOrders)}
-        accentColor="bg-slate-700"
+        tone="indigo"
         isLoading={isLoading}
       />
       <StatCard
-        icon={<TrendingUp className="w-4 h-4 text-primary" />}
-        label="Revenue"
+        icon={<Banknote />}
+        label="Delivered Value"
         value={isLoading ? "—" : fmt(totalRevenue)}
-        sub="Your earnings"
-        accentColor="bg-primary"
+        sub="Delivered orders · items subtotal"
+        tone="green"
         isLoading={isLoading}
       />
       <StatCard
-        icon={<Clock className="w-4 h-4 text-amber-600" />}
+        icon={<Clock />}
         label="New / Pending"
         value={num(pendingOrders)}
         sub="Needs your action"
-        accentColor="bg-amber-400"
+        tone="amber"
         isLoading={isLoading}
       />
       <StatCard
-        icon={<Package className="w-4 h-4 text-primary" />}
+        icon={<Package />}
         label="Processing"
         value={num(processing)}
-        accentColor="bg-primary"
+        tone="violet"
         isLoading={isLoading}
       />
       <StatCard
-        icon={<Truck className="w-4 h-4 text-sky-600" />}
+        icon={<Truck />}
         label="Shipped"
         value={num(shipped)}
         sub="With courier"
-        accentColor="bg-sky-500"
+        tone="sky"
         isLoading={isLoading}
       />
       <StatCard
-        icon={<CheckCircle2 className="w-4 h-4 text-[#12805A]" />}
+        icon={<CheckCircle2 />}
         label="Delivered"
         value={num(delivered)}
-        accentColor="bg-[#16A36A]"
+        tone="green"
         isLoading={isLoading}
       />
     </div>

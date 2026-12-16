@@ -56,6 +56,9 @@ import { marketingAdminApi } from "@/features/marketingAdminApi";
 import { posApi } from "../features/posApi";
 import { productrequiredfieldsettingsAdminApi } from "@/features/productrequiredfieldsettingsAdmin";
 import { recommendationApi } from "@/features/recommendationApi";
+import { notificationsApi } from "@/features/notificationsApi";
+import { adsApi } from "@/features/adsApi";
+import { vendorCampaignApi } from "@/features/vendorCampaignApi";
 
 // --------------------
 // All API imports in one array for easier management
@@ -109,6 +112,9 @@ const apiMiddlewares = [
   posApi.middleware,
   productrequiredfieldsettingsAdminApi.middleware,
   recommendationApi.middleware,
+  notificationsApi.middleware,
+  adsApi.middleware,
+  vendorCampaignApi.middleware,
 ];
 
 const apiReducers = {
@@ -166,6 +172,9 @@ const apiReducers = {
   // "Middleware for RTK-Query API at reducerPath posApi has not been added".
   [posApi.reducerPath]: posApi.reducer,
   [recommendationApi.reducerPath]: recommendationApi.reducer,
+  [notificationsApi.reducerPath]: notificationsApi.reducer,
+  [adsApi.reducerPath]: adsApi.reducer,
+  [vendorCampaignApi.reducerPath]: vendorCampaignApi.reducer,
 };
 
 // --------------------

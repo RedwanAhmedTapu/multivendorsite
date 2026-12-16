@@ -1,4 +1,4 @@
-// Vendor → Advertisements (frontend-only preview; see lib/ads/ads-demo.ts).
+// Vendor → Advertisements (campaign CRUD, review status, fixed-duration payment, CPC wallet).
 import { VendorAdsListScreen } from "@/components/ads/VendorAdsScreens";
 
 export default function VendorAdvertisementsPage() {

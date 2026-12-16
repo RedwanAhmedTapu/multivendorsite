@@ -9,6 +9,7 @@ import {
   useGetDocumentsQuery,
   useCreateOrUpdatePersonalInfoMutation,
   useUpdateVendorProfileMutation,
+  useUpdateDocumentExpiryMutation,
 } from "@/features/vendorManageApi";
 import FileUploadField from "./FileUploadField";
 import {
@@ -29,6 +30,7 @@ import {
   Sparkles,
   ArrowRight,
   ArrowLeft,
+  CalendarDays,
 } from "lucide-react";
 
 interface DocumentUploadData {
@@ -87,6 +89,23 @@ const DOCUMENT_FIELD_MAP: Record<string, string> = {
   OTHER: "otherDocument",
 };
 
+// Mirrors backend src/constants/vendor-documents.ts — document types whose
+// expiry date is mandatory before admin approval.
+const EXPIRY_REQUIRED_TYPES = new Set(["TRADE_LICENSE", "VAT_CERTIFICATE"]);
+
+const EXPIRY_TYPE_LABELS: Record<string, string> = {
+  TRADE_LICENSE: "Trade License",
+  VAT_CERTIFICATE: "VAT Certificate",
+};
+
+interface DocStep {
+  key: keyof DocumentUploadData;
+  documentType: string;
+  label: string;
+  required: boolean;
+  description?: string;
+}
+
 /* ── One-time keyframe injection: progressive-reveal + shared shimmer ── */
 if (
   typeof document !== "undefined" &&
@@ -105,6 +124,16 @@ if (
       60%  { transform: scale(1.12); }
       100% { transform: scale(1); opacity: 1; }
     }
+    @keyframes docs-slide-in-right {
+      from { opacity: 0; transform: translateX(28px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes docs-slide-in-left {
+      from { opacity: 0; transform: translateX(-28px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    .docs-slide-right { animation: docs-slide-in-right 0.28s cubic-bezier(0.22,1,0.36,1) both; }
+    .docs-slide-left  { animation: docs-slide-in-left 0.28s cubic-bezier(0.22,1,0.36,1) both; }
     .docs-reveal { animation: docs-reveal 0.45s cubic-bezier(0.22,1,0.36,1) both; overflow: hidden; }
     .docs-pop { animation: docs-pop 0.3s cubic-bezier(0.34,1.56,0.64,1) both; }
   `;
@@ -148,14 +177,14 @@ function SectionCard({
           className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
           style={{
             background: done
-              ? "linear-gradient(135deg,#16A34A,#12805A)"
+              ? "#16A36A"
               : iconBg,
           }}
         >
           {done ? <Check size={15} color="#fff" strokeWidth={3} /> : icon}
         </div>
         <div className="min-w-0">
-          <p className="text-[13px] font-black text-slate-900 leading-tight">
+          <p className="text-[13px] font-semibold text-slate-900 leading-tight">
             {title}
           </p>
           {subtitle && (
@@ -177,13 +206,13 @@ const FieldLabel = ({
   children: React.ReactNode;
   required?: boolean;
 }) => (
-  <label className="block text-[11px] font-black uppercase tracking-widest text-slate-500 mb-1">
-    {children} {required && <span className="text-red-500 normal-case">*</span>}
+  <label className="block text-[11px] font-semibold  text-slate-500 mb-1">
+    {children} {required && <span className="text-rose-500 normal-case">*</span>}
   </label>
 );
 
 const compactInputCls =
-  "w-full px-3.5 py-2.5 rounded-lg border-2 border-slate-200 text-sm font-medium text-slate-900 placeholder-slate-300 focus:outline-none focus:border-blue-500 transition-all";
+  "w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-medium text-slate-900 placeholder-slate-300 focus:outline-none focus:border-primary transition-all";
 
 /* ── Mini internal stepper (Info → [Business Type] → Documents) ── */
 function MiniStepper({
@@ -200,9 +229,9 @@ function MiniStepper({
               className="docs-pop flex items-center justify-center w-5 h-5 rounded-full flex-shrink-0"
               style={{
                 background: it.done
-                  ? "linear-gradient(135deg,#16A34A,#12805A)"
+                  ? "#16A36A"
                   : it.active
-                    ? "linear-gradient(135deg,#2997E8,#7C3AED)"
+                    ? ""
                     : "#E2E8F0",
               }}
             >
@@ -210,7 +239,7 @@ function MiniStepper({
                 <Check size={11} color="#fff" strokeWidth={3} />
               ) : (
                 <span
-                  className="text-[9px] font-bold"
+                  className="text-[9px] font-semibold"
                   style={{ color: it.active ? "#fff" : "#94A3B8" }}
                 >
                   {i + 1}
@@ -218,9 +247,9 @@ function MiniStepper({
               )}
             </div>
             <span
-              className="text-[11px] font-bold"
+              className="text-[11px] font-semibold"
               style={{
-                color: it.done ? "#16A34A" : it.active ? "#1682D4" : "#94A3B8",
+                color: it.done ? "#16A34A" : it.active ? "#2495E8" : "#94A3B8",
               }}
             >
               {it.label}
@@ -262,10 +291,10 @@ function ContinueButton({
         borderRadius: 11,
         border: "none",
         background: inactive
-          ? "linear-gradient(135deg,#94A3B8,#CBD5E1)"
+          ? "#94A3B8"
           : hover
-            ? "linear-gradient(135deg,#2997E8,#8B5CF6)"
-            : "linear-gradient(135deg,#1682D4,#7C3AED)",
+            ? ""
+            : "",
         color: "#fff",
         fontSize: 13.5,
         fontWeight: 700,
@@ -345,6 +374,15 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
   const [isSavingBusinessType, setIsSavingBusinessType] = useState(false);
   const [isSavingDocuments, setIsSavingDocuments] = useState(false);
   const [showChecklist, setShowChecklist] = useState(false);
+  const [updateDocumentExpiry] = useUpdateDocumentExpiryMutation();
+
+  // ── Horizontal document stepper state ──
+  const [docStepIndex, setDocStepIndex] = useState(0);
+  const [slideDir, setSlideDir] = useState<"left" | "right">("right");
+  // Expiry dates keyed by DocumentUploadData key (YYYY-MM-DD). Seeded from
+  // existing documents; required for EXPIRY_REQUIRED_TYPES when the doc exists.
+  const [expiryDates, setExpiryDates] = useState<Record<string, string>>({});
+  const [expiryTouched, setExpiryTouched] = useState<Record<string, boolean>>({});
 
   const [personalInfo, setPersonalInfo] = useState({
     idNumber: existingPersonalInfo?.idNumber || "",
@@ -390,13 +428,32 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
     }
   }, [existingPersonalInfo]);
 
+  // Seed expiry-date fields from already-saved documents (YYYY-MM-DD).
+  useEffect(() => {
+    setExpiryDates((prev) => {
+      const next = { ...prev };
+      let changed = false;
+      existingDocuments.forEach((doc: any) => {
+        const key = DOCUMENT_FIELD_MAP[doc?.type];
+        if (key && EXPIRY_REQUIRED_TYPES.has(doc?.type) && doc?.expiresAt) {
+          const iso = String(doc.expiresAt).slice(0, 10);
+          if (next[key] !== iso) {
+            next[key] = iso;
+            changed = true;
+          }
+        }
+      });
+      return changed ? next : prev;
+    });
+  }, [existingDocuments]);
+
   useEffect(() => {
     if (existingDocuments.length > 0 && accountType === "INDIVIDUAL") {
       const hasPassport = existingDocuments.some(
-        (doc) => doc.type === "PASSPORT_FRONT" || doc.type === "PASSPORT_BACK",
+        (doc: any) => doc.type === "PASSPORT_FRONT" || doc.type === "PASSPORT_BACK",
       );
       const hasNID = existingDocuments.some(
-        (doc) =>
+        (doc: any) =>
           doc.type === "NATIONAL_ID_FRONT" || doc.type === "NATIONAL_ID_BACK",
       );
       if (hasPassport) setSelectedDocumentType("PASSPORT");
@@ -508,7 +565,7 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
   };
 
   const getExistingDocument = (type: string): VendorDocument | undefined =>
-    existingDocuments.find((doc) => doc?.type === type);
+    existingDocuments.find((doc: any) => doc?.type === type);
 
   // A document counts as "present" if it's already saved OR just selected locally (pending save)
   const isDocumentPresent = (
@@ -642,9 +699,114 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
     };
   };
 
+  // ── Horizontal document steps ──
+  // One document per step. Required docs gate Continue; optional docs can be
+  // skipped with Next. Steps rebuild whenever account/business/doc-type
+  // selections change.
+  const docSteps: DocStep[] = (() => {
+    if (accountType === "INDIVIDUAL") {
+      if (selectedDocumentType === "NID") {
+        return [
+          { key: "nidFront", documentType: "NATIONAL_ID_FRONT", label: "NID Front", required: true, description: "Clear photo of the front side" },
+          { key: "nidBack", documentType: "NATIONAL_ID_BACK", label: "NID Back", required: true, description: "Clear photo of the back side" },
+        ];
+      }
+      return [
+        { key: "passportFront", documentType: "PASSPORT_FRONT", label: "Passport Front", required: true, description: "Clear photo of the photo page" },
+        { key: "passportBack", documentType: "PASSPORT_BACK", label: "Passport Back", required: false, description: "If it contains extra information" },
+      ];
+    }
+    if (!selectedBusinessType) return [];
+    const tinVatRequired = selectedBusinessType !== "PROPRIETORSHIP";
+    return [
+      { key: "nidFront", documentType: "NATIONAL_ID_FRONT", label: "Owner NID Front", required: true, description: "Front side of owner's National ID" },
+      { key: "nidBack", documentType: "NATIONAL_ID_BACK", label: "Owner NID Back", required: true, description: "Back side of owner's National ID" },
+      { key: "tradeLicense", documentType: "TRADE_LICENSE", label: "Trade License", required: true, description: "Official trade license" },
+      { key: "rjscRegistration", documentType: "RJSC_REGISTRATION", label: "RJSC Registration", required: true, description: "RJSC registration certificate" },
+      { key: "tinCertificate", documentType: "TIN_CERTIFICATE", label: "TIN Certificate", required: tinVatRequired, description: "Tax ID certificate" },
+      { key: "vatCertificate", documentType: "VAT_CERTIFICATE", label: "VAT Certificate", required: tinVatRequired, description: "VAT registration certificate" },
+      { key: "otherDocument", documentType: "OTHER", label: "Other Document", required: false, description: "Any other relevant document" },
+    ];
+  })();
+
+  const safeDocStep = Math.min(docStepIndex, Math.max(docSteps.length - 1, 0));
+  const currentDocStep = docSteps[safeDocStep];
+
+  const goToDocStep = (index: number) => {
+    const clamped = Math.max(0, Math.min(index, docSteps.length - 1));
+    setSlideDir(clamped >= safeDocStep ? "right" : "left");
+    setDocStepIndex(clamped);
+  };
+
+  // Reset stepper position when the step list changes shape
+  useEffect(() => {
+    setDocStepIndex(0);
+  }, [accountType, selectedDocumentType, selectedBusinessType]);
+
+  const stepDocPresent = (step: DocStep): boolean =>
+    isDocumentPresent(step.documentType, step.key);
+
+  const stepExpiryRequired = (step: DocStep): boolean =>
+    EXPIRY_REQUIRED_TYPES.has(step.documentType);
+
+  const expiryDateValue = (key: string): string => expiryDates[key] || "";
+
+  const isValidFutureDate = (value: string): boolean => {
+    if (!value) return false;
+    const d = new Date(`${value}T00:00:00`);
+    if (Number.isNaN(d.getTime())) return false;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return d.getTime() > today.getTime();
+  };
+
+  const expiryErrorFor = (key: string): string | null => {
+    if (!expiryTouched[key]) return null;
+    const v = expiryDateValue(key);
+    if (!v) return "Expiry date is required";
+    if (!isValidFutureDate(v)) return "Enter a valid future date";
+    return null;
+  };
+
+  const savedExpiryFor = (documentType: string): string | null => {
+    const doc = getExistingDocument(documentType);
+    return doc?.expiresAt ? String(doc.expiresAt).slice(0, 10) : null;
+  };
+
+  const expiryStatusFor = (
+    documentType: string,
+    value: string,
+  ): "none" | "invalid" | "expired" | "expiring" | "valid" => {
+    const effective = value || savedExpiryFor(documentType) || "";
+    if (!effective) return "none";
+    const d = new Date(`${effective}T00:00:00`);
+    if (Number.isNaN(d.getTime())) return "invalid";
+    const now = Date.now();
+    const in30 = now + 30 * 24 * 60 * 60 * 1000;
+    if (d.getTime() <= now) return "expired";
+    if (d.getTime() <= in30) return "expiring";
+    return "valid";
+  };
+
+  // Every present document of an expiring type must carry a valid future
+  // expiry date — whether it was just uploaded or already on file.
+  const expiryReady = (): boolean => {
+    return docSteps.every((step) => {
+      if (!stepExpiryRequired(step) || !stepDocPresent(step)) return true;
+      const v = expiryDateValue(step.key) || savedExpiryFor(step.documentType) || "";
+      return isValidFutureDate(v);
+    });
+  };
+
   const handleSubmit = async () => {
     if (!hasRequiredDocuments()) {
       alert("Please select all required documents before continuing.");
+      return;
+    }
+    if (!expiryReady()) {
+      alert(
+        "Please enter a valid future expiry date for all license/VAT documents.",
+      );
       return;
     }
     if (!hasRequiredPersonalInfo()) {
@@ -681,6 +843,41 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
         setUploadedFiles({});
         onDocumentsChange?.({});
         await refetchDocuments();
+      }
+
+      // 1b️⃣ Persist expiry dates for time-boxed document types (trade
+      // license, VAT certificate) — runs whether or not new files were
+      // uploaded, so editing only the date on an existing document works.
+      // Refetch first so freshly-uploaded rows are included; only writes
+      // when the value actually changed.
+      {
+        const fresh = await refetchDocuments();
+        const freshRes: any = fresh?.data ?? fresh;
+        const freshDocs: VendorDocument[] = Array.isArray(freshRes)
+          ? freshRes
+          : Array.isArray(freshRes?.data)
+            ? freshRes.data
+            : Array.isArray(freshRes?.documents)
+              ? freshRes.documents
+              : Array.isArray(freshRes?.data?.documents)
+                ? freshRes.data.documents
+                : [];
+
+        for (const step of docSteps) {
+          if (!stepExpiryRequired(step)) continue;
+          const doc = freshDocs.find((d) => d?.type === step.documentType);
+          if (!doc) continue;
+          const desired = expiryDateValue(step.key);
+          if (!desired) continue;
+          const saved = doc.expiresAt ? String(doc.expiresAt).slice(0, 10) : null;
+          if (saved !== desired) {
+            await updateDocumentExpiry({
+              vendorId,
+              documentId: doc.id,
+              expiresAt: desired,
+            }).unwrap();
+          }
+        }
       }
 
       // 2️⃣ Save personal / business info
@@ -732,6 +929,7 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
     accountType === "INDIVIDUAL" ? infoDone : businessTypeDone;
   const allComplete =
     uploadStatus.complete &&
+    expiryReady() &&
     infoDone &&
     (accountType === "INDIVIDUAL" || !!selectedBusinessType);
   const savingBusy = isSubmitting || isSavingDocuments;
@@ -765,7 +963,7 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
       <div className="flex justify-center items-center py-16">
         <Loader2
           size={28}
-          className="text-blue-500"
+          className="text-primary"
           style={{ animation: "docs-spin 1s linear infinite" }}
         />
       </div>
@@ -782,14 +980,14 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
         <div
           className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
           style={{
-            background: "linear-gradient(135deg,#2997E8,#7C3AED)",
+            background: "",
             boxShadow: "0 4px 12px rgba(124,58,237,0.25)",
           }}
         >
           <ShieldCheck size={18} color="#fff" />
         </div>
         <div>
-          <h2 className="text-lg font-black text-slate-900 tracking-tight leading-tight">
+          <h2 className="text-lg font-semibold text-slate-900 tracking-tight leading-tight">
             {accountType === "INDIVIDUAL"
               ? "Identity Verification"
               : "Business Verification"}
@@ -819,7 +1017,7 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
                 <Building2 size={15} color="#fff" />
               )
             }
-            iconBg="linear-gradient(135deg,#2997E8,#2997E8)"
+            iconBg=""
             title={
               accountType === "INDIVIDUAL"
                 ? "Personal Information"
@@ -844,7 +1042,7 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
                     }
                     placeholder="NID or Passport number"
                     className={compactInputCls}
-                    style={{ backgroundColor: "#F8FAFF" }}
+                    
                   />
                   {existingPersonalInfo?.idNumber && (
                     <p className="text-[10.5px] text-[#12805A] font-semibold mt-1">
@@ -862,7 +1060,7 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
                     }
                     placeholder="Name as shown on ID"
                     className={compactInputCls}
-                    style={{ backgroundColor: "#F8FAFF" }}
+                    
                   />
                   {existingPersonalInfo?.idName && (
                     <p className="text-[10.5px] text-[#12805A] font-semibold mt-1">
@@ -883,7 +1081,7 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
                     }
                     placeholder="Registered company name"
                     className={compactInputCls}
-                    style={{ backgroundColor: "#F8FAFF" }}
+                    
                   />
                   {existingPersonalInfo?.companyName && (
                     <p className="text-[10.5px] text-[#12805A] font-semibold mt-1">
@@ -901,7 +1099,7 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
                     }
                     placeholder="Registration number"
                     className={compactInputCls}
-                    style={{ backgroundColor: "#F8FAFF" }}
+                    
                   />
                   {existingPersonalInfo?.businessRegNo && (
                     <p className="text-[10.5px] text-[#12805A] font-semibold mt-1">
@@ -924,7 +1122,7 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
                     }
                     placeholder="Tax Identification Number"
                     className={compactInputCls}
-                    style={{ backgroundColor: "#F8FAFF" }}
+                    
                   />
                   {existingPersonalInfo?.taxIdNumber && (
                     <p className="text-[10.5px] text-[#12805A] font-semibold mt-1">
@@ -941,7 +1139,7 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
             <div key="business-type-reveal" className="docs-reveal">
               <SectionCard
                 icon={<ListChecks size={15} color="#fff" />}
-                iconBg="linear-gradient(135deg,#E9A23B,#E9A23B)"
+                iconBg="#E9A23B"
                 title="Business Type"
                 subtitle={
                   isSavingBusinessType
@@ -977,7 +1175,7 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
                         type="button"
                         onClick={() => handleBusinessTypeChange(type)}
                         disabled={isSavingBusinessType}
-                        className="flex flex-col items-center gap-1.5 py-3.5 px-2 rounded-xl border-2 transition-all disabled:opacity-50"
+                        className="flex flex-col items-center gap-1.5 py-3.5 px-2 rounded-xl border transition-all disabled:opacity-50"
                         style={{
                           borderColor: selected ? "#E9A23B" : "#E2E8F0",
                           background: selected ? "#FFFBEB" : "#fff",
@@ -988,7 +1186,7 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
                           className="w-8 h-8 rounded-lg flex items-center justify-center"
                           style={{
                             background: selected
-                              ? "linear-gradient(135deg,#E9A23B,#E9A23B)"
+                              ? "#E9A23B"
                               : "#F1F5F9",
                             color: selected ? "#fff" : "#64748B",
                           }}
@@ -996,7 +1194,7 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
                           {icon}
                         </div>
                         <span
-                          className="text-[11.5px] font-bold"
+                          className="text-[11.5px] font-semibold"
                           style={{ color: selected ? "#92400E" : "#475569" }}
                         >
                           {label}
@@ -1011,7 +1209,7 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
                   })}
                 </div>
                 {!selectedBusinessType && (
-                  <p className="flex items-center gap-1.5 text-xs text-red-500 font-semibold">
+                  <p className="flex items-center gap-1.5 text-xs text-rose-500 font-semibold">
                     <AlertCircle size={12} /> Please select your business type
                   </p>
                 )}
@@ -1020,12 +1218,67 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
           )}
 
           {/* Step 3 — Documents — reveals once prerequisites are met */}
-          {showDocuments && (
+          {showDocuments && docSteps.length > 0 && (
             <div key="documents-reveal" className="docs-reveal space-y-4">
+              {/* ── Horizontal stepper chrome ── */}
+              <div className="bg-white rounded-xl border border-slate-100 shadow-sm px-4 py-3">
+                <div className="flex items-center justify-between gap-3 mb-2">
+                  <p className="text-[12px] font-semibold text-slate-700">
+                    Step {safeDocStep + 1} of {docSteps.length}
+                    <span className="ml-2 text-slate-400 font-medium">
+                      {currentDocStep?.label}
+                    </span>
+                  </p>
+                  <p className="text-[11px] font-semibold text-slate-400 tabular-nums">
+                    {docSteps.filter((s) => stepDocPresent(s)).length}/{docSteps.filter((s) => s.required).length} required
+                  </p>
+                </div>
+                <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                  <div
+                    className="h-full rounded-full transition-all duration-300"
+                    style={{
+                      width: `${((safeDocStep + 1) / docSteps.length) * 100}%`,
+                      background: "",
+                    }}
+                  />
+                </div>
+                {/* Compact step dots — tap to jump to any step */}
+                <div className="mt-2.5 flex items-center gap-1 overflow-x-auto pb-0.5">
+                  {docSteps.map((s, i) => {
+                    const present = stepDocPresent(s);
+                    const active = i === safeDocStep;
+                    return (
+                      <button
+                        key={s.key}
+                        type="button"
+                        onClick={() => goToDocStep(i)}
+                        title={s.label}
+                        className={`flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-semibold whitespace-nowrap transition-colors flex-shrink-0 ${
+                          active
+                            ? "bg-primary/10 text-primary"
+                            : present
+                              ? "bg-emerald-50 text-emerald-600"
+                              : "bg-slate-50 text-slate-400 hover:bg-slate-100"
+                        }`}
+                      >
+                        {present ? <Check size={10} strokeWidth={3} /> : <Circle size={10} />}
+                        {s.label}
+                        {!s.required && <span className="opacity-60">·opt</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Current document step — animated on Prev/Next */}
+              <div
+                key={`${currentDocStep?.key}-${slideDir}`}
+                className={slideDir === "right" ? "docs-slide-right" : "docs-slide-left"}
+              >
               {accountType === "INDIVIDUAL" ? (
                 <SectionCard
                   icon={<FileStack size={15} color="#fff" />}
-                  iconBg="linear-gradient(135deg,#0891B2,#06B6D4)"
+                  iconBg="#0891B2"
                   title="Identity Document"
                   subtitle="Choose which document you're uploading"
                 >
@@ -1054,7 +1307,7 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
                           key={type}
                           type="button"
                           onClick={() => handleDocumentTypeChange(type)}
-                          className="flex items-center justify-center gap-1.5 py-2 rounded-lg text-[12.5px] font-bold transition-all"
+                          className="flex items-center justify-center gap-1.5 py-2 rounded-lg text-[12.5px] font-semibold transition-all"
                           style={{
                             background: selected ? "#fff" : "transparent",
                             color: selected ? "#0E7490" : "#64748B",
@@ -1073,6 +1326,7 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
                   <div className="space-y-3 pt-1">
                     {selectedDocumentType === "NID" ? (
                       <>
+                        {currentDocStep?.key === "nidFront" && (
                         <FileUploadField
                           label="NID Front Side"
                           accept="image/*,.pdf"
@@ -1096,6 +1350,8 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
                           }
                           error={fileErrors.nidFront}
                         />
+                        )}
+                        {currentDocStep?.key === "nidBack" && (
                         <FileUploadField
                           label="NID Back Side"
                           accept="image/*,.pdf"
@@ -1116,9 +1372,11 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
                           }
                           error={fileErrors.nidBack}
                         />
+                        )}
                       </>
                     ) : (
                       <>
+                        {currentDocStep?.key === "passportFront" && (
                         <FileUploadField
                           label="Passport Photo Page"
                           accept="image/*,.pdf"
@@ -1141,6 +1399,8 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
                           }
                           error={fileErrors.passportFront}
                         />
+                        )}
+                        {currentDocStep?.key === "passportBack" && (
                         <FileUploadField
                           label="Passport Back Page"
                           accept="image/*,.pdf"
@@ -1162,6 +1422,7 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
                           }
                           error={fileErrors.passportBack}
                         />
+                        )}
                       </>
                     )}
                   </div>
@@ -1169,12 +1430,14 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
               ) : (
                 selectedBusinessType && (
                   <>
+                    {["nidFront", "nidBack"].includes(currentDocStep?.key || "") && (
                     <SectionCard
                       icon={<User size={15} color="#fff" />}
-                      iconBg="linear-gradient(135deg,#2997E8,#2997E8)"
+                      iconBg=""
                       title="Owner Identification"
                     >
                       <div className="space-y-3">
+                        {currentDocStep?.key === "nidFront" && (
                         <FileUploadField
                           label="Owner NID Front Side"
                           accept="image/*,.pdf"
@@ -1198,6 +1461,8 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
                           }
                           error={fileErrors.nidFront}
                         />
+                        )}
+                        {currentDocStep?.key === "nidBack" && (
                         <FileUploadField
                           label="Owner NID Back Side"
                           accept="image/*,.pdf"
@@ -1218,15 +1483,19 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
                           }
                           error={fileErrors.nidBack}
                         />
+                        )}
                       </div>
                     </SectionCard>
+                    )}
 
+                    {["tradeLicense", "rjscRegistration", "tinCertificate", "vatCertificate", "otherDocument"].includes(currentDocStep?.key || "") && (
                     <SectionCard
                       icon={<FileStack size={15} color="#fff" />}
-                      iconBg="linear-gradient(135deg,#16A34A,#12805A)"
+                      iconBg="#16A36A"
                       title="Business Documents"
                     >
                       <div className="space-y-3">
+                        {currentDocStep?.key === "tradeLicense" && (
                         <FileUploadField
                           label="Trade License"
                           accept="image/*,.pdf"
@@ -1249,6 +1518,23 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
                           }
                           error={fileErrors.tradeLicense}
                         />
+                        )}
+                        {currentDocStep?.key === "tradeLicense" && (
+                          <ExpiryDateField
+                            stepKey="tradeLicense"
+                            documentType="TRADE_LICENSE"
+                            value={expiryDateValue("tradeLicense")}
+                            savedExpiry={savedExpiryFor("TRADE_LICENSE")}
+                            status={expiryStatusFor("TRADE_LICENSE", expiryDateValue("tradeLicense"))}
+                            error={expiryErrorFor("tradeLicense")}
+                            onChange={(v) => {
+                              setExpiryDates((p) => ({ ...p, tradeLicense: v }));
+                              setExpiryTouched((p) => ({ ...p, tradeLicense: true }));
+                              onClearError("submit");
+                            }}
+                          />
+                        )}
+                        {currentDocStep?.key === "rjscRegistration" && (
                         <FileUploadField
                           label="RJSC Registration"
                           accept="image/*,.pdf"
@@ -1272,6 +1558,8 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
                           }
                           error={fileErrors.rjscRegistration}
                         />
+                        )}
+                        {currentDocStep?.key === "tinCertificate" && (
                         <FileUploadField
                           label="TIN Certificate"
                           accept="image/*,.pdf"
@@ -1294,6 +1582,8 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
                           }
                           error={fileErrors.tinCertificate}
                         />
+                        )}
+                        {currentDocStep?.key === "vatCertificate" && (
                         <FileUploadField
                           label="VAT Certificate"
                           accept="image/*,.pdf"
@@ -1316,6 +1606,23 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
                           }
                           error={fileErrors.vatCertificate}
                         />
+                        )}
+                        {currentDocStep?.key === "vatCertificate" && (
+                          <ExpiryDateField
+                            stepKey="vatCertificate"
+                            documentType="VAT_CERTIFICATE"
+                            value={expiryDateValue("vatCertificate")}
+                            savedExpiry={savedExpiryFor("VAT_CERTIFICATE")}
+                            status={expiryStatusFor("VAT_CERTIFICATE", expiryDateValue("vatCertificate"))}
+                            error={expiryErrorFor("vatCertificate")}
+                            onChange={(v) => {
+                              setExpiryDates((p) => ({ ...p, vatCertificate: v }));
+                              setExpiryTouched((p) => ({ ...p, vatCertificate: true }));
+                              onClearError("submit");
+                            }}
+                          />
+                        )}
+                        {currentDocStep?.key === "otherDocument" && (
                         <FileUploadField
                           label="Other Business Document"
                           accept="image/*,.pdf"
@@ -1334,11 +1641,40 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
                           }
                           error={fileErrors.otherDocument}
                         />
+                        )}
                       </div>
                     </SectionCard>
+                    )}
                   </>
                 )
               )}
+
+              {/* Prev / Next document navigation */}
+              <div className="flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => goToDocStep(safeDocStep - 1)}
+                  disabled={safeDocStep === 0}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-4 py-2 text-[12.5px] font-semibold text-slate-600 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ArrowLeft size={13} /> Previous
+                </button>
+                {safeDocStep < docSteps.length - 1 ? (
+                  <button
+                    type="button"
+                    onClick={() => goToDocStep(safeDocStep + 1)}
+                    className="inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-[12.5px] font-semibold text-white transition-opacity hover:opacity-90"
+                    style={{ background: "" }}
+                  >
+                    Next <ArrowRight size={13} />
+                  </button>
+                ) : (
+                  <span className="text-[11px] text-slate-400 font-medium">
+                    Last document — review and press Continue below
+                  </span>
+                )}
+              </div>
+              </div>
             </div>
           )}
 
@@ -1349,7 +1685,7 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
                 type="button"
                 onClick={onBack}
                 disabled={savingBusy}
-                className="flex items-center gap-2 px-5 py-2.5 border-2 border-slate-200 text-slate-700 text-sm font-bold rounded-xl hover:bg-slate-50 disabled:opacity-50 transition-all"
+                className="inline-flex h-10 items-center gap-2 rounded-md border border-slate-300 bg-white px-4 text-[13px] font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <ArrowLeft size={13} />
                 Back
@@ -1371,19 +1707,19 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
 
         {/* ═══ Sidebar — compact sticky checklist ═══ */}
         <div className="lg:sticky lg:top-4 space-y-3">
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+          <div className="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
             <div
               className="flex items-center justify-between gap-2 px-4 py-3"
-              style={{ background: "linear-gradient(135deg,#EAF5FF,#F5F3FF)" }}
+              
             >
               <div className="flex items-center gap-2">
-                <ListChecks size={14} className="text-blue-500" />
-                <span className="text-[12px] font-black text-slate-800">
+                <ListChecks size={14} className="text-primary" />
+                <span className="text-[12px] font-semibold text-slate-800">
                   Checklist
                 </span>
               </div>
               <span
-                className="text-[10px] font-black px-2 py-0.5 rounded-full"
+                className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
                 style={{
                   background: allComplete ? "#DCFCE7" : "#FEF3C7",
                   color: allComplete ? "#15803D" : "#92400E",
@@ -1415,13 +1751,13 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
           </div>
 
           {/* Collapsible tips (kept out of the way by default) */}
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+          <div className="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
             <button
               type="button"
               onClick={() => setShowChecklist((p) => !p)}
               className="w-full flex items-center justify-between px-4 py-3 text-left"
             >
-              <span className="text-[12px] font-black text-slate-700">
+              <span className="text-[12px] font-semibold text-slate-700">
                 Upload tips
               </span>
               <ChevronDown
@@ -1450,12 +1786,85 @@ const DocumentsStep: React.FC<DocumentsStepProps> = ({
   );
 };
 
+/* ── Mandatory expiry-date field for time-boxed document types ── */
+function ExpiryDateField({
+  documentType,
+  value,
+  savedExpiry,
+  status,
+  error,
+  onChange,
+}: {
+  stepKey: string;
+  documentType: string;
+  value: string;
+  savedExpiry: string | null;
+  status: "none" | "invalid" | "expired" | "expiring" | "valid";
+  error: string | null;
+  onChange: (v: string) => void;
+}) {
+  const statusBadge =
+    status === "expired"
+      ? { label: "Expired", cls: "bg-rose-50 text-rose-600 border-rose-200" }
+      : status === "expiring"
+        ? { label: "Expiring soon", cls: "bg-amber-50 text-amber-600 border-amber-200" }
+        : status === "valid"
+          ? { label: "Valid", cls: "bg-emerald-50 text-emerald-600 border-emerald-200" }
+          : status === "invalid"
+            ? { label: "Invalid date", cls: "bg-rose-50 text-rose-600 border-rose-200" }
+            : null;
+
+  return (
+    <div
+      className={`rounded-xl border p-3.5 space-y-2 ${
+        error ? "border-rose-200 bg-rose-50/50" : "border-slate-100 bg-slate-50/40"
+      }`}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <label className="flex items-center gap-1.5 text-[11px] font-semibold  text-slate-600">
+          <CalendarDays size={13} className="text-slate-400" />
+          {EXPIRY_TYPE_LABELS[documentType] || documentType} expiry date
+          <span className="text-rose-500 normal-case">*</span>
+        </label>
+        {statusBadge && (
+          <span
+            className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${statusBadge.cls}`}
+          >
+            {statusBadge.label}
+          </span>
+        )}
+      </div>
+      <input
+        type="date"
+        value={value}
+        min={new Date(Date.now() + 86400000).toISOString().slice(0, 10)}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-medium text-slate-900 focus:outline-none focus:border-primary bg-white"
+      />
+      {savedExpiry && savedExpiry !== value && (
+        <p className="text-[10.5px] text-slate-400">
+          Saved expiry: {savedExpiry} — enter a new date to update it.
+        </p>
+      )}
+      {error ? (
+        <p className="flex items-center gap-1 text-[11px] text-rose-500 font-semibold">
+          <AlertCircle size={11} /> {error}
+        </p>
+      ) : (
+        <p className="text-[10.5px] text-slate-400">
+          Required before admin approval.
+        </p>
+      )}
+    </div>
+  );
+}
+
 const ChecklistRow = ({ done, label }: { done: boolean; label: string }) => (
   <div className="flex items-center gap-2">
     {done ? (
       <div
         className="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0"
-        style={{ background: "linear-gradient(135deg,#16A34A,#12805A)" }}
+        
       >
         <Check size={9} color="#fff" strokeWidth={3.5} />
       </div>

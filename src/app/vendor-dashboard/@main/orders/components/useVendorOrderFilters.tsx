@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo, useEffect } from "react";
 import type {
   OrderStatus,
   FulfillmentStatus,
@@ -30,6 +30,14 @@ const DEFAULT_FILTERS: VendorOrderUiFilters = {
 
 export function useVendorOrderFilters() {
   const [filters, setFilters] = useState<VendorOrderUiFilters>(DEFAULT_FILTERS);
+  // Debounced copy of the search term — the query key only changes after the
+  // vendor stops typing, so we don't fire a request per keystroke.
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(filters.search.trim()), 400);
+    return () => clearTimeout(t);
+  }, [filters.search]);
 
   const setFilter = useCallback(
     <K extends keyof VendorOrderUiFilters>(key: K, value: VendorOrderUiFilters[K]) => {
@@ -59,13 +67,13 @@ export function useVendorOrderFilters() {
   // dateFrom/dateTo), and strips empty values so we don't send "".
   const apiFilters: VendorOrderFilters = useMemo(() => {
     const f: VendorOrderFilters = { page: filters.page, limit: filters.limit };
-    if (filters.search) f.search = filters.search;
+    if (debouncedSearch) f.search = debouncedSearch;
     if (filters.status) f.status = filters.status;
     if (filters.fulfillmentStatus) f.fulfillmentStatus = filters.fulfillmentStatus;
     if (filters.dateFrom) f.fromDate = filters.dateFrom;
     if (filters.dateTo) f.toDate = filters.dateTo;
     return f;
-  }, [filters]);
+  }, [filters, debouncedSearch]);
 
   return { filters, setFilter, resetFilters, activeFilterCount, apiFilters };
 }

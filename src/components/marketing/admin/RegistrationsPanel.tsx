@@ -12,12 +12,13 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { CheckCircle2, ChevronLeft, ChevronRight, XCircle } from "lucide-react";
+import { CheckCircle2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { DataPagination } from "@/components/ui/data-pagination";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   useApproveCampaignRegistrationMutation,
@@ -37,7 +38,7 @@ import { Sk } from "@/components/admin/ui/AdminSkeletons";
 import { EmptyState, ErrorState, LoadingRows, NoticeBox, RegistrationStatusBadge, useMoney, useRuleLabel } from "./MarketingShared";
 
 const REASON_MAX = 500;
-const PAGE_SIZE = 20;
+const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
 const FILTERS: (RegistrationStatus | "ALL")[] = ["PENDING", "APPROVED", "REJECTED", "WITHDRAWN", "ALL"];
 
 type BulkState =
@@ -106,6 +107,7 @@ export function RegistrationsPanel({ programme }: { programme: AdminProgramme })
   const money = useMoney();
   const [status, setStatus] = React.useState<RegistrationStatus | "ALL">("PENDING");
   const [page, setPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(10);
   const [selected, setSelected] = React.useState<string[]>([]);
   const [rejecting, setRejecting] = React.useState<null | { reg: AdminRegistration; reason: string; error?: string }>(null);
   const [violations, setViolations] = React.useState<null | { reg: AdminRegistration; list: RuleViolation[] }>(null);
@@ -115,7 +117,7 @@ export function RegistrationsPanel({ programme }: { programme: AdminProgramme })
     id: programme.id,
     status: status === "ALL" ? undefined : status,
     page,
-    limit: PAGE_SIZE,
+    limit: pageSize,
   });
   const [approve, approveState] = useApproveCampaignRegistrationMutation();
   const [reject, rejectState] = useRejectCampaignRegistrationMutation();
@@ -127,6 +129,7 @@ export function RegistrationsPanel({ programme }: { programme: AdminProgramme })
   const pendingOnPage = rows.filter((r) => r.status === "PENDING").map((r) => r.id);
   const allSelected = pendingOnPage.length > 0 && pendingOnPage.every((id) => selected.includes(id));
   React.useEffect(() => setSelected([]), [status, page]);
+  React.useEffect(() => setPage(1), [pageSize]);
 
   async function doApprove(reg: AdminRegistration) {
     try {
@@ -206,8 +209,8 @@ export function RegistrationsPanel({ programme }: { programme: AdminProgramme })
   return (
     <div className="space-y-3">
       {!reviewable && <NoticeBox title={t("notReviewable")} />}
-      <div className="rounded-[14px] border-[1.5px] border-[#E5EAF2] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
-        <div className="flex flex-col gap-3 border-b border-[#F0F4FA] p-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <div className="flex flex-col gap-3 border-b border-slate-100 p-3.5 lg:flex-row lg:items-center lg:justify-between">
           <Tabs value={status} onValueChange={(v) => { setStatus(v as RegistrationStatus | "ALL"); setPage(1); }}>
             <TabsList className="h-auto flex-wrap justify-start" aria-label={t("statusFilter")}>
               {FILTERS.map((f) => (
@@ -332,18 +335,25 @@ export function RegistrationsPanel({ programme }: { programme: AdminProgramme })
                 </li>
               ))}
             </ul>
-            {pg && (
-              <nav className="flex items-center justify-between gap-2 border-t border-[#F0F4FA] px-4 py-3 text-[12.5px] text-[#7A90AB]" aria-label={tc("pagination")}>
-                <span>{tc("pageOf", { page: pg.page, totalPages: pg.totalPages, total: pg.total })}</span>
-                <div className="flex gap-2">
-                  <Button variant="outline" size="sm" onClick={() => setPage(pg.page - 1)} disabled={pg.page <= 1} aria-label={tc("previous")}>
-                    <ChevronLeft className="h-4 w-4" />
-                  </Button>
-                  <Button variant="outline" size="sm" onClick={() => setPage(pg.page + 1)} disabled={pg.page >= pg.totalPages} aria-label={tc("next")}>
-                    <ChevronRight className="h-4 w-4" />
-                  </Button>
-                </div>
-              </nav>
+            {pg && pg.total > 0 && (
+              <DataPagination
+                page={pg.page}
+                pageSize={pg.limit}
+                total={pg.total}
+                totalPages={pg.totalPages}
+                isFetching={isFetching}
+                labels={{
+                  range: (f, t2, tot) => tc("showingRange", { from: f, to: t2, total: tot }),
+                  pageOf: (p, tp) => tc("pageOf", { page: p, totalPages: tp, total: pg.total }),
+                  first: tc("firstPage"),
+                  previous: tc("previous"),
+                  next: tc("next"),
+                  last: tc("lastPage"),
+                }}
+                onPageChange={setPage}
+                onPageSizeChange={(n) => { setPageSize(n); setPage(1); }}
+                pageSizeOptions={PAGE_SIZE_OPTIONS}
+              />
             )}
           </div>
         )}

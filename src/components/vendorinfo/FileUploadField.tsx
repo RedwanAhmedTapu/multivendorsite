@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 
 const statusStyle: Record<string, { bg: string; fg: string }> = {
   APPROVED: { bg: '#f0fdf4', fg: '#15803d' },
-  REJECTED: { bg: '#fef2f2', fg: '#DC5252' },
-  UNDER_REVIEW: { bg: '#EAF5FF', fg: '#1682D4' },
-  PENDING: { bg: '#f1f5f9', fg: '#475569' },
+  REJECTED: { bg: '#FFF1F2', fg: '#E05252' },
+  UNDER_REVIEW: { bg: '#E9F2FC', fg: '#2495E8' },
+  PENDING: { bg: '#EDF2F8', fg: '#475569' },
 };
 
 const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg'];
@@ -21,7 +21,7 @@ const Thumbnail: React.FC<{ src: string; onClick: () => void; size?: number }> =
   <button
     type="button"
     onClick={onClick}
-    className="relative group flex-shrink-0 rounded-xl overflow-hidden border-2 border-slate-200 hover:border-blue-400 transition-all"
+    className="relative group flex-shrink-0 rounded-xl overflow-hidden border border-slate-200 hover:border-blue-400 transition-all"
     style={{ width: size, height: size }}
     title="Click to view full size"
   >
@@ -45,7 +45,7 @@ const PreviewModal: React.FC<{ src: string; onClose: () => void }> = ({ src, onC
   return (
     <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/80 p-6" onClick={onClose}>
       <div
-        className="relative bg-[#111] rounded-2xl shadow-2xl overflow-hidden"
+        className="relative bg-[#111] rounded-xl shadow-2xl overflow-hidden"
         style={{ width: 'min(85vw, 900px)', height: 'min(85vh, 650px)' }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -133,30 +133,30 @@ const FileUploadField: React.FC<{
 
   return (
     <div
-      className={`rounded-2xl border-2 p-4 space-y-3 transition-all ${error ? 'border-red-200 bg-red-50' : 'border-slate-100'}`}
-      style={{ backgroundColor: error ? undefined : '#faf8ff' }}
+      className={`rounded-xl border p-4 space-y-3 transition-all ${error ? 'border-rose-200 bg-rose-50' : 'border-slate-100'}`}
+      style={{ backgroundColor: error ? undefined : '#FFFFFF' }}
     >
       <div className="flex items-center justify-between gap-2">
-        <label className={`text-xs font-black uppercase tracking-widest ${error ? 'text-red-600' : 'text-slate-600'}`}>
-          {label} {required && <span className="text-red-500 normal-case">*</span>}
+        <label className={`text-xs font-semibold  ${error ? 'text-rose-600' : 'text-slate-600'}`}>
+          {label} {required && <span className="text-rose-500 normal-case">*</span>}
           {!required && <span className="text-slate-400 text-[10px] normal-case ml-1">(Optional)</span>}
         </label>
         {existingDocument && badge && !localFile && (
           <span
-            className="text-[10px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap"
+            className="text-[10px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap"
             style={{ backgroundColor: badge.bg, color: badge.fg }}
           >
             {existingDocument.verificationStatus.replace('_', ' ').toLowerCase()}
           </span>
         )}
         {localFile && !existingDocument && (
-          <span className="text-[10px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap bg-amber-50 text-amber-600">
+          <span className="text-[10px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap bg-amber-50 text-amber-600">
             selected, not saved yet
           </span>
         )}
       </div>
 
-      {description && <p className={`text-xs ${error ? 'text-red-600' : 'text-slate-500'}`}>{description}</p>}
+      {description && <p className={`text-xs ${error ? 'text-rose-600' : 'text-slate-500'}`}>{description}</p>}
 
       {/* Already-saved document */}
       {existingDocument && !localFile && (
@@ -172,10 +172,10 @@ const FileUploadField: React.FC<{
               </div>
             )}
             <div className="min-w-0">
-              <p className="text-xs text-slate-700 font-bold">Document uploaded</p>
+              <p className="text-xs text-slate-700 font-semibold">Document uploaded</p>
               <p className="text-xs text-slate-500 truncate">{existingDocument.title}</p>
               {existingIsImage && (
-                <button type="button" onClick={() => setModalSrc(existingUrl)} className="text-[10px] text-blue-600 font-semibold hover:underline mt-0.5">
+                <button type="button" onClick={() => setModalSrc(existingUrl)} className="text-[10px] text-primary font-semibold hover:underline mt-0.5">
                   View full size
                 </button>
               )}
@@ -185,7 +185,7 @@ const FileUploadField: React.FC<{
             type="button"
             onClick={handleDeleteClick}
             disabled={isDeleting}
-            className="p-1.5 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50 flex-shrink-0"
+            className="p-1.5 text-rose-500 hover:text-red-700 hover:bg-rose-50 rounded-lg transition-colors disabled:opacity-50 flex-shrink-0"
             title="Delete document"
           >
             {isDeleting ? <SpinnerIcon /> : (
@@ -202,8 +202,8 @@ const FileUploadField: React.FC<{
         type="file"
         accept={accept}
         onChange={(e) => handleFileSelect(e.target.files?.[0] || null)}
-        className={`block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold transition-colors ${
-          error ? 'file:bg-red-100 file:text-red-700 hover:file:bg-red-200' : 'file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-200'
+        className={`block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold transition-colors ${
+          error ? 'file:bg-rose-100 file:text-red-700 hover:file:bg-red-200' : 'file:bg-primary/10 file:text-primary-hover hover:file:bg-blue-200'
         }`}
       />
 
@@ -213,14 +213,14 @@ const FileUploadField: React.FC<{
           {localPreviewUrl ? (
             <Thumbnail src={localPreviewUrl} onClick={() => setModalSrc(localPreviewUrl)} />
           ) : (
-            <div className={`flex items-center gap-1.5 ${error ? 'text-red-600' : 'text-green-600'} min-w-0`}>
+            <div className={`flex items-center gap-1.5 ${error ? 'text-rose-600' : 'text-green-600'} min-w-0`}>
               <svg className="w-3.5 h-3.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
               </svg>
             </div>
           )}
           <div className="flex-1 min-w-0 flex items-center justify-between text-xs">
-            <span className={`truncate ${error ? 'text-red-600' : 'text-slate-600'}`}>{localFile.name}</span>
+            <span className={`truncate ${error ? 'text-rose-600' : 'text-slate-600'}`}>{localFile.name}</span>
             <span className="text-slate-400 ml-2 flex-shrink-0">{(localFile.size / 1024 / 1024).toFixed(2)} MB</span>
           </div>
         </div>

@@ -192,10 +192,21 @@ test("twin validators accept and reject layoutOverrides identically", () => {
         container: "wide",
         spacing: "airy",
       },
+      product: { metaRow: "stacked", density: "spacious" },
     },
   };
+  withOverride.pages.product.design = { metaRow: "split", density: "compact" };
   assert.equal(fe.schema.validateStorefrontThemeConfig(withOverride).ok, true);
   assert.equal(be.validator.validateStorefrontThemeConfig(withOverride).ok, true);
+
+  // Unknown product design presets fall back instead of rejecting the config.
+  const badPreset = fe.defaults.getDefaultStorefrontThemeConfig();
+  badPreset.layoutOverrides = { layout_1: { product: { metaRow: " diagonal ", density: "huge" } } };
+  const feBad = fe.schema.validateStorefrontThemeConfig(badPreset);
+  const beBad = be.validator.validateStorefrontThemeConfig(badPreset);
+  assert.equal(feBad.ok, true);
+  assert.equal(beBad.ok, true);
+  assert.deepEqual(feBad.config.layoutOverrides.layout_1.product, beBad.config.layoutOverrides.layout_1.product);
 
   const invalidLayoutKey = {
     ...fe.defaults.getDefaultStorefrontThemeConfig(),
@@ -203,4 +214,20 @@ test("twin validators accept and reject layoutOverrides identically", () => {
   };
   assert.equal(fe.schema.validateStorefrontThemeConfig(invalidLayoutKey).ok, false);
   assert.equal(be.validator.validateStorefrontThemeConfig(invalidLayoutKey).ok, false);
+});
+
+test("resolveProductPageDesign: compact default, global design, per-layout override", () => {
+  const { resolveProductPageDesign, DEFAULT_PRODUCT_PAGE_DESIGN } = fe.model;
+  // No theme at all → compact default (the new default look).
+  assert.deepEqual(resolveProductPageDesign(null, "layout_1"), DEFAULT_PRODUCT_PAGE_DESIGN);
+  assert.deepEqual(DEFAULT_PRODUCT_PAGE_DESIGN, { metaRow: "split", density: "compact" });
+
+  const config = fe.defaults.getDefaultStorefrontThemeConfig();
+  // Layout override wins per-field; unset fields inherit the global design.
+  config.pages.product.design = { metaRow: "stacked", density: "spacious" };
+  config.layoutOverrides = { layout_2: { product: { density: "compact" } } };
+  assert.deepEqual(resolveProductPageDesign(config, "layout_2"), { metaRow: "stacked", density: "compact" });
+  assert.deepEqual(resolveProductPageDesign(config, "layout_1"), { metaRow: "stacked", density: "spacious" });
+  // Unknown layout id / missing theme → global design still applies.
+  assert.deepEqual(resolveProductPageDesign(config, "layout_99"), { metaRow: "stacked", density: "spacious" });
 });

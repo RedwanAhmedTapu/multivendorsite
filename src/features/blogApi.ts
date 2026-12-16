@@ -62,6 +62,7 @@ export interface BlogPostCard {
   category?: BlogCategorySummary;
   author?: BlogAuthorSummary;
   status?: BlogPostStatus;
+  scheduledAt?: string;
   createdAt?: string;
 }
 
@@ -253,8 +254,16 @@ export const blogApi = createApi({
       { page?: number; limit?: number; status?: BlogPostStatus; category?: string; authorId?: string } | void
     >({
       query: (params) => {
-        const qs = new URLSearchParams(params as Record<string, string>).toString();
-        return `${BASE}/admin/posts${qs ? `?${qs}` : ""}`;
+        const qs = new URLSearchParams();
+        if (params) {
+          for (const [key, value] of Object.entries(params)) {
+            if (value !== undefined && value !== null && value !== "") {
+              qs.set(key, String(value));
+            }
+          }
+        }
+        const s = qs.toString();
+        return `${BASE}/admin/posts${s ? `?${s}` : ""}`;
       },
       providesTags: (result) =>
         result?.data

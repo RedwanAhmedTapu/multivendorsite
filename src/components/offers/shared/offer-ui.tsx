@@ -5,6 +5,10 @@
 // tabs, toolbar, table states, badges, voucher code, confirmation dialog).
 // Pure UI: no data fetching and no permission decisions — callers pass in
 // what they are allowed to show.
+//
+// Themed to AI_CONTEXT/AI_DESIGN_SYSTEM.md: flat white surfaces, slate
+// borders, single #2495E8 primary accent, semantic status colors, compact
+// 10–13px type. No gradients, blobs, or decorative color washes.
 
 "use client";
 
@@ -30,70 +34,63 @@ import {
 
 export type OfferTone = "indigo" | "blue" | "violet" | "cyan" | "emerald" | "amber" | "rose" | "orange" | "slate";
 
+// Tone keys are kept for API compatibility; values now map onto the spec
+// palette (primary blue + semantic status colors only).
 const TONE: Record<
   OfferTone,
-  { icon: string; soft: string; text: string; ring: string; card: string; glow: string; label: string; hint: string }
+  { soft: string; text: string; ring: string; label: string; hint: string; icon: string }
 > = {
   indigo: {
-    icon: "from-primary to-violet-600", soft: "bg-primary-tint", text: "text-primary", ring: "ring-primary-tint",
-    card: "border-border-strong/70 bg-gradient-to-br from-primary-tint via-white to-violet-50",
-    glow: "bg-border-strong/30", label: "text-primary/80", hint: "text-indigo-950/60",
+    soft: "bg-primary-tint", text: "text-primary", ring: "ring-border-strong",
+    label: "text-primary/80", hint: "text-slate-500", icon: "text-primary",
   },
   blue: {
-    icon: "from-blue-500 to-primary", soft: "bg-blue-50", text: "text-blue-700", ring: "ring-blue-100",
-    card: "border-blue-200/70 bg-gradient-to-br from-blue-50 via-white to-sky-50",
-    glow: "bg-blue-300/30", label: "text-blue-700/80", hint: "text-blue-950/60",
+    soft: "bg-primary-tint", text: "text-primary", ring: "ring-border-strong",
+    label: "text-primary/80", hint: "text-slate-500", icon: "text-primary",
   },
   violet: {
-    icon: "from-violet-500 to-fuchsia-600", soft: "bg-violet-50", text: "text-violet-700", ring: "ring-violet-100",
-    card: "border-violet-200/70 bg-gradient-to-br from-violet-50 via-white to-fuchsia-50",
-    glow: "bg-violet-300/30", label: "text-violet-700/80", hint: "text-violet-950/60",
+    soft: "bg-primary-tint", text: "text-primary", ring: "ring-border-strong",
+    label: "text-primary/80", hint: "text-slate-500", icon: "text-primary",
   },
   cyan: {
-    icon: "from-cyan-500 to-sky-600", soft: "bg-cyan-50", text: "text-cyan-700", ring: "ring-cyan-100",
-    card: "border-cyan-200/70 bg-gradient-to-br from-cyan-50 via-white to-sky-50",
-    glow: "bg-cyan-300/30", label: "text-cyan-700/80", hint: "text-cyan-950/60",
+    soft: "bg-sky-50", text: "text-sky-700", ring: "ring-sky-200",
+    label: "text-sky-700/80", hint: "text-slate-500", icon: "text-sky-600",
   },
   emerald: {
-    icon: "from-[#16A36A] to-primary", soft: "bg-[#E9F8F0]", text: "text-[#12805A]", ring: "ring-[#E9F8F0]",
-    card: "border-[#A7E3C7]/70 bg-gradient-to-br from-[#E9F8F0] via-white to-primary-tint",
-    glow: "bg-[#A7E3C7]/30", label: "text-[#12805A]/80", hint: "text-emerald-950/60",
+    soft: "bg-[#E9F8F0]", text: "text-[#12805A]", ring: "ring-[#A7E3C7]",
+    label: "text-[#12805A]/80", hint: "text-slate-500", icon: "text-[#16A36A]",
   },
   amber: {
-    icon: "from-amber-400 to-orange-500", soft: "bg-amber-50", text: "text-amber-700", ring: "ring-amber-100",
-    card: "border-amber-200/70 bg-gradient-to-br from-amber-50 via-white to-orange-50",
-    glow: "bg-amber-300/30", label: "text-amber-700/80", hint: "text-amber-950/60",
+    soft: "bg-amber-50", text: "text-amber-700", ring: "ring-amber-200",
+    label: "text-amber-700/80", hint: "text-slate-500", icon: "text-amber-600",
   },
   rose: {
-    icon: "from-rose-500 to-pink-600", soft: "bg-rose-50", text: "text-rose-700", ring: "ring-rose-100",
-    card: "border-rose-200/70 bg-gradient-to-br from-rose-50 via-white to-pink-50",
-    glow: "bg-rose-300/30", label: "text-rose-700/80", hint: "text-rose-950/60",
+    soft: "bg-rose-50", text: "text-rose-700", ring: "ring-rose-200",
+    label: "text-rose-700/80", hint: "text-slate-500", icon: "text-rose-600",
   },
   orange: {
-    icon: "from-orange-400 to-rose-500", soft: "bg-orange-50", text: "text-orange-700", ring: "ring-orange-100",
-    card: "border-orange-200/70 bg-gradient-to-br from-orange-50 via-white to-rose-50",
-    glow: "bg-orange-300/30", label: "text-orange-700/80", hint: "text-orange-950/60",
+    soft: "bg-orange-50", text: "text-orange-700", ring: "ring-orange-200",
+    label: "text-orange-700/80", hint: "text-slate-500", icon: "text-orange-600",
   },
   slate: {
-    icon: "from-slate-500 to-slate-600", soft: "bg-slate-50", text: "text-slate-700", ring: "ring-slate-100",
-    card: "border-slate-200/80 bg-gradient-to-br from-slate-50 via-white to-slate-100",
-    glow: "bg-slate-300/30", label: "text-slate-600/90", hint: "text-slate-600/70",
+    soft: "bg-slate-100", text: "text-slate-700", ring: "ring-slate-200",
+    label: "text-slate-600", hint: "text-slate-500", icon: "text-slate-500",
   },
 };
 
 /** Card surface used across every offer page. */
-export const offerCard = "rounded-2xl border border-[#E5EAF2] bg-white shadow-[0_1px_2px_rgba(13,27,46,0.04)]";
+export const offerCard = "rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]";
 
-/** Vivid strip that tops the main list card on every offer page. */
-export const offerAccentBar = "h-1 w-full bg-gradient-to-r from-primary via-violet-500 to-fuchsia-500";
+/** Thin accent strip that tops the main list card on every offer page. */
+export const offerAccentBar = "h-1 w-full bg-primary";
 
-/** Primary gradient action (indigo → violet). */
+/** Primary action. */
 export const offerPrimaryButton =
-  "border-0 bg-gradient-to-r from-primary to-violet-600 text-white shadow-sm shadow-primary/20 hover:from-primary hover:to-violet-500 focus-visible:ring-2 focus-visible:ring-[#4FA9EC] focus-visible:ring-offset-2";
+  "border border-primary bg-primary text-white hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2";
 
 /** Secondary action. */
 export const offerSecondaryButton =
-  "border-[#E5EAF2] bg-white text-[#0D1B2E] hover:bg-[#F5F8FD] focus-visible:ring-2 focus-visible:ring-border-strong";
+  "border-slate-300 bg-white text-slate-700 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-slate-300";
 
 // ---------------------------------------------------------------------------
 // Header
@@ -115,25 +112,20 @@ export function OfferPageHeader({
   meta?: React.ReactNode;
 }) {
   return (
-    <header className={cn(offerCard, "relative overflow-hidden")}>
-      <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-primary-tint/90 via-white to-violet-50/80" />
-      <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-gradient-to-br from-border-strong/35 via-violet-300/25 to-fuchsia-300/20 blur-3xl" />
-      <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-gradient-to-tr from-cyan-200/40 to-transparent blur-3xl" />
-      <div className={cn(offerAccentBar, "absolute inset-x-0 top-0")} />
-      <div className="relative flex flex-col gap-4 px-4 pb-4 pt-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:pb-5 sm:pt-6">
+    <header className={offerCard}>
+      <div className="flex flex-col gap-4 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-5">
         <div className="flex min-w-0 items-start gap-3.5">
-          <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-primary via-violet-600 to-fuchsia-500 text-white shadow-lg shadow-primary/30 ring-1 ring-white/50">
-            <span aria-hidden className="absolute inset-0 rounded-2xl bg-gradient-to-t from-black/10 to-transparent" />
-            <Icon className="relative h-6 w-6" aria-hidden />
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary-tint text-primary ring-1 ring-border-strong">
+            <Icon className="h-5 w-5" aria-hidden />
           </span>
           <div className="min-w-0">
             {eyebrow && (
-              <span className="inline-flex items-center rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-primary ring-1 ring-primary-tint">
+              <span className="inline-flex items-center rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
                 {eyebrow}
               </span>
             )}
-            <h1 className="mt-1 truncate text-2xl font-extrabold tracking-tight text-[#0D1B2E] sm:text-[26px]">{title}</h1>
-            {description && <p className="mt-0.5 max-w-2xl text-sm text-[#5B6B82]">{description}</p>}
+            <h1 className="mt-1 truncate text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">{title}</h1>
+            {description && <p className="mt-0.5 max-w-2xl text-[13px] text-slate-500">{description}</p>}
             {meta && <div className="mt-2.5 flex flex-wrap items-center gap-2">{meta}</div>}
           </div>
         </div>
@@ -147,8 +139,8 @@ export function OfferPageHeader({
 export function OfferMetaPill({ icon: Icon, children, tone = "slate" }: { icon?: LucideIcon; children: React.ReactNode; tone?: OfferTone }) {
   const t = TONE[tone];
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-full bg-white/80 px-2.5 py-1 text-xs font-medium ring-1", t.text, t.ring)}>
-      {Icon && <Icon className="h-3.5 w-3.5" aria-hidden />}
+    <span className={cn("inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-xs font-medium ring-1 ring-inset", t.text, t.ring)}>
+      {Icon && <Icon className={cn("h-3.5 w-3.5", t.icon)} aria-hidden />}
       {children}
     </span>
   );
@@ -172,19 +164,19 @@ export function OfferSectionHeading({
 }) {
   const t = TONE[tone];
   return (
-    <div className="flex flex-col gap-3 border-b border-[#EEF2F7] bg-gradient-to-r from-[#F6F8FF] via-white to-[#FCF7FF] px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
+    <div className="flex flex-col gap-3 border-b border-slate-200/80 bg-slate-50/60 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
       <div className="flex min-w-0 items-center gap-2.5">
-        <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br text-white shadow-sm ring-1 ring-white/60 [&>svg]:h-4 [&>svg]:w-4", t.icon)}>
+        <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-lg ring-1 ring-inset [&>svg]:h-4 [&>svg]:w-4", t.soft, t.text, t.ring)}>
           <Icon aria-hidden />
         </span>
         <div className="min-w-0">
-          <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-[#0D1B2E]">
+          <p className="flex flex-wrap items-center gap-2 text-[13px] font-semibold text-slate-900">
             {title}
             {count !== undefined && count !== null && (
-              <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-primary ring-1 ring-primary-tint">{count}</span>
+              <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-primary ring-1 ring-inset ring-border-strong">{count}</span>
             )}
           </p>
-          {description && <p className="truncate text-xs text-[#7A90AB]">{description}</p>}
+          {description && <p className="truncate text-xs text-slate-500">{description}</p>}
         </div>
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2 sm:shrink-0">{actions}</div>}
@@ -210,26 +202,18 @@ export function OfferBanner({
   action?: React.ReactNode;
 }) {
   const t = TONE[tone];
-  const skin = {
-    amber: { wash: "bg-gradient-to-r from-amber-50 via-amber-50/70 to-orange-50 ring-amber-200/80", glow: "bg-amber-200/60" },
-    indigo: { wash: "bg-gradient-to-r from-primary-tint via-primary-tint/70 to-violet-50 ring-border-strong/80", glow: "bg-border-strong/60" },
-    rose: { wash: "bg-gradient-to-r from-rose-50 via-rose-50/70 to-pink-50 ring-rose-200/80", glow: "bg-rose-200/60" },
-    cyan: { wash: "bg-gradient-to-r from-cyan-50 via-cyan-50/70 to-sky-50 ring-cyan-200/80", glow: "bg-cyan-200/60" },
-    emerald: { wash: "bg-gradient-to-r from-[#E9F8F0] via-[#E9F8F0]/70 to-primary-tint ring-[#A7E3C7]/80", glow: "bg-[#A7E3C7]/60" },
-  }[tone];
   return (
-    <div role="status" className={cn("relative flex flex-col gap-3 overflow-hidden rounded-2xl px-4 py-3 ring-1 sm:flex-row sm:items-center sm:justify-between", skin.wash)}>
-      <span aria-hidden className={cn("pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full blur-2xl", skin.glow)} />
-      <div className="relative flex items-start gap-3">
-        <span className={cn("mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-gradient-to-br text-white shadow-sm", t.icon)}>
+    <div role="status" className={cn("flex flex-col gap-3 rounded-xl px-4 py-3 ring-1 ring-inset sm:flex-row sm:items-center sm:justify-between", t.soft, t.ring)}>
+      <div className="flex items-start gap-3">
+        <span className={cn("mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white ring-1 ring-inset", t.text, t.ring)}>
           <Icon className="h-4 w-4" aria-hidden />
         </span>
-        <div className="text-sm">
+        <div className="text-[13px]">
           <p className={cn("font-semibold", t.text)}>{title}</p>
-          {children && <div className="mt-0.5 text-[#3D5068]">{children}</div>}
+          {children && <div className="mt-0.5 text-slate-600">{children}</div>}
         </div>
       </div>
-      {action && <div className="relative shrink-0 sm:pl-2">{action}</div>}
+      {action && <div className="shrink-0 sm:pl-2">{action}</div>}
     </div>
   );
 }
@@ -255,29 +239,18 @@ export function OfferStatCard({
 }) {
   const t = TONE[tone];
   return (
-    <div
-      className={cn(
-        "group relative overflow-hidden rounded-2xl border p-4 shadow-[0_1px_2px_rgba(13,27,46,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-16px_rgba(67,56,202,0.45)]",
-        t.card,
-      )}
-    >
-      <span aria-hidden className={cn("pointer-events-none absolute -right-8 -top-10 h-24 w-24 rounded-full blur-2xl", t.glow)} />
-      <div className="relative flex items-start justify-between gap-3">
+    <div className="group rounded-xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-shadow duration-200 hover:shadow-[0_4px_12px_-4px_rgba(15,23,42,0.10)]">
+      <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <p className={cn("truncate text-[10px] font-bold uppercase tracking-[0.09em]", t.label)}>{label}</p>
+          <p className={cn("truncate text-[10px] font-semibold uppercase tracking-wide", t.label)}>{label}</p>
           {loading ? (
             <Skeleton className="mt-2 h-7 w-16" />
           ) : (
-            <p className="mt-1.5 text-[24px] font-extrabold leading-none tracking-tight text-[#0D1B2E] tabular-nums">{value}</p>
+            <p className="mt-1.5 text-[22px] font-semibold leading-none tracking-tight text-slate-900 tabular-nums">{value}</p>
           )}
           {hint && !loading && <p className={cn("mt-1.5 line-clamp-2 text-[11px] leading-4", t.hint)}>{hint}</p>}
         </div>
-        <span
-          className={cn(
-            "grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br text-white shadow-md ring-1 ring-white/50 transition-transform duration-200 group-hover:scale-105 [&>svg]:h-[18px] [&>svg]:w-[18px]",
-            t.icon,
-          )}
-        >
+        <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-lg ring-1 ring-inset [&>svg]:h-[18px] [&>svg]:w-[18px]", t.soft, t.text, t.ring)}>
           <Icon aria-hidden />
         </span>
       </div>
@@ -317,15 +290,15 @@ export function OfferStatusBadge({ status, className }: { status: OfferDisplaySt
 }
 
 const TYPE_STYLE: Record<string, string> = {
-  VOUCHER: "bg-violet-50 text-violet-700 ring-violet-200",
+  VOUCHER: "bg-primary-tint text-primary ring-border-strong",
   FLASH_SALE: "bg-orange-50 text-orange-700 ring-orange-200",
-  COUNTDOWN_DEAL: "bg-cyan-50 text-cyan-700 ring-cyan-200",
-  REGULAR_DISCOUNT: "bg-blue-50 text-blue-700 ring-blue-200",
+  COUNTDOWN_DEAL: "bg-sky-50 text-sky-700 ring-sky-200",
+  REGULAR_DISCOUNT: "bg-primary-tint text-primary ring-border-strong",
 };
 
 export function OfferTypeBadge({ type }: { type: string }) {
   return (
-    <span className={cn("inline-flex whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset", TYPE_STYLE[type] ?? "bg-primary-tint text-primary ring-border-strong")}>
+    <span className={cn("inline-flex whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset", TYPE_STYLE[type] ?? "bg-slate-100 text-slate-600 ring-slate-200")}>
       {offerTypeLabel(type)}
     </span>
   );
@@ -334,7 +307,7 @@ export function OfferTypeBadge({ type }: { type: string }) {
 /** Thin usage meter — only rendered when a usage limit exists. */
 export function UsageMeter({ percent }: { percent: number }) {
   return (
-    <div className="mt-1 h-1 w-20 overflow-hidden rounded-full bg-[#EEF3FB]" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label="Usage">
+    <div className="mt-1 h-1 w-20 overflow-hidden rounded-full bg-slate-100" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label="Usage">
       <div className={cn("h-full rounded-full", percent >= 90 ? "bg-rose-500" : percent >= 70 ? "bg-amber-500" : "bg-primary")} style={{ width: `${percent}%` }} />
     </div>
   );
@@ -365,7 +338,7 @@ export function OfferStatusTabs<T extends string>({
     onChange(tabs[next].value);
   };
   return (
-    <div role="tablist" aria-label={label} className="flex max-w-full gap-1 overflow-x-auto rounded-xl bg-[#EEF2F9] p-1 ring-1 ring-[#E3E9F4] [scrollbar-width:none]">
+    <div role="tablist" aria-label={label} className="flex max-w-full gap-1 overflow-x-auto rounded-lg bg-slate-100 p-1 ring-1 ring-slate-200 [scrollbar-width:none]">
       {tabs.map((t, i) => {
         const selected = t.value === value;
         return (
@@ -379,15 +352,15 @@ export function OfferStatusTabs<T extends string>({
             onClick={() => onChange(t.value)}
             onKeyDown={(e) => onKey(e, i)}
             className={cn(
-              "inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4FA9EC]",
+              "inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
               selected
-                ? "bg-gradient-to-r from-primary to-violet-600 text-white shadow-sm shadow-primary/25"
-                : "text-[#3D5068] hover:bg-white/80 hover:text-[#0D1B2E]",
+                ? "bg-white text-slate-900 shadow-sm ring-1 ring-inset ring-slate-200"
+                : "text-slate-600 hover:bg-white/60 hover:text-slate-900",
             )}
           >
             {t.label}
             {typeof t.count === "number" && t.count > 0 && (
-              <span className={cn("rounded-full px-1.5 text-[11px] font-bold tabular-nums", selected ? "bg-white/20 text-white" : "bg-white text-[#7A90AB]")}>{t.count}</span>
+              <span className={cn("rounded-full px-1.5 text-[11px] font-semibold tabular-nums", selected ? "bg-primary-tint text-primary" : "bg-white text-slate-500 ring-1 ring-inset ring-slate-200")}>{t.count}</span>
             )}
           </button>
         );
@@ -409,20 +382,23 @@ export function useDebouncedValue<T>(value: T, delay = 300): T {
   return v;
 }
 
+const toolbarInput =
+  "h-9 w-full rounded-md border border-slate-300 bg-white text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20";
+
 export function OfferSearchInput({ value, onChange, placeholder, label }: { value: string; onChange: (v: string) => void; placeholder: string; label: string }) {
   return (
     <div className="relative min-w-0 flex-1">
-      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7A90AB]" aria-hidden />
+      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden />
       <input
         type="search"
         aria-label={label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="h-9 w-full rounded-xl border border-[#E5EAF2] bg-white pl-9 pr-8 text-sm text-[#0D1B2E] placeholder:text-[#9AABC1] focus:border-border-strong focus:outline-none focus:ring-2 focus:ring-primary-tint [&::-webkit-search-cancel-button]:hidden"
+        className={cn(toolbarInput, "pl-9 pr-8")}
       />
       {value && (
-        <button type="button" onClick={() => onChange("")} aria-label="Clear search" className="absolute right-2 top-1/2 grid h-5 w-5 -translate-y-1/2 place-items-center rounded-md text-[#7A90AB] hover:bg-[#F1F4F9] hover:text-[#0D1B2E]">
+        <button type="button" onClick={() => onChange("")} aria-label="Clear search" className="absolute right-2 top-1/2 grid h-5 w-5 -translate-y-1/2 place-items-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700">
           <X className="h-3.5 w-3.5" />
         </button>
       )}
@@ -446,7 +422,7 @@ export function OfferSelect<T extends string>({
       aria-label={label}
       value={value}
       onChange={(e) => onChange(e.target.value as T)}
-      className="h-9 min-w-0 rounded-xl border border-[#E5EAF2] bg-white px-3 text-sm text-[#0D1B2E] focus:border-border-strong focus:outline-none focus:ring-2 focus:ring-primary-tint"
+      className={cn(toolbarInput, "min-w-0 px-3")}
     >
       {options.map((o) => (
         <option key={o.value} value={o.value}>{o.label}</option>
@@ -461,7 +437,7 @@ export function OfferSelect<T extends string>({
 
 export function OfferTableSkeleton({ rows = 5, cols = 6 }: { rows?: number; cols?: number }) {
   return (
-    <div className="divide-y divide-[#EEF2F7]" aria-busy="true" aria-label="Loading offers">
+    <div className="divide-y divide-slate-100" aria-busy="true" aria-label="Loading offers">
       {Array.from({ length: rows }).map((_, r) => (
         <div key={r} className="flex items-center gap-4 px-4 py-3.5">
           <div className="flex min-w-0 flex-[2] items-center gap-3">
@@ -483,14 +459,13 @@ export function OfferTableSkeleton({ rows = 5, cols = 6 }: { rows?: number; cols
 
 export function OfferEmptyState({ icon: Icon, title, description, action }: { icon: LucideIcon; title: string; description?: string; action?: React.ReactNode }) {
   return (
-    <div className="relative flex flex-col items-center justify-center overflow-hidden px-6 py-14 text-center">
-      <span aria-hidden className="pointer-events-none absolute -top-16 left-1/2 h-48 w-64 -translate-x-1/2 rounded-full bg-gradient-to-br from-primary-tint/70 via-violet-100/50 to-transparent blur-3xl" />
-      <span className="relative grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-primary via-violet-500 to-fuchsia-500 text-white shadow-lg shadow-primary/25 ring-1 ring-white/40">
-        <Icon className="h-6 w-6" aria-hidden />
+    <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
+      <span className="grid h-12 w-12 place-items-center rounded-xl bg-primary-tint text-primary ring-1 ring-inset ring-border-strong">
+        <Icon className="h-5 w-5" aria-hidden />
       </span>
-      <p className="relative mt-3.5 text-sm font-bold text-[#0D1B2E]">{title}</p>
-      {description && <p className="relative mt-1 max-w-sm text-sm text-[#7A90AB]">{description}</p>}
-      {action && <div className="relative mt-4">{action}</div>}
+      <p className="mt-3.5 text-[13px] font-semibold text-slate-900">{title}</p>
+      {description && <p className="mt-1 max-w-sm text-[13px] text-slate-500">{description}</p>}
+      {action && <div className="mt-4">{action}</div>}
     </div>
   );
 }
@@ -498,13 +473,13 @@ export function OfferEmptyState({ icon: Icon, title, description, action }: { ic
 export function OfferErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div role="alert" className="flex flex-col items-center justify-center px-6 py-12 text-center">
-      <span className="grid h-12 w-12 place-items-center rounded-2xl bg-rose-50 text-rose-500 ring-1 ring-rose-100">
-        <AlertTriangle className="h-6 w-6" aria-hidden />
+      <span className="grid h-12 w-12 place-items-center rounded-xl bg-rose-50 text-rose-500 ring-1 ring-inset ring-rose-200">
+        <AlertTriangle className="h-5 w-5" aria-hidden />
       </span>
-      <p className="mt-3 text-sm font-semibold text-[#0D1B2E]">Couldn&apos;t load offers</p>
-      <p className="mt-1 max-w-sm text-sm text-[#7A90AB]">{message}</p>
+      <p className="mt-3 text-[13px] font-semibold text-slate-900">Couldn&apos;t load offers</p>
+      <p className="mt-1 max-w-sm text-[13px] text-slate-500">{message}</p>
       {onRetry && (
-        <Button type="button" variant="outline" size="sm" className={cn("mt-4", offerSecondaryButton)} onClick={onRetry}>
+        <Button type="button" variant="outline" size="sm" className={cn("mt-4 h-9", offerSecondaryButton)} onClick={onRetry}>
           <RefreshCw className="mr-1.5 h-3.5 w-3.5" /> Try again
         </Button>
       )}
@@ -537,7 +512,7 @@ export function OfferPagination({
 }) {
   if (page === 1 && !hasNext) return null;
   return (
-    <nav aria-label="Offer pages" className="flex items-center justify-between gap-3 border-t border-[#EEF2F7] px-4 py-2.5 text-xs text-[#7A90AB]">
+    <nav aria-label="Offer pages" className="flex items-center justify-between gap-3 border-t border-slate-200/80 px-4 py-2.5 text-xs text-slate-500">
       <span>Page {page} · {shown} shown</span>
       <div className="flex items-center gap-1.5">
         <Button type="button" variant="outline" size="sm" className={cn("h-8", offerSecondaryButton)} disabled={page <= 1 || busy} onClick={() => onPage(page - 1)}>
@@ -571,13 +546,13 @@ export function VoucherCode({ code, size = "sm" }: { code: string; size?: "sm" |
     }
   };
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-lg border border-dashed border-violet-300 bg-violet-50/70 font-mono font-semibold text-violet-700", size === "lg" ? "px-3 py-1.5 text-base tracking-wider" : "px-1.5 py-0.5 text-[11px]")}>
+    <span className={cn("inline-flex items-center gap-1 rounded-md border border-dashed border-border-strong bg-primary-tint font-mono font-semibold text-primary", size === "lg" ? "px-3 py-1.5 text-base tracking-wider" : "px-1.5 py-0.5 text-[11px]")}>
       {code}
       <button
         type="button"
         onClick={copy}
         aria-label={copied ? `Copied ${code}` : `Copy voucher code ${code}`}
-        className="grid place-items-center rounded p-0.5 text-violet-500 hover:bg-violet-100 hover:text-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300"
+        className="grid place-items-center rounded p-0.5 text-primary/70 hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
       >
         {copied ? <Check className={size === "lg" ? "h-4 w-4" : "h-3 w-3"} /> : <Copy className={size === "lg" ? "h-4 w-4" : "h-3 w-3"} />}
       </button>
@@ -613,19 +588,19 @@ export function OfferConfirmDialog({
   confirmDisabled?: boolean;
   children?: React.ReactNode;
 }) {
-  const iconTone = tone === "destructive" ? "bg-rose-50 text-rose-600 ring-rose-100" : tone === "success" ? "bg-[#E9F8F0] text-[#12805A] ring-[#E9F8F0]" : "bg-primary-tint text-primary ring-primary-tint";
-  const btnTone = tone === "destructive" ? "bg-rose-600 text-white hover:bg-rose-500" : tone === "success" ? "bg-[#16A36A] text-white hover:bg-[#16A36A]" : offerPrimaryButton;
+  const iconTone = tone === "destructive" ? "bg-rose-50 text-rose-600 ring-rose-200" : tone === "success" ? "bg-[#E9F8F0] text-[#12805A] ring-[#A7E3C7]" : "bg-primary-tint text-primary ring-border-strong";
+  const btnTone = tone === "destructive" ? "bg-[#E05252] text-white hover:bg-[#c94545]" : tone === "success" ? "bg-[#16A36A] text-white hover:bg-[#12805A]" : offerPrimaryButton;
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!busy) onOpenChange(o); }}>
-      <DialogContent className="rounded-2xl sm:max-w-md">
+      <DialogContent className="rounded-xl sm:max-w-md">
         <DialogHeader>
           <div className="flex items-start gap-3">
-            <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-xl ring-1", iconTone)}>
+            <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-lg ring-1 ring-inset", iconTone)}>
               {tone === "success" ? <Check className="h-4 w-4" /> : <AlertTriangle className="h-4 w-4" />}
             </span>
             <div className="space-y-1 text-left">
-              <DialogTitle className="text-base text-[#0D1B2E]">{title}</DialogTitle>
-              <DialogDescription className="text-sm text-[#3D5068]">{description}</DialogDescription>
+              <DialogTitle className="text-sm font-semibold text-slate-900">{title}</DialogTitle>
+              <DialogDescription className="text-[13px] text-slate-600">{description}</DialogDescription>
             </div>
           </div>
         </DialogHeader>

@@ -41,6 +41,10 @@ export function filterSectionsByPermission(
   can: (key: NavPermissionKey) => boolean
 ): PermissionAwareSection[] {
   const filterItem = (item: PermissionAwareMenuItem): PermissionAwareMenuItem | null => {
+    // A parent's own permissionKey gates its ENTIRE subtree: staff without it
+    // never see the parent or any of its children (children may still carry
+    // their own stricter keys, applied below).
+    if (item.permissionKey && !can(item.permissionKey)) return null;
     if (item.subItems && item.subItems.length > 0) {
       const survivingChildren = item.subItems
         .map(filterItem)
@@ -48,8 +52,7 @@ export function filterSectionsByPermission(
       if (survivingChildren.length === 0) return null;
       return { ...item, subItems: survivingChildren };
     }
-    if (!item.permissionKey) return item;
-    return can(item.permissionKey) ? item : null;
+    return item;
   };
 
   return sections

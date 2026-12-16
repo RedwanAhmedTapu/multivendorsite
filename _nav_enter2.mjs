@@ -1,0 +1,27 @@
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+const require = createRequire('E:/project/finixmartproject/multivendorbackend/package.json');
+const puppeteer = require('puppeteer');
+const PERSIST = fs.readFileSync('C:/Users/redwa/AppData/Local/Temp/admin_persist.json','utf8').trim();
+const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const b = await puppeteer.launch({ headless: true, executablePath: CHROME, args: ['--no-sandbox'] });
+const pg = await b.newPage();
+await pg.setViewport({ width: 1440, height: 900 });
+await pg.evaluateOnNewDocument((pr) => { try { localStorage.setItem('persist:root', pr); } catch {} }, PERSIST);
+await pg.goto('http://localhost:3000/admin-dashboard', { waitUntil: 'domcontentloaded', timeout: 120000 });
+await sleep(9000);
+await pg.evaluate(() => { [...document.querySelectorAll('button')].find(b=>/search pages/i.test(b.textContent))?.click(); });
+await sleep(600);
+await pg.keyboard.type('refunds', { delay: 40 });
+await sleep(700);
+// real puppeteer click on first option
+const box = await pg.evaluate(() => { const r=document.querySelector('[role="option"]')?.getBoundingClientRect(); return r?{x:r.x+r.width/2,y:r.y+r.height/2}:null; });
+console.log('opt box:', JSON.stringify(box));
+await pg.mouse.click(box.x, box.y);
+await sleep(1500);
+const st = await pg.evaluate(() => ({ dialog: !!document.querySelector('[role="dialog"]'), url: location.href }));
+console.log(JSON.stringify(st));
+await sleep(5000);
+console.log('final url:', await pg.evaluate(()=>location.href));
+await b.close();

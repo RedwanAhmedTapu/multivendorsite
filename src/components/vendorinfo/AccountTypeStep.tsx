@@ -32,7 +32,7 @@ const CheckIcon = () => (
 );
 
 const BulletCheck = () => (
-  <svg className="h-3.5 w-3.5 text-blue-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+  <svg className="h-3.5 w-3.5 text-primary mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
     <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
   </svg>
 );
@@ -109,12 +109,12 @@ const AccountTypeStep: React.FC<AccountTypeStepProps> = ({
     const selected = localAccountType === type;
     return (
       <div
-        className={`relative rounded-2xl border-2 p-6 cursor-pointer transition-all ${
+        className={`relative rounded-xl border p-6 cursor-pointer transition-all ${
           selected
-            ? 'border-blue-500 shadow-lg shadow-blue-500/10'
+            ? 'border-primary shadow-lg '
             : 'border-slate-100 hover:border-slate-200'
         } ${isUpdatingServer ? 'opacity-50 cursor-not-allowed' : ''}`}
-        style={{ backgroundColor: selected ? '#f2f3ff' : '#fff' }}
+        style={{ backgroundColor: selected ? '#F8FAFC' : '#fff' }}
         onClick={() => !isUpdatingServer && handleAccountTypeChange(type)}
       >
         <div className="flex items-center gap-3 mb-4">
@@ -122,15 +122,15 @@ const AccountTypeStep: React.FC<AccountTypeStepProps> = ({
             className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
             style={{
               background: selected
-                ? 'linear-gradient(135deg,#2997E8,#7c3aed)'
+                ? ''
                 : '#cbd5e1',
             }}
           >
             {icon}
           </div>
-          <h3 className="text-base font-black text-slate-900">{title}</h3>
+          <h3 className="text-base font-semibold text-slate-900">{title}</h3>
           <div
-            className={`ml-auto flex items-center justify-center h-6 w-6 rounded-full border-2 flex-shrink-0 ${
+            className={`ml-auto flex items-center justify-center h-6 w-6 rounded-full border flex-shrink-0 ${
               selected ? 'bg-blue-600 border-blue-600' : 'border-slate-300'
             }`}
           >
@@ -154,13 +154,13 @@ const AccountTypeStep: React.FC<AccountTypeStepProps> = ({
     <div className="max-w-3xl mx-auto space-y-8">
       {/* Title */}
       <div className="text-center">
-        <h2 className="text-2xl font-black text-slate-900 tracking-tight">Account Type</h2>
+        <h2 className="text-2xl font-semibold text-slate-900 tracking-tight">Account Type</h2>
         <p className="text-slate-500 mt-1 text-sm">Choose your account type for verification</p>
 
         {isUpdatingServer && (
-          <div className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-blue-100" style={{ backgroundColor: '#EAF5FF' }}>
-            <SpinnerIcon className="h-4 w-4 text-blue-600" />
-            <span className="text-blue-700 text-xs font-semibold">Saving account type...</span>
+          <div className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-primary/20" style={{ backgroundColor: '#E9F2FC' }}>
+            <SpinnerIcon className="h-4 w-4 text-primary" />
+            <span className="text-primary-hover text-xs font-semibold">Saving account type...</span>
           </div>
         )}
       </div>
@@ -184,19 +184,19 @@ const AccountTypeStep: React.FC<AccountTypeStepProps> = ({
       </div>
 
       {/* Requirements card */}
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-        <div className="flex items-center gap-3 px-6 py-4 border-b border-slate-100" style={{ backgroundColor: '#f2f3ff' }}>
-          <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'linear-gradient(135deg,#2997E8,#7c3aed)' }}>
+      <div className="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+        <div className="flex items-center gap-3 px-6 py-4 border-b border-slate-100" >
+          <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: '' }}>
             <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
-          <h3 className="text-sm font-black uppercase tracking-wider text-slate-700">What you'll need</h3>
+          <h3 className="text-sm font-semibold r text-slate-700">What you'll need</h3>
         </div>
         <div className="p-6">
           {localAccountType === 'INDIVIDUAL' ? (
             <div className="text-sm text-slate-600">
-              <p className="font-bold text-slate-900 mb-2">For Individual Accounts:</p>
+              <p className="font-semibold text-slate-900 mb-2">For Individual Accounts:</p>
               <ul className="space-y-1.5">
                 <li className="flex items-center"><BulletCheck />National ID (NID) — both front and back sides, OR</li>
                 <li className="flex items-center"><BulletCheck />Passport — photo page</li>
@@ -205,7 +205,7 @@ const AccountTypeStep: React.FC<AccountTypeStepProps> = ({
             </div>
           ) : (
             <div className="text-sm text-slate-600">
-              <p className="font-bold text-slate-900 mb-2">For Business Accounts:</p>
+              <p className="font-semibold text-slate-900 mb-2">For Business Accounts:</p>
               <ul className="space-y-1.5">
                 <li className="flex items-center"><BulletCheck />Business registration certificate</li>
                 <li className="flex items-center"><BulletCheck />Trade license</li>
@@ -225,7 +225,7 @@ const AccountTypeStep: React.FC<AccountTypeStepProps> = ({
             type="button"
             onClick={onBack}
             disabled={isUpdatingServer}
-            className="px-6 py-3 border-2 border-slate-200 text-slate-700 text-sm font-bold rounded-xl hover:bg-slate-50 disabled:opacity-50 transition-all"
+            className="inline-flex h-10 items-center rounded-md border border-slate-300 bg-white px-4 text-[13px] font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50 transition-all"
           >
             Back
           </button>
@@ -236,7 +236,7 @@ const AccountTypeStep: React.FC<AccountTypeStepProps> = ({
           type="button"
           onClick={handleNext}
           disabled={isUpdatingServer || !localAccountType}
-          className="flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white text-sm font-bold rounded-xl shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 transition-all"
+          className="flex items-center gap-2 inline-flex h-10 items-center gap-2 rounded-md border border-primary bg-primary px-4 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isUpdatingServer && <SpinnerIcon className="h-4 w-4 text-white" />}
           {isUpdatingServer ? 'Saving...' : 'Continue to Documents'}

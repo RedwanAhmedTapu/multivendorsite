@@ -45,16 +45,28 @@ export function sanitizePreviewPalette(input: unknown): PreviewPaletteTokens | u
 }
 
 /** Draft config + optional target layoutType/palette from the admin preview rail/modal. */
-export function readPreviewMessage(input: MessageInput): { config: unknown; layoutType?: HomeLayout; palette?: PreviewPaletteTokens } | null {
+export function readPreviewMessage(input: MessageInput): {
+  config: unknown;
+  layoutType?: HomeLayout;
+  palette?: PreviewPaletteTokens;
+  page?: "home" | "product";
+  productSlug?: string;
+} | null {
   const config = readPreviewConfigMessage(input);
   if (config === null) return null;
-  const rawLayout = (input.data as { layoutType?: unknown }).layoutType;
+  const raw = input.data as { layoutType?: unknown; palette?: unknown; page?: unknown; productSlug?: unknown };
+  const rawLayout = raw.layoutType;
   const layoutType =
     typeof rawLayout === "string" && (HOME_LAYOUTS as readonly string[]).includes(rawLayout)
       ? (rawLayout as HomeLayout)
       : undefined;
-  const palette = sanitizePreviewPalette((input.data as { palette?: unknown }).palette);
-  return { config, layoutType, palette };
+  const palette = sanitizePreviewPalette(raw.palette);
+  const page = raw.page === "product" ? "product" : raw.page === "home" ? "home" : undefined;
+  const productSlug =
+    typeof raw.productSlug === "string" && /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,120}$/.test(raw.productSlug)
+      ? raw.productSlug
+      : undefined;
+  return { config, layoutType, palette, page, productSlug };
 }
 
 /** True when the iframe announces it is ready to receive the draft. */

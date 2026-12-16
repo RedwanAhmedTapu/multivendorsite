@@ -1,12 +1,7 @@
 // components/vendor/steps/AddressStep.tsx
 import React, { useEffect, useState } from 'react';
 import { UseFormReturn } from 'react-hook-form';
-import {
-  useGetDivisionsQuery,
-  useGetDistrictsQuery,
-  useGetThanasQuery,
-  Location,
-} from '@/features/locationApi';
+import LocationMegaMenu, { type LocationSelection } from './LocationMegaMenu';
 
 export interface AddressFormData {
   detailsAddress: string;
@@ -41,15 +36,6 @@ interface AddressStepProps {
 }
 
 /* ── Small SVG helpers ── */
-const ChevronIcon = ({ open }: { open: boolean }) => (
-  <svg
-    className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
-    fill="none" stroke="currentColor" viewBox="0 0 24 24"
-  >
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-  </svg>
-);
-
 const EditIcon = () => (
   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -72,16 +58,16 @@ const PinIcon = () => (
 
 /* ── Shared input style (matches StoreInfoStep) ── */
 const inputCls = (hasError?: boolean) =>
-  `w-full px-4 py-3 rounded-xl border-2 text-sm text-slate-900 font-medium placeholder-slate-300 focus:outline-none transition-all ${
+  `w-full rounded-md border text-[13px] font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 transition-colors ${
     hasError
-      ? 'border-red-300 bg-red-50 focus:border-red-400'
-      : 'border-slate-200 focus:border-blue-500'
+      ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-200'
+      : 'border-slate-300 focus:border-primary focus:ring-2 focus:ring-primary/20'
   }`;
 
 /* ── Info row for read-only view ── */
 const InfoRow = ({ label, value }: { label: string; value?: string }) => (
   <div>
-    <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-0.5">{label}</p>
+    <p className="text-[10px] font-semibold  text-slate-400 mb-0.5">{label}</p>
     <p className="text-sm font-semibold text-slate-900">{value || '—'}</p>
   </div>
 );
@@ -102,144 +88,22 @@ const SectionCard = ({
   icon: React.ReactNode;
   children: React.ReactNode;
 }) => (
-  <div className="bg-white rounded-2xl border border-slate-100 shadow-sm">
+  <div className="bg-white rounded-xl border border-slate-100 shadow-sm">
     <div
       className="flex items-center gap-3 px-4 sm:px-6 py-4 border-b border-slate-100 rounded-t-2xl"
-      style={{ backgroundColor: '#f2f3ff' }}
+      
     >
       <div
         className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
-        style={{ background: 'linear-gradient(135deg,#2997E8,#7c3aed)' }}
+        style={{ background: '' }}
       >
         {icon}
       </div>
-      <h3 className="text-sm font-black uppercase tracking-wider text-slate-700">{title}</h3>
+      <h3 className="text-sm font-semibold r text-slate-700">{title}</h3>
     </div>
     <div className="p-4 sm:p-6 space-y-5 rounded-b-2xl">{children}</div>
   </div>
 );
-
-/* ── Location cascading dropdown ── */
-interface LocationDropdownProps {
-  label: string;
-  required?: boolean;
-  display: string;
-  open: boolean;
-  onToggle: () => void;
-  divisions: Location[];
-  districts: Location[];
-  thanas: Location[];
-  selectedDivisionId: string;
-  selectedDistrictId: string;
-  selectedThanaId: string;
-  onDivisionClick: (id: string) => void;
-  onDistrictClick: (id: string) => void;
-  onThanaClick: (divId: string, disId: string, thanaId: string) => void;
-  loading?: boolean;
-}
-
-const LocationDropdown: React.FC<LocationDropdownProps> = ({
-  label, required, display, open, onToggle,
-  divisions, districts, thanas,
-  selectedDivisionId, selectedDistrictId, selectedThanaId,
-  onDivisionClick, onDistrictClick, onThanaClick,
-  loading,
-}) => {
-  return (
-    <div className="space-y-1.5">
-      <label className="block text-xs font-black uppercase tracking-widest text-slate-500">
-        {label} {required && <span className="text-red-500 normal-case">*</span>}
-      </label>
-      {/* relative + isolate so the absolute panel below always stacks above
-          any sibling/parent content instead of getting hidden underneath */}
-      <div className="relative isolate">
-        <button
-          type="button"
-          onClick={onToggle}
-          className={`w-full flex items-center justify-between px-4 py-3 rounded-xl border-2 text-sm font-medium transition-all focus:outline-none ${
-            open ? 'border-blue-500 bg-white' : 'border-slate-200 hover:border-slate-300'
-          }`}
-          style={{ backgroundColor: open ? '#fff' : '#faf8ff' }}
-        >
-          <span className={`text-left truncate pr-2 ${selectedThanaId ? 'text-slate-900' : 'text-slate-400'}`}>
-            {display}
-          </span>
-          <ChevronIcon open={open} />
-        </button>
-
-        {open && (
-          // FIX: bumped z-index above the page-level z-50 elements that were
-          // stacking on top of it, and capped height with a viewport-relative
-          // max-height so the panel never runs off-screen on short mobile
-          // viewports.
-          <div className="absolute z-[100] left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-2xl shadow-xl overflow-y-auto max-h-[60vh] sm:max-h-72">
-            {loading ? (
-              <div className="flex items-center justify-center gap-2 py-8 text-slate-500 text-sm">
-                <SpinnerIcon /> Loading locations…
-              </div>
-            ) : divisions.length === 0 ? (
-              <div className="py-6 text-center text-sm text-slate-400">No locations available</div>
-            ) : (
-              divisions.map((div) => (
-                <div key={div.id}>
-                  {/* Division */}
-                  <button
-                    type="button"
-                    onClick={() => onDivisionClick(div.id)}
-                    className={`w-full flex items-center justify-between px-4 py-3 text-left text-sm font-bold border-b border-slate-100 transition-colors ${
-                      selectedDivisionId === div.id ? 'bg-blue-50 text-blue-700' : 'text-slate-700 hover:bg-slate-50'
-                    }`}
-                  >
-                    {div.name}
-                    {selectedDivisionId === div.id && (
-                      <svg className="w-4 h-4 text-blue-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                      </svg>
-                    )}
-                  </button>
-
-                  {/* Districts */}
-                  {selectedDivisionId === div.id && districts.map((dis) => (
-                    <div key={dis.id}>
-                      <button
-                        type="button"
-                        onClick={() => onDistrictClick(dis.id)}
-                        className={`w-full flex items-center justify-between pl-8 pr-4 py-2.5 text-left text-sm border-b border-slate-100 transition-colors ${
-                          selectedDistrictId === dis.id ? 'bg-blue-50/60 text-blue-600 font-semibold' : 'text-slate-600 hover:bg-slate-50'
-                        }`}
-                      >
-                        {dis.name}
-                        {selectedDistrictId === dis.id && (
-                          <svg className="w-3.5 h-3.5 text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                          </svg>
-                        )}
-                      </button>
-
-                      {/* Thanas */}
-                      {selectedDistrictId === dis.id && thanas.map((thana) => (
-                        <button
-                          key={thana.id}
-                          type="button"
-                          onClick={() => onThanaClick(div.id, dis.id, thana.id)}
-                          className={`w-full pl-14 pr-4 py-2 text-left text-[13px] transition-colors ${
-                            selectedThanaId === thana.id ? 'bg-blue-600 text-white font-semibold' : 'text-slate-500 hover:bg-blue-50 hover:text-blue-600'
-                          }`}
-                        >
-                          {thana.name}
-                        </button>
-                      ))}
-                    </div>
-                  ))}
-                </div>
-              ))
-            )}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-};
 
 /* ════════════════════════════════════════════════
    MAIN COMPONENT
@@ -260,18 +124,12 @@ const AddressStep: React.FC<AddressStepProps> = ({
 
   const [isEditMode, setIsEditMode] = useState(false);
 
-  const [selectedDivisionId, setSelectedDivisionId] = useState('');
-  const [selectedDistrictId, setSelectedDistrictId] = useState('');
-  const [selectedThanaId, setSelectedThanaId] = useState('');
   const [locationOpen, setLocationOpen] = useState(false);
-
-  const { data: divisionsData, isLoading: divisionsLoading } = useGetDivisionsQuery();
-  const { data: districtsData } = useGetDistrictsQuery(selectedDivisionId, { skip: !selectedDivisionId });
-  const { data: thanasData } = useGetThanasQuery(selectedDistrictId, { skip: !selectedDistrictId });
-
-  const divisions: Location[] = divisionsData?.data || [];
-  const districts: Location[] = districtsData?.data || [];
-  const thanas: Location[] = thanasData?.data || [];
+  const [pickedNames, setPickedNames] = useState<{
+    city: string;
+    zone: string;
+    area: string;
+  } | null>(null);
 
   const hasExistingAddress = !!(existingAddress?.detailsAddress && existingAddress?.city);
 
@@ -290,29 +148,20 @@ const AddressStep: React.FC<AddressStepProps> = ({
   const getLocationDisplay = () => {
     const v = getValues();
     if (v.area && v.zone && v.city) return `${v.area} / ${v.zone} / ${v.city}`;
-    const parts: string[] = [];
-    if (selectedThanaId) { const t = thanas.find(x => x.id === selectedThanaId); if (t) parts.push(t.name); }
-    if (selectedDistrictId) { const d = districts.find(x => x.id === selectedDistrictId); if (d) parts.push(d.name); }
-    if (selectedDivisionId) { const d = divisions.find(x => x.id === selectedDivisionId); if (d) parts.push(d.name); }
-    return parts.length ? parts.join(' / ') : 'Select area, district, division';
+    if (pickedNames) {
+      return `${pickedNames.area} / ${pickedNames.zone} / ${pickedNames.city}`;
+    }
+    return 'Select area, district, division';
   };
 
-  const handleLocationSelect = (divId: string, disId: string, thanaId: string) => {
-    setSelectedDivisionId(divId); setSelectedDistrictId(disId); setSelectedThanaId(thanaId);
-    const div = divisions.find(d => d.id === divId);
-    const dis = districts.find(d => d.id === disId);
-    const thana = thanas.find(t => t.id === thanaId);
-
-    const loc: SelectedLocation = {
-      city: div?.name || '',
-      zone: dis?.name || '',
-      area: thana?.name || '',
-    };
-    if (div) setValue('city', loc.city);
-    if (dis) setValue('zone', loc.zone);
-    if (thana) setValue('area', loc.area);
-    onLocationSelected?.(loc);
+  const handleLocationSelect = (sel: LocationSelection) => {
+    setPickedNames({ city: sel.city, zone: sel.zone, area: sel.area });
+    setValue('city', sel.city);
+    setValue('zone', sel.zone);
+    setValue('area', sel.area);
+    onLocationSelected?.({ city: sel.city, zone: sel.zone, area: sel.area });
     setLocationOpen(false);
+    trigger(['city', 'zone', 'area']);
   };
 
  const isFormValid = () => {
@@ -342,17 +191,17 @@ const AddressStep: React.FC<AddressStepProps> = ({
     return (
       <div className="max-w-2xl mx-auto px-4 sm:px-0">
         <div
-          className="rounded-2xl border border-slate-100 shadow-sm overflow-hidden"
-          style={{ backgroundColor: '#f2f3ff' }}
+          className="rounded-xl border border-slate-100 shadow-sm overflow-hidden"
+          
         >
-          <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-5 sm:px-8 py-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-[#16A36A] px-5 sm:px-8 py-5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
                 <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                 </svg>
               </div>
-              <span className="text-white font-bold text-sm tracking-wide uppercase">Vendor Address Saved</span>
+              <span className="text-white font-semibold text-sm tracking-wide uppercase">Vendor Address Saved</span>
             </div>
             <button
               type="button"
@@ -366,8 +215,8 @@ const AddressStep: React.FC<AddressStepProps> = ({
 
           <div className="p-5 sm:p-8">
             <div className="flex items-start gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-white flex items-center justify-center shadow-md flex-shrink-0">
-                <svg className="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="w-14 h-14 rounded-xl bg-white flex items-center justify-center shadow-md flex-shrink-0">
+                <svg className="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
@@ -384,12 +233,12 @@ const AddressStep: React.FC<AddressStepProps> = ({
         </div>
 
         <p className="text-center text-xs text-slate-400 mt-4 font-medium">
-          Click <span className="text-blue-600 font-bold">Edit</span> to modify your address, or continue to the next step
+          Click <span className="text-primary font-semibold">Edit</span> to modify your address, or continue to the next step
         </p>
 
         <div className="flex justify-between pt-6">
           {showBackButton ? (
-            <button type="button" onClick={onBack} className="px-6 py-3 border-2 border-slate-200 text-slate-700 text-sm font-bold rounded-xl hover:bg-slate-50 transition-all">
+            <button type="button" onClick={onBack} className="inline-flex h-10 items-center rounded-md border border-slate-300 bg-white px-4 text-[13px] font-semibold text-slate-700 transition-colors hover:bg-slate-50 transition-all">
               Back
             </button>
           ) : <div />}
@@ -397,7 +246,7 @@ const AddressStep: React.FC<AddressStepProps> = ({
             type="button"
             onClick={() => onSubmit(getValues())}
             disabled={isSubmitting}
-            className="flex items-center gap-2 px-6 sm:px-8 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white text-sm font-bold rounded-xl shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:scale-[1.02] disabled:opacity-50 transition-all"
+            className="inline-flex h-10 items-center gap-2 rounded-md border border-primary bg-primary px-4 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSubmitting && <SpinnerIcon />}
             Continue
@@ -417,15 +266,15 @@ const AddressStep: React.FC<AddressStepProps> = ({
     <form onSubmit={handleSubmit(handleFormSubmit)} className="max-w-2xl mx-auto space-y-8 px-4 sm:px-0">
       {/* Title */}
       <div className="text-center">
-        <h2 className="text-2xl font-black text-slate-900 tracking-tight">Vendor Address</h2>
+        <h2 className="text-2xl font-semibold text-slate-900 tracking-tight">Vendor Address</h2>
         <p className="text-slate-500 mt-1 text-sm">Where should we reach you and pick up your products?</p>
       </div>
 
       <SectionCard title="Vendor Address" icon={<PinIcon />}>
         {/* Street Address */}
         <div className="space-y-1.5">
-          <label htmlFor="detailsAddress" className="block text-xs font-black uppercase tracking-widest text-slate-500">
-            Street Address <span className="text-red-500 normal-case">*</span>
+          <label htmlFor="detailsAddress" className="block text-xs font-semibold  text-slate-500">
+            Street Address <span className="text-rose-500 normal-case">*</span>
           </label>
           <input
             id="detailsAddress"
@@ -433,33 +282,27 @@ const AddressStep: React.FC<AddressStepProps> = ({
             {...register('detailsAddress', { required: 'Address is required', minLength: { value: 10, message: 'Minimum 10 characters' } })}
             className={inputCls(!!errors.detailsAddress)}
             placeholder="Building number, street, landmark…"
-            style={{ backgroundColor: '#faf8ff' }}
+            
           />
           {errors.detailsAddress ? (
-            <p className="text-xs text-red-500 font-semibold">{errors.detailsAddress.message as string}</p>
+            <p className="text-xs text-rose-500 font-semibold">{errors.detailsAddress.message as string}</p>
           ) : existingAddress?.detailsAddress ? (
-            <p className="text-xs text-blue-600 font-semibold">✓ Current: {existingAddress.detailsAddress}</p>
+            <p className="text-xs text-primary font-semibold">✓ Current: {existingAddress.detailsAddress}</p>
           ) : null}
         </div>
 
-        {/* Location dropdown */}
-        <LocationDropdown
-          label="Region / District / Area"
-          required
-          display={getLocationDisplay()}
-          open={locationOpen}
-          onToggle={() => setLocationOpen(p => !p)}
-          divisions={divisions}
-          districts={districts}
-          thanas={thanas}
-          selectedDivisionId={selectedDivisionId}
-          selectedDistrictId={selectedDistrictId}
-          selectedThanaId={selectedThanaId}
-          onDivisionClick={(id) => { setSelectedDivisionId(id === selectedDivisionId ? '' : id); setSelectedDistrictId(''); }}
-          onDistrictClick={(id) => { setSelectedDistrictId(id === selectedDistrictId ? '' : id); }}
-          onThanaClick={handleLocationSelect}
-          loading={divisionsLoading}
-        />
+        {/* Location mega-menu */}
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold  text-slate-500">
+            Region / District / Area <span className="text-rose-500 normal-case">*</span>
+          </label>
+          <LocationMegaMenu
+            display={getLocationDisplay()}
+            open={locationOpen}
+            onToggle={() => setLocationOpen(p => !p)}
+            onSelect={handleLocationSelect}
+          />
+        </div>
       </SectionCard>
 
       {/* Hidden fields registered for validation */}
@@ -471,12 +314,12 @@ const AddressStep: React.FC<AddressStepProps> = ({
       <div className="flex justify-between pt-2 flex-wrap gap-3">
         <div className="flex gap-3">
           {showBackButton && !isEditMode && (
-            <button type="button" onClick={onBack} disabled={isSubmitting} className="px-6 py-3 border-2 border-slate-200 text-slate-700 text-sm font-bold rounded-xl hover:bg-slate-50 disabled:opacity-50 transition-all">
+            <button type="button" onClick={onBack} disabled={isSubmitting} className="inline-flex h-10 items-center rounded-md border border-slate-300 bg-white px-4 text-[13px] font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50 transition-all">
               Back
             </button>
           )}
           {isEditMode && (
-            <button type="button" onClick={() => setIsEditMode(false)} disabled={isSubmitting} className="px-6 py-3 border-2 border-slate-200 text-slate-700 text-sm font-bold rounded-xl hover:bg-slate-50 disabled:opacity-50 transition-all">
+            <button type="button" onClick={() => setIsEditMode(false)} disabled={isSubmitting} className="inline-flex h-10 items-center rounded-md border border-slate-300 bg-white px-4 text-[13px] font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50 transition-all">
               Cancel
             </button>
           )}
@@ -485,7 +328,7 @@ const AddressStep: React.FC<AddressStepProps> = ({
         <button
           type="submit"
           disabled={isSubmitting || !isFormValid()}
-          className="flex items-center gap-2 px-6 sm:px-8 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white text-sm font-bold rounded-xl shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 transition-all"
+          className="flex items-center gap-2 px-6 sm:inline-flex h-10 items-center gap-2 rounded-md border border-primary bg-primary px-4 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isSubmitting && <SpinnerIcon />}
           {isSubmitting ? 'Saving…' : isEditMode ? 'Update Address' : 'Save & Continue'}

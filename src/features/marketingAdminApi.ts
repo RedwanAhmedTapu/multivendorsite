@@ -47,7 +47,19 @@ export interface ProgrammePage {
 }
 
 export interface CampaignPageSummary extends ProgrammePage {
+  updatedAt?: string;
+  _count?: { components: number };
   programme: { id: string; status: ProgrammeStatus; counts?: RegistrationCounts } | null;
+}
+
+/** KPI strip for the whole search-filtered set (not just the current page). */
+export interface CampaignPageStats {
+  total: number;
+  PUBLISHED: number;
+  DRAFT: number;
+  SCHEDULED: number;
+  ARCHIVED: number;
+  pendingReviews: number;
 }
 
 export interface AdminProgramme {
@@ -59,6 +71,8 @@ export interface AdminProgramme {
   minDiscountPercent: DecimalString;
   minStock: number;
   maxProductsPerVendor: number | null;
+  /// Admin-controlled programme ordering (higher wins checkout precedence).
+  priority: number;
   createdById: string;
   createdAt: string;
   updatedAt: string;
@@ -75,6 +89,7 @@ export interface ProgrammeBody {
   minDiscountPercent: number;
   minStock: number;
   maxProductsPerVendor?: number | null;
+  priority?: number;
   categoryIds: string[];
 }
 
@@ -133,6 +148,7 @@ interface ListResponse<T> {
   success: boolean;
   data: T[];
   pagination: Pagination;
+  stats?: CampaignPageStats;
 }
 interface ItemResponse<T> {
   success: boolean;
@@ -149,7 +165,10 @@ export const marketingAdminApi = createApi({
   // Page dates are edited through campaignPageApi; refetch when a tab opens.
   refetchOnMountOrArgChange: true,
   endpoints: (b) => ({
-    listMarketingCampaignPages: b.query<ListResponse<CampaignPageSummary>, { search?: string; page?: number; limit?: number }>({
+    listMarketingCampaignPages: b.query<
+      ListResponse<CampaignPageSummary>,
+      { search?: string; status?: "DRAFT" | "PUBLISHED" | "ARCHIVED" | "SCHEDULED"; page?: number; limit?: number }
+    >({
       query: (params) => ({ url: `${BASE}/campaign-pages`, params }),
       providesTags: ["MktPages"],
     }),

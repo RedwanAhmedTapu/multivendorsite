@@ -30,6 +30,7 @@ import {
   inputCls,
 } from "@/components/payouts/ui";
 import { useCourierEnvironment } from "@/components/courier/CourierEnvironment";
+import { CourierProviderBrand } from "@/components/courier/CourierProviderLogo";
 import { useGetMeQuery } from "@/features/authApi";
 import {
   useGetCourierRateLimitsQuery,
@@ -199,11 +200,19 @@ export function RateLimitsPanel() {
             return (
               <Card key={`${view.providerId}:${view.environment}`} className="p-4">
                 <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="truncate text-[13px] font-semibold text-slate-800">
-                      {view.displayName}
-                    </p>
-                    <p className="font-mono text-[11px] text-slate-500">{view.slug}</p>
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <CourierProviderBrand
+                      name={view.slug}
+                      displayName={view.displayName}
+                      logo={view.logo}
+                      size={32}
+                    />
+                    <div className="min-w-0">
+                      <p className="truncate text-[13px] font-semibold text-slate-800">
+                        {view.displayName}
+                      </p>
+                      <p className="font-mono text-[11px] text-slate-500">{view.slug}</p>
+                    </div>
                   </div>
                   <Badge tone={view.usingDefaults ? "amber" : "green"} dot>
                     {view.usingDefaults ? "Placeholder defaults" : "Admin set"}

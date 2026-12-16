@@ -262,7 +262,7 @@ export default function StorefrontHomeEditor() {
         const ov = c.layoutOverrides?.[editScope]?.home;
         if (ov && !ov.sections?.length && !ov.container && !ov.spacing && !ov.grid && !ov.promoPlacement) {
           delete c.layoutOverrides![editScope]!.home;
-          if (!c.layoutOverrides![editScope]!.header) delete c.layoutOverrides![editScope];
+          if (!c.layoutOverrides![editScope]!.header && !c.layoutOverrides![editScope]!.product) delete c.layoutOverrides![editScope];
           if (Object.keys(c.layoutOverrides!).length === 0) delete c.layoutOverrides;
         }
       }
@@ -308,7 +308,7 @@ export default function StorefrontHomeEditor() {
   const resetHomeOverride = (layout: HomeLayout) => update((c) => {
     if (!c.layoutOverrides?.[layout]?.home) return;
     delete c.layoutOverrides[layout]!.home;
-    if (!c.layoutOverrides[layout]!.header) delete c.layoutOverrides[layout];
+    if (!c.layoutOverrides[layout]!.header && !c.layoutOverrides[layout]!.product) delete c.layoutOverrides[layout];
     if (Object.keys(c.layoutOverrides).length === 0) delete c.layoutOverrides;
   });
 

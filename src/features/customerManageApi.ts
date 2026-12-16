@@ -6,6 +6,23 @@ import baseQueryWithReauth from "./baseQueryWithReauth";
 // TYPES
 // ================================
 
+export interface CustomerOrderStats {
+  orders: number;
+  items: number;
+  delivered: number;
+  cancelled: number;
+  returned: number;
+  refunded: number;
+  failedToDeliver: number;
+  inProgress: number;
+  returns: number;
+  refunds: number;
+  cancelReasons: { reason: string; count: number }[];
+  lastLoginAt: string | null;
+  /** 0–100 delivered share of terminal orders; null when none exist. */
+  trustScore: number | null;
+}
+
 export interface Customer {
   id: string;
   name?: string | null;
@@ -33,6 +50,8 @@ export interface Customer {
     reviews?: number;
     supportTickets?: number;
   };
+  /** Batched commerce stats from GET /customermanagement (list + detail). */
+  stats?: CustomerOrderStats;
 }
 
 // ✅ Changed from empty interface → type alias

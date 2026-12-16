@@ -1,379 +1,353 @@
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Sk } from "@/components/admin/ui/AdminSkeletons";
 import {
-  Newspaper, Plus, Pencil, Trash2, FileText, Tag, Image as ImageIcon,
-  Search as SearchIcon, Link as LinkIcon, Sparkles, ArrowRight, X,
+  Newspaper, Plus, Pencil, Trash2, Eye, Search, RefreshCw, ImageIcon, CalendarClock, X,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import {
   useListBlogPostsQuery,
-  useGetBlogPostQuery,
-  useCreateBlogPostMutation,
-  useUpdateBlogPostMutation,
-  useDeleteBlogPostMutation,
   useListBlogCategoriesQuery,
+  useDeleteBlogPostMutation,
   BlogPostStatus,
-  type BlogPostReference,
+  type BlogPostCard,
 } from "@/features/blogApi";
+import { DataPagination } from "@/components/ui/data-pagination";
 import {
-  SectionCard, FieldLabel, FieldError, TextInput, TextArea, Select,
-  PrimaryButton, SecondaryButton, IconButton, StatusBadge, COLORS,
-} from "./ui";
-import { BlogImageUploader } from "./BlogImageUploader";
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
+import { BTN_PRIMARY, BTN_SECONDARY, ICON_BTN, INPUT, PANEL, SELECT, StatusBadge } from "./ui";
+import { resolveBlogImageUrl } from "./BlogImageUploader";
 
-// Swap this for your real rich-text editor if you have one — same
-// (value, onChange) signature as ProductDescriptionEditor used in
-// AddProductForm, so it drops in directly:
-//   import ProductDescriptionEditor from "@/components/productdescription/ProductDescriptionl";
-//   <ProductDescriptionEditor value={body} onChange={setBody} />
-function BodyEditorPlaceholder({ value, onChange, error }: { value: string; onChange: (v: string) => void; error?: boolean }) {
-  return (
-    <div>
-      <TextArea
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        error={error}
-        placeholder="<p>Write the post body as HTML — headings, lists, tables all work…</p>"
-        style={{ minHeight: 260, fontFamily: "monospace", fontSize: 12.5 }}
-      />
-      <p style={{ fontSize: 10.5, color: COLORS.hint, marginTop: 4 }}>
-        Raw HTML for now — swap in your rich-text editor component here (same value/onChange shape as ProductDescriptionEditor).
-      </p>
-    </div>
-  );
+const STATUS_OPTIONS: BlogPostStatus[] = [
+  BlogPostStatus.DRAFT,
+  BlogPostStatus.PUBLISHED,
+  BlogPostStatus.SCHEDULED,
+  BlogPostStatus.ARCHIVED,
+];
+
+const BLOG_PUBLIC_ORIGIN = "https://blog.finixmart.com.bd";
+const FILTERS_KEY = "blog-admin-posts-filters";
+
+function readSavedFilters(): { page: number; pageSize: number; status: string; category: string; search: string } {
+  try {
+    const raw = sessionStorage.getItem(FILTERS_KEY);
+    if (!raw) throw new Error();
+    return JSON.parse(raw);
+  } catch {
+    return { page: 1, pageSize: 12, status: "", category: "", search: "" };
+  }
 }
-
-interface FormState {
-  id?: string;
-  title: string;
-  excerpt: string;
-  body: string;
-  categoryId: string;
-  featuredImage: string | null;
-  tags: string;
-  status: BlogPostStatus;
-  metaTitle: string;
-  metaDescription: string;
-  references: BlogPostReference[];
-}
-
-const emptyForm: FormState = {
-  title: "", excerpt: "", body: "", categoryId: "", featuredImage: null, tags: "",
-  status: BlogPostStatus.DRAFT, metaTitle: "", metaDescription: "", references: [],
-};
-
-const STATUS_OPTIONS: BlogPostStatus[] = [BlogPostStatus.DRAFT, BlogPostStatus.PUBLISHED, BlogPostStatus.SCHEDULED, BlogPostStatus.ARCHIVED];
 
 export default function PostsTab() {
-  const [page, setPage] = useState(1);
-  const [statusFilter, setStatusFilter] = useState<string>("");
-  const { data, isLoading } = useListBlogPostsQuery({ page, limit: 10, status: (statusFilter || undefined) as BlogPostStatus | undefined });
-  const { data: categoriesData } = useListBlogCategoriesQuery();
-  const [deletePost] = useDeleteBlogPostMutation();
+  const router = useRouter();
+  const saved = useMemo(readSavedFilters, []);
+  const [page, setPage] = useState(saved.page);
+  const [pageSize, setPageSize] = useState(saved.pageSize);
+  const [statusFilter, setStatusFilter] = useState(saved.status);
+  const [categoryFilter, setCategoryFilter] = useState(saved.category);
+  // The admin list endpoint has no `search` param — this filters only the
+  // currently loaded page (labelled in the UI) until backend support lands.
+  const [search, setSearch] = useState(saved.search);
+  const [deleteTarget, setDeleteTarget] = useState<BlogPostCard | null>(null);
 
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [showForm, setShowForm] = useState(false);
+  // Remember list position/filters so returning from the editor restores them.
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(FILTERS_KEY, JSON.stringify({ page, pageSize, status: statusFilter, category: categoryFilter, search }));
+    } catch { /* storage unavailable — non-fatal */ }
+  }, [page, pageSize, statusFilter, categoryFilter, search]);
+
+  const { data, isLoading, isFetching, isError, refetch } = useListBlogPostsQuery({
+    page,
+    limit: pageSize,
+    status: (statusFilter || undefined) as BlogPostStatus | undefined,
+    category: categoryFilter || undefined,
+  });
+  const { data: categoriesData } = useListBlogCategoriesQuery();
+  const [deletePost, { isLoading: isDeleting }] = useDeleteBlogPostMutation();
 
   const categories = categoriesData?.data || [];
-  const posts = data?.data?.items || [];
-  const totalPages = data?.data?.totalPages || 1;
+  const pageData = data?.data;
+  const posts = pageData?.items || [];
 
-  function startCreate() {
-    setEditingId(null);
-    setShowForm(true);
-  }
-  function startEdit(id: string) {
-    setEditingId(id);
-    setShowForm(true);
+  const visiblePosts = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return posts;
+    return posts.filter(
+      (p) =>
+        p.title.toLowerCase().includes(q) ||
+        (p.excerpt || "").toLowerCase().includes(q) ||
+        (p.category?.name || "").toLowerCase().includes(q)
+    );
+  }, [posts, search]);
+
+  const hasActiveFilters = !!(statusFilter || categoryFilter || search.trim());
+
+  function resetFilters() {
+    setStatusFilter("");
+    setCategoryFilter("");
+    setSearch("");
+    setPage(1);
   }
 
-  async function handleDelete(id: string, title: string) {
-    if (!confirm(`Delete "${title}"? This cannot be undone.`)) return;
+  async function confirmDelete() {
+    if (!deleteTarget) return;
     try {
-      await deletePost(id).unwrap();
+      await deletePost(deleteTarget.id).unwrap();
       toast.success("Post deleted");
+      setDeleteTarget(null);
     } catch (err: any) {
       toast.error(err?.data?.message || "Failed to delete post");
     }
   }
 
-  if (showForm) {
-    return (
-      <PostForm
-        postId={editingId}
-        categories={categories}
-        onDone={() => { setShowForm(false); setEditingId(null); }}
-      />
-    );
-  }
-
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <SectionCard
-        icon={<Newspaper size={15} color="#1682D4" />}
-        title="Blog Posts"
-        subtitle="Create, edit, publish, or schedule articles"
-        right={
-          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-            <Select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }} style={{ width: 150, padding: "6px 10px", fontSize: 12 }}>
-              <option value="">All statuses</option>
-              {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
-            </Select>
-            <SecondaryButton label="+ New Post" onClick={startCreate} />
-          </div>
-        }
-      >
+    <div className="flex flex-col gap-3">
+      {/* Toolbar */}
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
+          <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search this page…"
+            className={cn(INPUT, "pl-8")}
+            aria-label="Search posts on this page"
+          />
+        </div>
+        <select
+          value={statusFilter}
+          onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
+          className={cn(SELECT, "w-auto min-w-[140px]")}
+          aria-label="Filter by status"
+        >
+          <option value="">All statuses</option>
+          {STATUS_OPTIONS.map((s) => (
+            <option key={s} value={s}>{s.charAt(0) + s.slice(1).toLowerCase()}</option>
+          ))}
+        </select>
+        <select
+          value={categoryFilter}
+          onChange={(e) => { setCategoryFilter(e.target.value); setPage(1); }}
+          className={cn(SELECT, "w-auto min-w-[150px]")}
+          aria-label="Filter by category"
+        >
+          <option value="">All categories</option>
+          {categories.map((c) => (
+            <option key={c.id} value={c.slug}>{c.name}</option>
+          ))}
+        </select>
+        <button
+          type="button"
+          onClick={() => refetch()}
+          disabled={isFetching}
+          className={BTN_SECONDARY}
+          title="Refresh"
+        >
+          <RefreshCw size={14} className={cn(isFetching && "animate-spin")} />
+          Refresh
+        </button>
+        {hasActiveFilters && (
+          <button type="button" onClick={resetFilters} className={BTN_SECONDARY}>
+            <X size={13} /> Clear
+          </button>
+        )}
+        <div className="ml-auto">
+          <button
+            type="button"
+            onClick={() => router.push("/admin-dashboard/content/blogs/new")}
+            className={BTN_PRIMARY}
+          >
+            <Plus size={15} /> New Post
+          </button>
+        </div>
+      </div>
+
+      {/* Grid */}
+      <div className={cn(PANEL, "overflow-hidden")}>
         {isLoading ? (
-          <div aria-busy="true" aria-label="Loading posts" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 12px", borderRadius: 9, border: `1px solid ${COLORS.cardBorder}`, background: "#FAFBFD" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0, flex: 1 }}>
-                  <Sk soft className="h-8 w-11 shrink-0 rounded-md" />
-                  <div style={{ display: "flex", flexDirection: "column", gap: 6, flex: 1 }}>
-                    <Sk soft className="h-3.5 w-1/2" />
-                    <Sk soft className="h-2.5 w-32" />
-                  </div>
-                </div>
-                <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
-                  <Sk soft className="h-7 w-7 rounded-md" />
-                  <Sk soft className="h-7 w-7 rounded-md" />
+          <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" aria-busy="true" aria-label="Loading posts">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="overflow-hidden rounded-lg border border-slate-100">
+                <div className="aspect-[16/9] animate-pulse bg-slate-100" />
+                <div className="space-y-2 p-3">
+                  <div className="h-3.5 w-3/4 animate-pulse rounded bg-slate-100" />
+                  <div className="h-2.5 w-1/2 animate-pulse rounded bg-slate-100" />
                 </div>
               </div>
             ))}
           </div>
-        ) : posts.length === 0 ? (
-          <p style={{ fontSize: 12.5, color: COLORS.hint }}>No posts yet — click "New Post" to write your first article.</p>
-        ) : (
-          <>
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {posts.map((post) => (
-                <div key={post.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 12px", borderRadius: 9, border: `1px solid ${COLORS.cardBorder}`, background: "#FAFBFD" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-                    <div style={{ width: 44, height: 32, borderRadius: 6, background: "#EEF3FB", flexShrink: 0 }} />
-                    <div style={{ minWidth: 0 }}>
-                      <p style={{ fontSize: 13, fontWeight: 600, color: COLORS.title, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{post.title}</p>
-                      <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 2 }}>
-                        {post.status && <StatusBadge status={post.status} />}
-                        {post.category && <span style={{ fontSize: 10.5, color: COLORS.hint }}>{post.category.name}</span>}
-                        <span style={{ fontSize: 10.5, color: COLORS.hint }}>{post.viewCount} views</span>
-                      </div>
-                    </div>
-                  </div>
-                  <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
-                    <IconButton title="Edit" onClick={() => startEdit(post.id)}><Pencil size={13} /></IconButton>
-                    <IconButton title="Delete" danger onClick={() => handleDelete(post.id, post.title)}><Trash2 size={13} /></IconButton>
-                  </div>
-                </div>
-              ))}
-            </div>
-            {totalPages > 1 && (
-              <div style={{ display: "flex", justifyContent: "center", gap: 8, marginTop: 14 }}>
-                <SecondaryButton label="Previous" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} />
-                <span style={{ fontSize: 12, color: COLORS.muted, alignSelf: "center" }}>Page {page} of {totalPages}</span>
-                <SecondaryButton label="Next" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)} />
-              </div>
+        ) : isError ? (
+          <div className="flex flex-col items-center gap-3 px-4 py-14 text-center">
+            <p className="text-[13px] font-semibold text-slate-700">Couldn’t load posts</p>
+            <p className="text-[12px] text-slate-500">Something went wrong while fetching the post list.</p>
+            <button type="button" onClick={() => refetch()} className={BTN_SECONDARY}>
+              <RefreshCw size={14} /> Try again
+            </button>
+          </div>
+        ) : visiblePosts.length === 0 ? (
+          <div className="flex flex-col items-center gap-2 px-4 py-14 text-center">
+            <Newspaper size={26} className="text-slate-300" />
+            {hasActiveFilters ? (
+              <>
+                <p className="text-[13px] font-semibold text-slate-700">No posts match your filters</p>
+                <p className="text-[12px] text-slate-500">Try clearing the search or filters.</p>
+                <button type="button" onClick={resetFilters} className={cn(BTN_SECONDARY, "mt-1")}>
+                  Clear filters
+                </button>
+              </>
+            ) : (
+              <>
+                <p className="text-[13px] font-semibold text-slate-700">No posts yet</p>
+                <p className="text-[12px] text-slate-500">Create your first article to publish it on the blog.</p>
+                <button
+                  type="button"
+                  onClick={() => router.push("/admin-dashboard/content/blogs/new")}
+                  className={cn(BTN_PRIMARY, "mt-1")}
+                >
+                  <Plus size={14} /> New Post
+                </button>
+              </>
             )}
-          </>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+            {visiblePosts.map((post) => (
+              <PostCard
+                key={post.id}
+                post={post}
+                onEdit={() => router.push(`/admin-dashboard/content/blogs/${post.id}`)}
+                onDelete={() => setDeleteTarget(post)}
+              />
+            ))}
+          </div>
         )}
-      </SectionCard>
+
+        {pageData && pageData.total > 0 && (
+          <DataPagination
+            page={page}
+            pageSize={pageSize}
+            total={pageData.total}
+            totalPages={pageData.totalPages}
+            onPageChange={setPage}
+            onPageSizeChange={(size) => { setPageSize(size); setPage(1); }}
+            pageSizeOptions={[12, 24, 48]}
+            isFetching={isFetching}
+            noun="posts"
+          />
+        )}
+      </div>
+
+      {/* Delete confirmation */}
+      <Dialog open={!!deleteTarget} onOpenChange={(o) => !o && setDeleteTarget(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Delete post</DialogTitle>
+            <DialogDescription>
+              Delete “{deleteTarget?.title}”? This cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <button type="button" onClick={() => setDeleteTarget(null)} className={BTN_SECONDARY} disabled={isDeleting}>
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={confirmDelete}
+              disabled={isDeleting}
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-rose-600 px-4 text-[13px] font-semibold text-white transition hover:bg-rose-700 disabled:opacity-50"
+            >
+              {isDeleting ? "Deleting…" : "Delete"}
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
 
-/* ─── Create / Edit form ─────────────────────────────────────────────────── */
-
-function PostForm({ postId, categories, onDone }: { postId: string | null; categories: any[]; onDone: () => void }) {
-  const { data: existing, isLoading: isFetching } = useGetBlogPostQuery(postId as string, { skip: !postId });
-  const [createPost, { isLoading: isCreating }] = useCreateBlogPostMutation();
-  const [updatePost, { isLoading: isUpdating }] = useUpdateBlogPostMutation();
-
-  const [form, setForm] = useState<FormState>(emptyForm);
-  const [errors, setErrors] = useState<Record<string, boolean>>({});
-  const isSaving = isCreating || isUpdating;
-
-  useEffect(() => {
-    const p = existing?.data;
-    if (!p) return;
-    setForm({
-      id: p.id,
-      title: p.title,
-      excerpt: p.excerpt || "",
-      body: p.body || "",
-      categoryId: p.category?.id || "",
-      featuredImage: p.featuredImage || null,
-      tags: (p.tags || []).join(", "),
-      status: (p.status as BlogPostStatus) || BlogPostStatus.DRAFT,
-      metaTitle: p.metaTitle || "",
-      metaDescription: p.metaDescription || "",
-      references: p.references || [],
-    });
-  }, [existing]);
-
-  function addReference() {
-    setForm((f) => ({ ...f, references: [...f.references, { label: "", url: "" }] }));
-  }
-  function updateReference(idx: number, field: keyof BlogPostReference, value: string) {
-    setForm((f) => ({
-      ...f,
-      references: f.references.map((r, i) => (i === idx ? { ...r, [field]: field === "price" ? Number(value) || undefined : value } : r)),
-    }));
-  }
-  function removeReference(idx: number) {
-    setForm((f) => ({ ...f, references: f.references.filter((_, i) => i !== idx) }));
-  }
-
-  function validate() {
-    const errs: Record<string, boolean> = {};
-    if (!form.title.trim() || form.title.length < 3) errs.title = true;
-    if (!form.body.trim()) errs.body = true;
-    setErrors(errs);
-    return Object.keys(errs).length === 0;
-  }
-
-  async function handleSubmit(status?: BlogPostStatus) {
-    if (!validate()) {
-      toast.warning("Please fill in the required fields");
-      return;
-    }
-    const payload = {
-      title: form.title,
-      body: form.body,
-      excerpt: form.excerpt || undefined,
-      categoryId: form.categoryId || undefined,
-      featuredImage: form.featuredImage || undefined,
-      tags: form.tags.split(",").map((t) => t.trim()).filter(Boolean),
-      status: status || form.status,
-      metaTitle: form.metaTitle || undefined,
-      metaDescription: form.metaDescription || undefined,
-      references: form.references.filter((r) => r.label.trim() && r.url.trim()),
-    };
-    try {
-      if (form.id) {
-        await updatePost({ id: form.id, data: payload }).unwrap();
-        toast.success("Post updated");
-      } else {
-        await createPost(payload).unwrap();
-        toast.success(status === BlogPostStatus.PUBLISHED ? "Post published!" : "Post saved as draft");
-      }
-      onDone();
-    } catch (err: any) {
-      toast.error(err?.data?.message || "Failed to save post");
-    }
-  }
-
-  if (postId && isFetching) {
-    return (
-      <div aria-busy="true" aria-label="Loading post" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-        <Sk soft className="h-3 w-28" />
-        {Array.from({ length: 3 }).map((_, section) => (
-          <div key={section} style={{ borderRadius: 12, border: `1px solid ${COLORS.cardBorder}`, background: "#fff", padding: 18 }}>
-            <Sk className="h-4 w-44" />
-            <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 16 }}>
-              {Array.from({ length: 3 }).map((_, field) => (
-                <div key={field} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                  <Sk soft className="h-2.5 w-24" />
-                  <Sk className={field === 2 ? "h-20 w-full rounded-lg" : "h-9 w-full rounded-lg"} />
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-    );
-  }
+function PostCard({ post, onEdit, onDelete }: { post: BlogPostCard; onEdit: () => void; onDelete: () => void }) {
+  const imgUrl = resolveBlogImageUrl(post.featuredImage);
+  const dateLabel = post.publishedAt
+    ? new Date(post.publishedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
+    : post.createdAt
+      ? `Created ${new Date(post.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`
+      : null;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <button onClick={onDone} style={{ display: "flex", alignItems: "center", gap: 5, background: "none", border: "none", cursor: "pointer", fontSize: 12.5, fontWeight: 600, color: COLORS.muted, padding: 0 }}>
-          <X size={14} /> Back to posts
-        </button>
-      </div>
-
-      <SectionCard icon={<FileText size={15} color={errors.title ? COLORS.danger : "#1682D4"} />} title="Title & Summary" badge="required" error={errors.title}>
-        <FieldLabel required hint="At least 3 characters — this becomes the URL slug">Title</FieldLabel>
-        <TextInput value={form.title} onChange={(e) => { setForm((f) => ({ ...f, title: e.target.value })); setErrors((er) => ({ ...er, title: false })); }} error={errors.title} placeholder="How to Choose the Right Air Fryer" />
-        {errors.title && <FieldError message="Title is required (min 3 characters)" />}
-
-        <div style={{ marginTop: 14 }}>
-          <FieldLabel hint="Shown on cards and search results, max ~300 characters">Excerpt</FieldLabel>
-          <TextArea value={form.excerpt} onChange={(e) => setForm((f) => ({ ...f, excerpt: e.target.value }))} placeholder="A short one- or two-sentence summary…" style={{ minHeight: 70 }} />
-        </div>
-      </SectionCard>
-
-      <SectionCard icon={<Tag size={15} color="#7C3AED" />} title="Category & Tags" badge="optional">
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
-          <div>
-            <FieldLabel>Category</FieldLabel>
-            <Select value={form.categoryId} onChange={(e) => setForm((f) => ({ ...f, categoryId: e.target.value }))}>
-              <option value="">— Uncategorized —</option>
-              {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </Select>
-          </div>
-          <div>
-            <FieldLabel hint="Comma-separated">Tags</FieldLabel>
-            <TextInput value={form.tags} onChange={(e) => setForm((f) => ({ ...f, tags: e.target.value }))} placeholder="electronics, kitchen, buying-guide" />
-          </div>
-        </div>
-      </SectionCard>
-
-      <SectionCard icon={<ImageIcon size={15} color="#0891B2" />} title="Featured Image" badge="optional">
-        <BlogImageUploader value={form.featuredImage} onChange={(key) => setForm((f) => ({ ...f, featuredImage: key }))} aspect="16 / 9" />
-      </SectionCard>
-
-      <SectionCard icon={<FileText size={15} color={errors.body ? COLORS.danger : "#16A34A"} />} title="Body" badge="required" error={errors.body}>
-        <BodyEditorPlaceholder value={form.body} onChange={(v) => { setForm((f) => ({ ...f, body: v })); setErrors((er) => ({ ...er, body: false })); }} error={errors.body} />
-        {errors.body && <FieldError message="Post body is required" />}
-      </SectionCard>
-
-      <SectionCard
-        icon={<LinkIcon size={15} color="#E9A23B" />}
-        title="Compare & Sources"
-        subtitle="Price comparisons or links to other sites, rendered as cards on the post"
-        badge="optional"
-        right={<SecondaryButton label="+ Add Reference" onClick={addReference} />}
-      >
-        {form.references.length === 0 ? (
-          <p style={{ fontSize: 12.5, color: COLORS.hint }}>No reference links added.</p>
+    <article className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:border-slate-300 hover:shadow-[0_4px_16px_rgba(15,23,42,0.06)]">
+      {/* Thumbnail */}
+      <button type="button" onClick={onEdit} className="relative block aspect-[16/9] w-full overflow-hidden bg-slate-100 text-left">
+        {imgUrl ? (
+           
+          <img
+            src={imgUrl}
+            alt={post.featuredImageAlt || post.title}
+            className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+            loading="lazy"
+          />
         ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {form.references.map((ref, idx) => (
-              <div key={idx} style={{ display: "grid", gridTemplateColumns: "2fr 2fr 1fr 1fr auto", gap: 6 }}>
-                <TextInput value={ref.label} onChange={(e) => updateReference(idx, "label", e.target.value)} placeholder="Label, e.g. Philips HD9252" />
-                <TextInput value={ref.url} onChange={(e) => updateReference(idx, "url", e.target.value)} placeholder="https://…" />
-                <TextInput type="number" value={ref.price ?? ""} onChange={(e) => updateReference(idx, "price", e.target.value)} placeholder="Price ৳" />
-                <TextInput value={ref.source || ""} onChange={(e) => updateReference(idx, "source", e.target.value)} placeholder="Source" />
-                <IconButton title="Remove" danger onClick={() => removeReference(idx)}><Trash2 size={13} /></IconButton>
-              </div>
-            ))}
+          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary-tint to-slate-100">
+            <ImageIcon size={26} className="text-primary/40" />
           </div>
         )}
-      </SectionCard>
+        {post.status && (
+          <span className="absolute left-2 top-2">
+            <StatusBadge status={post.status} />
+          </span>
+        )}
+      </button>
 
-      <SectionCard icon={<SearchIcon size={15} color="#64748B" />} title="SEO" badge="optional">
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
-          <div>
-            <FieldLabel hint="Max 60 characters — defaults to the title">Meta Title</FieldLabel>
-            <TextInput value={form.metaTitle} onChange={(e) => setForm((f) => ({ ...f, metaTitle: e.target.value }))} maxLength={60} />
-          </div>
-          <div>
-            <FieldLabel hint="Max 160 characters — defaults to the excerpt">Meta Description</FieldLabel>
-            <TextInput value={form.metaDescription} onChange={(e) => setForm((f) => ({ ...f, metaDescription: e.target.value }))} maxLength={160} />
-          </div>
+      {/* Body */}
+      <div className="flex flex-1 flex-col gap-1.5 p-3">
+        <button type="button" onClick={onEdit} className="text-left">
+          <h3 className="line-clamp-2 text-[13.5px] font-bold leading-snug text-slate-800 transition group-hover:text-primary">
+            {post.title}
+          </h3>
+        </button>
+        {post.excerpt && (
+          <p className="line-clamp-2 text-[12px] leading-relaxed text-slate-500">{post.excerpt}</p>
+        )}
+
+        <div className="mt-auto flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-2 text-[11px] text-slate-500">
+          {post.category && (
+            <span className="rounded-full bg-primary-tint px-2 py-0.5 text-[10.5px] font-semibold text-primary">
+              {post.category.name}
+            </span>
+          )}
+          {dateLabel && (
+            <span className="inline-flex items-center gap-1">
+              <CalendarClock size={11} className="text-slate-400" />
+              {dateLabel}
+            </span>
+          )}
+          <span className="ml-auto inline-flex items-center gap-1 tabular-nums">
+            <Eye size={11} className="text-slate-400" />
+            {post.viewCount ?? 0}
+          </span>
         </div>
-      </SectionCard>
 
-      <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, padding: "14px 18px", background: "#fff", border: `1.5px solid ${COLORS.cardBorder}`, borderRadius: 14 }}>
-        <SecondaryButton label="Cancel" onClick={onDone} disabled={isSaving} />
-        <SecondaryButton label="Save as Draft" onClick={() => handleSubmit(BlogPostStatus.DRAFT)} disabled={isSaving} />
-        <PrimaryButton
-          isLoading={isSaving}
-          onClick={() => handleSubmit(BlogPostStatus.PUBLISHED)}
-          label={form.id ? "Update & Publish" : "Publish"}
-          icon={<Sparkles size={13} />}
-        />
+        {/* Actions */}
+        <div className="flex items-center gap-1 border-t border-slate-100 pt-2">
+          <button type="button" onClick={onEdit} className={ICON_BTN} title="Edit post">
+            <Pencil size={14} />
+          </button>
+          <a
+            href={`${BLOG_PUBLIC_ORIGIN}/blog/${post.slug}`}
+            target="_blank"
+            rel="noreferrer"
+            className={ICON_BTN}
+            title="View on blog"
+          >
+            <Eye size={14} />
+          </a>
+          <button type="button" onClick={onDelete} className={cn(ICON_BTN, "ml-auto text-rose-500 hover:bg-rose-50 hover:text-rose-600")} title="Delete post">
+            <Trash2 size={14} />
+          </button>
+        </div>
       </div>
-    </div>
+    </article>
   );
 }

@@ -45,7 +45,10 @@ const nextConfig: NextConfig = {
   async rewrites() {
     if (process.env.NODE_ENV !== "development") return [];
     const api = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api").replace(/\/+$/, "");
-    return [{ source: "/api/subscription-billing/:path*", destination: `${api}/subscription-billing/:path*` }];
+    return [
+      { source: "/api/subscription-billing/:path*", destination: `${api}/subscription-billing/:path*` },
+      { source: "/api/storage-payments/:path*", destination: `${api}/storage-payments/:path*` },
+    ];
   },
 
 };

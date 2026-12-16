@@ -11,6 +11,14 @@ import LayoutBuilderModal from "./Layoutbuildermodal";
 interface Props {
   value: string;
   onChange: (val: string) => void;
+  /**
+   * Optional override for inline image uploads. Receives the picked file and
+   * must resolve to a publicly reachable URL. Defaults to the vendor storage
+   * upload endpoint (VENDOR role only) — admin surfaces like the blog editor
+   * should pass their own uploader (e.g. the blog R2 upload).
+   */
+  onUploadImage?: (file: File, filename: string) => Promise<string>;
+  label?: string;
 }
 
 // Highlights the block currently under the cursor so vendors can see what the
@@ -21,7 +29,7 @@ const DESC_BLOCK_STYLE = `
   .desc-block:focus-within { outline: 1.5px dashed #1565C0; outline-offset: 3px; }
 `;
 
-export default function ProductDescriptionEditor({ value, onChange }: Props) {
+export default function ProductDescriptionEditor({ value, onChange, onUploadImage, label = "Content" }: Props) {
   const [uploadFile] = useUploadFileMutation();
   const [templateModalOpen, setTemplateModalOpen] = useState(false);
   const [builderType, setBuilderType] = useState<BlockType | null>(null);
@@ -35,6 +43,9 @@ export default function ProductDescriptionEditor({ value, onChange }: Props) {
 
   const handleImageUpload = async (blobInfo: any) => {
     try {
+      if (onUploadImage) {
+        return await onUploadImage(blobInfo.blob(), blobInfo.filename());
+      }
       const formData = new FormData();
       formData.append("file", blobInfo.blob(), blobInfo.filename());
       const res = await uploadFile(formData).unwrap();
@@ -144,21 +155,13 @@ export default function ProductDescriptionEditor({ value, onChange }: Props) {
   return (
     <div className="mb-4">
       <div className="flex items-center justify-between mb-2">
-        <label className="block text-sm font-medium">Product Description</label>
+        <label className="block text-sm font-medium">{label}</label>
         <Button
           type="button"
           size="sm"
+          variant="outline"
           onClick={() => setTemplateModalOpen(true)}
-          style={{
-            fontSize: 11.5,
-            height: 30,
-            background: "#1565C0",
-            color: "#fff",
-            border: "none",
-            display: "flex",
-            alignItems: "center",
-            gap: 5,
-          }}
+          className="h-8 gap-1.5 text-[12px] font-semibold"
         >
           <LayoutTemplate size={13} /> Use Template
         </Button>

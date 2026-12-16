@@ -13,6 +13,7 @@ import {
   useVerifyPhoneChangeMutation,
   Gender,
 } from "@/features/customerProfileApi";
+import { normalizeBdPhone, digitsOnly } from "@/lib/phone";
 
 /* ══════════════════════════════════════════════════════
    TYPES
@@ -531,8 +532,14 @@ function PhoneSection({ profile, showToast }: { profile: any; showToast: any }) 
 
   const handleRequest = async (e: React.FormEvent) => {
     e.preventDefault();
+    const canonical = normalizeBdPhone(newPhone);
+    if (!canonical) {
+      showToast("Enter a valid Bangladeshi mobile number (e.g. 01XXXXXXXXX)", "error");
+      return;
+    }
     try {
-      await requestPhoneChange({ newPhone }).unwrap();
+      await requestPhoneChange({ newPhone: canonical }).unwrap();
+      setNewPhone(canonical);
       setStep("verify");
       showToast("OTP sent!");
     } catch (err: any) {
@@ -544,7 +551,7 @@ function PhoneSection({ profile, showToast }: { profile: any; showToast: any }) 
     e.preventDefault();
     if (otp.length < 6) return showToast("Enter all 6 digits", "error");
     try {
-      await verifyPhoneChange({ newPhone, otp }).unwrap();
+      await verifyPhoneChange({ newPhone: normalizeBdPhone(newPhone) ?? newPhone, otp }).unwrap();
       setStep("idle");
       setNewPhone("");
       setOtp("");
@@ -568,8 +575,9 @@ function PhoneSection({ profile, showToast }: { profile: any; showToast: any }) 
           <input
             type="tel"
             value={newPhone}
-            onChange={(e) => setNewPhone(e.target.value)}
-            placeholder="e.g. +8801XXXXXXXXX"
+            onChange={(e) => setNewPhone(digitsOnly(e.target.value))}
+            placeholder="e.g. 01XXXXXXXXX"
+            inputMode="numeric"
             required
             className={inputBase}
           />

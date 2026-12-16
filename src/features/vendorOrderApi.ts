@@ -181,6 +181,16 @@ export interface OrderItem {
   variantId: string;
   quantity: number;
   price: number;
+  /** Sale-time tax snapshot (null on legacy lines). Decimal — may be string. */
+  taxRate?: number | string | null;
+  taxAmount?: number | string | null;
+  taxTreatment?: string | null;
+  unitCost?: number | string | null;
+  deliveredQuantity?: number;
+  returnedQuantity?: number;
+  /** Price before promotions, and where the unit price came from (null = legacy). */
+  listPrice?: number | string | null;
+  priceSource?: string | null;
   variant: OrderVariant;
 }
 
@@ -247,10 +257,15 @@ export interface MasterOrderDetail {
   orderNumber: string;
   /** Decimal — may arrive as a string. */
   totalAmount?: number | string;
+  /** Order-level amounts across ALL vendors — not the vendor's slice. */
+  subtotal?: number | string | null;
+  tax?: number | string | null;
+  discountAmount?: number | string | null;
   paymentStatus: PaymentStatus;
   paymentmethod?: string;
   createdAt: string;
   confirmedAt?: string;
+  paidAt?: string | null;
   address: OrderAddressDetail;
   user: VendorOrderUser;
   payments: Array<{
@@ -275,6 +290,13 @@ export interface VendorOrder {
   shippedAt?: string;
   deliveredAt?: string;
   cancelledAt?: string;
+  /** Set once, the first time the vendor order moves CONFIRMED -> PROCESSING. */
+  acceptedAt?: string | null;
+  /** Order.createdAt + Vendor.handlingDays, stamped at order creation. */
+  promisedDispatchAt?: string | null;
+  /** Who cancelled: VENDOR | ADMIN | CUSTOMER | SYSTEM. */
+  cancelledByType?: string | null;
+  cancelReason?: string | null;
   courierOrderId?: string;
   order: MasterOrderSummary;
   items: OrderItem[];
@@ -428,6 +450,8 @@ export interface MarkForDeliveryResponse {
     codAmount: number;
     deliveryCharge: number;
     totalCharge: number;
+    courierTrackingId?: string | null;
+    consignmentNo?: number | null;
   }[];
   shippingLabelUrl: string;
 }

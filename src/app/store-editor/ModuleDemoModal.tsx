@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { X } from "lucide-react";
+import { X, LayoutGrid } from "lucide-react";
 import { ModuleItem } from "./page";
 import { CountdownDemo } from "./demo-components/CountdownDemo";
 import { BannerCarouselDemo } from "./demo-components/BannerCarouselDemo";
@@ -76,29 +76,43 @@ export const ModuleDemoModal = ({ isOpen, onClose, module, sidebarWidth = 280 }:
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/5 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/50 backdrop-blur-sm p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Module preview"
       onClick={onClose}
     >
       <div
-        className="bg-card rounded-2xl border border-border shadow-2xl w-full max-w-2xl m-4 overflow-hidden"
+        className="bg-card rounded-2xl border border-border shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden"
         style={{ marginLeft: `${sidebarWidth}px` }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-5 py-4 border-b border-border flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-foreground">{module.name}</h3>
+        <div className="px-5 py-4 border-b border-border flex items-center justify-between flex-shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-primary-tint text-primary flex items-center justify-center shrink-0">
+              <LayoutGrid size={15} />
+            </div>
+            <h3 className="text-base font-semibold text-foreground truncate">{module.name}</h3>
+          </div>
           <button
             onClick={onClose}
-            className="p-1 hover:bg-muted rounded-lg text-muted-foreground"
+            className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
             aria-label="Close preview"
           >
-            <X size={18} />
+            <X size={16} />
           </button>
         </div>
-        <div className="p-5 overflow-y-auto max-h-[60vh]">
+        <div className="p-5 overflow-y-auto flex-1">
           {renderDemo()}
+        </div>
+        <div className="px-5 py-3 border-t border-border flex items-center justify-between flex-shrink-0">
+          <p className="text-[11px] text-muted-foreground">Preview only — drag the module onto the canvas to add it.</p>
+          <button
+            onClick={onClose}
+            className="px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
+          >
+            Close
+          </button>
         </div>
       </div>
     </div>

@@ -4,11 +4,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ChevronDown, LogOut, PanelLeftClose, PanelLeftOpen, Settings, X } from "lucide-react";
+import { ChevronDown, LogOut, Settings, X } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/store/store";
 import { useLogoutMutation } from "@/features/authApi";
 import { clearAuth } from "@/features/authSlice";
+import { SidebarToggle } from "@/components/dashboard/SidebarToggle";
 // Same Stitch token sheet as the payout console; every rule is scoped to
 // .payout-console so the rest of the admin UI is untouched.
 import "@/app/payout-console/payout-console.css";
@@ -45,10 +46,9 @@ type AdminSidebarProps = {
 };
 
 const ROW = "relative flex w-full items-center rounded-lg text-sm transition-colors duration-150";
-const ROW_ACTIVE =
-  "bg-primary text-white font-semibold shadow-[0_6px_16px_-8px_rgba(36,149,232,0.55)]";
-const ROW_SUB_ACTIVE = "bg-primary text-white font-semibold shadow-[0_4px_12px_-8px_rgba(36,149,232,0.55)]";
-const ROW_IDLE = "text-foreground font-medium hover:bg-primary-tint hover:text-foreground";
+const ROW_ACTIVE = "bg-primary-tint text-primary font-semibold";
+const ROW_SUB_ACTIVE = "bg-primary-tint text-primary font-semibold";
+const ROW_IDLE = "text-slate-600 font-medium hover:bg-slate-100 hover:text-slate-900";
 
 function getDefaultOpenMenus(sections: SidebarSection[]): Record<string, boolean> {
   const map: Record<string, boolean> = {};
@@ -91,15 +91,20 @@ export function AdminSidebar({
   );
   const [logoutMutation, { isLoading: isLoggingOut }] = useLogoutMutation();
 
-  // Lock background scrolling while the mobile drawer is open.
+  // Lock background scrolling + close on Escape while the mobile drawer is open.
   useEffect(() => {
     if (!mobileOpen) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose?.();
+    };
+    document.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = previous;
+      document.removeEventListener("keydown", onKey);
     };
-  }, [mobileOpen]);
+  }, [mobileOpen, onClose]);
 
   const toggleMenu = (title: string) => {
     setOpenMenus((prev) => ({ ...prev, [title]: !prev[title] }));
@@ -145,11 +150,11 @@ export function AdminSidebar({
   };
 
   const logoMark = (
-    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-[#1773C9] shadow-[0_4px_12px_-4px_rgba(36,149,232,0.5)]">
+    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary">
       {logo.icon ? (
         <logo.icon className="h-[18px] w-[18px] text-white" />
       ) : (
-        <span className="font-headline-sm text-headline-sm font-bold text-white">
+        <span className="text-sm font-bold text-white">
           {logo.title.charAt(0)}
         </span>
       )}
@@ -173,7 +178,7 @@ export function AdminSidebar({
       {/* Mobile overlay */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-foreground/45 backdrop-blur-[2px] md:hidden"
+          className="fixed inset-0 z-40 bg-foreground/45 backdrop-blur-[2px] lg:hidden"
           onClick={onClose}
           aria-hidden="true"
         />
@@ -182,10 +187,10 @@ export function AdminSidebar({
       <aside
         className={`
           payout-console admin-sidebar-shell flex h-screen w-full flex-col overflow-hidden
-          border-r border-border bg-[#F5F8FC] text-foreground
-          max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-50 max-md:w-72
-          max-md:transition-transform max-md:duration-300 max-md:ease-in-out
-          ${mobileOpen ? "max-md:translate-x-0" : "max-md:-translate-x-full"}
+          border-r border-border bg-white text-foreground
+          max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:w-72
+          max-lg:transition-transform max-lg:duration-300 max-lg:ease-in-out
+          ${mobileOpen ? "max-lg:translate-x-0" : "max-lg:-translate-x-full"}
         `}
       >
         <style jsx>{`
@@ -212,12 +217,13 @@ export function AdminSidebar({
           }
         `}</style>
 
-        {/* ── Brand ── */}
+        {/* ── Brand + collapse toggle ── */}
         <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border px-4">
           {isCollapsed ? (
-            <div className="flex w-full items-center justify-center gap-2">
+            <div className="flex w-full flex-col items-center gap-1.5">
               {logoMark}
-              {settingsLink}
+              <span className="hidden lg:block">{settingsLink}</span>
+              {onToggle && <SidebarToggle collapsed onClick={onToggle} />}
             </div>
           ) : (
             <>
@@ -238,14 +244,15 @@ export function AdminSidebar({
                 {mobileOpen && (
                   <button
                     onClick={onClose}
-                    className="rounded-lg p-2 text-muted-foreground transition-colors duration-150 hover:bg-primary-tint hover:text-foreground md:hidden"
+                    className="rounded-lg p-2 text-muted-foreground transition-colors duration-150 hover:bg-primary-tint hover:text-foreground lg:hidden"
                     aria-label="Close menu"
                   >
                     <X className="h-4 w-4" />
                   </button>
                 )}
-                <span className="hidden h-5 w-px bg-border md:block" />
-                <span className="hidden md:block">{settingsLink}</span>
+                <span className="hidden h-5 w-px bg-border lg:block" />
+                <span className="hidden lg:block">{settingsLink}</span>
+                {onToggle && <SidebarToggle collapsed={false} onClick={onToggle} className="hidden lg:flex" />}
               </div>
             </>
           )}
@@ -281,7 +288,7 @@ export function AdminSidebar({
                             <span className={`flex min-w-0 items-center ${isCollapsed ? "" : "gap-3"}`}>
                               <item.icon
                                 className={`h-[18px] w-[18px] shrink-0 ${
-                                  parentActive ? "text-white" : "text-muted-foreground"
+                                  parentActive ? "text-primary" : "text-slate-400"
                                 }`}
                               />
                               <Collapsible collapsed={isCollapsed}>
@@ -291,7 +298,7 @@ export function AdminSidebar({
                                     <span
                                       className={`shrink-0 rounded-full px-1.5 py-0.5 font-code-sm text-code-sm ${
                                         parentActive
-                                          ? "bg-white/20 text-white"
+                                          ? "bg-white text-primary"
                                           : "bg-primary-tint text-primary"
                                       }`}
                                     >
@@ -304,7 +311,7 @@ export function AdminSidebar({
                             <Collapsible collapsed={isCollapsed} className="shrink-0">
                               <ChevronDown
                                 className={`h-4 w-4 shrink-0 transition-transform duration-300 ${
-                                  parentActive ? "text-white" : "text-muted-foreground"
+                                  parentActive ? "text-primary" : "text-slate-400"
                                 } ${openMenus[item.title] ? "rotate-180" : ""}`}
                               />
                             </Collapsible>
@@ -358,7 +365,7 @@ export function AdminSidebar({
                         >
                           <item.icon
                             className={`h-[18px] w-[18px] shrink-0 ${
-                              itemActive ? "text-white" : "text-muted-foreground"
+                              itemActive ? "text-primary" : "text-slate-400"
                             }`}
                           />
                           <Collapsible collapsed={isCollapsed}>
@@ -368,7 +375,7 @@ export function AdminSidebar({
                                 <span
                                   className={`shrink-0 rounded-full px-1.5 py-0.5 font-code-sm text-code-sm ${
                                     itemActive
-                                      ? "bg-white/20 text-white"
+                                      ? "bg-white text-primary"
                                       : "bg-primary-tint text-primary"
                                   }`}
                                 >
@@ -392,7 +399,7 @@ export function AdminSidebar({
           {!isCollapsed ? (
             <div className="rounded-xl border border-border bg-white p-3 shadow-[0_1px_2px_rgba(23,43,69,0.05)]">
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-[#1773C9] font-label-lg text-label-lg font-bold text-white shadow-inner">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary font-label-lg text-label-lg font-bold text-white">
                   {getUserInitials(user?.name)}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -430,7 +437,7 @@ export function AdminSidebar({
             </div>
           ) : (
             <div className="flex flex-col items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-[#1773C9] font-label-lg text-label-lg font-bold text-white shadow-inner">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary font-label-lg text-label-lg font-bold text-white">
                 {getUserInitials(user?.name)}
               </div>
               <button
@@ -445,18 +452,6 @@ export function AdminSidebar({
                 ) : (
                   <LogOut className="h-[18px] w-[18px]" />
                 )}
-              </button>
-            </div>
-          )}
-          {onToggle && (
-            <div className="mt-3 flex justify-end">
-              <button
-                onClick={onToggle}
-                className="rounded-lg p-1.5 text-muted-foreground transition-colors duration-150 hover:bg-primary-tint hover:text-primary"
-                aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-                title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-              >
-                {isCollapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
               </button>
             </div>
           )}

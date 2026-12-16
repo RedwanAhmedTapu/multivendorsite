@@ -1,8 +1,7 @@
 "use client";
 
 // Campaign list shared by "My Advertisements" (vendor) and "Advertisement
-// Review" (admin). Data comes from the caller; the isLoading / isError props
-// are ready for a real API later. FRONTEND-ONLY for now (sample data).
+// Review" (admin). Data comes from features/adsApi — real backend records.
 
 import * as React from "react";
 import Link from "next/link";
@@ -13,20 +12,32 @@ import { TableSkeleton } from "@/components/admin/ui/AdminSkeletons";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import type { AdCampaign, AdPlacementConfig } from "@/features/adsApi";
 import {
   AD_STATUS_LABEL,
+  AD_TYPE_LABEL,
+  BILLING_LABEL,
   filterAndSortAds,
   formatAdDate,
+  money,
+  num,
   paginate,
-  type AdCampaign,
+  placementLabel,
+  type AdBillingFilter,
   type AdSort,
-  type AdStatus,
   type AdStatusFilter,
   type AdTypeFilter,
-} from "@/lib/ads/ads-demo";
-import { AdStatusBadge, AdTypeBadge, placementText, StoreLogo } from "./AdsShared";
+} from "@/lib/ads/ads-ui";
+import { AdStatusBadge, AdTypeBadge, StoreLogo } from "./AdsShared";
 
-const PAGE_SIZE = 8;
+const PAGE_SIZE = 10;
+
+function durationLabel(c: AdCampaign) {
+  if (c.billingModel === "FIXED_DURATION") {
+    return c.package ? `${c.package.durationDays}d` : "—";
+  }
+  return `CPC ${money(c.bidCpc)}/click`;
+}
 
 export function AdsCampaignList({
   campaigns,
@@ -35,6 +46,7 @@ export function AdsCampaignList({
   onRetry,
   detailHref,
   showVendor = false,
+  placements,
   statusTabs,
   emptyTitle,
   emptyAction,
@@ -45,21 +57,26 @@ export function AdsCampaignList({
   onRetry?: () => void;
   detailHref: (id: string) => string;
   showVendor?: boolean;
-  statusTabs: AdStatus[];
+  placements?: AdPlacementConfig[];
+  statusTabs: AdCampaign["status"][];
   emptyTitle: string;
   emptyAction?: React.ReactNode;
 }) {
   const [status, setStatus] = React.useState<AdStatusFilter>("ALL");
   const [type, setType] = React.useState<AdTypeFilter>("ALL");
+  const [billing, setBilling] = React.useState<AdBillingFilter>("ALL");
   const [sort, setSort] = React.useState<AdSort>("newest");
   const [search, setSearch] = React.useState("");
   const [page, setPage] = React.useState(1);
 
-  const filtered = React.useMemo(() => filterAndSortAds(campaigns, { status, type, sort, search }), [campaigns, status, type, sort, search]);
+  const filtered = React.useMemo(
+    () => filterAndSortAds(campaigns, { status, type, billingModel: billing, sort, search }),
+    [campaigns, status, type, billing, sort, search],
+  );
   const view = paginate(filtered, page, PAGE_SIZE);
-  React.useEffect(() => setPage(1), [status, type, sort, search]);
+  React.useEffect(() => setPage(1), [status, type, billing, sort, search]);
 
-  const filtersActive = status !== "ALL" || type !== "ALL" || search.trim() !== "";
+  const filtersActive = status !== "ALL" || type !== "ALL" || billing !== "ALL" || search.trim() !== "";
 
   return (
     <div className="rounded-[14px] border-[1.5px] border-[#E5EAF2] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
@@ -86,13 +103,24 @@ export function AdsCampaignList({
             />
           </div>
           <Select value={type} onValueChange={(v) => setType(v as AdTypeFilter)}>
-            <SelectTrigger className="w-full sm:w-[160px]" aria-label="Filter by campaign type">
+            <SelectTrigger className="w-full sm:w-[150px]" aria-label="Filter by campaign type">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="ALL">All types</SelectItem>
-              <SelectItem value="STORE">Store Ads</SelectItem>
-              <SelectItem value="PRODUCT">Product Ads</SelectItem>
+              <SelectItem value="PRODUCT">{AD_TYPE_LABEL.PRODUCT}</SelectItem>
+              <SelectItem value="STORE">{AD_TYPE_LABEL.STORE}</SelectItem>
+              <SelectItem value="BANNER">{AD_TYPE_LABEL.BANNER}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select value={billing} onValueChange={(v) => setBilling(v as AdBillingFilter)}>
+            <SelectTrigger className="w-full sm:w-[170px]" aria-label="Filter by billing model">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">All billing</SelectItem>
+              <SelectItem value="FIXED_DURATION">{BILLING_LABEL.FIXED_DURATION}</SelectItem>
+              <SelectItem value="CPC">{BILLING_LABEL.CPC}</SelectItem>
             </SelectContent>
           </Select>
           <Select value={sort} onValueChange={(v) => setSort(v as AdSort)}>
@@ -102,7 +130,7 @@ export function AdsCampaignList({
             <SelectContent>
               <SelectItem value="newest">Newest first</SelectItem>
               <SelectItem value="oldest">Oldest first</SelectItem>
-              <SelectItem value="title">Title A–Z</SelectItem>
+              <SelectItem value="name">Name A–Z</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -132,6 +160,7 @@ export function AdsCampaignList({
               onClick={() => {
                 setStatus("ALL");
                 setType("ALL");
+                setBilling("ALL");
                 setSearch("");
               }}
             >
@@ -151,7 +180,7 @@ export function AdsCampaignList({
                   <TableHead>Campaign</TableHead>
                   {showVendor && <TableHead>Store</TableHead>}
                   <TableHead>Placement</TableHead>
-                  <TableHead>Duration</TableHead>
+                  <TableHead>Billing</TableHead>
                   <TableHead>Submitted</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead className="text-right">
@@ -163,28 +192,38 @@ export function AdsCampaignList({
                 {view.items.map((c) => (
                   <TableRow key={c.id}>
                     <TableCell>
-                      <div className="font-semibold text-[#0D1B2E]">{c.title}</div>
-                      <div className="mt-1">
+                      <div className="font-semibold text-[#0D1B2E]">{c.name}</div>
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
                         <AdTypeBadge type={c.type} />
+                        {c.manualPriority != null && (
+                          <span className="rounded-full border border-purple-200 bg-purple-50 px-2 py-0.5 text-[10.5px] font-semibold text-purple-700">
+                            Priority {c.manualPriority}
+                          </span>
+                        )}
                       </div>
                     </TableCell>
                     {showVendor && (
                       <TableCell>
                         <div className="flex items-center gap-2">
-                          <StoreLogo name={c.vendor.storeName} url={c.vendor.logoUrl} size={28} />
-                          <span className="text-[13px]">{c.vendor.storeName}</span>
+                          <StoreLogo name={c.vendor?.storeName ?? "—"} url={c.vendor?.logoUrl} size={28} />
+                          <span className="text-[13px]">{c.vendor?.storeName ?? "—"}</span>
                         </div>
                       </TableCell>
                     )}
-                    <TableCell className="max-w-[220px] whitespace-normal text-[13px]">{placementText(c.placement, c.categoryName)}</TableCell>
-                    <TableCell className="text-[13px]">{c.durationDays} days</TableCell>
+                    <TableCell className="max-w-[200px] whitespace-normal text-[13px]">{placementLabel(c.placement, placements)}</TableCell>
+                    <TableCell className="text-[13px]">
+                      {durationLabel(c)}
+                      {c.billingModel === "CPC" && num(c.dailyBudget) > 0 && (
+                        <span className="block text-[11px] text-[#7A90AB]">daily {money(c.dailyBudget)}</span>
+                      )}
+                    </TableCell>
                     <TableCell className="text-[13px]">{formatAdDate(c.submittedAt)}</TableCell>
                     <TableCell>
                       <AdStatusBadge status={c.status} />
                     </TableCell>
                     <TableCell className="text-right">
                       <Button asChild variant="outline" size="sm">
-                        <Link href={detailHref(c.id)} aria-label={`View ${c.title}`}>
+                        <Link href={detailHref(c.id)} aria-label={`View ${c.name}`}>
                           View
                         </Link>
                       </Button>
@@ -200,14 +239,14 @@ export function AdsCampaignList({
               <li key={c.id}>
                 <Link href={detailHref(c.id)} className="block px-4 py-3 focus:bg-[#FAFBFD] focus:outline-none">
                   <div className="flex items-start justify-between gap-2">
-                    <span className="font-semibold text-[#0D1B2E]">{c.title}</span>
+                    <span className="font-semibold text-[#0D1B2E]">{c.name}</span>
                     <AdStatusBadge status={c.status} />
                   </div>
-                  {showVendor && <p className="mt-1 text-[12.5px] text-[#475569]">{c.vendor.storeName}</p>}
+                  {showVendor && <p className="mt-1 text-[12.5px] text-[#475569]">{c.vendor?.storeName ?? "—"}</p>}
                   <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[12px] text-[#7A90AB]">
                     <AdTypeBadge type={c.type} />
-                    <span>{placementText(c.placement, c.categoryName)}</span>
-                    <span>· {c.durationDays} days</span>
+                    <span>{placementLabel(c.placement, placements)}</span>
+                    <span>· {durationLabel(c)}</span>
                   </div>
                 </Link>
               </li>

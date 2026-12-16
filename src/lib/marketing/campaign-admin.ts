@@ -19,6 +19,7 @@ export interface ProgrammeFormState {
   minDiscountPercent: string;
   minStock: string;
   maxProductsPerVendor: string; // "" = no limit
+  priority: string; // integer, higher wins checkout precedence
 }
 
 /** Form fields plus `liveWindow` for errors about the page's start/end dates. */
@@ -35,6 +36,7 @@ export const emptyProgrammeForm = (): ProgrammeFormState => ({
   minDiscountPercent: "",
   minStock: "0",
   maxProductsPerVendor: "",
+  priority: "0",
 });
 
 export function programmeToForm(p: AdminProgramme): ProgrammeFormState {
@@ -45,6 +47,7 @@ export function programmeToForm(p: AdminProgramme): ProgrammeFormState {
     minDiscountPercent: String(Number(p.minDiscountPercent)),
     minStock: String(p.minStock),
     maxProductsPerVendor: p.maxProductsPerVendor === null ? "" : String(p.maxProductsPerVendor),
+    priority: String(p.priority ?? 0),
   };
 }
 
@@ -61,6 +64,7 @@ export function validateProgrammeForm(f: ProgrammeFormState, pageStart?: string 
   else if (!/^\d+(\.\d{1,2})?$/.test(f.minDiscountPercent.trim())) e.minDiscountPercent = { code: "percentDecimals" };
   if (!/^\d+$/.test(f.minStock.trim())) e.minStock = { code: "wholeNumber" };
   if (f.maxProductsPerVendor.trim() && (!/^\d+$/.test(f.maxProductsPerVendor.trim()) || Number(f.maxProductsPerVendor) < 1)) e.maxProductsPerVendor = { code: "positiveWhole" };
+  if (!/^-?\d+$/.test(f.priority.trim()) || Math.abs(Number(f.priority)) > 10_000) e.priority = { code: "priority" };
   return e;
 }
 
@@ -72,6 +76,7 @@ export function formToBody(f: ProgrammeFormState): ProgrammeBody {
     minDiscountPercent: Number(f.minDiscountPercent),
     minStock: Number(f.minStock),
     maxProductsPerVendor: f.maxProductsPerVendor.trim() ? Number(f.maxProductsPerVendor) : null,
+    priority: Number(f.priority),
   };
 }
 
@@ -84,6 +89,7 @@ export function buildProgrammeUpdate(f: ProgrammeFormState, p: AdminProgramme): 
   if (Number(f.minDiscountPercent) !== Number(before.minDiscountPercent)) out.minDiscountPercent = next.minDiscountPercent;
   if (Number(f.minStock) !== Number(before.minStock)) out.minStock = next.minStock;
   if (f.maxProductsPerVendor.trim() !== before.maxProductsPerVendor) out.maxProductsPerVendor = next.maxProductsPerVendor;
+  if (Number(f.priority) !== Number(before.priority)) out.priority = next.priority;
   if ([...f.categoryIds].sort().join() !== before.categoryIds.join()) out.categoryIds = next.categoryIds;
   return out;
 }

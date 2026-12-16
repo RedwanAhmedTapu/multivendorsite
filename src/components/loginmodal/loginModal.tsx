@@ -8,6 +8,7 @@ import { useDispatch } from "react-redux";
 import { setCredentials as setReduxCredentials } from "@/features/authSlice";
 import { useRouter } from "next/navigation";
 import MfaChallengeModal from "@/components/auth/MfaChallengeModal";
+import { normalizeBdPhone, isValidBdPhone, digitsOnly } from "@/lib/phone";
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -54,38 +55,38 @@ export function LoginModal({
     }
   }, [isOpen]);
 
+  // Shared BD-mobile policy (src/lib/phone.ts): accepts 1XXXXXXXXX,
+  // 01XXXXXXXXX, +880/880 forms; canonical is 01XXXXXXXXX.
   const validatePhoneNumber = (phone: string): boolean => {
-    const cleanPhone = phone.replace(/\D/g, '');
-    
-    if (cleanPhone.length !== 10) {
-      setPhoneError("Phone number must be exactly 10 digits");
+    if (!phone) {
+      setPhoneError("");
       return false;
     }
-
-    const validPrefixes = ['13', '14', '15', '16', '17', '18', '19'];
-    const prefix = cleanPhone.substring(0, 2);
-    
-    if (!validPrefixes.includes(prefix)) {
-      setPhoneError("Invalid phone number format");
-      return false;
+    if (isValidBdPhone(phone)) {
+      setPhoneError("");
+      return true;
     }
-
-    setPhoneError("");
-    return true;
+    setPhoneError("Enter a valid Bangladeshi mobile number (e.g. 01XXXXXXXXX)");
+    return false;
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    
+
     if (name === 'phone') {
-      const numbersOnly = value.replace(/\D/g, '').slice(0, 10);
+      // Digits only, no truncation — validity is decided by the normalizer.
+      const numbersOnly = digitsOnly(value);
       setCredentials(prev => ({
         ...prev,
         [name]: numbersOnly,
       }));
 
-      if (numbersOnly.length > 0 && numbersOnly.length !== 10) {
-        setPhoneError("Phone number must be 10 digits");
+      if (numbersOnly.length === 0) {
+        setPhoneError("");
+      } else if (numbersOnly.length > 11) {
+        setPhoneError("Phone number is too long");
+      } else if (numbersOnly.length === 11 && !isValidBdPhone(numbersOnly)) {
+        setPhoneError("Enter a valid Bangladeshi mobile number (e.g. 01XXXXXXXXX)");
       } else {
         setPhoneError("");
       }
@@ -95,7 +96,7 @@ export function LoginModal({
         [name]: value,
       }));
     }
-    
+
     // Clear errors when user starts typing
     if (error) setError("");
   };
@@ -112,17 +113,20 @@ export function LoginModal({
     setSuccess("");
 
     try {
-      // Validate inputs
-      if (!useEmail && credentials.phone) {
-        if (!validatePhoneNumber(credentials.phone)) {
-          setError("Please enter a valid 10-digit phone number");
+      // Submit only the ACTIVE tab's identifier — the inactive field is
+      // cleared on tab switch, and the payload below never sends both.
+      let canonicalPhone: string | null = null;
+      if (useEmail) {
+        if (!credentials.email) {
+          setError("Please enter your email address");
           return;
         }
-      }
-
-      if ((!credentials.email && !credentials.phone) || (credentials.email && credentials.phone)) {
-        setError("Please provide either email or phone, but not both.");
-        return;
+      } else {
+        canonicalPhone = normalizeBdPhone(credentials.phone);
+        if (!canonicalPhone) {
+          setError("Please enter a valid Bangladeshi mobile number (e.g. 01XXXXXXXXX)");
+          return;
+        }
       }
 
       if (!credentials.password) {
@@ -130,19 +134,9 @@ export function LoginModal({
         return;
       }
 
-      if (useEmail && !credentials.email) {
-        setError("Please enter your email address");
-        return;
-      }
-
-      if (!useEmail && !credentials.phone) {
-        setError("Please enter your phone number");
-        return;
-      }
-
       const response = await login({
-        email: credentials.email || undefined,
-        phone: credentials.phone ? `0${credentials.phone}` : undefined,
+        email: useEmail ? credentials.email : undefined,
+        phone: canonicalPhone ?? undefined,
         password: credentials.password,
       }).unwrap();
 
@@ -259,6 +253,9 @@ export function LoginModal({
               type="button"
               onClick={() => {
                 setUseEmail(true);
+                // Clear the inactive identifier so a stale value can never
+                // be submitted alongside the active tab's field.
+                setCredentials(prev => ({ ...prev, phone: "" }));
                 setPhoneError("");
                 setError("");
               }}
@@ -277,6 +274,7 @@ export function LoginModal({
               type="button"
               onClick={() => {
                 setUseEmail(false);
+                setCredentials(prev => ({ ...prev, email: "" }));
                 setPhoneError("");
                 setError("");
               }}
@@ -386,13 +384,13 @@ export function LoginModal({
                   <input
                     type="tel"
                     name="phone"
-                    placeholder="1XXXXXXXXX"
+                    placeholder="1XXXXXXXXX or 01XXXXXXXXX"
                     value={credentials.phone}
                     onChange={handleInputChange}
                     onBlur={handlePhoneBlur}
                     className="flex-1 px-3 py-3 outline-none bg-transparent"
                     disabled={isLoading}
-                    maxLength={10}
+                    inputMode="numeric"
                     autoFocus
                   />
                 </div>

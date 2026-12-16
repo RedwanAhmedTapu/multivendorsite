@@ -7,6 +7,7 @@ import {
   useVerifyResetTokenMutation, 
   useResetPasswordMutation 
 } from "@/features/authApi";
+import { normalizeBdPhone, digitsOnly } from "@/lib/phone";
 
 interface ForgotPasswordModalProps {
   isOpen: boolean;
@@ -68,9 +69,14 @@ export default function ForgotPasswordModal({
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
-      [name]: value,
+      [name]: name === "phone" ? digitsOnly(value) : value,
     }));
   };
+
+  // Canonical 01XXXXXXXXX for the API; display keeps the +880 NSN form.
+  const canonicalPhone = () => normalizeBdPhone(formData.phone) ?? formData.phone;
+  const displayPhone = (raw: string) =>
+    `+880${(normalizeBdPhone(raw) ?? raw).replace(/^0/, "")}`;
 
   const handleSendResetLink = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -80,15 +86,15 @@ export default function ForgotPasswordModal({
       return;
     }
     
-    if (!useEmail && !formData.phone) {
-      alert("Please enter your phone number");
+    if (!useEmail && !normalizeBdPhone(formData.phone)) {
+      alert("Please enter a valid Bangladeshi mobile number (e.g. 01XXXXXXXXX)");
       return;
     }
 
     try {
       const response = await forgotPassword({
         email: useEmail ? formData.email : undefined,
-        phone: !useEmail ? formData.phone : undefined,
+        phone: !useEmail ? canonicalPhone() : undefined,
       }).unwrap();
 
       setStep("verify");
@@ -114,7 +120,7 @@ export default function ForgotPasswordModal({
     try {
       const response = await verifyResetToken({
         token: useEmail ? formData.token : undefined,
-        phone: !useEmail ? formData.phone : undefined,
+        phone: !useEmail ? canonicalPhone() : undefined,
         otp: !useEmail ? formData.otp : undefined,
       }).unwrap();
 
@@ -147,7 +153,7 @@ export default function ForgotPasswordModal({
     try {
       const response = await resetPassword({
         token: useEmail ? formData.token : undefined,
-        phone: !useEmail ? formData.phone : undefined,
+        phone: !useEmail ? canonicalPhone() : undefined,
         otp: !useEmail ? formData.otp : undefined,
         newPassword: formData.newPassword,
         confirmPassword: formData.confirmPassword,
@@ -316,6 +322,7 @@ export default function ForgotPasswordModal({
                         value={formData.phone}
                         onChange={handleInputChange}
                         placeholder="1XXXXXXXXX"
+                        inputMode="numeric"
                         className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-colors disabled:opacity-50"
                         required
                         disabled={isLoading}
@@ -347,7 +354,7 @@ export default function ForgotPasswordModal({
             <div>
               <p className="text-sm text-gray-600 mb-6 text-center">
                 Enter the {useEmail ? "verification token" : "OTP"} sent to your{" "}
-                {useEmail ? formData.email : `+880${formData.phone}`}
+                {useEmail ? formData.email : displayPhone(formData.phone)}
               </p>
 
               <form onSubmit={handleVerifyToken}>
@@ -409,7 +416,7 @@ export default function ForgotPasswordModal({
             <div>
               <p className="text-sm text-gray-600 mb-6 text-center">
                 Create your new password for{" "}
-                {verifiedEmail || `+880${verifiedPhone}`}
+                {verifiedEmail || displayPhone(verifiedPhone)}
               </p>
 
               <form onSubmit={handleResetPassword}>
