@@ -86,6 +86,10 @@ export interface AdminOrderFilters {
   search?: string;
   fromDate?: string;
   toDate?: string;
+  /** Risk band — applied on the stored score server-side. */
+  riskBand?: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+  /** true = PENDING orders awaiting an admin decision (review queue set). */
+  needsReview?: boolean;
   page?: number;
   limit?: number;
 }
@@ -253,14 +257,23 @@ export interface ProductImage {
   altText?: string;
 }
 
+export interface OrderVariantAttribute {
+  attributeValue: {
+    value: string;
+    attribute: { name: string };
+  };
+}
+
 export interface OrderVariant {
   id: string;
   sku: string;
+  name?: string | null;
   price: number;
   specialPrice?: number;
   stock: number;
   product: { id: string; name: string; slug: string };
   images: ProductImage[];
+  attributes?: OrderVariantAttribute[];
 }
 
 export interface OrderItem {
@@ -470,12 +483,65 @@ export interface AdminVendorOrderDetail {
   shippedAt?: string;
   deliveredAt?: string;
   cancelledAt?: string;
+  /** Vendor-initiated cancellation request state (admin review surface). */
+  cancelRequestReason?: string | null;
+  cancelRequestStatus?: string | null;
+  cancelRequestAt?: string | null;
+  cancelRequestById?: string | null;
+  cancelRequestDecidedAt?: string | null;
+  cancelRequestDecidedBy?: string | null;
   vendor: { id: string; storeName: string; avatar?: string; email?: string };
   items: OrderItem[];
-  courierOrder?: CourierOrderDetail;
+  /** ALL consignments, newest first (backend returns courierOrders[], not a single courierOrder). */
+  courierOrders?: CourierOrderDetail[];
+  statusEvents?: VendorOrderStatusEvent[];
 }
 
 // ---- Master Order shapes ----
+
+export interface RiskSignal {
+  code: string;
+  points: number;
+  detail: string;
+}
+
+export interface OrderRiskAssessment {
+  version: number;
+  assessedAt: string;
+  score: number;
+  band: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+  signals: RiskSignal[];
+}
+
+export interface OrderNote {
+  id: string;
+  orderId: string;
+  authorName: string | null;
+  authorId: string | null;
+  body: string;
+  createdAt: string;
+}
+
+export interface OrderActivityEntry {
+  id: string;
+  action: string;
+  entity: string;
+  entityId: string;
+  oldData?: unknown;
+  newData?: unknown;
+  userId?: string | null;
+  createdAt: string;
+}
+
+export interface VendorOrderStatusEvent {
+  id: string;
+  vendorOrderId: string;
+  fromStatus: OrderStatus | null;
+  toStatus: OrderStatus;
+  actorType: string;
+  actorId: string | null;
+  createdAt: string;
+}
 
 export interface AdminOrder {
   id: string;
@@ -489,6 +555,9 @@ export interface AdminOrder {
   status: OrderStatus;
   paymentStatus: PaymentStatus;
   fulfillmentStatus: FulfillmentStatus;
+  /** Decimal serialized — string or number depending on serializer. */
+  riskScore?: number | string | null;
+  riskAssessment?: OrderRiskAssessment | null;
   createdAt: string;
   confirmedAt?: string;
   paidAt?: string;
@@ -507,6 +576,9 @@ export interface AdminOrderDetail extends Omit<AdminOrder, "address" | "vendorOr
   payments: Payment[];
   refunds: Refund[];
   offerUsages: OfferUsageSummary[];
+  notes?: OrderNote[];
+  /** Merged AuditLog entries for the order + its vendor orders (newest first). */
+  activity?: OrderActivityEntry[];
 }
 
 // ---- Fraud review order (extra user risk fields) ----
@@ -551,6 +623,10 @@ export interface ReviewQueueItem {
   paymentStatus: PaymentStatus;
   /** null = order placed before risk scoring existed. */
   riskScore: number | null;
+  /** Derived band (assessment band, or score-derived for legacy orders). */
+  riskBand: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL" | null;
+  /** Explainable signals from the placement-time assessment (max 8). */
+  riskSignals: RiskSignal[];
   highRisk: boolean;
   reviewReason: ReviewReason;
   /** True only while every live item still holds its stock allocation. */
@@ -679,6 +755,105 @@ export interface SeedCoaResult {
   skipped?: number;
 }
 
+// ---- Commission summary types ----
+
+export interface AdminCommissionLineItem {
+  orderItemId: string;
+  variantId: string;
+  productName: string;
+  sku: string;
+  categoryId: string | null;
+  quantity: number;
+  unitPrice: number;
+  lineBase: number;
+  commissionRate: number;
+  commissionRateSource: string;
+  commissionAmount: number;
+  aitAmount: number;
+  netEarning: number;
+}
+
+export interface AdminCommissionSummary {
+  grossItemBase: number;
+  totalCommission: number;
+  totalAit: number;
+  totalVendorDeductions: number;
+  vendorGrossEarning: number;
+  vendorNetPayable: number;
+  shippingCost: number;
+}
+
+export interface AdminVendorCommission {
+  vendorOrderId: string;
+  vendorId: string;
+  vendorName: string;
+  status: string;
+  deliveredAt: string | null;
+  items: AdminCommissionLineItem[];
+  summary: AdminCommissionSummary;
+}
+
+export interface AdminOrderCommissionData {
+  orderId: string;
+  orderNumber: string | null;
+  aitEnabled: boolean;
+  aitRate: number;
+  vendorSummaries: AdminVendorCommission[];
+  orderTotals: {
+    grossItemBase: number;
+    totalCommission: number;
+    totalAit: number;
+    vendorNetPayable: number;
+  };
+  note: string;
+}
+
+// ---- Voucher types ----
+
+export interface OrderVoucherLedgerEntry {
+  id: string;
+  accountId: string;
+  accountName: string;
+  accountCode: string;
+  accountClass: string;
+  nature: string;
+  debitAmount: number;
+  creditAmount: number;
+  description: string | null;
+  entryDate: string;
+}
+
+export interface OrderVoucher {
+  id: string;
+  voucherNumber: string;
+  voucherType: string;
+  eventTrigger: string | null;
+  entityType: string;
+  entityId: string | null;
+  vendorId: string | null;
+  status: string;
+  isLocked: boolean;
+  isReversed: boolean;
+  reversalOfId: string | null;
+  reversedById: string | null;
+  totalDebit: number;
+  totalCredit: number;
+  voucherDate: string;
+  postingDate: string | null;
+  narration: string;
+  lineItemDetails: unknown | null;
+  idempotencyKey: string;
+  ledgerEntries: OrderVoucherLedgerEntry[];
+}
+
+// ---- AIT settings ----
+
+export interface AitSettings {
+  enabled: boolean;
+  rate: number;
+  updatedAt: string | null;
+}
+
 // =============================
 // ADMIN ORDER API
 // =============================
@@ -696,6 +871,7 @@ export const adminOrderApi = createApi({
     "AdminVendorOrders",
     "Refund",
     "RefundSummary",
+    "AcceptanceQueue",
   ],
   endpoints: (builder) => ({
     // =====================================================
@@ -1139,8 +1315,175 @@ export const adminOrderApi = createApi({
         method: "POST",
       }),
     }),
+
+    /** POST /api/admin-orders/:id/notes — internal note on an order (admin only). */
+    addAdminOrderNote: builder.mutation<ApiResponse<OrderNote>, { id: string; body: string }>({
+      query: ({ id, body }) => ({
+        url: `/admin-orders/${id}/notes`,
+        method: "POST",
+        body: { body },
+      }),
+      invalidatesTags: (result, error, arg) => [
+        { type: "AdminOrder", id: arg.id },
+        { type: "AdminOrder", id: "LIST" },
+      ],
+    }),
+
+    /**
+     * POST /api/admin-orders/bulk — bounded per-order confirm/cancel.
+     * Body: { action, orderIds, reason?, category? }
+     * Returns { action, summary: {total,succeeded,skipped,failed}, results[] }.
+     */
+    bulkAdminOrders: builder.mutation<
+      ApiResponse<BulkOrderActionResponse>,
+      { orderIds: string[]; action: "confirm" | "cancel"; reason?: string }
+    >({
+      query: (body) => ({
+        url: "/admin-orders/bulk",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: [
+        { type: "AdminOrder", id: "LIST" },
+        "AdminOrderStatistics",
+        "FraudQueue",
+      ],
+    }),
+
+    /**
+     * POST /api/admin-orders/:orderId/vendor-orders/:vendorOrderId/cancel-request/:decision
+     * Approve cancels only that vendor leg; reject keeps it. Body: { note? }
+     */
+    decideVendorCancelRequest: builder.mutation<
+      ApiResponse<unknown>,
+      { orderId: string; vendorOrderId: string; decision: "approve" | "reject"; note?: string }
+    >({
+      query: ({ orderId, vendorOrderId, decision, note }) => ({
+        url: `/admin-orders/${orderId}/vendor-orders/${vendorOrderId}/cancel-request/${decision}`,
+        method: "POST",
+        body: { note },
+      }),
+      invalidatesTags: (result, error, arg) => [
+        { type: "AdminOrder", id: arg.orderId },
+        { type: "AdminOrder", id: "LIST" },
+        "AdminOrderStatistics",
+        "FraudQueue",
+      ],
+    }),
+
+    // =====================================================
+    // COMMISSION & AIT
+    // =====================================================
+
+    getAdminOrderCommissionSummary: builder.query<ApiResponse<AdminOrderCommissionData>, string>({
+      query: (orderId) => `/admin-orders/${orderId}/commission-summary`,
+      providesTags: (_r, _e, id) => [{ type: "AdminOrder", id }],
+    }),
+
+    getAdminOrderVouchers: builder.query<ApiResponse<OrderVoucher[]>, string>({
+      query: (orderId) => `/admin-orders/${orderId}/vouchers`,
+      providesTags: (_r, _e, id) => [{ type: "AdminOrder", id }],
+    }),
+
+    getAitSettings: builder.query<ApiResponse<AitSettings>, void>({
+      query: () => "/admin/ait",
+      providesTags: ["AitSettings" as any],
+    }),
+
+    updateAitSettings: builder.mutation<ApiResponse<AitSettings>, { enabled: boolean; rate: number }>({
+      query: (body) => ({ url: "/admin/ait", method: "PUT", body }),
+      invalidatesTags: ["AitSettings" as any],
+    }),
+
+    // =====================================================
+    // VENDOR ORDER ACCEPTANCE (P1-1)
+    // =====================================================
+
+    /**
+     * GET /api/admin-orders/acceptance-queue
+     * ?status=PENDING|REJECTED|EXPIRED&breachingOnly=1&page=&limit=
+     */
+    getAdminAcceptanceQueue: builder.query<
+      ApiResponse<{ total: number; page: number; limit: number; rows: AcceptanceQueueRow[] }>,
+      { status?: string; breachingOnly?: boolean; page?: number; limit?: number }
+    >({
+      query: (params) => ({
+        url: "/admin-orders/acceptance-queue",
+        params: {
+          ...(params.status ? { status: params.status } : {}),
+          ...(params.breachingOnly ? { breachingOnly: "1" } : {}),
+          ...(params.page ? { page: params.page } : {}),
+          ...(params.limit ? { limit: params.limit } : {}),
+        },
+      }),
+      providesTags: ["AcceptanceQueue" as any],
+    }),
+
+    /**
+     * POST /api/admin-orders/:orderId/vendor-orders/:vendorOrderId/acceptance-review
+     * { action: "REINSTATE" | "CANCEL", note?, reason?, reasonCategory? }
+     * CANCEL cancels the WHOLE order (all vendor legs).
+     */
+    reviewAdminAcceptance: builder.mutation<
+      ApiResponse<unknown>,
+      { orderId: string; vendorOrderId: string; action: "REINSTATE" | "CANCEL"; note?: string; reason?: string; reasonCategory?: string }
+    >({
+      query: ({ orderId, vendorOrderId, ...body }) => ({
+        url: `/admin-orders/${orderId}/vendor-orders/${vendorOrderId}/acceptance-review`,
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["AcceptanceQueue" as any, "AdminOrder", "AdminOrderDetail", "AdminVendorOrders"],
+    }),
+
+    getAdminAcceptanceSettings: builder.query<ApiResponse<{ hours: number }>, void>({
+      query: () => "/admin-orders/acceptance-settings",
+    }),
+
+    setAdminAcceptanceSettings: builder.mutation<ApiResponse<{ hours: number }>, { hours: number; note?: string }>({
+      query: (body) => ({ url: "/admin-orders/acceptance-settings", method: "PUT", body }),
+      invalidatesTags: ["AcceptanceQueue" as any],
+    }),
   }),
 });
+
+// P1-1 vendor order acceptance queue row (GET /api/admin-orders/acceptance-queue)
+export interface AcceptanceQueueRow {
+  id: string;
+  orderId: string;
+  vendorId: string;
+  status: string;
+  acceptanceStatus: string;
+  acceptanceDeadlineAt: string | null;
+  rejectedAt: string | null;
+  rejectedById: string | null;
+  rejectionReason: string | null;
+  expiredAt: string | null;
+  acceptedAt: string | null;
+  createdAt: string;
+  vendor?: { storeName?: string | null } | null;
+  order?: {
+    orderNumber?: string | null;
+    status?: string;
+    paymentmethod?: string;
+    paymentStatus?: string;
+    totalAmount?: number | string;
+    user?: { name?: string | null; email?: string | null; phone?: string | null } | null;
+  } | null;
+}
+
+export interface BulkOrderActionResult {
+  orderId: string;
+  orderNumber: string | null;
+  outcome: "succeeded" | "skipped" | "failed";
+  reason?: string;
+}
+
+export interface BulkOrderActionResponse {
+  action: "confirm" | "cancel";
+  summary: { total: number; succeeded: number; skipped: number; failed: number };
+  results: BulkOrderActionResult[];
+}
 
 // =============================
 // EXPORT HOOKS
@@ -1178,4 +1521,19 @@ export const {
   useSimulateCourierWebhookMutation,
   useSeedPlatformCoaMutation,
   useSeedVendorCoaMutation,
+
+  // Notes, Bulk actions & vendor cancel requests
+  useAddAdminOrderNoteMutation,
+  useBulkAdminOrdersMutation,
+  useDecideVendorCancelRequestMutation,
+  // Commission & AIT
+  useGetAdminOrderCommissionSummaryQuery,
+  useGetAdminOrderVouchersQuery,
+  useGetAitSettingsQuery,
+  useUpdateAitSettingsMutation,
+  // Vendor order acceptance (P1-1)
+  useGetAdminAcceptanceQueueQuery,
+  useReviewAdminAcceptanceMutation,
+  useGetAdminAcceptanceSettingsQuery,
+  useSetAdminAcceptanceSettingsMutation,
 } = adminOrderApi;

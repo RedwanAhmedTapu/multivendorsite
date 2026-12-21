@@ -7,26 +7,7 @@
 // creation stays exclusively via the vendor confirm-return flow.
 
 import { useState } from "react";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-} from "@/components/ui/sheet";
-import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
-import { Skeleton } from "@/components/ui/skeleton";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { Drawer, Btn, Separator, Skeleton, Modal } from "./ui";
 import { AlertCircle, Clock, CheckCircle2, XCircle, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { PaymentStatusBadge } from "./OrderStatusBadge";
@@ -317,22 +298,53 @@ export function RefundDetailDrawer({
   const canDecide = isPending && !mutating;
 
   return (
-    <Sheet open={!!refundId} onOpenChange={(v) => !v && onClose()}>
-      <SheetContent
-        side="right"
-        className="w-full sm:max-w-[520px] p-0 flex flex-col bg-[#F7F8FA]"
-      >
-        <SheetHeader className="px-6 py-4 border-b border-slate-100 bg-gradient-to-r from-slate-900 to-slate-800 flex-shrink-0">
+    <>
+    <Drawer
+      open={!!refundId}
+      onClose={onClose}
+      widthClass="sm:w-[520px]"
+      header={
+        <div className="px-4 py-4 sm:px-5">
           <div className="flex items-center gap-2">
-            <RotateCcw className="w-4 h-4 text-slate-300" />
-            <SheetTitle className="text-white text-base font-semibold">Refund detail</SheetTitle>
+            <RotateCcw className="size-4 text-slate-400" />
+            <h2 className="text-base font-semibold text-slate-900">Refund detail</h2>
           </div>
-          <SheetDescription className="text-slate-400 text-xs">
-            {refundId ? `Refund …${refundId.slice(-16)}` : ""}
-          </SheetDescription>
-        </SheetHeader>
-
-        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+          <p className="mt-0.5 text-xs text-slate-500">{refundId ? `Refund …${refundId.slice(-16)}` : ""}</p>
+        </div>
+      }
+      footer={
+        <div className="flex items-center justify-between gap-2">
+          <p className="min-w-0 truncate font-mono text-[11px] text-slate-400">{refundId?.slice(-16)}</p>
+          {isPending ? (
+            <div className="flex items-center gap-2">
+              <Btn
+                variant="outline"
+                size="auto"
+                className="h-8 text-xs"
+                disabled={mutating || !canDecide}
+                onClick={() => setConfirmAction("reject")}
+              >
+                Reject
+              </Btn>
+              <Btn
+                variant="success"
+                size="auto"
+                className="h-8 text-xs"
+                disabled={mutating || !canDecide}
+                onClick={() => setConfirmAction("approve")}
+              >
+                {approving ? "Approving…" : "Approve refund"}
+              </Btn>
+            </div>
+          ) : (
+            <Btn variant="ghost" size="auto" onClick={onClose} className="h-8 text-xs">
+              Close
+            </Btn>
+          )}
+        </div>
+      }
+    >
+        <div className="space-y-5 px-4 py-5 sm:px-5 bg-[#F7F8FA]">
           {/* Loading / error / data */}
           {isLoading ? (
             <div className="space-y-3">
@@ -344,7 +356,7 @@ export function RefundDetailDrawer({
             <div className="flex flex-col items-center justify-center py-16 text-slate-400 gap-2">
               <AlertCircle className="w-8 h-8 opacity-40" />
               <p className="text-sm">Failed to load refund detail. Please try again.</p>
-              <Button variant="outline" size="sm" onClick={() => refetch()}>Retry</Button>
+              <Btn variant="outline" size="auto" className="h-8 text-xs" onClick={() => refetch()}>Retry</Btn>
             </div>
           ) : (
             <>
@@ -395,88 +407,47 @@ export function RefundDetailDrawer({
             </>
           )}
         </div>
+    </Drawer>
 
-        {/* Phase 5 — approve / reject (only meaningful while PENDING) */}
-        <div className="flex-shrink-0 px-6 py-3 border-t border-slate-100 bg-white flex items-center justify-between gap-2">
-          <p className="text-[11px] text-slate-400 font-mono truncate">{refundId?.slice(-16)}</p>
-          {isPending ? (
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-8 text-xs"
-                disabled={mutating || !canDecide}
-                onClick={() => setConfirmAction("reject")}
-              >
-                Reject
-              </Button>
-              <Button
-                size="sm"
-                className="h-8 text-xs bg-[#16A36A] hover:bg-[#12805A]"
-                disabled={mutating || !canDecide}
-                onClick={() => setConfirmAction("approve")}
-              >
-                {approving ? "Approving…" : "Approve refund"}
-              </Button>
-            </div>
-          ) : (
-            <Button variant="ghost" size="sm" onClick={onClose} className="h-8 text-xs flex-shrink-0">
-              Close
-            </Button>
-          )}
-        </div>
+    <Modal
+      open={confirmAction === "approve"}
+      onClose={() => !mutating && setConfirmAction(null)}
+      title="Approve this refund?"
+      description={
+        <>
+          {fmtMoney(refund?.amount)} will be refunded to the customer. Non-goodwill refunds require a
+          vendor-confirmed physical return. If the gateway rejects the refund, the persisted state becomes FAILED
+          and the amount is released back to the refundable balance.
+        </>
+      }
+      footer={
+        <>
+          <Btn variant="ghost" size="auto" className="h-9" disabled={mutating} onClick={() => setConfirmAction(null)}>
+            Cancel
+          </Btn>
+          <Btn variant="success" size="auto" className="h-9" disabled={mutating} onClick={() => void handleApprove()}>
+            {approving ? "Approving…" : "Approve"}
+          </Btn>
+        </>
+      }
+    />
 
-        {/* Phase 5 — confirmation dialogs */}
-        <AlertDialog open={confirmAction === "approve"} onOpenChange={(v) => !v && setConfirmAction(null)}>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Approve this refund?</AlertDialogTitle>
-              <AlertDialogDescription>
-                {fmtMoney(refund?.amount)} will be refunded to the customer. Non-goodwill refunds require a
-                vendor-confirmed physical return. If the gateway rejects the refund, the persisted state becomes FAILED
-                and the amount is released back to the refundable balance.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction
-                className="bg-[#16A36A] hover:bg-[#12805A]"
-                disabled={mutating}
-                onClick={(e) => {
-                  e.preventDefault();
-                  void handleApprove();
-                }}
-              >
-                {approving ? "Approving…" : "Approve"}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-
-        <AlertDialog open={confirmAction === "reject"} onOpenChange={(v) => !v && setConfirmAction(null)}>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Reject this refund request?</AlertDialogTitle>
-              <AlertDialogDescription>
-                The request will be marked REJECTED and will not consume any refundable balance.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction
-                className="bg-red-600 hover:bg-red-700"
-                disabled={mutating}
-                onClick={(e) => {
-                  e.preventDefault();
-                  void handleReject();
-                }}
-              >
-                {rejecting ? "Rejecting…" : "Reject request"}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      </SheetContent>
-    </Sheet>
+    <Modal
+      open={confirmAction === "reject"}
+      onClose={() => !mutating && setConfirmAction(null)}
+      title="Reject this refund request?"
+      description="The request will be marked REJECTED and will not consume any refundable balance."
+      footer={
+        <>
+          <Btn variant="ghost" size="auto" className="h-9" disabled={mutating} onClick={() => setConfirmAction(null)}>
+            Cancel
+          </Btn>
+          <Btn variant="danger" size="auto" className="h-9" disabled={mutating} onClick={() => void handleReject()}>
+            {rejecting ? "Rejecting…" : "Reject request"}
+          </Btn>
+        </>
+      }
+    />
+    </>
   );
 }

@@ -54,6 +54,8 @@ export type CourierOrderStatus =
 export interface VendorOrderFilters {
   status?: OrderStatus;
   fulfillmentStatus?: FulfillmentStatus;
+  /** P1-1 acceptance state: PENDING | ACCEPTED | REJECTED | EXPIRED | NOT_APPLICABLE */
+  acceptanceStatus?: string;
   search?: string;
   fromDate?: string;
   toDate?: string;
@@ -115,7 +117,8 @@ export interface PaginatedResponse<T> {
 export interface VendorOrderUser {
   id: string;
   name: string;
-  email: string;
+  /** Backend no longer sends customer email to vendors — kept optional for compat. */
+  email?: string;
   phone: string;
 }
 
@@ -297,6 +300,19 @@ export interface VendorOrder {
   /** Who cancelled: VENDOR | ADMIN | CUSTOMER | SYSTEM. */
   cancelledByType?: string | null;
   cancelReason?: string | null;
+  /** Vendor-initiated cancellation request (admin reviews it). */
+  cancelRequestReason?: string | null;
+  cancelRequestStatus?: "PENDING" | "APPROVED" | "REJECTED" | null;
+  cancelRequestAt?: string | null;
+  cancelRequestDecidedAt?: string | null;
+  // P1-1 acceptance workflow (current-state cache; history is server-side).
+  /** PENDING | ACCEPTED | REJECTED | EXPIRED | NOT_APPLICABLE */
+  acceptanceStatus?: string;
+  /** Stamped once per acceptance attempt; NULL = legacy leg (no deadline). */
+  acceptanceDeadlineAt?: string | null;
+  rejectedAt?: string | null;
+  rejectionReason?: string | null;
+  expiredAt?: string | null;
   courierOrderId?: string;
   order: MasterOrderSummary;
   items: OrderItem[];
@@ -357,13 +373,17 @@ export type VendorActionNote =
   | "STOCK_RELEASED"
   | "AWAITING_PAYMENT"
   | "PAID_AWAITING_CONFIRMATION"
-  | "BOOKING_NEEDS_ATTENTION";
+  | "BOOKING_NEEDS_ATTENTION"
+  | "ACCEPTANCE_REJECTED"
+  | "ACCEPTANCE_EXPIRED";
 
 export interface VendorOrderActions {
   nextStatus: VendorAllowedStatus | null;
   canConfirmCod: boolean;
   canMarkForDelivery: boolean;
   canConfirmReturn: boolean;
+  /** Request-and-review cancellation — admin decides, only this vendor leg. */
+  canRequestCancel?: boolean;
   notes: VendorActionNote[];
 }
 
@@ -461,6 +481,47 @@ export interface MarkForDeliveryResponse {
 export interface ConfirmReturnReceiptResponse {
   success: boolean;
   sellable: boolean;
+}
+
+// ---- Commission summary types ----
+
+export interface CommissionLineItem {
+  orderItemId: string;
+  variantId: string;
+  productName: string;
+  sku: string;
+  categoryId: string | null;
+  quantity: number;
+  unitPrice: number;
+  lineBase: number;
+  commissionRate: number;
+  commissionRateSource: string;
+  commissionAmount: number;
+  aitAmount: number;
+  netEarning: number;
+}
+
+export interface CommissionSummary {
+  grossItemBase: number;
+  totalCommission: number;
+  totalAit: number;
+  totalVendorDeductions: number;
+  vendorGrossEarning: number;
+  vendorNetPayable: number;
+  shippingCost: number;
+}
+
+export interface VendorOrderCommission {
+  vendorOrderId: string;
+  vendorId: string;
+  vendorName: string;
+  status: string;
+  deliveredAt: string | null;
+  aitEnabled: boolean;
+  aitRate: number;
+  items: CommissionLineItem[];
+  summary: CommissionSummary;
+  note: string;
 }
 
 // =============================
@@ -670,6 +731,71 @@ export const vendorOrderApi = createApi({
       ],
     }),
 
+    /**
+     * POST /api/vendor-orders/:vendorOrderId/cancel-request
+     * Body: { reason: string } — request-and-review; an admin approves or
+     * rejects it. Only this vendor's leg is ever cancelled.
+     */
+    requestVendorOrderCancel: builder.mutation<
+      ApiResponse<{ success: boolean; alreadyPending?: boolean }>,
+      { vendorOrderId: string; reason: string }
+    >({
+      query: ({ vendorOrderId, reason }) => ({
+        url: `/vendor-orders/${vendorOrderId}/cancel-request`,
+        method: "POST",
+        body: { reason },
+      }),
+      invalidatesTags: (result, error, { vendorOrderId }) => [
+        { type: "VendorOrder", id: vendorOrderId },
+        { type: "VendorOrderDetail", id: vendorOrderId },
+        { type: "VendorOrder", id: "LIST" },
+        "VendorOrderStatistics",
+      ],
+    }),
+
+    /**
+     * POST /api/vendor-orders/:vendorOrderId/accept (P1-1)
+     * Accepts a CONFIRMED leg awaiting acceptance → PROCESSING.
+     * Only valid while acceptanceStatus='PENDING'.
+     */
+    acceptVendorOrder: builder.mutation<
+      ApiResponse<VendorOrder>,
+      { vendorOrderId: string }
+    >({
+      query: ({ vendorOrderId }) => ({
+        url: `/vendor-orders/${vendorOrderId}/accept`,
+        method: "POST",
+      }),
+      invalidatesTags: (result, error, { vendorOrderId }) => [
+        { type: "VendorOrder", id: vendorOrderId },
+        { type: "VendorOrderDetail", id: vendorOrderId },
+        { type: "VendorOrder", id: "LIST" },
+        "VendorOrderStatistics",
+      ],
+    }),
+
+    /**
+     * POST /api/vendor-orders/:vendorOrderId/reject (P1-1)
+     * Body: { reason: string } — mandatory reason; flags the leg for admin
+     * review. No cancellation or stock effects.
+     */
+    rejectVendorOrder: builder.mutation<
+      ApiResponse<{ success: boolean }>,
+      { vendorOrderId: string; reason: string }
+    >({
+      query: ({ vendorOrderId, reason }) => ({
+        url: `/vendor-orders/${vendorOrderId}/reject`,
+        method: "POST",
+        body: { reason },
+      }),
+      invalidatesTags: (result, error, { vendorOrderId }) => [
+        { type: "VendorOrder", id: vendorOrderId },
+        { type: "VendorOrderDetail", id: vendorOrderId },
+        { type: "VendorOrder", id: "LIST" },
+        "VendorOrderStatistics",
+      ],
+    }),
+
     // =====================================================
     // SHIPPING & COURIER
     // =====================================================
@@ -706,6 +832,11 @@ export const vendorOrderApi = createApi({
         { type: "Tracking", id },
       ],
     }),
+
+    getVendorOrderCommission: builder.query<ApiResponse<VendorOrderCommission>, string>({
+      query: (vendorOrderId) => `/vendor-orders/${vendorOrderId}/commission-summary`,
+      providesTags: (_res, _err, id) => [{ type: "VendorOrder", id }],
+    }),
   }),
 });
 
@@ -728,8 +859,13 @@ export const {
   useMarkVendorOrderForDeliveryMutation,
   useConfirmVendorCodOrderMutation,
   useConfirmVendorReturnReceiptMutation,
+  useRequestVendorOrderCancelMutation,
+  useAcceptVendorOrderMutation,
+  useRejectVendorOrderMutation,
 
   // Shipping & Courier
   useGetVendorOrderShippingLabelQuery,
   useGetVendorOrderTrackingQuery,
+  // Commission
+  useGetVendorOrderCommissionQuery,
 } = vendorOrderApi;

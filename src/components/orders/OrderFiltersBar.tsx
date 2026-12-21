@@ -1,27 +1,13 @@
 "use client";
 
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { useState } from "react";
 import {
   Search,
   X,
-  CalendarRange,
+  SlidersHorizontal,
   Download,
   RefreshCw,
-  ChevronDown,
+  ShieldAlert,
 } from "lucide-react";
 import { useGetVendorsQuery } from "@/features/vendorManageApi";
 import type { OrderFilters } from "./useOrderFilters";
@@ -30,6 +16,7 @@ import {
   PAYMENT_STATUS_CONFIG,
   FULFILLMENT_STATUS_CONFIG,
 } from "./OrderStatusBadge";
+import { Btn, Input, Select, Checkbox } from "./ui";
 
 interface Props {
   filters: OrderFilters;
@@ -41,6 +28,13 @@ interface Props {
   onRefresh?: () => void;
 }
 
+const RISK_OPTIONS = [
+  { value: "LOW", label: "Low Risk" },
+  { value: "MEDIUM", label: "Medium Risk" },
+  { value: "HIGH", label: "High Risk" },
+  { value: "CRITICAL", label: "Critical" },
+] as const;
+
 export function OrderFiltersBar({
   filters,
   setFilter,
@@ -50,264 +44,208 @@ export function OrderFiltersBar({
   onExport,
   onRefresh,
 }: Props) {
+  const [panelOpen, setPanelOpen] = useState(false);
   const { data: vendorsData } = useGetVendorsQuery({ limit: 100, status: "ACTIVE" });
   const vendors = vendorsData?.data || [];
 
+  // Removable chips for every active filter
+  const chips: { key: string; label: string; clear: () => void }[] = [];
+  if (filters.search) chips.push({ key: "search", label: `“${filters.search}”`, clear: () => setFilter("search", "") });
+  if (filters.status) chips.push({ key: "status", label: ORDER_STATUS_CONFIG[filters.status]?.label ?? filters.status, clear: () => setFilter("status", undefined) });
+  if (filters.paymentStatus) chips.push({ key: "paymentStatus", label: PAYMENT_STATUS_CONFIG[filters.paymentStatus]?.label ?? filters.paymentStatus, clear: () => setFilter("paymentStatus", undefined) });
+  if (filters.fulfillmentStatus) chips.push({ key: "fulfillmentStatus", label: FULFILLMENT_STATUS_CONFIG[filters.fulfillmentStatus]?.label ?? filters.fulfillmentStatus, clear: () => setFilter("fulfillmentStatus", undefined) });
+  if (filters.riskBand) chips.push({ key: "riskBand", label: `${filters.riskBand} risk`, clear: () => setFilter("riskBand", undefined) });
+  if (filters.needsReview) chips.push({ key: "needsReview", label: "Needs review", clear: () => setFilter("needsReview", undefined) });
+  if (filters.vendorId) {
+    const v = vendors.find((x) => x.id === filters.vendorId);
+    chips.push({ key: "vendorId", label: v?.storeName ?? "Vendor", clear: () => setFilter("vendorId", "") });
+  }
+  if (filters.fromDate || filters.toDate) {
+    chips.push({
+      key: "dates",
+      label: `${filters.fromDate || "…"} → ${filters.toDate || "…"}`,
+      clear: () => { setFilter("fromDate", ""); setFilter("toDate", ""); },
+    });
+  }
+
   return (
-    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 space-y-3">
-      {/* Top row: search + quick actions */}
-      <div className="flex items-center gap-2 flex-wrap">
+    <div className="rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+      {/* Primary toolbar */}
+      <div className="flex flex-wrap items-center gap-2 px-3 py-2.5">
         {/* Search */}
-        <div className="relative flex-1 min-w-[200px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
+        <div className="relative min-w-[200px] flex-1">
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
           <Input
-            className="pl-9 h-9 text-sm bg-slate-50 border-slate-200 focus:bg-white"
-            placeholder="Search by order #, customer name or phone…"
+            className="h-8 pl-8 text-[12px]"
+            placeholder="Search order #, customer name or phone…"
             value={filters.search ?? ""}
             onChange={(e) => setFilter("search", e.target.value)}
           />
           {filters.search && (
             <button
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
               onClick={() => setFilter("search", "")}
+              aria-label="Clear search"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="h-3.5 w-3.5" />
             </button>
           )}
         </div>
 
-        {/* Action buttons */}
-        <div className="flex items-center gap-2 flex-shrink-0">
+        {/* Order status */}
+        <Select
+          className="h-8 w-36 text-[12px]"
+          value={filters.status ?? "ALL"}
+          onChange={(e) => setFilter("status", e.target.value === "ALL" ? undefined : (e.target.value as OrderFilters["status"]))}
+          aria-label="Order status"
+        >
+          <option value="ALL">All statuses</option>
+          {Object.entries(ORDER_STATUS_CONFIG).map(([key, cfg]) => (
+            <option key={key} value={key}>{cfg.label}</option>
+          ))}
+        </Select>
+
+        {/* Date range */}
+        <Input
+          type="date"
+          className="h-8 w-[132px] text-[12px]"
+          value={filters.fromDate ?? ""}
+          onChange={(e) => setFilter("fromDate", e.target.value)}
+          aria-label="From date"
+          title="From date"
+        />
+        <span className="text-[11px] text-slate-400">→</span>
+        <Input
+          type="date"
+          className="h-8 w-[132px] text-[12px]"
+          value={filters.toDate ?? ""}
+          onChange={(e) => setFilter("toDate", e.target.value)}
+          aria-label="To date"
+          title="To date"
+        />
+
+        {/* Filters panel toggle */}
+        <Btn
+          variant={panelOpen || activeFilterCount > 0 ? "primary" : "secondary"}
+          size="sm"
+          onClick={() => setPanelOpen((v) => !v)}
+          aria-expanded={panelOpen}
+        >
+          <SlidersHorizontal className="h-3.5 w-3.5" />
+          Filters
           {activeFilterCount > 0 && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={resetFilters}
-              className="h-9 text-xs text-slate-500 hover:text-slate-700 gap-1.5"
-            >
-              <X className="w-3.5 h-3.5" />
-              Clear ({activeFilterCount})
-            </Button>
+            <span className="ml-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-white/90 px-1 text-[10px] font-bold text-primary">
+              {activeFilterCount}
+            </span>
           )}
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onRefresh}
-            disabled={isLoading}
-            className="h-9 w-9 p-0"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onExport}
-            className="h-9 text-xs gap-1.5"
-          >
-            <Download className="w-3.5 h-3.5" />
+        </Btn>
+
+        <div className="ml-auto flex items-center gap-1.5">
+          {activeFilterCount > 0 && (
+            <Btn variant="ghost" size="sm" onClick={resetFilters}>
+              <X className="h-3.5 w-3.5" />
+              Clear
+            </Btn>
+          )}
+          <Btn variant="secondary" size="sm" onClick={onRefresh} disabled={isLoading} aria-label="Refresh">
+            <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? "animate-spin" : ""}`} />
+          </Btn>
+          <Btn variant="secondary" size="sm" onClick={onExport}>
+            <Download className="h-3.5 w-3.5" />
             Export
-          </Button>
+          </Btn>
         </div>
       </div>
 
-      {/* Bottom row: filter selects */}
-      <div className="flex flex-wrap gap-2">
-        {/* Order Status */}
-        <Select
-          value={filters.status ?? "ALL"}
-          onValueChange={(v) =>
-            setFilter("status", v === "ALL" ? undefined : (v as OrderFilters["status"]))
-          }
-        >
-          <SelectTrigger className="h-8 text-xs border-slate-200 bg-slate-50 w-36">
-            <SelectValue placeholder="Order Status" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="ALL">All Statuses</SelectItem>
-            {Object.entries(ORDER_STATUS_CONFIG).map(([key, cfg]) => (
-              <SelectItem key={key} value={key}>
-                <span className="flex items-center gap-2">
-                  <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${cfg.dot}`} />
-                  {cfg.label}
-                </span>
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-
-        {/* Payment Status */}
-        <Select
-          value={filters.paymentStatus ?? "ALL"}
-          onValueChange={(v) =>
-            setFilter("paymentStatus", v === "ALL" ? undefined : (v as OrderFilters["paymentStatus"]))
-          }
-        >
-          <SelectTrigger className="h-8 text-xs border-slate-200 bg-slate-50 w-32">
-            <SelectValue placeholder="Payment" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="ALL">All Payments</SelectItem>
-            {Object.entries(PAYMENT_STATUS_CONFIG).map(([key, cfg]) => (
-              <SelectItem key={key} value={key}>
-                {cfg.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-
-        {/* Fulfillment Status */}
-        <Select
-          value={filters.fulfillmentStatus ?? "ALL"}
-          onValueChange={(v) =>
-            setFilter(
-              "fulfillmentStatus",
-              v === "ALL" ? undefined : (v as OrderFilters["fulfillmentStatus"])
-            )
-          }
-        >
-          <SelectTrigger className="h-8 text-xs border-slate-200 bg-slate-50 w-36">
-            <SelectValue placeholder="Fulfillment" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="ALL">All Fulfillment</SelectItem>
-            {Object.entries(FULFILLMENT_STATUS_CONFIG).map(([key, cfg]) => (
-              <SelectItem key={key} value={key}>
-                {cfg.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-
-        {/* Vendor filter */}
-        <Select
-          value={filters.vendorId || "ALL"}
-          onValueChange={(v) => setFilter("vendorId", v === "ALL" ? "" : v)}
-        >
-          <SelectTrigger className="h-8 text-xs border-slate-200 bg-slate-50 w-40">
-            <SelectValue placeholder="All Vendors" />
-          </SelectTrigger>
-          <SelectContent className="max-h-48">
-            <SelectItem value="ALL">All Vendors</SelectItem>
-            {vendors.map((v) => (
-              <SelectItem key={v.id} value={v.id}>
-                {v.storeName}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-
-        {/* Date Range — uses fromDate / toDate per new API */}
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button
-              variant="outline"
-              size="sm"
-              className={`h-8 text-xs border-slate-200 bg-slate-50 gap-1.5 ${
-                filters.fromDate || filters.toDate
-                  ? "border-border-strong bg-primary-tint text-primary"
-                  : ""
-              }`}
+      {/* Extended filter panel */}
+      {panelOpen && (
+        <div className="grid grid-cols-2 gap-2 border-t border-slate-100 px-3 py-3 sm:grid-cols-3 lg:grid-cols-6">
+          <label className="block">
+            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-400">Payment</span>
+            <Select
+              className="h-8 text-[12px]"
+              value={filters.paymentStatus ?? "ALL"}
+              onChange={(e) => setFilter("paymentStatus", e.target.value === "ALL" ? undefined : (e.target.value as OrderFilters["paymentStatus"]))}
             >
-              <CalendarRange className="w-3.5 h-3.5" />
-              {filters.fromDate || filters.toDate
-                ? `${filters.fromDate || "…"} → ${filters.toDate || "…"}`
-                : "Date Range"}
-              <ChevronDown className="w-3 h-3 opacity-50" />
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-72 p-4" align="start">
-            <div className="space-y-3">
-              <div className="space-y-1.5">
-                <Label className="text-xs text-slate-500">From</Label>
-                <Input
-                  type="date"
-                  className="h-8 text-xs"
-                  value={filters.fromDate ?? ""}
-                  onChange={(e) => setFilter("fromDate", e.target.value)}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-xs text-slate-500">To</Label>
-                <Input
-                  type="date"
-                  className="h-8 text-xs"
-                  value={filters.toDate ?? ""}
-                  onChange={(e) => setFilter("toDate", e.target.value)}
-                />
-              </div>
-              {/* Quick presets */}
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {[
-                  { label: "Today", days: 0 },
-                  { label: "7 days", days: 7 },
-                  { label: "30 days", days: 30 },
-                  { label: "90 days", days: 90 },
-                ].map(({ label, days }) => (
-                  <button
-                    key={label}
-                    className="px-2 py-1 text-[11px] rounded-md bg-slate-100 hover:bg-primary-tint hover:text-primary text-slate-600 transition-colors"
-                    onClick={() => {
-                      const to = new Date();
-                      const from = new Date();
-                      from.setDate(from.getDate() - days);
-                      setFilter("fromDate", from.toISOString().split("T")[0]);
-                      setFilter("toDate", to.toISOString().split("T")[0]);
-                    }}
-                  >
-                    {label}
-                  </button>
-                ))}
-                <button
-                  className="px-2 py-1 text-[11px] rounded-md bg-slate-100 hover:bg-red-100 hover:text-red-600 text-slate-600 transition-colors"
-                  onClick={() => {
-                    setFilter("fromDate", "");
-                    setFilter("toDate", "");
-                  }}
-                >
-                  Clear
-                </button>
-              </div>
-            </div>
-          </PopoverContent>
-        </Popover>
+              <option value="ALL">All payments</option>
+              {Object.entries(PAYMENT_STATUS_CONFIG).map(([key, cfg]) => (
+                <option key={key} value={key}>{cfg.label}</option>
+              ))}
+            </Select>
+          </label>
 
-        {/* Sort (UI-only — not sent to API but controls client-side display preference) */}
-        <Select
-          value={`${filters.sortBy}:${filters.sortOrder}`}
-          onValueChange={(v) => {
-            const [by, order] = v.split(":") as [OrderFilters["sortBy"], OrderFilters["sortOrder"]];
-            setFilter("sortBy", by);
-            setFilter("sortOrder", order);
-          }}
-        >
-          <SelectTrigger className="h-8 text-xs border-slate-200 bg-slate-50 w-36">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="createdAt:desc">Newest First</SelectItem>
-            <SelectItem value="createdAt:asc">Oldest First</SelectItem>
-            <SelectItem value="totalAmount:desc">Highest Amount</SelectItem>
-            <SelectItem value="totalAmount:asc">Lowest Amount</SelectItem>
-          </SelectContent>
-        </Select>
+          <label className="block">
+            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-400">Fulfillment</span>
+            <Select
+              className="h-8 text-[12px]"
+              value={filters.fulfillmentStatus ?? "ALL"}
+              onChange={(e) => setFilter("fulfillmentStatus", e.target.value === "ALL" ? undefined : (e.target.value as OrderFilters["fulfillmentStatus"]))}
+            >
+              <option value="ALL">All</option>
+              {Object.entries(FULFILLMENT_STATUS_CONFIG).map(([key, cfg]) => (
+                <option key={key} value={key}>{cfg.label}</option>
+              ))}
+            </Select>
+          </label>
 
-        {/* Per page */}
-        <Select
-          value={String(filters.limit)}
-          onValueChange={(v) => setFilter("limit", Number(v) as OrderFilters["limit"])}
-        >
-          <SelectTrigger className="h-8 text-xs border-slate-200 bg-slate-50 w-20">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {[10, 20, 50, 100].map((n) => (
-              <SelectItem key={n} value={String(n)}>
-                {n} / page
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+          <label className="block">
+            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-400">Risk band</span>
+            <Select
+              className="h-8 text-[12px]"
+              value={filters.riskBand ?? "ALL"}
+              onChange={(e) => setFilter("riskBand", e.target.value === "ALL" ? undefined : (e.target.value as OrderFilters["riskBand"]))}
+            >
+              <option value="ALL">All risk</option>
+              {RISK_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>{o.label}</option>
+              ))}
+            </Select>
+          </label>
+
+          <label className="block">
+            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-400">Vendor</span>
+            <Select
+              className="h-8 text-[12px]"
+              value={filters.vendorId || "ALL"}
+              onChange={(e) => setFilter("vendorId", e.target.value === "ALL" ? "" : e.target.value)}
+            >
+              <option value="ALL">All vendors</option>
+              {vendors.map((v) => (
+                <option key={v.id} value={v.id}>{v.storeName}</option>
+              ))}
+            </Select>
+          </label>
+
+          <label className="col-span-2 flex items-end gap-2 pb-0.5">
+            <Checkbox
+              checked={!!filters.needsReview}
+              onChange={(e) => setFilter("needsReview", e.target.checked ? true : undefined)}
+            />
+            <span className="flex items-center gap-1.5 text-[12px] font-medium text-slate-700">
+              <ShieldAlert className="h-3.5 w-3.5 text-amber-500" />
+              Needs review only
+            </span>
+          </label>
+        </div>
+      )}
+
+      {/* Active filter chips */}
+      {chips.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-100 px-3 py-2">
+          {chips.map((c) => (
+            <button
+              key={c.key}
+              type="button"
+              onClick={c.clear}
+              className="inline-flex items-center gap-1 rounded-full border border-border-strong bg-primary-tint px-2 py-0.5 text-[10px] font-semibold text-primary transition-colors hover:bg-primary-tint/70"
+              title="Remove filter"
+            >
+              {c.label}
+              <X className="h-2.5 w-2.5" />
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

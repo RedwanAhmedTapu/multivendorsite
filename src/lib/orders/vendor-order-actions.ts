@@ -13,9 +13,13 @@ export type RowNextAction =
   | { kind: "open"; label: string }
   | { kind: "info"; text: string };
 
-export function rowNextAction(row: Pick<VendorOrder, "status"> & { order: { paymentmethod?: string; paymentStatus?: string } }): RowNextAction | null {
+export function rowNextAction(row: Pick<VendorOrder, "status" | "acceptanceStatus"> & { order: { paymentmethod?: string; paymentStatus?: string } }): RowNextAction | null {
   switch (row.status) {
     case "CONFIRMED":
+      // P1-1: REJECTED/EXPIRED legs can't advance until an admin reinstates.
+      if (row.acceptanceStatus === "REJECTED" || row.acceptanceStatus === "EXPIRED") {
+        return { kind: "info", text: row.acceptanceStatus === "REJECTED" ? "Rejected · under review" : "Expired · under review" };
+      }
       return { kind: "advance", to: "PROCESSING", label: "Start processing" };
     case "PROCESSING":
       return { kind: "advance", to: "PACKAGING", label: "Mark packed" };
@@ -52,6 +56,14 @@ export const VENDOR_NOTE_COPY: Record<VendorActionNote, { title: string; body: s
   BOOKING_NEEDS_ATTENTION: {
     title: "Courier booking needs attention",
     body: "A courier booking for this order is still being confirmed or must be reconciled with the courier. Don't book again — contact support.",
+  },
+  ACCEPTANCE_REJECTED: {
+    title: "Rejection under review",
+    body: "You rejected this order and FinixMart is reviewing it. If it's reinstated you'll be able to accept or reject again.",
+  },
+  ACCEPTANCE_EXPIRED: {
+    title: "Acceptance window expired",
+    body: "The acceptance window for this order expired. FinixMart is reviewing it — contact support if you still want to fulfil it.",
   },
 };
 

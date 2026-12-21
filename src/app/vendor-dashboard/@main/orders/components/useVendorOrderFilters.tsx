@@ -14,6 +14,8 @@ export interface VendorOrderUiFilters {
   search: string;
   status: OrderStatus | "";
   fulfillmentStatus: FulfillmentStatus | "";
+  /** P1-1 acceptance state filter. */
+  acceptanceStatus: string;
   dateFrom: string;
   dateTo: string;
 }
@@ -24,6 +26,7 @@ const DEFAULT_FILTERS: VendorOrderUiFilters = {
   search: "",
   status: "",
   fulfillmentStatus: "",
+  acceptanceStatus: "",
   dateFrom: "",
   dateTo: "",
 };
@@ -58,6 +61,7 @@ export function useVendorOrderFilters() {
     if (filters.search) count++;
     if (filters.status) count++;
     if (filters.fulfillmentStatus) count++;
+    if (filters.acceptanceStatus) count++;
     if (filters.dateFrom || filters.dateTo) count++;
     return count;
   }, [filters]);
@@ -70,6 +74,7 @@ export function useVendorOrderFilters() {
     if (debouncedSearch) f.search = debouncedSearch;
     if (filters.status) f.status = filters.status;
     if (filters.fulfillmentStatus) f.fulfillmentStatus = filters.fulfillmentStatus;
+    if (filters.acceptanceStatus) f.acceptanceStatus = filters.acceptanceStatus;
     if (filters.dateFrom) f.fromDate = filters.dateFrom;
     if (filters.dateTo) f.toDate = filters.dateTo;
     return f;

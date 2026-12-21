@@ -20,6 +20,8 @@ const DEFAULT_FILTERS: OrderFilters = {
   userId: "",
   fromDate: "",
   toDate: "",
+  riskBand: undefined,
+  needsReview: undefined,
   sortBy: "createdAt",
   sortOrder: "desc",
 };
@@ -73,6 +75,8 @@ export function useOrderFilters() {
     if (filters.paymentStatus) count++;
     if (filters.fulfillmentStatus) count++;
     if (filters.vendorId) count++;
+    if (filters.riskBand) count++;
+    if (filters.needsReview) count++;
     if (filters.fromDate || filters.toDate) count++;
     return count;
   }, [filters]);

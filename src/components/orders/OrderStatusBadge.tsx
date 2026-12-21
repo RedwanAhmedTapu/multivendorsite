@@ -123,6 +123,71 @@ export function FulfillmentStatusBadge({
   );
 }
 
+// ── Risk band badge ───────────────────────────────────────────────────────────
+
+export type RiskBand = "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+
+export const RISK_BAND_CONFIG: Record<
+  RiskBand,
+  { label: string; cls: string; dot: string }
+> = {
+  LOW: {
+    label: "Low Risk",
+    cls: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    dot: "bg-emerald-500",
+  },
+  MEDIUM: {
+    label: "Medium Risk",
+    cls: "bg-amber-50 text-amber-700 border-amber-200",
+    dot: "bg-amber-500",
+  },
+  HIGH: {
+    label: "High Risk",
+    cls: "bg-orange-50 text-orange-700 border-orange-200",
+    dot: "bg-orange-500",
+  },
+  CRITICAL: {
+    label: "Critical",
+    cls: "bg-red-50 text-red-700 border-red-200",
+    dot: "bg-red-500",
+  },
+};
+
+/** Resolve band from a stored assessment, or derive from the numeric score. */
+export function resolveRiskBand(
+  assessment?: { band?: string } | null,
+  score?: number | string | null
+): RiskBand | null {
+  if (assessment?.band && assessment.band in RISK_BAND_CONFIG) {
+    return assessment.band as RiskBand;
+  }
+  if (score === null || score === undefined) return null;
+  const n = typeof score === "string" ? Number(score) : score;
+  if (!Number.isFinite(n)) return null;
+  if (n >= 80) return "CRITICAL";
+  if (n >= 60) return "HIGH";
+  if (n >= 30) return "MEDIUM";
+  return "LOW";
+}
+
+export function RiskBandBadge({
+  band,
+  size = "sm",
+}: { band: RiskBand | null; size?: "sm" | "md" }) {
+  if (!band) return null;
+  const cfg = RISK_BAND_CONFIG[band];
+  const textSize = size === "sm" ? "text-[11px] h-5" : "text-xs h-6";
+  return (
+    <span
+      title={cfg.label}
+      className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2 leading-none font-semibold ${textSize} ${cfg.cls}`}
+    >
+      <span className={`w-1.5 h-1.5 rounded-full ${cfg.dot}`} />
+      {cfg.label}
+    </span>
+  );
+}
+
 export function CourierStatusBadge({
   status,
   size = "sm",

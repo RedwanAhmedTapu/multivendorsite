@@ -2,16 +2,6 @@
 
 import { useState } from "react";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import {
   ChevronLeft,
   ChevronRight,
   ChevronsLeft,
@@ -22,15 +12,27 @@ import {
   Package,
   AlertCircle,
   ShoppingBag,
+  Copy,
+  Check,
 } from "lucide-react";
-import type { AdminOrder, Pagination } from "@/features/adminOrderApi";
+import { toast } from "sonner";
+import {
+  useBulkAdminOrdersMutation,
+  type AdminOrder,
+  type Pagination,
+  type BulkOrderActionResult,
+  type BulkOrderActionResponse,
+} from "@/features/adminOrderApi";
 import type { OrderFilters } from "./useOrderFilters";
 import {
   OrderStatusBadge,
   PaymentStatusBadge,
   FulfillmentStatusBadge,
   CourierStatusBadge,
+  RiskBandBadge,
+  resolveRiskBand,
 } from "./OrderStatusBadge";
+import { Btn, Checkbox, Textarea, Modal } from "./ui";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -45,43 +47,55 @@ function formatDate(iso: string) {
   }).format(new Date(iso));
 }
 
-function formatCurrency(amount: number) {
-  return `৳${amount.toLocaleString("en-BD", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+function formatCurrency(amount: number | string) {
+  const n = typeof amount === "string" ? Number(amount) : amount;
+  return `৳${n.toLocaleString("en-BD", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+}
+
+function itemCount(vendorOrders: AdminOrder["vendorOrders"]) {
+  return vendorOrders.reduce((acc, vo) => acc + (vo.items?.length ?? 0), 0);
 }
 
 // ── Sub-components ────────────────────────────────────────────────────────────
 
-function VendorPills({ vendorOrders }: { vendorOrders: AdminOrder["vendorOrders"] }) {
-  const unique = vendorOrders.slice(0, 2);
-  const rest = vendorOrders.length - 2;
+function VendorSummary({ vendorOrders }: { vendorOrders: AdminOrder["vendorOrders"] }) {
   return (
-    <div className="flex flex-wrap gap-1">
-      {unique.map((vo) => (
-        <span
-          key={vo.id}
-          className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 font-medium"
-        >
-          <Store className="w-2.5 h-2.5" />
-          {vo.vendor.storeName}
-        </span>
-      ))}
-      {rest > 0 && <span className="text-[10px] text-slate-400">+{rest}</span>}
+    <span className="text-[11px] text-slate-500 whitespace-nowrap">
+      {vendorOrders.length} vendor{vendorOrders.length === 1 ? "" : "s"} · {itemCount(vendorOrders)} items
+    </span>
+  );
+}
+
+function CourierCell({ vendorOrders }: { vendorOrders: AdminOrder["vendorOrders"] }) {
+  const withCourier = vendorOrders.map((vo) => vo.courierOrder).find(Boolean);
+  if (!withCourier) return <span className="text-slate-300">—</span>;
+  return (
+    <div className="space-y-1">
+      <div className="flex items-center gap-1 text-[10px] text-slate-500">
+        <Truck className="h-3 w-3" />
+        Courier
+      </div>
+      <CourierStatusBadge status={withCourier.status} />
     </div>
   );
 }
 
-function CourierPill({ vendorOrders }: { vendorOrders: AdminOrder["vendorOrders"] }) {
-  const withCourier = vendorOrders.find((vo) => vo.courierOrder);
-  if (!withCourier?.courierOrder) return <span className="text-slate-300 text-xs">—</span>;
-  const co = withCourier.courierOrder;
+function CopyOrderId({ value }: { value: string }) {
+  const [copied, setCopied] = useState(false);
   return (
-    <div className="space-y-1">
-      <div className="flex items-center gap-1 text-[10px] text-slate-500">
-        <Truck className="w-3 h-3" />
-        Courier
-      </div>
-      <CourierStatusBadge status={co.status} />
-    </div>
+    <button
+      type="button"
+      className="ml-1 inline-flex h-5 w-5 items-center justify-center rounded text-slate-300 transition-colors hover:text-primary"
+      title="Copy order ID"
+      onClick={(e) => {
+        e.stopPropagation();
+        navigator.clipboard.writeText(value);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+      }}
+    >
+      {copied ? <Check className="h-3 w-3 text-[#12805A]" /> : <Copy className="h-3 w-3" />}
+    </button>
   );
 }
 
@@ -97,6 +111,19 @@ interface Props {
   onViewOrder: (order: AdminOrder) => void;
 }
 
+const HEADERS = [
+  "Order",
+  "Customer",
+  "Vendors / Items",
+  "Amount",
+  "Payment",
+  "Status",
+  "Fulfillment",
+  "Risk",
+  "Courier",
+  "",
+];
+
 export function OrdersTable({
   orders,
   pagination,
@@ -107,6 +134,10 @@ export function OrdersTable({
   onViewOrder,
 }: Props) {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [bulkAction, setBulkAction] = useState<"confirm" | "cancel" | null>(null);
+  const [cancelReason, setCancelReason] = useState("");
+  const [bulkResult, setBulkResult] = useState<BulkOrderActionResponse | null>(null);
+  const [bulkOrders, { isLoading: bulkLoading }] = useBulkAdminOrdersMutation();
 
   const toggleAll = () => {
     setSelectedIds(
@@ -117,143 +148,198 @@ export function OrdersTable({
   const toggleOne = (id: string) => {
     setSelectedIds((prev) => {
       const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
+      if (next.has(id)) next.delete(id); else next.add(id);
       return next;
     });
+  };
+
+  const runBulk = async () => {
+    if (!bulkAction) return;
+    try {
+      const res = await bulkOrders({
+        orderIds: [...selectedIds],
+        action: bulkAction,
+        reason: bulkAction === "cancel" ? cancelReason.trim() : undefined,
+      }).unwrap();
+      setBulkResult(res.data ?? null);
+      setSelectedIds(new Set());
+      setBulkAction(null);
+      setCancelReason("");
+      const s = res.data?.summary;
+      if (s) toast.success(`Bulk ${bulkAction}: ${s.succeeded} succeeded, ${s.skipped} skipped, ${s.failed} failed`);
+    } catch (err: any) {
+      toast.error(err?.data?.message || "Bulk action failed");
+    }
   };
 
   const totalPages = pagination?.totalPages ?? 1;
   const currentPage = pagination?.page ?? 1;
 
+  const riskCell = (order: AdminOrder) => {
+    const band = resolveRiskBand(order.riskAssessment, order.riskScore);
+    const pending = order.status === "PENDING" && (band === "HIGH" || band === "CRITICAL");
+    return (
+      <span className="inline-flex items-center gap-1.5">
+        <RiskBandBadge band={band} />
+        {pending && (
+          <span className="rounded-full border border-amber-200 bg-amber-50 px-1.5 py-px text-[9px] font-bold uppercase tracking-wide text-amber-700">
+            review
+          </span>
+        )}
+      </span>
+    );
+  };
+
   return (
-    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-      {/* Selection bar */}
+    <div className="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+      {/* Selection / bulk bar */}
       {selectedIds.size > 0 && (
-        <div className="flex items-center gap-3 px-4 py-2.5 bg-primary-tint border-b border-border-strong text-sm text-primary-hover font-medium">
-          <span>{selectedIds.size} selected</span>
-          <div className="flex gap-2">
-            <Button size="sm" variant="outline" className="h-7 text-xs border-border-strong text-primary">
-              Bulk Update Status
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              className="h-7 text-xs"
-              onClick={() => setSelectedIds(new Set())}
-            >
-              Deselect All
-            </Button>
+        <div className="flex flex-wrap items-center gap-2 border-b border-border-strong bg-primary-tint px-3 py-2 text-[12px] font-semibold text-primary">
+          <span>{selectedIds.size} selected (max 50/request)</span>
+          <div className="ml-auto flex items-center gap-1.5">
+            <Btn size="sm" variant="outline" disabled={bulkLoading} onClick={() => setBulkAction("confirm")}>
+              {bulkLoading ? "Working…" : "Confirm"}
+            </Btn>
+            <Btn size="sm" variant="outline" disabled={bulkLoading} onClick={() => setBulkAction("cancel")} className="!border-rose-200 !text-rose-600 hover:!bg-rose-50">
+              Cancel Orders
+            </Btn>
+            <Btn size="sm" variant="ghost" onClick={() => setSelectedIds(new Set())}>
+              Deselect
+            </Btn>
           </div>
         </div>
       )}
 
-      <div className="overflow-x-auto">
-        <Table>
-          <TableHeader>
-            <TableRow className="bg-slate-50/80 hover:bg-slate-50 border-b border-slate-100">
-              <TableHead className="w-10 pl-4">
+      {/* ── Desktop table ─────────────────────────────────────────────── */}
+      <div className="hidden overflow-x-auto md:block">
+        <table className="w-full border-collapse text-[13px]">
+          <thead>
+            <tr className="border-b border-slate-100 bg-slate-50/70">
+              <th className="w-10 px-3 py-2.5">
                 <Checkbox
                   checked={orders.length > 0 && selectedIds.size === orders.length}
-                  onCheckedChange={toggleAll}
+                  onChange={toggleAll}
+                  aria-label="Select all orders on this page"
                 />
-              </TableHead>
-              <TableHead className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Order</TableHead>
-              <TableHead className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Customer</TableHead>
-              <TableHead className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Amount</TableHead>
-              <TableHead className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Status</TableHead>
-              <TableHead className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Payment</TableHead>
-              <TableHead className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Fulfillment</TableHead>
-              <TableHead className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Vendors</TableHead>
-              <TableHead className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Courier</TableHead>
-              <TableHead className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Date</TableHead>
-              <TableHead className="w-12" />
-            </TableRow>
-          </TableHeader>
-
-          <TableBody>
+              </th>
+              {HEADERS.map((h, i) => (
+                <th
+                  key={i}
+                  className="px-3 py-2.5 text-left text-[10px] font-semibold uppercase tracking-[0.06em] text-slate-400 whitespace-nowrap"
+                >
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
             {isLoading ? (
               Array.from({ length: 8 }).map((_, i) => (
-                <TableRow key={i} className="animate-pulse">
-                  {Array.from({ length: 11 }).map((_, j) => (
-                    <TableCell key={j}>
-                      <div className="h-4 bg-slate-100 rounded w-full" />
-                    </TableCell>
+                <tr key={i} className="border-b border-slate-50">
+                  {Array.from({ length: HEADERS.length + 1 }).map((_, j) => (
+                    <td key={j} className="px-3 py-3">
+                      <div className="h-4 animate-pulse rounded bg-slate-100" />
+                    </td>
                   ))}
-                </TableRow>
+                </tr>
               ))
             ) : isError ? (
-              <TableRow>
-                <TableCell colSpan={11}>
-                  <div className="flex flex-col items-center justify-center py-16 text-slate-400 gap-2">
-                    <AlertCircle className="w-8 h-8 opacity-40" />
-                    <p className="text-sm">Failed to load orders. Please try again.</p>
+              <tr>
+                <td colSpan={HEADERS.length + 1}>
+                  <div className="flex flex-col items-center justify-center gap-2 py-16 text-slate-400">
+                    <AlertCircle className="h-8 w-8 opacity-40" />
+                    <p className="text-[13px]">Failed to load orders. Please try again.</p>
                   </div>
-                </TableCell>
-              </TableRow>
+                </td>
+              </tr>
             ) : orders.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={11}>
-                  <div className="flex flex-col items-center justify-center py-16 text-slate-400 gap-2">
-                    <ShoppingBag className="w-10 h-10 opacity-20" />
-                    <p className="text-sm font-medium">No orders found</p>
-                    <p className="text-xs">Try adjusting your filters</p>
+              <tr>
+                <td colSpan={HEADERS.length + 1}>
+                  <div className="flex flex-col items-center justify-center gap-2 py-16 text-slate-400">
+                    <ShoppingBag className="h-10 w-10 opacity-20" />
+                    <p className="text-[13px] font-medium">No orders found</p>
+                    <p className="text-[11px]">Try adjusting your filters</p>
                   </div>
-                </TableCell>
-              </TableRow>
+                </td>
+              </tr>
             ) : (
               orders.map((order) => (
-                <TableRow
+                <tr
                   key={order.id}
-                  className="hover:bg-slate-50/60 transition-colors cursor-pointer group"
+                  tabIndex={0}
+                  role="button"
+                  aria-label={`View order ${order.orderNumber || order.id}`}
                   onClick={() => onViewOrder(order)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onViewOrder(order);
+                    }
+                  }}
+                  className="cursor-pointer border-b border-slate-50 transition-colors last:border-0 hover:bg-primary-tint/30 focus-visible:bg-primary-tint/40 focus-visible:outline-none"
                 >
-                  {/* Checkbox */}
-                  <TableCell className="pl-4" onClick={(e) => e.stopPropagation()}>
+                  <td className="px-3 py-2.5" onClick={(e) => e.stopPropagation()}>
                     <Checkbox
                       checked={selectedIds.has(order.id)}
-                      onCheckedChange={() => toggleOne(order.id)}
+                      onChange={() => toggleOne(order.id)}
+                      aria-label={`Select order ${order.orderNumber || order.id}`}
                     />
-                  </TableCell>
+                  </td>
 
-                  {/* Order number */}
-                  <TableCell>
-                    <div>
-                      <p className="text-sm font-bold text-slate-800 font-mono">
-                        #{order.orderNumber || order.id.slice(-8).toUpperCase()}
-                      </p>
-                      <p className="text-[10px] text-slate-400 mt-0.5">
-                        {order.vendorOrders.reduce((acc, vo) => acc + vo.items.length, 0)} items
-                        {" · "}
-                        {order.vendorOrders.length} vendor
-                        {order.vendorOrders.length > 1 ? "s" : ""}
-                      </p>
-                    </div>
-                  </TableCell>
+                  {/* Order */}
+                  <td className="px-3 py-2.5">
+                    <p className="font-mono text-[12px] font-bold text-slate-800">
+                      #{order.orderNumber || order.id.slice(-8).toUpperCase()}
+                      <CopyOrderId value={order.orderNumber || order.id} />
+                    </p>
+                    <p className="mt-0.5 text-[10px] text-slate-400 whitespace-nowrap">
+                      {formatDate(order.createdAt)}
+                    </p>
+                  </td>
 
                   {/* Customer */}
-                  <TableCell>
+                  <td className="px-3 py-2.5">
                     {order.user ? (
-                      <div>
-                        <p className="text-sm font-medium text-slate-700">
+                      <div className="min-w-0">
+                        <p className="max-w-[160px] truncate text-[12px] font-medium text-slate-700">
                           {order.user.name || "Guest"}
                         </p>
-                        <p className="text-[10px] text-slate-400 truncate max-w-[130px]">
-                          {order.user.email || order.user.phone || order.address?.phone}
+                        <p className="max-w-[160px] truncate text-[10px] text-slate-400">
+                          {order.user.phone || order.address?.phone || order.user.email || "—"}
                         </p>
                       </div>
                     ) : (
                       <div>
-                        <p className="text-sm text-slate-600">
+                        <p className="text-[12px] text-slate-600">
                           {order.address?.receiverFullName || "Guest"}
                         </p>
                         <p className="text-[10px] text-slate-400">{order.address?.phone}</p>
                       </div>
                     )}
-                  </TableCell>
+                  </td>
+
+                  {/* Vendors / items */}
+                  <td className="px-3 py-2.5">
+                    <div className="flex max-w-[180px] flex-wrap gap-1">
+                      {order.vendorOrders.slice(0, 2).map((vo) => (
+                        <span
+                          key={vo.id}
+                          className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600"
+                        >
+                          <Store className="h-2.5 w-2.5" />
+                          <span className="max-w-[90px] truncate">{vo.vendor.storeName}</span>
+                        </span>
+                      ))}
+                      {order.vendorOrders.length > 2 && (
+                        <span className="text-[10px] text-slate-400">+{order.vendorOrders.length - 2}</span>
+                      )}
+                    </div>
+                    <VendorSummary vendorOrders={order.vendorOrders} />
+                  </td>
 
                   {/* Amount */}
-                  <TableCell>
-                    <p className="text-sm font-bold text-slate-900 font-mono">
+                  <td className="px-3 py-2.5">
+                    <p className="font-mono text-[12px] font-bold text-slate-900">
                       {formatCurrency(order.totalAmount)}
                     </p>
                     {(order.discountAmount ?? 0) > 0 && (
@@ -261,147 +347,233 @@ export function OrdersTable({
                         -{formatCurrency(order.discountAmount!)} off
                       </p>
                     )}
-                  </TableCell>
+                  </td>
 
-                  {/* Order Status */}
-                  <TableCell>
-                    <OrderStatusBadge status={order.status} />
-                  </TableCell>
-
-                  {/* Payment Status */}
-                  <TableCell>
+                  {/* Payment */}
+                  <td className="px-3 py-2.5">
                     <PaymentStatusBadge status={order.paymentStatus} />
                     {order.payments?.[0]?.method && (
-                      <p className="text-[10px] text-slate-400 mt-0.5 capitalize">
+                      <p className="mt-0.5 text-[10px] capitalize text-slate-400">
                         {order.payments[0].method.toLowerCase()}
                       </p>
                     )}
-                  </TableCell>
+                  </td>
+
+                  {/* Status */}
+                  <td className="px-3 py-2.5">
+                    <OrderStatusBadge status={order.status} />
+                  </td>
 
                   {/* Fulfillment */}
-                  <TableCell>
+                  <td className="px-3 py-2.5">
                     <FulfillmentStatusBadge status={order.fulfillmentStatus} />
-                  </TableCell>
+                  </td>
 
-                  {/* Vendors */}
-                  <TableCell>
-                    <VendorPills vendorOrders={order.vendorOrders} />
-                  </TableCell>
+                  {/* Risk */}
+                  <td className="px-3 py-2.5">{riskCell(order)}</td>
 
                   {/* Courier */}
-                  <TableCell>
-                    <CourierPill vendorOrders={order.vendorOrders} />
-                  </TableCell>
+                  <td className="px-3 py-2.5">
+                    <CourierCell vendorOrders={order.vendorOrders} />
+                  </td>
 
-                  {/* Date */}
-                  <TableCell>
-                    <p className="text-xs text-slate-600 whitespace-nowrap">
-                      {formatDate(order.createdAt)}
-                    </p>
-                  </TableCell>
-
-                  {/* View button */}
-                  <TableCell onClick={(e) => e.stopPropagation()}>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
-                      onClick={() => onViewOrder(order)}
-                    >
-                      <Eye className="w-3.5 h-3.5" />
-                    </Button>
-                  </TableCell>
-                </TableRow>
+                  {/* Actions */}
+                  <td className="px-3 py-2.5 text-right" onClick={(e) => e.stopPropagation()}>
+                    <Btn size="sm" variant="ghost" onClick={() => onViewOrder(order)} aria-label="View order">
+                      <Eye className="h-3.5 w-3.5" />
+                    </Btn>
+                  </td>
+                </tr>
               ))
             )}
-          </TableBody>
-        </Table>
+          </tbody>
+        </table>
       </div>
 
-      {/* Pagination */}
+      {/* ── Mobile cards ──────────────────────────────────────────────── */}
+      <div className="divide-y divide-slate-100 md:hidden">
+        {isLoading ? (
+          Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="space-y-2 px-4 py-3">
+              <div className="h-4 w-2/3 animate-pulse rounded bg-slate-100" />
+              <div className="h-3 w-1/2 animate-pulse rounded bg-slate-100" />
+            </div>
+          ))
+        ) : orders.length === 0 ? (
+          <div className="flex flex-col items-center justify-center gap-2 py-16 text-slate-400">
+            <ShoppingBag className="h-10 w-10 opacity-20" />
+            <p className="text-[13px] font-medium">No orders found</p>
+          </div>
+        ) : (
+          orders.map((order) => (
+            <button
+              key={order.id}
+              type="button"
+              onClick={() => onViewOrder(order)}
+              className="flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-primary-tint/30"
+            >
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="font-mono text-[12px] font-bold text-slate-800">
+                    #{order.orderNumber || order.id.slice(-8).toUpperCase()}
+                  </span>
+                  {riskCell(order)}
+                </div>
+                <p className="text-[11px] text-slate-500">
+                  {order.user?.name || order.address?.receiverFullName || "Guest"} · {formatDate(order.createdAt)}
+                </p>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <OrderStatusBadge status={order.status} />
+                  <PaymentStatusBadge status={order.paymentStatus} />
+                  <FulfillmentStatusBadge status={order.fulfillmentStatus} />
+                </div>
+                <div className="flex items-center justify-between pt-0.5">
+                  <VendorSummary vendorOrders={order.vendorOrders} />
+                  <span className="font-mono text-[12px] font-bold text-slate-900">
+                    {formatCurrency(order.totalAmount)}
+                  </span>
+                </div>
+              </div>
+              <Eye className="mt-1 h-4 w-4 shrink-0 text-slate-300" />
+            </button>
+          ))
+        )}
+      </div>
+
+      {/* ── Pagination ────────────────────────────────────────────────── */}
       {pagination && (
-        <div className="flex items-center justify-between px-4 py-3 border-t border-slate-100 bg-slate-50/50">
-          <p className="text-xs text-slate-500">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/50 px-3 py-2.5">
+          <p className="text-[11px] text-slate-500">
             Showing{" "}
             <span className="font-semibold text-slate-700">
               {(currentPage - 1) * filters.limit + 1}–
               {Math.min(currentPage * filters.limit, pagination.total)}
             </span>{" "}
             of{" "}
-            <span className="font-semibold text-slate-700">
-              {pagination.total.toLocaleString()}
-            </span>{" "}
+            <span className="font-semibold text-slate-700">{pagination.total.toLocaleString()}</span>{" "}
             orders
           </p>
           <div className="flex items-center gap-1">
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-7 w-7 p-0"
-              disabled={currentPage <= 1}
-              onClick={() => setFilter("page", 1)}
-            >
-              <ChevronsLeft className="w-3.5 h-3.5" />
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-7 w-7 p-0"
-              disabled={currentPage <= 1}
-              onClick={() => setFilter("page", currentPage - 1)}
-            >
-              <ChevronLeft className="w-3.5 h-3.5" />
-            </Button>
-            <div className="flex items-center gap-1 mx-1">
-              {Array.from({ length: Math.min(5, totalPages) }).map((_, i) => {
-                let page: number;
-                if (totalPages <= 5) {
-                  page = i + 1;
-                } else if (currentPage <= 3) {
-                  page = i + 1;
-                } else if (currentPage >= totalPages - 2) {
-                  page = totalPages - 4 + i;
-                } else {
-                  page = currentPage - 2 + i;
-                }
-                return (
-                  <Button
-                    key={page}
-                    variant={page === currentPage ? "default" : "outline"}
-                    size="sm"
-                    className={`h-7 w-7 p-0 text-xs ${
-                      page === currentPage
-                        ? "bg-slate-900 text-white border-slate-900 hover:bg-slate-800"
-                        : ""
-                    }`}
-                    onClick={() => setFilter("page", page)}
-                  >
-                    {page}
-                  </Button>
-                );
-              })}
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-7 w-7 p-0"
-              disabled={currentPage >= totalPages}
-              onClick={() => setFilter("page", currentPage + 1)}
-            >
-              <ChevronRight className="w-3.5 h-3.5" />
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-7 w-7 p-0"
-              disabled={currentPage >= totalPages}
-              onClick={() => setFilter("page", totalPages)}
-            >
-              <ChevronsRight className="w-3.5 h-3.5" />
-            </Button>
+            <Btn variant="secondary" size="sm" className="!px-1.5" disabled={currentPage <= 1} onClick={() => setFilter("page", 1)} aria-label="First page">
+              <ChevronsLeft className="h-3.5 w-3.5" />
+            </Btn>
+            <Btn variant="secondary" size="sm" className="!px-1.5" disabled={currentPage <= 1} onClick={() => setFilter("page", currentPage - 1)} aria-label="Previous page">
+              <ChevronLeft className="h-3.5 w-3.5" />
+            </Btn>
+            <span className="px-2 text-[11px] font-semibold text-slate-600">
+              {currentPage} / {totalPages}
+            </span>
+            <Btn variant="secondary" size="sm" className="!px-1.5" disabled={currentPage >= totalPages} onClick={() => setFilter("page", currentPage + 1)} aria-label="Next page">
+              <ChevronRight className="h-3.5 w-3.5" />
+            </Btn>
+            <Btn variant="secondary" size="sm" className="!px-1.5" disabled={currentPage >= totalPages} onClick={() => setFilter("page", totalPages)} aria-label="Last page">
+              <ChevronsRight className="h-3.5 w-3.5" />
+            </Btn>
           </div>
         </div>
       )}
+
+      {/* ── Bulk confirm dialog ───────────────────────────────────────── */}
+      <Modal
+        open={bulkAction === "confirm"}
+        onClose={() => setBulkAction(null)}
+        title={`Confirm ${selectedIds.size} order(s)?`}
+        description="Eligible PENDING orders will be confirmed; ineligible orders are skipped or reported as failed. High-risk orders still require individual review."
+        footer={
+          <>
+            <Btn variant="ghost" onClick={() => setBulkAction(null)} disabled={bulkLoading}>Cancel</Btn>
+            <Btn variant="primary" onClick={runBulk} disabled={bulkLoading}>
+              {bulkLoading ? "Processing…" : "Confirm Orders"}
+            </Btn>
+          </>
+        }
+      />
+
+      {/* ── Bulk cancel dialog (reason required) ───────────────────────── */}
+      <Modal
+        open={bulkAction === "cancel"}
+        onClose={() => setBulkAction(null)}
+        title={`Cancel ${selectedIds.size} order(s)?`}
+        description="Only orders in a cancellable state are processed. Stock, refunds and courier state are handled per order by the existing cancellation flow."
+        footer={
+          <>
+            <Btn variant="ghost" onClick={() => setBulkAction(null)} disabled={bulkLoading}>Back</Btn>
+            <Btn
+              variant="danger"
+              className="!border-rose-600 !bg-rose-600 !text-white hover:!bg-rose-700"
+              disabled={bulkLoading || !cancelReason.trim()}
+              onClick={runBulk}
+            >
+              {bulkLoading ? "Processing…" : "Cancel Orders"}
+            </Btn>
+          </>
+        }
+      >
+        <label className="block space-y-1.5">
+          <span className="text-[11px] font-semibold text-slate-600">Reason (required)</span>
+          <Textarea
+            value={cancelReason}
+            onChange={(e) => setCancelReason(e.target.value)}
+            placeholder="e.g. Customer request, fraud review…"
+            className="min-h-[72px] text-[12px]"
+          />
+        </label>
+      </Modal>
+
+      {/* ── Bulk result summary ───────────────────────────────────────── */}
+      <Modal
+        open={bulkResult !== null}
+        onClose={() => setBulkResult(null)}
+        title="Bulk action results"
+        width="sm:max-w-lg"
+        footer={<Btn variant="primary" onClick={() => setBulkResult(null)}>Done</Btn>}
+      >
+        {(() => {
+          const summary = bulkResult?.summary;
+          const results = bulkResult?.results ?? [];
+          return (
+            <div className="space-y-3">
+              {summary && (
+                <div className="flex flex-wrap gap-1.5 text-[12px]">
+                  <span className="rounded-md bg-emerald-50 px-2 py-1 font-semibold text-emerald-700">
+                    {summary.succeeded} succeeded
+                  </span>
+                  <span className="rounded-md bg-amber-50 px-2 py-1 font-semibold text-amber-700">
+                    {summary.skipped} skipped
+                  </span>
+                  <span className="rounded-md bg-red-50 px-2 py-1 font-semibold text-red-700">
+                    {summary.failed} failed
+                  </span>
+                  <span className="rounded-md bg-slate-100 px-2 py-1 font-semibold text-slate-600">
+                    {summary.total} total
+                  </span>
+                </div>
+              )}
+              <div className="max-h-64 divide-y divide-slate-100 overflow-y-auto rounded-lg border border-slate-100">
+                {results.map((r: BulkOrderActionResult) => (
+                  <div key={r.orderId} className="flex items-center justify-between gap-3 px-3 py-2 text-[12px]">
+                    <span className="font-mono font-medium text-slate-700">
+                      {r.orderNumber ? `#${r.orderNumber}` : r.orderId.slice(-8)}
+                    </span>
+                    <span
+                      className={`text-right text-[11px] ${
+                        r.outcome === "succeeded"
+                          ? "text-emerald-600"
+                          : r.outcome === "skipped"
+                            ? "text-amber-600"
+                            : "text-red-600"
+                      }`}
+                    >
+                      {r.outcome}
+                      {r.reason ? ` — ${r.reason}` : ""}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
+      </Modal>
     </div>
   );
 }

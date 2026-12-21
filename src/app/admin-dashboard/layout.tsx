@@ -9,7 +9,7 @@ import {
   BarChart2, Home, FileText, Star, MapPin,
   RotateCcw, Megaphone, ShieldCheck, Scale,
   MessageSquare, Palette, Percent, Sparkles, Calculator, Shirt, Ruler, Bell,
-  Wallet, Zap
+  Wallet, Zap, Clock
 } from "lucide-react";
 
 import { AdminSidebar } from "./sidebar/AdminSidebar";
@@ -101,6 +101,11 @@ const sections: PermissionAwareSection[] = [
             title: "Review Queue",
             href: "/admin-dashboard/order-review",
             icon: ShieldCheck,
+          },
+          {
+            title: "Order Acceptance",
+            href: "/admin-dashboard/order-acceptance",
+            icon: Clock,
           },
           {
             title: "Payment Reconciliation",

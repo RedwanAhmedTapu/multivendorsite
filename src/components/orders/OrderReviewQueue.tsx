@@ -16,9 +16,7 @@ import { AlertCircle, ChevronLeft, ChevronRight, Inbox, Loader2, RefreshCw, Sear
 import { useGetAdminFraudReviewQuery, type FraudReviewFilters, type ReviewQueueItem } from "@/features/adminOrderApi";
 import { TONE_CLASSES, formatDateTime, formatMoney, paymentMethodLabel, reviewFacts } from "@/lib/orders/order-review";
 import { OrderReviewSheet, ReasonBadge } from "@/components/orders/OrderReviewSheet";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Btn, Input, Skeleton } from "./ui";
 
 type Queue = "all" | "cod" | "paid";
 const PAGE_SIZE = 20;
@@ -50,7 +48,7 @@ function QueueCard({ item, onOpen }: { item: ReviewQueueItem; onOpen: () => void
           <p className="text-base font-bold text-slate-900">{formatMoney(item.totalAmount)}</p>
           <p className="text-xs text-slate-500">
             {paymentMethodLabel(item.paymentMethod)}
-            {item.riskScore !== null ? ` · risk ${item.riskScore.toFixed(0)}` : ""}
+            {item.riskBand ? ` · ${item.riskBand.toLowerCase()} risk` : item.riskScore !== null ? ` · risk ${item.riskScore.toFixed(0)}` : ""}
           </p>
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -129,10 +127,10 @@ export function OrderReviewQueue() {
               </p>
             </div>
           </div>
-          <Button type="button" variant="outline" onClick={() => refetch()} disabled={isFetching} className="h-11 self-start sm:h-9 sm:self-auto">
+          <Btn type="button" variant="outline" size="auto" onClick={() => refetch()} disabled={isFetching} className="h-11 self-start sm:h-9 sm:self-auto">
             <RefreshCw className={isFetching ? "animate-spin" : undefined} aria-hidden />
             Refresh
-          </Button>
+          </Btn>
         </header>
 
         <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm lg:flex-row lg:items-center lg:justify-between">
@@ -183,13 +181,13 @@ export function OrderReviewQueue() {
                 className="h-11 pl-9 text-base sm:h-10 sm:text-sm"
               />
             </div>
-            <Button type="submit" className="h-11 bg-slate-900 text-white hover:bg-slate-800 sm:h-10">
+            <Btn type="submit" variant="primary" size="auto" className="h-11 sm:h-10">
               Search
-            </Button>
+            </Btn>
             {search ? (
-              <Button type="button" variant="ghost" onClick={clearSearch} className="h-11 px-3 sm:h-10" aria-label="Clear search">
+              <Btn type="button" variant="ghost" size="auto" onClick={clearSearch} className="h-11 px-3 sm:h-10" aria-label="Clear search">
                 <X aria-hidden />
-              </Button>
+              </Btn>
             ) : null}
           </form>
         </div>
@@ -226,10 +224,10 @@ export function OrderReviewQueue() {
               </p>
             </div>
             {status !== 403 && status !== 401 ? (
-              <Button type="button" variant="outline" onClick={() => refetch()} className="h-11 sm:h-9">
+              <Btn type="button" variant="outline" size="auto" onClick={() => refetch()} className="h-11 sm:h-9">
                 <RefreshCw aria-hidden />
                 Try again
-              </Button>
+              </Btn>
             ) : null}
           </div>
         ) : items.length === 0 ? (
@@ -242,9 +240,9 @@ export function OrderReviewQueue() {
               </p>
             </div>
             {search ? (
-              <Button type="button" variant="outline" onClick={clearSearch} className="h-11 sm:h-9">
+              <Btn type="button" variant="outline" size="auto" onClick={clearSearch} className="h-11 sm:h-9">
                 Clear search
-              </Button>
+              </Btn>
             ) : null}
           </div>
         ) : (
@@ -257,16 +255,17 @@ export function OrderReviewQueue() {
 
             {totalPages > 1 ? (
               <nav className="flex items-center justify-between gap-3" aria-label="Pagination">
-                <Button type="button" variant="outline" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1 || isFetching} className="h-11 sm:h-9">
+                <Btn type="button" variant="outline" size="auto" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1 || isFetching} className="h-11 sm:h-9">
                   <ChevronLeft aria-hidden />
                   Previous
-                </Button>
+                </Btn>
                 <p className="flex items-center gap-2 text-sm text-slate-600">
                   {isFetching ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
                   Page {page} of {totalPages}
                 </p>
-                <Button
+                <Btn
                   type="button"
+                  size="auto"
                   variant="outline"
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                   disabled={page >= totalPages || isFetching}
@@ -274,14 +273,14 @@ export function OrderReviewQueue() {
                 >
                   Next
                   <ChevronRight aria-hidden />
-                </Button>
+                </Btn>
               </nav>
             ) : null}
           </>
         )}
       </div>
 
-      <OrderReviewSheet item={selected} open={!!selected} onOpenChange={(o) => (!o ? setSelectedId(null) : undefined)} onSettled={() => refetch()} />
+      <OrderReviewSheet item={selected} open={!!selected} onOpenChange={(o: boolean) => (!o ? setSelectedId(null) : undefined)} onSettled={() => refetch()} />
     </div>
   );
 }

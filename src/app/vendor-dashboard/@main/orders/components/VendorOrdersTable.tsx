@@ -8,15 +8,6 @@
 
 import { Fragment, useState } from "react";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
-import {
   ChevronLeft,
   ChevronRight,
   ChevronsLeft,
@@ -67,6 +58,16 @@ function fmtDate(iso: string) {
 }
 
 const orderRef = (o: VendorOrder) => `#${o.order.orderNumber || o.orderId.slice(-8).toUpperCase()}`;
+
+/** Compact remaining-time label for the acceptance deadline (P1-1). */
+function acceptanceRemaining(iso: string): string {
+  const ms = new Date(iso).getTime() - Date.now();
+  if (Number.isNaN(ms)) return "";
+  if (ms <= 0) return "expired";
+  const h = Math.floor(ms / 3600_000);
+  const m = Math.floor((ms % 3600_000) / 60_000);
+  return h > 0 ? `${h}h ${m}m left` : `${m}m left`;
+}
 const customerName = (o: VendorOrder) => o.order.user?.name || o.order.address?.receiverFullName || "Guest";
 const latestCourier = (o: VendorOrder) => o.courierOrders?.[0] ?? o.courierOrder;
 
@@ -82,35 +83,38 @@ function variantLabel(item: OrderItem): string {
     .join(" · ");
 }
 
+// ── Button primitives ─────────────────────────────────────────────────────────
+
+const btnOutline = "inline-flex items-center justify-center rounded-md border border-slate-300 bg-white px-2.5 text-[12px] font-semibold text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 transition-colors";
+const btnPrimary = "inline-flex items-center justify-center rounded-md bg-primary px-2.5 text-[12px] font-semibold text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50 transition-colors";
+
 // ── Next action ──────────────────────────────────────────────────────────────
 
 function NextAction({ order, onOpen, block = false }: { order: VendorOrder; onOpen: () => void; block?: boolean }) {
   const [update, { isLoading }] = useUpdateVendorOrderStatusMutation();
   const action = rowNextAction(order);
-  if (!action) return <span className="text-xs text-slate-400">—</span>;
-  if (action.kind === "info") return <span className="text-xs font-medium text-slate-500">{action.text}</span>;
+  if (!action) return <span className="text-[12px] text-slate-400">—</span>;
+  if (action.kind === "info") return <span className="text-[12px] font-medium text-slate-500">{action.text}</span>;
 
-  const size = block ? "h-11 w-full px-3 text-sm" : "h-8 px-2.5 text-xs";
+  const size = block ? "h-11 w-full" : "h-8";
   if (action.kind === "open") {
     return (
-      <Button
+      <button
         type="button"
-        variant="outline"
         onClick={(e) => {
           e.stopPropagation();
           onOpen();
         }}
-        className={`${size} gap-1.5 border-sky-200 text-sky-700 hover:bg-sky-50`}
+        className={`${btnOutline} ${size} gap-1.5 border-sky-200 text-sky-700 hover:bg-sky-50`}
       >
-        <Truck className="size-3.5" aria-hidden />
+        <Truck className="h-3.5 w-3.5" aria-hidden />
         {action.label}
-      </Button>
+      </button>
     );
   }
   return (
-    <Button
+    <button
       type="button"
-      variant="outline"
       disabled={isLoading}
       onClick={async (e) => {
         e.stopPropagation();
@@ -121,11 +125,11 @@ function NextAction({ order, onOpen, block = false }: { order: VendorOrder; onOp
           toast.error(vendorActionError(err, "Couldn't update the order status."));
         }
       }}
-      className={`${size} gap-1.5 border-border-strong text-primary hover:bg-primary-tint`}
+      className={`${btnOutline} ${size} gap-1.5 border-border-strong text-primary hover:bg-primary-tint`}
     >
-      {isLoading ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <ArrowRight className="size-3.5" aria-hidden />}
+      {isLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <ArrowRight className="h-3.5 w-3.5" aria-hidden />}
       {action.label}
-    </Button>
+    </button>
   );
 }
 
@@ -164,79 +168,78 @@ function OrderItemsDetail({ order }: { order: VendorOrder }) {
             No item records for this order.
           </p>
         ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[560px] text-left text-[13px]">
-            <thead>
-              <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
-                <th className="px-4 py-2">Product</th>
-                <th className="px-3 py-2">Variant</th>
-                <th className="px-3 py-2">SKU</th>
-                <th className="px-3 py-2 text-right">Qty</th>
-                <th className="px-3 py-2 text-right">Unit price</th>
-                <th className="px-4 py-2 text-right">Line total</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {order.items.map((item) => {
-                const src = item.variant.product.images?.[0]?.url ?? item.variant.images?.[0]?.url;
-                const variant = variantLabel(item);
-                const delivered = item.deliveredQuantity ?? 0;
-                const returned = item.returnedQuantity ?? 0;
-                return (
-                  <tr key={item.id} className="align-top">
-                    <td className="px-4 py-2.5">
-                      <div className="flex items-center gap-2.5">
-                        <div className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
-                          {src ? (
-                            <img src={src} alt="" className="size-full object-cover" />
-                          ) : (
-                            <Package className="size-4 text-slate-300" aria-hidden />
-                          )}
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[560px] text-left text-[13px]">
+              <thead>
+                <tr className="border-b border-slate-100">
+                  <th className="h-10 px-4 text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500">Product</th>
+                  <th className="h-10 px-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500">Variant</th>
+                  <th className="h-10 px-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500">SKU</th>
+                  <th className="h-10 px-3 text-right text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500">Qty</th>
+                  <th className="h-10 px-3 text-right text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500">Unit price</th>
+                  <th className="h-10 px-4 text-right text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500">Line total</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {order.items.map((item) => {
+                  const src = item.variant.product.images?.[0]?.url ?? item.variant.images?.[0]?.url;
+                  const variant = variantLabel(item);
+                  const delivered = item.deliveredQuantity ?? 0;
+                  const returned = item.returnedQuantity ?? 0;
+                  return (
+                    <tr key={item.id} className="align-top">
+                      <td className="px-4 py-2.5">
+                        <div className="flex items-center gap-2.5">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
+                            {src ? (
+                              <img src={src} alt="" className="h-full w-full object-cover" />
+                            ) : (
+                              <Package className="h-4 w-4 text-slate-300" aria-hidden />
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="truncate font-medium text-slate-800">{item.variant.product.name}</p>
+                            {(delivered > 0 || returned > 0) && (
+                              <div className="mt-0.5 flex flex-wrap gap-1">
+                                {delivered > 0 && (
+                                  <span className="rounded border border-[#A7E3C7] bg-[#E9F8F0] px-1 py-px text-[10px] font-medium text-[#12805A]">
+                                    Delivered {delivered}
+                                  </span>
+                                )}
+                                {returned > 0 && (
+                                  <span className="rounded border border-orange-200 bg-orange-50 px-1 py-px text-[10px] font-medium text-orange-700">
+                                    Returned {returned}
+                                  </span>
+                                )}
+                              </div>
+                            )}
+                          </div>
                         </div>
-                        <div className="min-w-0">
-                          <p className="truncate font-medium text-slate-800">{item.variant.product.name}</p>
-                          {(delivered > 0 || returned > 0) && (
-                            <div className="mt-0.5 flex flex-wrap gap-1">
-                              {delivered > 0 && (
-                                <span className="rounded border border-[#A7E3C7] bg-[#E9F8F0] px-1 py-px text-[10px] font-medium text-[#12805A]">
-                                  Delivered {delivered}
-                                </span>
-                              )}
-                              {returned > 0 && (
-                                <span className="rounded border border-orange-200 bg-orange-50 px-1 py-px text-[10px] font-medium text-orange-700">
-                                  Returned {returned}
-                                </span>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-3 py-2.5">
-                      {variant ? (
-                        <span className="text-xs text-slate-600">{variant}</span>
-                      ) : (
-                        <span className="text-xs text-slate-300">—</span>
-                      )}
-                    </td>
-                    <td className="px-3 py-2.5 font-mono text-xs text-slate-500">{item.variant.sku || "—"}</td>
-                    <td className="px-3 py-2.5 text-right tabular-nums text-slate-700">{item.quantity}</td>
-                    <td className="px-3 py-2.5 text-right font-mono tabular-nums text-slate-600">
-                      {formatTaka(item.price)}
-                    </td>
-                    <td className="px-4 py-2.5 text-right font-mono text-[13px] font-semibold tabular-nums text-slate-900">
-                      {formatTaka(Number(item.price) * item.quantity)}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                      </td>
+                      <td className="px-3 py-2.5">
+                        {variant ? (
+                          <span className="text-xs text-slate-600">{variant}</span>
+                        ) : (
+                          <span className="text-xs text-slate-300">—</span>
+                        )}
+                      </td>
+                      <td className="px-3 py-2.5 font-mono text-xs text-slate-500">{item.variant.sku || "—"}</td>
+                      <td className="px-3 py-2.5 text-right tabular-nums text-slate-700">{item.quantity}</td>
+                      <td className="px-3 py-2.5 text-right font-mono tabular-nums text-slate-600">
+                        {formatTaka(item.price)}
+                      </td>
+                      <td className="px-4 py-2.5 text-right font-mono text-[13px] font-semibold tabular-nums text-slate-900">
+                        {formatTaka(Number(item.price) * item.quantity)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
 
-        {/* Vendor financial summary — VendorOrder-scoped amounts only.
-            The master Order.totalAmount covers ALL vendors and is never shown here. */}
+        {/* Vendor financial summary — VendorOrder-scoped amounts only. */}
         <div className="border-t border-slate-100 bg-slate-50/50 px-4 py-3 sm:px-5">
           <dl className="ml-auto max-w-[280px] space-y-1.5 text-[13px]">
             <div className="flex items-center justify-between">
@@ -267,8 +270,8 @@ function ItemThumbs({ order, hideThumbsBelowLg = false }: { order: VendorOrder; 
         {order.items.slice(0, 3).map((item) => {
           const src = item.variant.product.images?.[0]?.url ?? item.variant.images?.[0]?.url;
           return (
-            <div key={item.id} className="flex size-6 items-center justify-center overflow-hidden rounded-md border-2 border-white bg-slate-100">
-              {src ? <img src={src} alt="" className="size-full object-cover" /> : <Package className="size-3 text-slate-300" aria-hidden />}
+            <div key={item.id} className="flex h-6 w-6 items-center justify-center overflow-hidden rounded-md border-2 border-white bg-slate-100">
+              {src ? <img src={src} alt="" className="h-full w-full object-cover" /> : <Package className="h-3 w-3 text-slate-300" aria-hidden />}
             </div>
           );
         })}
@@ -282,15 +285,7 @@ function ItemThumbs({ order, hideThumbsBelowLg = false }: { order: VendorOrder; 
 
 // ── Expand chevron ───────────────────────────────────────────────────────────
 
-function ExpandButton({
-  expanded,
-  onToggle,
-  label,
-}: {
-  expanded: boolean;
-  onToggle: () => void;
-  label: string;
-}) {
+function ExpandButton({ expanded, onToggle, label }: { expanded: boolean; onToggle: () => void; label: string }) {
   return (
     <button
       type="button"
@@ -300,12 +295,42 @@ function ExpandButton({
       }}
       aria-expanded={expanded}
       aria-label={expanded ? `Collapse ${label}` : `Expand ${label}`}
-      className="grid size-11 place-items-center rounded-md text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 sm:size-8"
+      className="grid h-11 w-11 place-items-center rounded-md text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 sm:h-8 sm:w-8"
     >
-      <ChevronDown
-        className={`size-4 transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
-        aria-hidden
-      />
+      <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${expanded ? "rotate-180" : ""}`} aria-hidden />
+    </button>
+  );
+}
+
+// ── Pagination button ─────────────────────────────────────────────────────────
+
+function PgBtn({
+  children,
+  disabled,
+  active,
+  onClick,
+  label,
+}: {
+  children: React.ReactNode;
+  disabled?: boolean;
+  active?: boolean;
+  onClick: () => void;
+  label?: string;
+}) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      aria-label={label}
+      aria-current={active ? "page" : undefined}
+      className={`inline-flex h-8 w-8 items-center justify-center rounded-md border text-[12px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50
+        ${active
+          ? "border-primary bg-primary text-white hover:bg-primary-hover"
+          : "border-slate-300 bg-white text-slate-600 hover:bg-slate-50"
+        }`}
+    >
+      {children}
     </button>
   );
 }
@@ -340,211 +365,230 @@ export function VendorOrdersTable({ orders, pagination, isLoading, isError, filt
   const totalPages = Math.max(1, pagination?.totalPages ?? 1);
   const currentPage = pagination?.page ?? 1;
 
-  const state = isLoading ? (
-    <div className="space-y-3 p-4" role="status" aria-busy="true" aria-label="Loading orders">
-      {Array.from({ length: 5 }).map((_, i) => (
-        <div key={i} className="h-14 animate-pulse rounded-xl bg-slate-100" />
-      ))}
-    </div>
-  ) : isError ? (
-    <div role="alert" className="flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
-      <AlertCircle className="size-8 text-red-400" aria-hidden />
-      <p className="text-sm font-medium text-slate-700">Couldn&apos;t load your orders.</p>
-      {onRetry ? (
-        <Button type="button" variant="outline" onClick={onRetry} className="h-11 gap-2 sm:h-9">
-          <RefreshCw className="size-4" aria-hidden />
-          Try again
-        </Button>
-      ) : null}
-    </div>
-  ) : orders.length === 0 ? (
-    <div className="flex flex-col items-center justify-center gap-2 px-6 py-16 text-center text-slate-400">
-      <span className="flex size-12 items-center justify-center rounded-2xl bg-slate-50 ring-1 ring-slate-100">
-        {hasActiveFilters ? <SearchX className="size-5 text-slate-400" aria-hidden /> : <ShoppingBag className="size-5 text-slate-400" aria-hidden />}
-      </span>
-      <p className="mt-1 text-sm font-semibold text-slate-700">
-        {hasActiveFilters ? "No orders match your filters" : "No orders yet"}
-      </p>
-      <p className="text-xs">
-        {hasActiveFilters
-          ? "Try a different search or clear the filters."
-          : "Orders from customers will appear here."}
-      </p>
-      {hasActiveFilters && onClearFilters ? (
-        <Button type="button" variant="outline" onClick={onClearFilters} className="mt-2 h-9 gap-2">
-          <RefreshCw className="size-4" aria-hidden />
-          Clear filters
-        </Button>
-      ) : onRetry ? (
-        <Button type="button" variant="outline" onClick={onRetry} className="mt-2 h-9 gap-2">
-          <RefreshCw className="size-4" aria-hidden />
-          Refresh
-        </Button>
-      ) : null}
-    </div>
-  ) : null;
+  if (isLoading) {
+    return (
+      <div className="relative overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <div className="space-y-3 p-4" role="status" aria-busy="true" aria-label="Loading orders">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="h-14 animate-pulse rounded-xl bg-slate-100" />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="relative overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <div role="alert" className="flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
+          <AlertCircle className="h-8 w-8 text-red-400" aria-hidden />
+          <p className="text-sm font-medium text-slate-700">Couldn&apos;t load your orders.</p>
+          {onRetry ? (
+            <button type="button" onClick={onRetry} className={`${btnOutline} h-9 gap-2`}>
+              <RefreshCw className="h-4 w-4" aria-hidden />
+              Try again
+            </button>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
+
+  if (orders.length === 0) {
+    return (
+      <div className="relative overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <div className="flex flex-col items-center justify-center gap-2 px-6 py-16 text-center text-slate-400">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-50 ring-1 ring-slate-100">
+            {hasActiveFilters ? <SearchX className="h-5 w-5 text-slate-400" aria-hidden /> : <ShoppingBag className="h-5 w-5 text-slate-400" aria-hidden />}
+          </span>
+          <p className="mt-1 text-sm font-semibold text-slate-700">
+            {hasActiveFilters ? "No orders match your filters" : "No orders yet"}
+          </p>
+          <p className="text-xs">
+            {hasActiveFilters ? "Try a different search or clear the filters." : "Orders from customers will appear here."}
+          </p>
+          {hasActiveFilters && onClearFilters ? (
+            <button type="button" onClick={onClearFilters} className={`${btnOutline} mt-2 h-9 gap-2`}>
+              <RefreshCw className="h-4 w-4" aria-hidden />
+              Clear filters
+            </button>
+          ) : onRetry ? (
+            <button type="button" onClick={onRetry} className={`${btnOutline} mt-2 h-9 gap-2`}>
+              <RefreshCw className="h-4 w-4" aria-hidden />
+              Refresh
+            </button>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="relative overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] [&_[data-slot=table-cell]]:py-2 [&_[data-slot=table-head]]:h-9">
-      {state ?? (
-        <>
-          {/* Phones / small tablets: cards with the same expand interaction */}
-          <ul className="divide-y divide-slate-100 md:hidden">
+    <div className="relative overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+      {/* Phones / small tablets: cards */}
+      <ul className="divide-y divide-slate-100 md:hidden">
+        {orders.map((order) => {
+          const courier = latestCourier(order);
+          const expanded = expandedIds.has(order.id);
+          return (
+            <li key={order.id} className={expanded ? "bg-slate-50/50" : ""}>
+              <div className="flex items-start gap-1 p-4">
+                <ExpandButton expanded={expanded} onToggle={() => toggleExpanded(order.id)} label={orderRef(order)} />
+                <button
+                  type="button"
+                  onClick={() => onViewOrder(order)}
+                  className="min-w-0 flex-1 rounded-xl text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 active:bg-slate-50/70"
+                  aria-label={`Open order ${orderRef(order)}`}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="break-all font-mono text-sm font-bold text-slate-800">{orderRef(order)}</p>
+                      <p className="mt-0.5 truncate text-xs text-slate-500">
+                        {customerName(order)} · {fmtDate(order.createdAt)}
+                      </p>
+                    </div>
+                    <p className="shrink-0 font-mono text-sm font-bold text-slate-900">{formatTaka(order.subtotal)}</p>
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    <OrderStatusBadge status={order.status} />
+                    <PaymentStatusBadge status={order.order.paymentStatus} />
+                    {formatPaymentMethod(order.order.paymentmethod) && (
+                      <span className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
+                        {formatPaymentMethod(order.order.paymentmethod)}
+                      </span>
+                    )}
+                    {courier ? <CourierStatusBadge status={courier.status} /> : null}
+                    {order.acceptanceStatus === "PENDING" && order.status === "CONFIRMED" && (
+                      <span className="rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700">
+                        Awaiting response{order.acceptanceDeadlineAt ? ` · ${acceptanceRemaining(order.acceptanceDeadlineAt)}` : ""}
+                      </span>
+                    )}
+                    {order.acceptanceStatus === "REJECTED" && (
+                      <span className="rounded border border-red-300 bg-red-50 px-1.5 py-0.5 text-[10px] font-semibold text-red-700">Rejected</span>
+                    )}
+                    {order.acceptanceStatus === "EXPIRED" && (
+                      <span className="rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">Expired</span>
+                    )}
+                  </div>
+                  <div className="mt-2">
+                    <ItemThumbs order={order} />
+                  </div>
+                </button>
+              </div>
+              <div className="px-4 pb-4 pl-[60px]">
+                <NextAction order={order} onOpen={() => onViewOrder(order)} block />
+              </div>
+              {expanded && (
+                <div className="border-t border-slate-100">
+                  <OrderItemsDetail order={order} />
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+
+      {/* md and up: table */}
+      <div className="hidden md:block overflow-x-auto">
+        <table className="w-full min-w-[600px] table-fixed text-[13px]">
+          <thead>
+            <tr className="border-b border-slate-100 bg-slate-50/80">
+              <th className="h-10 w-11 pl-4" aria-label="Expand" />
+              <th className="h-10 w-[10%] px-3 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500">Order</th>
+              <th className="h-10 w-[12%] px-3 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500">Customer</th>
+              <th className="h-10 w-[8%] px-3 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500 lg:w-[12%]">Items</th>
+              <th className="h-10 w-[10%] px-3 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500 lg:w-[11%]">Order value</th>
+              <th className="h-10 hidden w-[11%] px-3 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500 xl:table-cell">Payment</th>
+              <th className="h-10 w-[22%] px-3 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500 xl:w-[10%]">Status</th>
+              <th className="h-10 hidden w-[9%] px-3 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500 xl:table-cell">Fulfillment</th>
+              <th className="h-10 px-3 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500">Next action</th>
+            </tr>
+          </thead>
+          <tbody>
             {orders.map((order) => {
-              const courier = latestCourier(order);
               const expanded = expandedIds.has(order.id);
               return (
-                <li key={order.id} className={expanded ? "bg-slate-50/50" : ""}>
-                  <div className="flex items-start gap-1 p-4">
-                    <ExpandButton expanded={expanded} onToggle={() => toggleExpanded(order.id)} label={orderRef(order)} />
-                    <button
-                      type="button"
-                      onClick={() => onViewOrder(order)}
-                      className="min-w-0 flex-1 rounded-xl text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 active:bg-slate-50/70"
-                      aria-label={`Open order ${orderRef(order)}`}
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="break-all font-mono text-sm font-bold text-slate-800">{orderRef(order)}</p>
-                          <p className="mt-0.5 truncate text-xs text-slate-500">
-                            {customerName(order)} · {fmtDate(order.createdAt)}
-                          </p>
-                        </div>
-                        <p className="shrink-0 font-mono text-sm font-bold text-slate-900">{formatTaka(order.subtotal)}</p>
-                      </div>
-                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                        <OrderStatusBadge status={order.status} />
+                <Fragment key={order.id}>
+                  <tr
+                    className={`cursor-pointer border-b border-slate-100 transition-colors ${expanded ? "bg-primary-tint/40 hover:bg-primary-tint/50" : "hover:bg-slate-50/80"}`}
+                    onClick={() => toggleExpanded(order.id)}
+                    aria-expanded={expanded}
+                  >
+                    <td className="w-11 pl-4" onClick={(e) => e.stopPropagation()}>
+                      <ExpandButton expanded={expanded} onToggle={() => toggleExpanded(order.id)} label={orderRef(order)} />
+                    </td>
+                    <td className="px-3 py-2">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onViewOrder(order);
+                        }}
+                        className="block max-w-full truncate rounded text-left font-mono text-sm font-bold text-slate-800 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                      >
+                        {orderRef(order)}
+                      </button>
+                      <p className="truncate text-[11px] text-slate-400">{fmtDate(order.createdAt)}</p>
+                    </td>
+                    <td className="overflow-hidden px-3 py-2">
+                      <p className="truncate text-sm font-medium text-slate-700">{customerName(order)}</p>
+                      <p className="truncate text-[11px] text-slate-400">{order.order.address?.phone || order.order.user?.phone || "—"}</p>
+                    </td>
+                    <td className="px-3 py-2">
+                      <ItemThumbs order={order} hideThumbsBelowLg />
+                    </td>
+                    <td className="overflow-hidden px-3 py-2">
+                      <p className="font-mono text-sm font-bold tabular-nums text-slate-900">{formatTaka(order.subtotal)}</p>
+                      {Number(order.shippingCost) > 0 ? <p className="hidden truncate text-[11px] text-slate-400 lg:block">+{formatTaka(order.shippingCost)} shipping</p> : null}
+                    </td>
+                    <td className="hidden px-3 py-2 xl:table-cell">
+                      <div className="space-y-1">
                         <PaymentStatusBadge status={order.order.paymentStatus} />
                         {formatPaymentMethod(order.order.paymentmethod) && (
-                          <span className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
-                            {formatPaymentMethod(order.order.paymentmethod)}
-                          </span>
+                          <p className="truncate text-[11px] text-slate-400">{formatPaymentMethod(order.order.paymentmethod)}</p>
                         )}
-                        {courier ? <CourierStatusBadge status={courier.status} /> : null}
                       </div>
-                      <div className="mt-2">
-                        <ItemThumbs order={order} />
+                    </td>
+                    <td className="overflow-hidden px-3 py-2">
+                      <OrderStatusBadge status={order.status} />
+                      {order.acceptanceStatus === "PENDING" && order.status === "CONFIRMED" && (
+                        <p className="mt-0.5 text-[10px] font-semibold text-amber-600">
+                          Awaiting response{order.acceptanceDeadlineAt ? ` · ${acceptanceRemaining(order.acceptanceDeadlineAt)}` : ""}
+                        </p>
+                      )}
+                      {order.acceptanceStatus === "REJECTED" && (
+                        <p className="mt-0.5 text-[10px] font-semibold text-red-600">Rejected — under review</p>
+                      )}
+                      {order.acceptanceStatus === "EXPIRED" && (
+                        <p className="mt-0.5 text-[10px] font-semibold text-slate-500">Expired — under review</p>
+                      )}
+                      <div className="mt-1 space-y-0.5 xl:hidden">
+                        <PaymentStatusBadge status={order.order.paymentStatus} />
+                        {formatPaymentMethod(order.order.paymentmethod) && (
+                          <p className="truncate text-[10px] text-slate-400">{formatPaymentMethod(order.order.paymentmethod)}</p>
+                        )}
                       </div>
-                    </button>
-                  </div>
-                  <div className="px-4 pb-4 pl-[60px]">
-                    <NextAction order={order} onOpen={() => onViewOrder(order)} block />
-                  </div>
+                    </td>
+                    <td className="hidden px-3 py-2 xl:table-cell">
+                      <FulfillmentStatusBadge status={order.fulfillmentStatus} />
+                    </td>
+                    <td className="px-3 py-2" onClick={(e) => e.stopPropagation()}>
+                      <NextAction order={order} onOpen={() => onViewOrder(order)} />
+                    </td>
+                  </tr>
                   {expanded && (
-                    <div className="border-t border-slate-100">
-                      <OrderItemsDetail order={order} />
-                    </div>
+                    <tr className="border-b border-slate-100">
+                      <td colSpan={COLUMN_COUNT} className="whitespace-normal bg-slate-50/60 p-0">
+                        <OrderItemsDetail order={order} />
+                      </td>
+                    </tr>
                   )}
-                </li>
+                </Fragment>
               );
             })}
-          </ul>
-
-          {/* md and up: table with expandable item rows. Courier details live
-              in the expanded section; the order number opens the detail drawer.
-              The shadcn Table already provides the overflow-x-auto wrapper. */}
-          <div className="hidden md:block">
-            <Table className="w-full min-w-[600px] table-fixed">
-              <TableHeader>
-                <TableRow className="border-b border-slate-100 bg-slate-50/80 hover:bg-slate-50">
-                  <TableHead className="w-11 pl-4" aria-label="Expand" />
-                  {([
-                    ["Order", "w-[10%]"],
-                    ["Customer", "w-[12%]"],
-                    ["Items", "w-[8%] lg:w-[12%]"],
-                    ["Order value", "w-[10%] lg:w-[11%]"],
-                    ["Payment", "hidden w-[11%] xl:table-cell"],
-                    ["Status", "w-[22%] xl:w-[10%]"],
-                    ["Fulfillment", "hidden w-[9%] xl:table-cell"],
-                    ["Next action", ""],
-                  ] as const).map(([h, cls], i) => (
-                    <TableHead
-                      key={i}
-                      className={`text-[11px] font-semibold uppercase tracking-wide text-slate-500 ${cls}`}
-                    >
-                      {h}
-                    </TableHead>
-                  ))}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {orders.map((order) => {
-                  const expanded = expandedIds.has(order.id);
-                  return (
-                    <Fragment key={order.id}>
-                      <TableRow
-                        className={`cursor-pointer transition-colors ${expanded ? "bg-primary-tint/40 hover:bg-primary-tint/50" : "hover:bg-slate-50/80"}`}
-                        onClick={() => toggleExpanded(order.id)}
-                        aria-expanded={expanded}
-                      >
-                        <TableCell className="w-11 pl-4" onClick={(e) => e.stopPropagation()}>
-                          <ExpandButton expanded={expanded} onToggle={() => toggleExpanded(order.id)} label={orderRef(order)} />
-                        </TableCell>
-                        <TableCell>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onViewOrder(order);
-                            }}
-                            className="block max-w-full truncate rounded text-left font-mono text-sm font-bold text-slate-800 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-                          >
-                            {orderRef(order)}
-                          </button>
-                          <p className="truncate text-[11px] text-slate-400">{fmtDate(order.createdAt)}</p>
-                        </TableCell>
-                        <TableCell className="overflow-hidden">
-                          <p className="truncate text-sm font-medium text-slate-700">{customerName(order)}</p>
-                          <p className="truncate text-[11px] text-slate-400">{order.order.address?.phone || order.order.user?.phone || "—"}</p>
-                        </TableCell>
-                        <TableCell>
-                          <ItemThumbs order={order} hideThumbsBelowLg />
-                        </TableCell>
-                        <TableCell className="overflow-hidden">
-                          <p className="font-mono text-sm font-bold tabular-nums text-slate-900">{formatTaka(order.subtotal)}</p>
-                          {Number(order.shippingCost) > 0 ? <p className="hidden truncate text-[11px] text-slate-400 lg:block">+{formatTaka(order.shippingCost)} shipping</p> : null}
-                        </TableCell>
-                        <TableCell className="hidden xl:table-cell">
-                          <div className="space-y-1">
-                            <PaymentStatusBadge status={order.order.paymentStatus} />
-                            {formatPaymentMethod(order.order.paymentmethod) && (
-                              <p className="truncate text-[11px] text-slate-400">{formatPaymentMethod(order.order.paymentmethod)}</p>
-                            )}
-                          </div>
-                        </TableCell>
-                        <TableCell className="overflow-hidden">
-                          <OrderStatusBadge status={order.status} />
-                          {/* Below xl the Payment column is hidden — keep payment
-                              status visible inside the Status cell. */}
-                          <div className="mt-1 space-y-0.5 xl:hidden">
-                            <PaymentStatusBadge status={order.order.paymentStatus} />
-                            {formatPaymentMethod(order.order.paymentmethod) && (
-                              <p className="truncate text-[10px] text-slate-400">{formatPaymentMethod(order.order.paymentmethod)}</p>
-                            )}
-                          </div>
-                        </TableCell>
-                        <TableCell className="hidden xl:table-cell">
-                          <FulfillmentStatusBadge status={order.fulfillmentStatus} />
-                        </TableCell>
-                        <TableCell onClick={(e) => e.stopPropagation()}>
-                          <NextAction order={order} onOpen={() => onViewOrder(order)} />
-                        </TableCell>
-                      </TableRow>
-                      {expanded && (
-                        <TableRow className="hover:bg-transparent">
-                          <TableCell colSpan={COLUMN_COUNT} className="whitespace-normal border-b border-slate-100 bg-slate-50/60 p-0">
-                            <OrderItemsDetail order={order} />
-                          </TableCell>
-                        </TableRow>
-                      )}
-                    </Fragment>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </div>
-        </>
-      )}
+          </tbody>
+        </table>
+      </div>
 
       {pagination && pagination.total > 0 ? (
         <nav aria-label="Pagination" className="flex flex-col gap-3 border-t border-slate-100 bg-slate-50/50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
@@ -556,43 +600,29 @@ export function VendorOrdersTable({ orders, pagination, isLoading, isError, filt
             of <span className="font-semibold text-slate-700">{pagination.total.toLocaleString()}</span> orders
           </p>
           <div className="flex items-center justify-between gap-1 sm:justify-end">
-            <Button variant="outline" size="sm" className="hidden size-8 p-0 sm:inline-flex" aria-label="First page" disabled={currentPage <= 1} onClick={() => setFilter("page", 1)}>
-              <ChevronsLeft className="size-3.5" aria-hidden />
-            </Button>
-            <Button variant="outline" size="sm" className="h-11 gap-1 px-3 sm:size-8 sm:p-0" aria-label="Previous page" disabled={currentPage <= 1} onClick={() => setFilter("page", currentPage - 1)}>
-              <ChevronLeft className="size-3.5" aria-hidden />
-              <span className="sm:sr-only">Previous</span>
-            </Button>
-            <span className="px-2 text-xs text-slate-600 sm:hidden">
-              Page {currentPage} of {totalPages}
-            </span>
-            <div className="mx-1 hidden items-center gap-1 sm:flex">
-              {Array.from({ length: Math.min(5, totalPages) }).map((_, i) => {
-                let page: number;
-                if (totalPages <= 5 || currentPage <= 3) page = i + 1;
-                else if (currentPage >= totalPages - 2) page = totalPages - 4 + i;
-                else page = currentPage - 2 + i;
-                return (
-                  <Button
-                    key={page}
-                    variant={page === currentPage ? "default" : "outline"}
-                    size="sm"
-                    aria-current={page === currentPage ? "page" : undefined}
-                    className={`size-8 p-0 text-xs tabular-nums ${page === currentPage ? "border-primary bg-primary text-white hover:bg-primary" : ""}`}
-                    onClick={() => setFilter("page", page)}
-                  >
-                    {page}
-                  </Button>
-                );
-              })}
-            </div>
-            <Button variant="outline" size="sm" className="h-11 gap-1 px-3 sm:size-8 sm:p-0" aria-label="Next page" disabled={currentPage >= totalPages} onClick={() => setFilter("page", currentPage + 1)}>
-              <span className="sm:sr-only">Next</span>
-              <ChevronRight className="size-3.5" aria-hidden />
-            </Button>
-            <Button variant="outline" size="sm" className="hidden size-8 p-0 sm:inline-flex" aria-label="Last page" disabled={currentPage >= totalPages} onClick={() => setFilter("page", totalPages)}>
-              <ChevronsRight className="size-3.5" aria-hidden />
-            </Button>
+            <PgBtn label="First page" disabled={currentPage <= 1} onClick={() => setFilter("page", 1)}>
+              <ChevronsLeft className="h-3.5 w-3.5" aria-hidden />
+            </PgBtn>
+            <PgBtn label="Previous page" disabled={currentPage <= 1} onClick={() => setFilter("page", currentPage - 1)}>
+              <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
+            </PgBtn>
+            {Array.from({ length: Math.min(5, totalPages) }).map((_, i) => {
+              let page: number;
+              if (totalPages <= 5 || currentPage <= 3) page = i + 1;
+              else if (currentPage >= totalPages - 2) page = totalPages - 4 + i;
+              else page = currentPage - 2 + i;
+              return (
+                <PgBtn key={page} active={page === currentPage} onClick={() => setFilter("page", page)}>
+                  {page}
+                </PgBtn>
+              );
+            })}
+            <PgBtn label="Next page" disabled={currentPage >= totalPages} onClick={() => setFilter("page", currentPage + 1)}>
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+            </PgBtn>
+            <PgBtn label="Last page" disabled={currentPage >= totalPages} onClick={() => setFilter("page", totalPages)}>
+              <ChevronsRight className="h-3.5 w-3.5" aria-hidden />
+            </PgBtn>
           </div>
         </nav>
       ) : null}

@@ -15,8 +15,7 @@ import { AlertCircle, ChevronLeft, ChevronRight, Inbox, Info, Loader2, RefreshCw
 import { useGetUnappliedPaymentsQuery, type UnappliedPayment } from "@/features/adminOrderApi";
 import { formatDateTime, formatMoney, humanize } from "@/lib/orders/order-review";
 import { RECONCILIATION_NOTICE, gatewayLabel, unappliedReasonCopy } from "@/lib/orders/payment-reconciliation";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Btn, Skeleton } from "./ui";
 
 const PAGE_SIZE = 20;
 
@@ -95,10 +94,10 @@ export function PaymentReconciliationQueue() {
               </p>
             </div>
           </div>
-          <Button type="button" variant="outline" onClick={() => refetch()} disabled={isFetching} className="h-11 self-start sm:h-9 sm:self-auto">
+          <Btn type="button" variant="outline" size="auto" onClick={() => refetch()} disabled={isFetching} className="h-11 self-start sm:h-9 sm:self-auto">
             <RefreshCw className={isFetching ? "animate-spin" : undefined} aria-hidden />
             Refresh
-          </Button>
+          </Btn>
         </header>
 
         <div role="note" className="flex gap-3 rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm leading-relaxed text-sky-900">
@@ -126,10 +125,10 @@ export function PaymentReconciliationQueue() {
               {status === 403 ? "Ask an owner for the Order management permission." : status === 401 ? "Sign in again to continue." : "Check your connection and try again."}
             </p>
             {status !== 403 && status !== 401 ? (
-              <Button type="button" variant="outline" onClick={() => refetch()} className="h-11 sm:h-9">
+              <Btn type="button" variant="outline" size="auto" onClick={() => refetch()} className="h-11 sm:h-9">
                 <RefreshCw aria-hidden />
                 Try again
-              </Button>
+              </Btn>
             ) : null}
           </div>
         ) : items.length === 0 ? (
@@ -147,18 +146,18 @@ export function PaymentReconciliationQueue() {
             </ul>
             {totalPages > 1 ? (
               <nav className="flex items-center justify-between gap-3" aria-label="Pagination">
-                <Button type="button" variant="outline" onClick={() => setPage((x) => Math.max(1, x - 1))} disabled={page <= 1 || isFetching} className="h-11 sm:h-9">
+                <Btn type="button" variant="outline" size="auto" onClick={() => setPage((x) => Math.max(1, x - 1))} disabled={page <= 1 || isFetching} className="h-11 sm:h-9">
                   <ChevronLeft aria-hidden />
                   Previous
-                </Button>
+                </Btn>
                 <p className="flex items-center gap-2 text-sm text-slate-600">
                   {isFetching ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
                   Page {page} of {totalPages}
                 </p>
-                <Button type="button" variant="outline" onClick={() => setPage((x) => Math.min(totalPages, x + 1))} disabled={page >= totalPages || isFetching} className="h-11 sm:h-9">
+                <Btn type="button" variant="outline" size="auto" onClick={() => setPage((x) => Math.min(totalPages, x + 1))} disabled={page >= totalPages || isFetching} className="h-11 sm:h-9">
                   Next
                   <ChevronRight aria-hidden />
-                </Button>
+                </Btn>
               </nav>
             ) : null}
           </>

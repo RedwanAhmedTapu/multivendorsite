@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { ShoppingBag } from "lucide-react";
+import { ClipboardList } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -40,50 +40,73 @@ export default function AdminOrdersPage() {
     toast.success("Orders refreshed");
   };
 
-  // Export is not part of adminOrderApi — stub handler left for future wiring
+  // KPI click → apply the matching list filter (toggle off when already active)
+  const handleKpiFilter = useCallback(
+    (key: "all" | "pending" | "needsReview" | "processing" | "shipped" | "delivered") => {
+      const clear = () => {
+        setFilter("status", undefined);
+        setFilter("needsReview", undefined);
+      };
+      if (key === "all") {
+        clear();
+        return;
+      }
+      if (key === "needsReview") {
+        setFilter("needsReview", filters.needsReview ? undefined : true);
+        setFilter("status", undefined);
+        return;
+      }
+      const statusMap = {
+        pending: "PENDING",
+        processing: "PROCESSING",
+        shipped: "SHIPPED",
+        delivered: "DELIVERED",
+      } as const;
+      const target = statusMap[key as keyof typeof statusMap];
+      if (filters.status === target && !filters.needsReview) {
+        clear();
+      } else {
+        setFilter("status", target);
+        setFilter("needsReview", undefined);
+      }
+    },
+    [filters.status, filters.needsReview, setFilter]
+  );
+
   const handleExport = () => {
     toast.info("Export feature coming soon");
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F8FA]">
-      {/* Background texture */}
-      <div
-        className="fixed inset-0 pointer-events-none opacity-[0.025]"
-        style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23000000' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-        }}
-      />
+    <div className="min-h-full w-full bg-[#F5F8FC]">
+      <div className="w-full px-3 py-4 sm:px-4 lg:px-6 space-y-3">
 
-      <div className="relative container mx-auto px-4 sm:px-6 py-8 max-w-[1400px] space-y-6">
-
-        {/* Page Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div className="flex items-center gap-3 mb-1">
-            <div className="p-2.5 rounded-2xl bg-slate-900 text-white shadow-lg shadow-slate-900/20">
-              <ShoppingBag className="w-5 h-5" />
+        {/* Page header — compact */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary-tint text-primary">
+              <ClipboardList className="h-4.5 w-4.5" />
             </div>
-            <div>
-              <h1
-                className="text-2xl font-black tracking-tight text-slate-900"
-                style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}
-              >
-                Orders
+            <div className="min-w-0">
+              <h1 className="text-lg font-semibold tracking-tight text-slate-900">
+                Order Management
               </h1>
-              <p className="text-xs text-slate-500 -mt-0.5">Multivendor order management</p>
+              <p className="text-[11px] text-slate-500">
+                Manage orders, vendor fulfillment, payments, and risk reviews.
+              </p>
             </div>
           </div>
 
           {pagination && (
-            <div className="px-3 py-1.5 bg-white rounded-xl border border-slate-200 shadow-sm">
-              <p className="text-xs text-slate-500">
-                <span className="font-bold text-slate-900 text-sm font-mono">
+            <div className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+              <p className="text-[11px] text-slate-500 whitespace-nowrap">
+                <span className="font-semibold text-slate-900 font-mono">
                   {pagination.total.toLocaleString()}
                 </span>{" "}
                 total orders
                 {activeFilterCount > 0 && (
-                  <span className="ml-1 text-primary font-medium">
-                    · {activeFilterCount} filter{activeFilterCount > 1 ? "s" : ""} active
+                  <span className="ml-1.5 font-medium text-primary">
+                    · {activeFilterCount} filter{activeFilterCount > 1 ? "s" : ""}
                   </span>
                 )}
               </p>
@@ -91,10 +114,14 @@ export default function AdminOrdersPage() {
           )}
         </div>
 
-        {/* Stats Bar — no date props needed; uses platform-wide statistics endpoint */}
-        <OrderStatsBar />
+        {/* KPI summary — click applies the matching filter */}
+        <OrderStatsBar
+          activeStatus={filters.status}
+          needsReview={!!filters.needsReview}
+          onSelect={handleKpiFilter}
+        />
 
-        {/* Filters */}
+        {/* Filter toolbar */}
         <OrderFiltersBar
           filters={filters}
           setFilter={setFilter}
@@ -105,15 +132,7 @@ export default function AdminOrdersPage() {
           onRefresh={handleRefresh}
         />
 
-        {/* Refetch indicator */}
-        {isFetching && !isLoading && (
-          <div className="flex items-center gap-2 text-xs text-slate-500 -mt-3">
-            <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-            Updating…
-          </div>
-        )}
-
-        {/* Orders Table */}
+        {/* Orders table — primary workspace */}
         <OrdersTable
           orders={orders}
           pagination={pagination}
@@ -124,9 +143,11 @@ export default function AdminOrdersPage() {
           onViewOrder={handleViewOrder}
         />
 
-        {/* Order Detail Drawer */}
+        {/* Order detail drawer */}
         <OrderDetailDrawer
           orderId={selectedOrderId}
+          orders={orders}
+          onNavigate={setSelectedOrderId}
           onClose={() => setSelectedOrderId(null)}
         />
       </div>

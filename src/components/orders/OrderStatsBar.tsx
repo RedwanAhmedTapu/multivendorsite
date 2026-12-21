@@ -2,105 +2,111 @@
 
 import {
   ShoppingBag,
-  DollarSign,
   Clock,
-  TrendingUp,
-  CheckCircle2,
-  XCircle,
+  ShieldAlert,
+  Loader2,
+  Truck,
+  PackageCheck,
 } from "lucide-react";
 import { useGetAdminOrderStatisticsQuery } from "@/features/adminOrderApi";
+import { Skeleton } from "./ui";
 
-interface StatCardProps {
-  icon: React.ReactNode;
+export type KpiKey = "all" | "pending" | "needsReview" | "processing" | "shipped" | "delivered";
+
+interface Kpi {
+  key: KpiKey;
   label: string;
-  value: string | number;
-  sub?: string;
-  accent: string;
-  isLoading?: boolean;
+  icon: React.ReactNode;
+  value: number | undefined;
+  active: boolean;
 }
 
-function StatCard({ icon, label, value, sub, accent, isLoading }: StatCardProps) {
-  return (
-    <div className="relative bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden group hover:shadow-md transition-shadow duration-200">
-      {/* Accent bar */}
-      <div className={`absolute top-0 left-0 right-0 h-0.5 ${accent}`} />
-      <div className="p-5">
-        <div className="flex items-start justify-between mb-3">
-          <div className={`p-2 rounded-xl ${accent.replace("bg-", "bg-").replace("-500", "-100").replace("-600", "-100")} opacity-80`}>
-            {icon}
-          </div>
-        </div>
-        {isLoading ? (
-          <div className="h-7 w-20 bg-slate-100 rounded animate-pulse mb-1" />
-        ) : (
-          <p className="text-2xl font-bold text-slate-900 tracking-tight font-mono">
-            {value}
-          </p>
-        )}
-        <p className="text-xs font-medium text-slate-500 mt-1">{label}</p>
-        {sub && <p className="text-[11px] text-slate-400 mt-0.5">{sub}</p>}
-      </div>
-    </div>
-  );
-}
-
-function fmt(n?: number) {
-  if (n === undefined) return "—";
-  if (n >= 1_000_000) return `৳${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1_000) return `৳${(n / 1_000).toFixed(1)}K`;
-  return `৳${n.toLocaleString()}`;
-}
-
-export function OrderStatsBar() {
+export function OrderStatsBar({
+  activeStatus,
+  needsReview,
+  onSelect,
+}: {
+  activeStatus?: string;
+  needsReview: boolean;
+  onSelect: (key: KpiKey) => void;
+}) {
   const { data, isLoading } = useGetAdminOrderStatisticsQuery();
   const stats = data?.data;
 
+  const kpis: Kpi[] = [
+    {
+      key: "all",
+      label: "Total Orders",
+      icon: <ShoppingBag className="h-3.5 w-3.5" />,
+      value: stats?.total,
+      active: !activeStatus && !needsReview,
+    },
+    {
+      key: "pending",
+      label: "Pending",
+      icon: <Clock className="h-3.5 w-3.5" />,
+      value: stats?.byStatus.pending,
+      active: activeStatus === "PENDING" && !needsReview,
+    },
+    {
+      key: "needsReview",
+      label: "Needs Review",
+      icon: <ShieldAlert className="h-3.5 w-3.5" />,
+      value: stats?.actionRequired.fraudQueue,
+      active: needsReview,
+    },
+    {
+      key: "processing",
+      label: "Processing",
+      icon: <Loader2 className="h-3.5 w-3.5" />,
+      value: stats?.byStatus.processing,
+      active: activeStatus === "PROCESSING" && !needsReview,
+    },
+    {
+      key: "shipped",
+      label: "In Transit",
+      icon: <Truck className="h-3.5 w-3.5" />,
+      value: stats?.byStatus.shipped,
+      active: activeStatus === "SHIPPED" && !needsReview,
+    },
+    {
+      key: "delivered",
+      label: "Completed",
+      icon: <PackageCheck className="h-3.5 w-3.5" />,
+      value: stats?.byStatus.delivered,
+      active: activeStatus === "DELIVERED" && !needsReview,
+    },
+  ];
+
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-      <StatCard
-        icon={<ShoppingBag className="w-4 h-4 text-slate-600" />}
-        label="Total Orders"
-        value={isLoading ? "—" : (stats?.total ?? 0).toLocaleString()}
-        accent="bg-slate-900"
-        isLoading={isLoading}
-      />
-      <StatCard
-        icon={<DollarSign className="w-4 h-4 text-primary" />}
-        label="Total Revenue"
-        value={fmt(stats?.revenue.total)}
-        accent="bg-primary"
-        isLoading={isLoading}
-      />
-      <StatCard
-        icon={<Clock className="w-4 h-4 text-amber-600" />}
-        label="Pending"
-        value={isLoading ? "—" : (stats?.byStatus.pending ?? 0).toLocaleString()}
-        sub="Awaiting confirmation"
-        accent="bg-amber-400"
-        isLoading={isLoading}
-      />
-      <StatCard
-        icon={<TrendingUp className="w-4 h-4 text-blue-600" />}
-        label="Today"
-        value={isLoading ? "—" : (stats?.newOrders.today ?? 0).toLocaleString()}
-        sub="New orders today"
-        accent="bg-blue-500"
-        isLoading={isLoading}
-      />
-      <StatCard
-        icon={<CheckCircle2 className="w-4 h-4 text-[#12805A]" />}
-        label="Delivered"
-        value={isLoading ? "—" : (stats?.byStatus.delivered ?? 0).toLocaleString()}
-        accent="bg-[#16A36A]"
-        isLoading={isLoading}
-      />
-      <StatCard
-        icon={<XCircle className="w-4 h-4 text-red-500" />}
-        label="Cancelled"
-        value={isLoading ? "—" : (stats?.byStatus.cancelled ?? 0).toLocaleString()}
-        accent="bg-red-400"
-        isLoading={isLoading}
-      />
+    <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+      {kpis.map((k) => (
+        <button
+          key={k.key}
+          type="button"
+          onClick={() => onSelect(k.key)}
+          aria-pressed={k.active}
+          className={`group rounded-xl border bg-white px-3 py-2.5 text-left shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors ${
+            k.active
+              ? "border-primary ring-1 ring-primary/25"
+              : "border-slate-200/90 hover:border-border-strong"
+          }`}
+        >
+          <div className="flex items-center gap-1.5 text-slate-400">
+            {k.icon}
+            <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 group-hover:text-slate-500">
+              {k.label}
+            </span>
+          </div>
+          {isLoading ? (
+            <Skeleton className="mt-1.5 h-6 w-12" />
+          ) : (
+            <p className="mt-0.5 text-xl font-bold tracking-tight text-slate-900 font-mono">
+              {(k.value ?? 0).toLocaleString()}
+            </p>
+          )}
+        </button>
+      ))}
     </div>
   );
 }

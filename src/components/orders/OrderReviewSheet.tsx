@@ -31,18 +31,8 @@ import {
   unavailableReason,
   type ReviewAction,
 } from "@/lib/orders/order-review";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
+import { Drawer, Btn, Textarea, Modal } from "./ui";
+import { RiskBandBadge } from "./OrderStatusBadge";
 
 export function ReasonBadge({ item }: { item: Pick<ReviewQueueItem, "reviewReason"> }) {
   const copy = REVIEW_REASON_COPY[item.reviewReason];
@@ -81,10 +71,10 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-const ACTION_BUTTON: Record<ReviewAction, { label: string; icon: typeof CheckCircle2; className: string }> = {
-  approve: { label: "Approve", icon: CheckCircle2, className: "bg-[#16A36A] text-white hover:bg-[#12805A] focus-visible:ring-[#16A36A]/40" },
-  reject: { label: "Reject", icon: XCircle, className: "border border-red-200 bg-white text-red-700 hover:bg-red-50 focus-visible:ring-red-600/30" },
-  cancel: { label: "Cancel order", icon: Ban, className: "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 focus-visible:ring-slate-500/30" },
+const ACTION_BUTTON: Record<ReviewAction, { label: string; icon: typeof CheckCircle2 }> = {
+  approve: { label: "Approve", icon: CheckCircle2 },
+  reject: { label: "Reject", icon: XCircle },
+  cancel: { label: "Cancel order", icon: Ban },
 };
 
 interface Props {
@@ -156,193 +146,210 @@ export function OrderReviewSheet({ item, open, onOpenChange, onSettled }: Props)
 
   return (
     <>
-      <Sheet open={open} onOpenChange={onOpenChange}>
-        {/* The shared close button is the last child of the content; enlarge it to a 44px target here without changing ui/sheet. */}
-        <SheetContent
-          side="right"
-          className="w-full gap-0 overflow-y-auto bg-white p-0 sm:max-w-lg [&>button:last-child]:top-2 [&>button:last-child]:right-2 [&>button:last-child]:flex [&>button:last-child]:size-11 [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:rounded-lg [&>button:last-child]:hover:bg-slate-200/60 [&>button:last-child>svg]:size-5"
-        >
-          <SheetHeader className="gap-2 border-b border-slate-200 bg-slate-50/80 py-4 pl-4 pr-14 sm:pl-6">
+      <Drawer
+        open={open}
+        onClose={() => onOpenChange(false)}
+        widthClass="sm:w-[480px]"
+        header={
+          <div className="border-b border-slate-200 bg-slate-50/80 px-4 py-4 sm:px-5">
             <div className="flex flex-wrap items-center gap-2">
               <ReasonBadge item={item} />
               <span className="text-xs text-slate-500">Placed {formatDateTime(item.createdAt)}</span>
             </div>
-            <SheetTitle className="break-all font-mono text-lg font-bold text-slate-900">{item.orderNumber}</SheetTitle>
-            <SheetDescription className="text-sm leading-relaxed text-slate-600">{reasonCopy.explanation}</SheetDescription>
-          </SheetHeader>
+            <h2 className="mt-1.5 break-all font-mono text-lg font-bold text-slate-900">{item.orderNumber}</h2>
+            <p className="mt-1 text-sm leading-relaxed text-slate-600">{reasonCopy.explanation}</p>
+          </div>
+        }
+        footer={
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            {available.map((a) => {
+              const b = ACTION_BUTTON[a];
+              const Icon = b.icon;
+              const variant = a === "approve" ? "success" : a === "reject" ? "danger" : "secondary";
+              return (
+                <Btn key={a} type="button" variant={variant} size="auto" onClick={() => openDialog(a)} disabled={busy} className="h-11 w-full sm:w-auto">
+                  <Icon className="size-4" aria-hidden />
+                  {b.label}
+                </Btn>
+              );
+            })}
+          </div>
+        }
+      >
+        <div className="space-y-6 px-4 py-5 sm:px-5">
+          <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-3">
+            <FactTile {...facts.payment} />
+            <FactTile {...facts.order} />
+            <FactTile {...facts.stock} />
+          </div>
 
-          <div className="space-y-6 px-4 py-5 sm:px-6">
-            <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-3">
-              <FactTile {...facts.payment} />
-              <FactTile {...facts.order} />
-              <FactTile {...facts.stock} />
-            </div>
-
-            {!item.stockReserved ? (
-              <div role="note" className="flex gap-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">
-                <PackageX className="mt-0.5 size-5 shrink-0" aria-hidden />
-                <div className="space-y-1">
-                  <p className="font-semibold">Stock reservation released{item.reservationReleasedAt ? ` on ${formatDateTime(item.reservationReleasedAt)}` : ""}</p>
-                  <p className="leading-relaxed">
-                    The reserved items went back to inventory and may have been sold since. This order can't be confirmed, and stock can't be
-                    re-reserved from here.{" "}
-                    {item.payment?.status === "PAID" ? "Cancel the order to create the customer's refund." : "Reject the order."}
-                  </p>
-                </div>
+          {!item.stockReserved ? (
+            <div role="note" className="flex gap-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+              <PackageX className="mt-0.5 size-5 shrink-0" aria-hidden />
+              <div className="space-y-1">
+                <p className="font-semibold">Stock reservation released{item.reservationReleasedAt ? ` on ${formatDateTime(item.reservationReleasedAt)}` : ""}</p>
+                <p className="leading-relaxed">
+                  The reserved items went back to inventory and may have been sold since. This order can't be confirmed, and stock can't be
+                  re-reserved from here.{" "}
+                  {item.payment?.status === "PAID" ? "Cancel the order to create the customer's refund." : "Reject the order."}
+                </p>
               </div>
-            ) : null}
+            </div>
+          ) : null}
 
-            <Section title="Payment">
+          <Section title="Payment">
+            <dl className="divide-y divide-slate-100">
+              <Row term="Order total">{formatMoney(item.totalAmount)}</Row>
+              <Row term="Method">{paymentMethodLabel(item.paymentMethod)}</Row>
+              {item.payment ? (
+                <>
+                  <Row term="Payment record">{`${paymentMethodLabel(item.payment.method)} · ${item.payment.status.toLowerCase()}`}</Row>
+                  <Row term="Amount">{formatMoney(item.payment.amount)}</Row>
+                  <Row term="Paid at">{formatDateTime(item.payment.paidAt)}</Row>
+                  {item.payment.stockHold ? <Row term="Hold">Paid after the stock was released</Row> : null}
+                </>
+              ) : (
+                <Row term="Payment record">None</Row>
+              )}
+              <Row term="Risk">
+                <span className="inline-flex items-center gap-2">
+                  <RiskBandBadge band={item.riskBand} />
+                  <span className={item.highRisk ? "font-semibold text-red-700" : "text-slate-500"}>
+                    {item.riskScore === null ? "not scored" : `${item.riskScore.toFixed(0)} / 100`}
+                  </span>
+                </span>
+              </Row>
+              {item.riskSignals.length > 0 && (
+                <div className="py-2">
+                  <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                    Risk signals
+                  </p>
+                  <ul className="space-y-1">
+                    {item.riskSignals.map((s) => (
+                      <li key={s.code} className="flex items-start gap-2 text-xs">
+                        <span className="mt-0.5 w-1.5 h-1.5 flex-shrink-0 rounded-full bg-amber-400" />
+                        <span className="flex-1 text-slate-600">{s.detail}</span>
+                        <span className="font-mono text-slate-400">+{s.points}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </dl>
+          </Section>
+
+          <Section title="Customer">
+            {item.customer ? (
               <dl className="divide-y divide-slate-100">
-                <Row term="Order total">{formatMoney(item.totalAmount)}</Row>
-                <Row term="Method">{paymentMethodLabel(item.paymentMethod)}</Row>
-                {item.payment ? (
-                  <>
-                    <Row term="Payment record">{`${paymentMethodLabel(item.payment.method)} · ${item.payment.status.toLowerCase()}`}</Row>
-                    <Row term="Amount">{formatMoney(item.payment.amount)}</Row>
-                    <Row term="Paid at">{formatDateTime(item.payment.paidAt)}</Row>
-                    {item.payment.stockHold ? <Row term="Hold">Paid after the stock was released</Row> : null}
-                  </>
-                ) : (
-                  <Row term="Payment record">None</Row>
-                )}
-                <Row term="Risk score">
-                  {item.riskScore === null ? (
-                    "Not scored"
-                  ) : (
-                    <span className={item.highRisk ? "font-semibold text-red-700" : undefined}>
-                      {item.riskScore.toFixed(0)} / 100{item.highRisk ? " · high" : ""}
-                    </span>
-                  )}
+                <Row term="Name">{item.customer.name}</Row>
+                <Row term="Email">{item.customer.email}</Row>
+                <Row term="Phone">{item.customer.phone || "—"}</Row>
+                <Row term="Account">{item.customer.verified ? "Verified" : "Not verified"}</Row>
+                <Row term="Member since">{formatDateTime(item.customer.memberSince)}</Row>
+                <Row term="Cancelled, returned or failed orders">
+                  <span className={item.customer.problemOrders > 0 ? "font-semibold text-amber-700" : undefined}>{item.customer.problemOrders}</span>
                 </Row>
               </dl>
-            </Section>
+            ) : (
+              <p className="text-sm text-slate-500">No customer record.</p>
+            )}
+          </Section>
 
-            <Section title="Customer">
-              {item.customer ? (
-                <dl className="divide-y divide-slate-100">
-                  <Row term="Name">{item.customer.name}</Row>
-                  <Row term="Email">{item.customer.email}</Row>
-                  <Row term="Phone">{item.customer.phone || "—"}</Row>
-                  <Row term="Account">{item.customer.verified ? "Verified" : "Not verified"}</Row>
-                  <Row term="Member since">{formatDateTime(item.customer.memberSince)}</Row>
-                  <Row term="Cancelled, returned or failed orders">
-                    <span className={item.customer.problemOrders > 0 ? "font-semibold text-amber-700" : undefined}>{item.customer.problemOrders}</span>
-                  </Row>
-                </dl>
-              ) : (
-                <p className="text-sm text-slate-500">No customer record.</p>
-              )}
-            </Section>
+          <Section title="Ship to">
+            {item.shipTo ? (
+              <p className="text-sm leading-relaxed text-slate-900">
+                {item.shipTo.name}
+                <br />
+                {item.shipTo.address}, {item.shipTo.city}
+              </p>
+            ) : (
+              <p className="text-sm text-slate-500">No address on the order.</p>
+            )}
+          </Section>
 
-            <Section title="Ship to">
-              {item.shipTo ? (
-                <p className="text-sm leading-relaxed text-slate-900">
-                  {item.shipTo.name}
-                  <br />
-                  {item.shipTo.address}, {item.shipTo.city}
-                </p>
-              ) : (
-                <p className="text-sm text-slate-500">No address on the order.</p>
-              )}
-            </Section>
+          <Section title={`Vendors (${item.vendors.length})`}>
+            <ul className="divide-y divide-slate-100">
+              {item.vendors.map((v) => (
+                <li key={v.id} className="flex items-baseline justify-between gap-3 py-2 text-sm">
+                  <span className="min-w-0 truncate text-slate-900">{v.storeName}</span>
+                  <span className="shrink-0 text-slate-600">
+                    {v.items} {v.items === 1 ? "item" : "items"} · {formatMoney(v.subtotal)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Section>
 
-            <Section title={`Vendors (${item.vendors.length})`}>
-              <ul className="divide-y divide-slate-100">
-                {item.vendors.map((v) => (
-                  <li key={v.id} className="flex items-baseline justify-between gap-3 py-2 text-sm">
-                    <span className="min-w-0 truncate text-slate-900">{v.storeName}</span>
-                    <span className="shrink-0 text-slate-600">
-                      {v.items} {v.items === 1 ? "item" : "items"} · {formatMoney(v.subtotal)}
-                    </span>
+          {unavailable.length > 0 ? (
+            <Section title="Unavailable actions">
+              <ul className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                {unavailable.map((r) => (
+                  <li key={r} className="flex gap-2 text-sm leading-relaxed text-slate-700">
+                    <Info className="mt-0.5 size-4 shrink-0 text-slate-500" aria-hidden />
+                    <span>{r}</span>
                   </li>
                 ))}
               </ul>
             </Section>
+          ) : null}
+        </div>
+      </Drawer>
 
-            {unavailable.length > 0 ? (
-              <Section title="Unavailable actions">
-                <ul className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  {unavailable.map((r) => (
-                    <li key={r} className="flex gap-2 text-sm leading-relaxed text-slate-700">
-                      <Info className="mt-0.5 size-4 shrink-0 text-slate-500" aria-hidden />
-                      <span>{r}</span>
-                    </li>
-                  ))}
-                </ul>
-              </Section>
-            ) : null}
+      <Modal
+        open={!!pending}
+        onClose={() => (!busy ? setPending(null) : undefined)}
+        title={dialog?.title ?? ""}
+        description={
+          dialog ? (
+            <>
+              <span className="font-mono font-semibold text-slate-900">{item.orderNumber}</span> · {formatMoney(item.totalAmount)}. {dialog.body(item)}
+            </>
+          ) : undefined
+        }
+        footer={
+          <>
+            <Btn variant="ghost" size="auto" className="h-9" disabled={busy} onClick={() => setPending(null)}>
+              Keep order
+            </Btn>
+            <Btn
+              variant={pending === "approve" ? "success" : "danger"}
+              size="auto"
+              className="h-9"
+              onClick={run}
+              disabled={busy || (!!dialog?.needsReason && !trimmed)}
+            >
+              {busy ? <Loader2 className="animate-spin" aria-hidden /> : null}
+              {busy ? "Working…" : dialog?.confirm}
+            </Btn>
+          </>
+        }
+      >
+        {dialog?.needsReason ? (
+          <div className="space-y-1.5">
+            <label htmlFor={reasonId} className="text-sm font-medium text-slate-800">
+              Reason <span className="text-red-600">*</span>
+            </label>
+            <Textarea
+              id={reasonId}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              maxLength={REASON_MAX}
+              rows={3}
+              aria-invalid={!!error && !trimmed}
+              placeholder={pending === "reject" ? "e.g. Customer unreachable for verification" : "e.g. Stock no longer available"}
+            />
+            <p className="text-right text-xs text-slate-500">
+              {reason.length}/{REASON_MAX}
+            </p>
           </div>
-
-          <div className="sticky bottom-0 mt-auto border-t border-slate-200 bg-white px-4 py-3 sm:px-6">
-            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-              {available.map((a) => {
-                const b = ACTION_BUTTON[a];
-                const Icon = b.icon;
-                return (
-                  <Button key={a} type="button" onClick={() => openDialog(a)} disabled={busy} className={`h-11 w-full sm:w-auto ${b.className}`}>
-                    <Icon aria-hidden />
-                    {b.label}
-                  </Button>
-                );
-              })}
-            </div>
-          </div>
-        </SheetContent>
-      </Sheet>
-
-      <AlertDialog open={!!pending} onOpenChange={(o) => (!o && !busy ? setPending(null) : undefined)}>
-        {dialog && pending ? (
-          <AlertDialogContent className="max-w-[calc(100%-2rem)] sm:max-w-md">
-            <AlertDialogHeader>
-              <AlertDialogTitle>{dialog.title}</AlertDialogTitle>
-              <AlertDialogDescription className="leading-relaxed">
-                <span className="font-mono font-semibold text-slate-900">{item.orderNumber}</span> · {formatMoney(item.totalAmount)}. {dialog.body(item)}
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            {dialog.needsReason ? (
-              <div className="space-y-1.5">
-                <label htmlFor={reasonId} className="text-sm font-medium text-slate-800">
-                  Reason <span className="text-red-600">*</span>
-                </label>
-                <Textarea
-                  id={reasonId}
-                  value={reason}
-                  onChange={(e) => setReason(e.target.value)}
-                  maxLength={REASON_MAX}
-                  rows={3}
-                  aria-invalid={!!error && !trimmed}
-                  placeholder={pending === "reject" ? "e.g. Customer unreachable for verification" : "e.g. Stock no longer available"}
-                  className="text-base sm:text-sm"
-                />
-                <p className="text-right text-xs text-slate-500">
-                  {reason.length}/{REASON_MAX}
-                </p>
-              </div>
-            ) : null}
-            {error ? (
-              <p role="alert" className="flex gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-                <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
-                <span>{error}</span>
-              </p>
-            ) : null}
-            <AlertDialogFooter className="gap-2">
-              <AlertDialogCancel disabled={busy} className="h-11 sm:h-9">
-                Keep order
-              </AlertDialogCancel>
-              <Button
-                type="button"
-                onClick={run}
-                disabled={busy || (dialog.needsReason && !trimmed)}
-                className={`h-11 sm:h-9 ${pending === "approve" ? "bg-[#16A36A] text-white hover:bg-[#12805A]" : "bg-red-600 text-white hover:bg-red-700"}`}
-              >
-                {busy ? <Loader2 className="animate-spin" aria-hidden /> : null}
-                {busy ? "Working…" : dialog.confirm}
-              </Button>
-            </AlertDialogFooter>
-          </AlertDialogContent>
         ) : null}
-      </AlertDialog>
+        {error ? (
+          <p role="alert" className="mt-3 flex gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+            <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <span>{error}</span>
+          </p>
+        ) : null}
+      </Modal>
     </>
   );
 }

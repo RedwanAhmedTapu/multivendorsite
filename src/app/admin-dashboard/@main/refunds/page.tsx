@@ -24,23 +24,7 @@ import {
   fmtMoney,
   fmtDate,
 } from "@/components/orders/RefundDetailDrawer";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Btn, Input, Select } from "@/components/orders/ui";
 
 const REFUND_STATUSES = Object.keys(REFUND_STATUS_CONFIG) as RefundStatus[];
 
@@ -135,23 +119,20 @@ export default function AdminRefundsPage() {
             <div className="space-y-1">
               <label className="text-[11px] font-medium text-slate-500">Status</label>
               <Select
+                className="w-[180px] h-9 text-xs"
                 value={status}
-                onValueChange={(v) => {
-                  setStatus(v as RefundStatus | "ALL");
+                onChange={(e) => {
+                  setStatus(e.target.value as RefundStatus | "ALL");
                   setPage(1);
                 }}
+                aria-label="Refund status"
               >
-                <SelectTrigger className="w-[180px] h-9 text-xs">
-                  <SelectValue placeholder="All statuses" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ALL">All statuses</SelectItem>
-                  {REFUND_STATUSES.map((s) => (
-                    <SelectItem key={s} value={s}>
-                      {REFUND_STATUS_CONFIG[s].label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
+                <option value="ALL">All statuses</option>
+                {REFUND_STATUSES.map((s) => (
+                  <option key={s} value={s}>
+                    {REFUND_STATUS_CONFIG[s].label}
+                  </option>
+                ))}
               </Select>
             </div>
             <div className="space-y-1 flex-1">
@@ -175,105 +156,108 @@ export default function AdminRefundsPage() {
               />
             </div>
             <div className="flex gap-2">
-              <Button size="sm" className="h-9 text-xs" onClick={handleApplyFilters}>
-                <Search className="w-3.5 h-3.5 mr-1" /> Apply
-              </Button>
-              <Button size="sm" variant="outline" className="h-9 text-xs" onClick={handleReset}>
+              <Btn variant="primary" size="auto" className="h-9 text-xs" onClick={handleApplyFilters}>
+                <Search className="size-3.5" /> Apply
+              </Btn>
+              <Btn variant="outline" size="auto" className="h-9 text-xs" onClick={handleReset}>
                 Reset
-              </Button>
-              <Button
-                size="sm"
+              </Btn>
+              <Btn
                 variant="outline"
+                size="auto"
                 className="h-9 text-xs"
                 onClick={handleRefresh}
                 disabled={isFetching}
+                aria-label="Refresh refunds"
               >
-                <RotateCcw className={`w-3.5 h-3.5 ${isFetching ? "animate-spin" : ""}`} />
-              </Button>
+                <RotateCcw className={`size-3.5 ${isFetching ? "animate-spin" : ""}`} />
+              </Btn>
             </div>
           </div>
         </div>
 
         {/* Table */}
         <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-slate-50/80">
-                <TableHead className="pl-4">Refund</TableHead>
-                <TableHead>Order</TableHead>
-                <TableHead>Amount</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Payment</TableHead>
-                <TableHead>Requested</TableHead>
-                <TableHead className="pr-4 text-right">Processed</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {isLoading ? (
-                Array.from({ length: 8 }).map((_, i) => (
-                  <TableRow key={i} className="animate-pulse">
-                    {Array.from({ length: 7 }).map((_, j) => (
-                      <TableCell key={j}>
-                        <div className="h-4 bg-slate-100 rounded w-full" />
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))
-              ) : isError ? (
-                <TableRow>
-                  <TableCell colSpan={7}>
-                    <div className="flex flex-col items-center justify-center py-16 text-slate-400 gap-2">
-                      <AlertCircle className="w-8 h-8 opacity-40" />
-                      <p className="text-sm">Failed to load refunds. Please try again.</p>
-                      <Button variant="outline" size="sm" onClick={() => refetch()}>Retry</Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ) : refunds.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={7}>
-                    <div className="flex flex-col items-center justify-center py-16 text-slate-400 gap-2">
-                      <RotateCcw className="w-10 h-10 opacity-20" />
-                      <p className="text-sm font-medium">No refunds found</p>
-                      <p className="text-xs">Try adjusting your filters</p>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                refunds.map((refund: Refund) => (
-                  <TableRow
-                    key={refund.id}
-                    className="hover:bg-slate-50/60 transition-colors cursor-pointer"
-                    onClick={() => setSelectedRefundId(refund.id)}
-                  >
-                    <TableCell className="pl-4 font-mono text-xs text-slate-600">
-                      …{refund.id.slice(-12)}
-                    </TableCell>
-                    <TableCell className="font-mono text-xs text-slate-600">
-                      …{refund.orderId.slice(-12)}
-                    </TableCell>
-                    <TableCell className="text-sm font-semibold text-slate-900 font-mono">
-                      {fmtMoney(refund.amount)}
-                    </TableCell>
-                    <TableCell>
-                      <RefundStatusBadge status={refund.status} />
-                    </TableCell>
-                    <TableCell>
-                      {refund.order?.paymentStatus ? (
-                        <PaymentStatusBadge status={refund.order.paymentStatus} />
-                      ) : (
-                        <span className="text-xs text-slate-400">—</span>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-xs text-slate-500">{fmtDate(refund.createdAt)}</TableCell>
-                    <TableCell className="pr-4 text-right text-xs text-slate-500">
-                      {fmtDate(refund.processedAt)}
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                  <th className="py-2.5 pl-4 pr-3">Refund</th>
+                  <th className="px-3 py-2.5">Order</th>
+                  <th className="px-3 py-2.5">Amount</th>
+                  <th className="px-3 py-2.5">Status</th>
+                  <th className="px-3 py-2.5">Payment</th>
+                  <th className="px-3 py-2.5">Requested</th>
+                  <th className="py-2.5 pl-3 pr-4 text-right">Processed</th>
+                </tr>
+              </thead>
+              <tbody>
+                {isLoading ? (
+                  Array.from({ length: 8 }).map((_, i) => (
+                    <tr key={i} className="border-b border-slate-100 animate-pulse">
+                      {Array.from({ length: 7 }).map((_, j) => (
+                        <td key={j} className="px-3 py-3">
+                          <div className="h-4 bg-slate-100 rounded w-full" />
+                        </td>
+                      ))}
+                    </tr>
+                  ))
+                ) : isError ? (
+                  <tr>
+                    <td colSpan={7}>
+                      <div className="flex flex-col items-center justify-center py-16 text-slate-400 gap-2">
+                        <AlertCircle className="w-8 h-8 opacity-40" />
+                        <p className="text-sm">Failed to load refunds. Please try again.</p>
+                        <Btn variant="outline" size="auto" className="h-8 text-xs" onClick={() => refetch()}>Retry</Btn>
+                      </div>
+                    </td>
+                  </tr>
+                ) : refunds.length === 0 ? (
+                  <tr>
+                    <td colSpan={7}>
+                      <div className="flex flex-col items-center justify-center py-16 text-slate-400 gap-2">
+                        <RotateCcw className="w-10 h-10 opacity-20" />
+                        <p className="text-sm font-medium">No refunds found</p>
+                        <p className="text-xs">Try adjusting your filters</p>
+                      </div>
+                    </td>
+                  </tr>
+                ) : (
+                  refunds.map((refund: Refund) => (
+                    <tr
+                      key={refund.id}
+                      className="border-b border-slate-100 hover:bg-slate-50/60 transition-colors cursor-pointer"
+                      onClick={() => setSelectedRefundId(refund.id)}
+                    >
+                      <td className="py-2.5 pl-4 pr-3 font-mono text-xs text-slate-600">
+                        …{refund.id.slice(-12)}
+                      </td>
+                      <td className="px-3 py-2.5 font-mono text-xs text-slate-600">
+                        …{refund.orderId.slice(-12)}
+                      </td>
+                      <td className="px-3 py-2.5 text-sm font-semibold text-slate-900 font-mono">
+                        {fmtMoney(refund.amount)}
+                      </td>
+                      <td className="px-3 py-2.5">
+                        <RefundStatusBadge status={refund.status} />
+                      </td>
+                      <td className="px-3 py-2.5">
+                        {refund.order?.paymentStatus ? (
+                          <PaymentStatusBadge status={refund.order.paymentStatus} />
+                        ) : (
+                          <span className="text-xs text-slate-400">—</span>
+                        )}
+                      </td>
+                      <td className="px-3 py-2.5 text-xs text-slate-500">{fmtDate(refund.createdAt)}</td>
+                      <td className="py-2.5 pl-3 pr-4 text-right text-xs text-slate-500">
+                        {fmtDate(refund.processedAt)}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
 
         {/* Server-side pagination */}
@@ -285,24 +269,24 @@ export default function AdminRefundsPage() {
               {pagination.total.toLocaleString()} refunds
             </p>
             <div className="flex gap-2">
-              <Button
+              <Btn
                 variant="outline"
-                size="sm"
+                size="auto"
                 className="h-8 text-xs"
                 disabled={pagination.page <= 1 || isFetching}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
               >
                 Previous
-              </Button>
-              <Button
+              </Btn>
+              <Btn
                 variant="outline"
-                size="sm"
+                size="auto"
                 className="h-8 text-xs"
                 disabled={pagination.page >= pagination.totalPages || isFetching}
                 onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}
               >
                 Next
-              </Button>
+              </Btn>
             </div>
           </div>
         )}
