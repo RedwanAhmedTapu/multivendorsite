@@ -1,0 +1,140 @@
+name: CI + Deploy Storefront
+
+# Production deploys run ONLY from `main` or `feature/subscription-payouts`
+# (the active production line; deploy gate below enforces this allowlist).
+#
+# NEXT_PUBLIC_* values are inlined at BUILD time — they must exist as GitHub
+# Actions *variables* (not secrets) or the built bundle ships empty config.
+# See AI_CONTEXT/DEPLOYMENT_CICD.md for the full list.
+
+on:
+  push:
+    branches: [main, feature/subscription-payouts]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Checks + Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL }}
+      NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+      NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${{ vars.NEXT_PUBLIC_GOOGLE_CLIENT_ID }}
+      NEXT_PUBLIC_FACEBOOK_APP_ID: ${{ vars.NEXT_PUBLIC_FACEBOOK_APP_ID }}
+      NEXT_PUBLIC_R2_PUBLIC_DOMAIN: ${{ vars.NEXT_PUBLIC_R2_PUBLIC_DOMAIN }}
+      NEXT_PUBLIC_SOCKET_URL: ${{ vars.NEXT_PUBLIC_SOCKET_URL }}
+      NEXT_PUBLIC_SITE_NAME: ${{ vars.NEXT_PUBLIC_SITE_NAME }}
+      NEXT_PUBLIC_BASE_URL: ${{ vars.NEXT_PUBLIC_BASE_URL }}
+      NEXT_PUBLIC_AGENT_CHAT_ENABLED: ${{ vars.NEXT_PUBLIC_AGENT_CHAT_ENABLED }}
+      NEXT_PUBLIC_SESSION_REPLAY: ${{ vars.NEXT_PUBLIC_SESSION_REPLAY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Lint
+        run: npm run lint
+
+      - name: TypeScript baseline check (blocks NEW errors only)
+        run: node scripts/typecheck-baseline.mjs
+
+      - name: Verify required build-time public vars
+        run: |
+          [ -n "$NEXT_PUBLIC_API_URL" ] || { echo "::error::vars.NEXT_PUBLIC_API_URL is not set"; exit 1; }
+          [ -n "$NEXT_PUBLIC_SITE_URL" ] || { echo "::error::vars.NEXT_PUBLIC_SITE_URL is not set"; exit 1; }
+
+      - name: Production build
+        run: npm run build
+
+      - name: Slim build output (drop webpack cache)
+        run: rm -rf .next/cache
+
+      - name: Upload build output
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-next-build
+          path: .next
+          retention-days: 7
+          if-no-files-found: error
+
+  deploy:
+    name: Deploy to VPS
+    needs: ci
+    # Production deploys are MANUAL ONLY: push/PR run checks+build, a human
+    # must dispatch this workflow to deploy. First-push safety gate.
+    if: github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/subscription-payouts')
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: deploy-site
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download build output
+        uses: actions/download-artifact@v4
+        with:
+          name: site-next-build
+          path: .next
+
+      - name: Trust VPS host key (no StrictHostKeyChecking bypass)
+        env:
+          KNOWN_HOSTS: ${{ secrets.VPS_SSH_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Install deploy SSH key
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+
+      - name: Rsync release + run release.sh
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+        run: |
+          set -euo pipefail
+          SSH="ssh -i $HOME/.ssh/deploy_key -p ${VPS_PORT:-22} -o BatchMode=yes -o ConnectTimeout=15"
+          RSYNC_SSH="ssh -i $HOME/.ssh/deploy_key -p ${VPS_PORT:-22} -o BatchMode=yes"
+          TS="$(date -u +%Y%m%dT%H%M%SZ)"
+          DEST="${VPS_USER}@${VPS_HOST}:/srv/finixmart/site/releases/${TS}"
+
+          echo "Release dir: $DEST"
+          rsync -az --delete \
+            --exclude .git \
+            --exclude node_modules \
+            --exclude '.env' \
+            --exclude '.env.*' \
+            --exclude '*.log' \
+            --exclude coverage/ \
+            -e "$RSYNC_SSH" ./ "$DEST/"
+
+          $SSH "${VPS_USER}@${VPS_HOST}" "bash ${DEST}/deploy/release.sh ${DEST}"
+
+      - name: Post-deploy health check
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+        run: |
+          SSH="ssh -i $HOME/.ssh/deploy_key -p ${VPS_PORT:-22} -o BatchMode=yes"
+          $SSH "${VPS_USER}@${VPS_HOST}" \
+            "code=\$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 http://127.0.0.1:3000/); echo \"HTTP \$code\"; pm2 describe finixmart-site | grep -E 'status|uptime'"
