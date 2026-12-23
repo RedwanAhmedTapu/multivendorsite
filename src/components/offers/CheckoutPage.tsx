@@ -1,5 +1,6 @@
 "use client"
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { 
   ChevronLeft, 
   ChevronRight, 
@@ -165,13 +166,13 @@ const CheckoutPage: React.FC = () => {
           <Package className="w-16 h-16 text-gray-400 mx-auto mb-4" />
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Your cart is empty</h2>
           <p className="text-gray-600 mb-6">Add items to your cart to checkout</p>
-          <a
+          <Link
             href="/"
             className="inline-flex items-center px-6 py-3 bg-primary text-white font-semibold rounded-lg hover:bg-primary"
           >
             <ChevronLeft className="w-5 h-5 mr-2" />
             Continue Shopping
-          </a>
+          </Link>
         </div>
       </div>
     );
@@ -521,12 +522,12 @@ const CheckoutPage: React.FC = () => {
                   >
                     View Order Details
                   </a>
-                  <a
+                  <Link
                     href="/"
                     className="px-6 py-3 bg-primary text-white font-semibold rounded-lg hover:bg-primary"
                   >
                     Continue Shopping
-                  </a>
+                  </Link>
                 </div>
               </div>
             )}

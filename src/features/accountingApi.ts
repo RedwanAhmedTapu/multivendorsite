@@ -486,7 +486,7 @@ export interface OrphanedVoucher {
   postingDate: string | null;
 }
 
-export interface UnreversedRefund extends Voucher {}
+export type UnreversedRefund = Voucher;
 
 export interface PaginatedResponse<T> {
   success: boolean;

@@ -353,7 +353,14 @@ function AvatarUploadSection({
    OTP INPUT
 ══════════════════════════════════════════════════════ */
 function OtpInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const refs = Array.from({ length: 6 }, () => useRef<HTMLInputElement>(null));
+  const refs = [
+    useRef<HTMLInputElement>(null),
+    useRef<HTMLInputElement>(null),
+    useRef<HTMLInputElement>(null),
+    useRef<HTMLInputElement>(null),
+    useRef<HTMLInputElement>(null),
+    useRef<HTMLInputElement>(null),
+  ];
 
   const handleChange = (i: number, v: string) => {
     const digit = v.replace(/\D/, "").slice(-1);

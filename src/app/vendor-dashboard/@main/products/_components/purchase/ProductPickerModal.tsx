@@ -365,7 +365,7 @@ export default function ProductPickerModal({
     const current = displayPage;
     const total = totalPages;
     let start = Math.max(1, current - 2);
-    let end = Math.min(total, start + 4);
+    const end = Math.min(total, start + 4);
     if (end - start < 4) start = Math.max(1, end - 4);
 
     const pages: (number | "...")[] = [];
