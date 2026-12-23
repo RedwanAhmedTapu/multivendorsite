@@ -48,7 +48,7 @@ src/components/bulkproducttemplate/BulkProductTemplate.tsx(919,40): error TS2339
 src/components/bulkproducttemplate/BulkProductTemplate.tsx(919,61): error TS7006
 src/components/bulkproducttemplate/BulkProductTemplate.tsx(919,64): error TS7006
 src/components/mediauploader/MediaCenter.tsx(135,7): error TS2322
-src/components/offers/CheckoutPage.tsx(395,60): error TS2339
+src/components/offers/CheckoutPage.tsx(396,60): error TS2339
 src/components/product/vendor/order/VendorOrderTable.tsx(73,46): error TS7053
 src/components/product/vendor/productform/CatalogRequestModal.tsx(210,9): error TS2322
 src/components/product/vendor/productform/VariantManager.tsx(317,13): error TS2339
