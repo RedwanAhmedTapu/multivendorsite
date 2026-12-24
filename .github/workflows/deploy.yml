@@ -67,6 +67,7 @@ jobs:
           name: site-next-build
           path: .next
           retention-days: 7
+          include-hidden-files: true
           if-no-files-found: error
 
   deploy:
