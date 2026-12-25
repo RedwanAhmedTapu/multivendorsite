@@ -90,6 +90,9 @@ export interface AdminOrderFilters {
   riskBand?: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
   /** true = PENDING orders awaiting an admin decision (review queue set). */
   needsReview?: boolean;
+  /** Server-side sort — whitelisted columns (createdAt | totalAmount). */
+  sortBy?: "createdAt" | "totalAmount";
+  sortOrder?: "asc" | "desc";
   page?: number;
   limit?: number;
 }
@@ -461,6 +464,19 @@ export interface OfferUsageSummary {
 
 // ---- VendorOrder in admin context ----
 
+/** P1-1 acceptance audit event (admin surface — actorId included). */
+export interface VendorOrderAcceptanceEvent {
+  id: string;
+  /** PENDING | ACCEPTED | REJECTED | EXPIRED | REINSTATED | CANCELLED */
+  event: string;
+  /** VENDOR | ADMIN | SYSTEM | CUSTOMER */
+  actorType: string;
+  actorId?: string | null;
+  reason?: string | null;
+  deadlineAt?: string | null;
+  createdAt: string;
+}
+
 export interface AdminVendorOrderSummary {
   id: string;
   status: OrderStatus;
@@ -469,6 +485,9 @@ export interface AdminVendorOrderSummary {
   vendor: { id: string; storeName: string };
   items: OrderItemSummary[];
   courierOrder?: CourierOrderSummary;
+  /** P1-1: PENDING | ACCEPTED | REJECTED | EXPIRED | NOT_APPLICABLE */
+  acceptanceStatus?: string | null;
+  acceptanceDeadlineAt?: string | null;
 }
 
 export interface AdminVendorOrderDetail {
@@ -483,6 +502,17 @@ export interface AdminVendorOrderDetail {
   shippedAt?: string;
   deliveredAt?: string;
   cancelledAt?: string;
+  /** Who cancelled the leg: VENDOR | ADMIN | CUSTOMER | SYSTEM. */
+  cancelledByType?: string | null;
+  /** Cancel reason recorded on the leg (customer reason, admin category+note, etc.). */
+  cancelReason?: string | null;
+  /** P1-1 acceptance state + audit fields. */
+  acceptanceStatus?: string | null;
+  acceptanceDeadlineAt?: string | null;
+  rejectedAt?: string | null;
+  rejectedById?: string | null;
+  rejectionReason?: string | null;
+  expiredAt?: string | null;
   /** Vendor-initiated cancellation request state (admin review surface). */
   cancelRequestReason?: string | null;
   cancelRequestStatus?: string | null;
@@ -495,6 +525,8 @@ export interface AdminVendorOrderDetail {
   /** ALL consignments, newest first (backend returns courierOrders[], not a single courierOrder). */
   courierOrders?: CourierOrderDetail[];
   statusEvents?: VendorOrderStatusEvent[];
+  /** P1-1 acceptance audit trail, oldest first. */
+  acceptanceEvents?: VendorOrderAcceptanceEvent[];
 }
 
 // ---- Master Order shapes ----
@@ -1436,6 +1468,21 @@ export const adminOrderApi = createApi({
       invalidatesTags: ["AcceptanceQueue" as any, "AdminOrder", "AdminOrderDetail", "AdminVendorOrders"],
     }),
 
+    /**
+     * POST /api/admin-orders/:orderId/vendor-orders/:vendorOrderId/acceptance-reminder
+     * Manual pre-expiry reminder to the vendor. Cooldown-guarded (429 on repeat).
+     */
+    sendAdminAcceptanceReminder: builder.mutation<
+      ApiResponse<{ ok: boolean; delivered: boolean; eventId: string; retryAfterMinutes?: number }>,
+      { orderId: string; vendorOrderId: string }
+    >({
+      query: ({ orderId, vendorOrderId }) => ({
+        url: `/admin-orders/${orderId}/vendor-orders/${vendorOrderId}/acceptance-reminder`,
+        method: "POST",
+      }),
+      invalidatesTags: ["AcceptanceQueue" as any, "AdminOrderDetail" as any],
+    }),
+
     getAdminAcceptanceSettings: builder.query<ApiResponse<{ hours: number }>, void>({
       query: () => "/admin-orders/acceptance-settings",
     }),
@@ -1461,6 +1508,10 @@ export interface AcceptanceQueueRow {
   expiredAt: string | null;
   acceptedAt: string | null;
   createdAt: string;
+  /** Latest acceptance attempts (newest first, max 3) — explains REJECTED/EXPIRED. */
+  acceptanceEvents?: VendorOrderAcceptanceEvent[];
+  /** Latest reminder audit rows (REMINDER_* events, newest first, max 5). */
+  reminderEvents?: VendorOrderAcceptanceEvent[];
   vendor?: { storeName?: string | null } | null;
   order?: {
     orderNumber?: string | null;
@@ -1534,6 +1585,7 @@ export const {
   // Vendor order acceptance (P1-1)
   useGetAdminAcceptanceQueueQuery,
   useReviewAdminAcceptanceMutation,
+  useSendAdminAcceptanceReminderMutation,
   useGetAdminAcceptanceSettingsQuery,
   useSetAdminAcceptanceSettingsMutation,
 } = adminOrderApi;

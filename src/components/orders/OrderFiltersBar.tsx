@@ -10,6 +10,7 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { useGetVendorsQuery } from "@/features/vendorManageApi";
+import { DateRangePicker } from "@/components/ui/date-range-picker";
 import type { OrderFilters } from "./useOrderFilters";
 import {
   ORDER_STATUS_CONFIG,
@@ -69,14 +70,15 @@ export function OrderFiltersBar({
   }
 
   return (
-    <div className="rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-      {/* Primary toolbar */}
-      <div className="flex flex-wrap items-center gap-2 px-3 py-2.5">
-        {/* Search */}
-        <div className="relative min-w-[200px] flex-1">
+    <div className="rounded-lg border border-slate-200 bg-white">
+      {/* Primary toolbar — ONE row on desktop (xl+): search · status · date range · filters · actions.
+          flex-nowrap is only applied at xl so tablet/mobile can still wrap. */}
+      <div className="flex flex-wrap items-center gap-2 px-3 py-2 xl:flex-nowrap">
+        {/* Search — grows to consume remaining width */}
+        <div className="relative min-w-[180px] flex-1">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
           <Input
-            className="h-8 pl-8 text-[12px]"
+            className="h-9 pl-8 text-[12px]"
             placeholder="Search order #, customer name or phone…"
             value={filters.search ?? ""}
             onChange={(e) => setFilter("search", e.target.value)}
@@ -92,42 +94,41 @@ export function OrderFiltersBar({
           )}
         </div>
 
-        {/* Order status */}
-        <Select
-          className="h-8 w-36 text-[12px]"
-          value={filters.status ?? "ALL"}
-          onChange={(e) => setFilter("status", e.target.value === "ALL" ? undefined : (e.target.value as OrderFilters["status"]))}
-          aria-label="Order status"
-        >
-          <option value="ALL">All statuses</option>
-          {Object.entries(ORDER_STATUS_CONFIG).map(([key, cfg]) => (
-            <option key={key} value={key}>{cfg.label}</option>
-          ))}
-        </Select>
+        {/* Order status — fixed width wrapper (Select is w-full inside) */}
+        <div className="w-36 shrink-0">
+          <Select
+            className="h-9 text-[12px]"
+            value={filters.status ?? "ALL"}
+            onChange={(e) => setFilter("status", e.target.value === "ALL" ? undefined : (e.target.value as OrderFilters["status"]))}
+            aria-label="Order status"
+          >
+            <option value="ALL">All statuses</option>
+            {Object.entries(ORDER_STATUS_CONFIG).map(([key, cfg]) => (
+              <option key={key} value={key}>{cfg.label}</option>
+            ))}
+          </Select>
+        </div>
 
-        {/* Date range */}
-        <Input
-          type="date"
-          className="h-8 w-[132px] text-[12px]"
-          value={filters.fromDate ?? ""}
-          onChange={(e) => setFilter("fromDate", e.target.value)}
-          aria-label="From date"
-          title="From date"
-        />
-        <span className="text-[11px] text-slate-400">→</span>
-        <Input
-          type="date"
-          className="h-8 w-[132px] text-[12px]"
-          value={filters.toDate ?? ""}
-          onChange={(e) => setFilter("toDate", e.target.value)}
-          aria-label="To date"
-          title="To date"
-        />
+        {/* Date range — same picker as Accounting → Ledger */}
+        <div className="w-[228px] shrink-0 sm:w-[248px]">
+          <DateRangePicker
+            value={{ from: filters.fromDate ?? "", to: filters.toDate ?? "" }}
+            onChange={({ from, to }) => {
+              setFilter("fromDate", from);
+              setFilter("toDate", to);
+            }}
+            placeholder="Any date range"
+            months={1}
+            align="start"
+            triggerClassName="h-9 rounded-md px-2.5 text-[12px]"
+          />
+        </div>
 
         {/* Filters panel toggle */}
         <Btn
           variant={panelOpen || activeFilterCount > 0 ? "primary" : "secondary"}
-          size="sm"
+          size="auto"
+          className="h-9 px-3"
           onClick={() => setPanelOpen((v) => !v)}
           aria-expanded={panelOpen}
         >
@@ -142,15 +143,15 @@ export function OrderFiltersBar({
 
         <div className="ml-auto flex items-center gap-1.5">
           {activeFilterCount > 0 && (
-            <Btn variant="ghost" size="sm" onClick={resetFilters}>
+            <Btn variant="ghost" size="auto" className="h-9 px-2.5" onClick={resetFilters}>
               <X className="h-3.5 w-3.5" />
               Clear
             </Btn>
           )}
-          <Btn variant="secondary" size="sm" onClick={onRefresh} disabled={isLoading} aria-label="Refresh">
+          <Btn variant="secondary" size="auto" className="h-9 px-2.5" onClick={onRefresh} disabled={isLoading} aria-label="Refresh">
             <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? "animate-spin" : ""}`} />
           </Btn>
-          <Btn variant="secondary" size="sm" onClick={onExport}>
+          <Btn variant="secondary" size="auto" className="h-9 px-3" onClick={onExport}>
             <Download className="h-3.5 w-3.5" />
             Export
           </Btn>

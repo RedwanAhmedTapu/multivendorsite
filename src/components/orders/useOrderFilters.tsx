@@ -31,8 +31,6 @@ function buildQueryParams(filters: OrderFilters): AdminOrderFilters {
   const params: AdminOrderFilters = {};
   (Object.entries(filters) as [keyof OrderFilters, any][]).forEach(([k, v]) => {
     if (v !== "" && v !== null && v !== undefined) {
-      // sortBy / sortOrder are UI-only; skip them from API params
-      if (k === "sortBy" || k === "sortOrder") return;
       (params as any)[k] = v;
     }
   });

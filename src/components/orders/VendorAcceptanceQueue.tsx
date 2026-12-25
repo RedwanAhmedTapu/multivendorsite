@@ -2,14 +2,22 @@
 
 // src/components/orders/VendorAcceptanceQueue.tsx
 //
-// Admin vendor-order acceptance review queue (P1-1).
+// Admin vendor-order acceptance queue (P1-1) — embedded as the "Needs
+// attention" section of the unified Order Management page
+// (/admin-dashboard/order and /admin-dashboard/order-acceptance).
+// Backend enforces requirePermission("orderManagement"); the sidebar entry
+// only hides the link.
+//
 // GET /api/admin-orders/acceptance-queue — REJECTED/EXPIRED legs awaiting a
 // decision, or PENDING legs (optionally only past deadline). Actions:
 //   REINSTATE — back to PENDING with a fresh acceptance deadline (per-leg).
 //   CANCEL    — delegates to the WHOLE-order cancel (all vendor legs); the UI
 //               says so explicitly and requires a reason category.
+//   REMINDER  — manual pre-expiry vendor reminder (cooldown-guarded).
 // The acceptance-hours setting is editable inline (existing deadlines are
 // immutable — the setting only affects new attempts).
+// "View order" delegates to the host page's OrderDetailDrawer via onViewOrder
+// so there is exactly one drawer instance per page.
 
 import { useMemo, useState, type FormEvent } from "react";
 import {
@@ -20,6 +28,7 @@ import {
   Clock,
   Inbox,
   Loader2,
+  BellRing,
   RefreshCw,
   Settings2,
   Store,
@@ -30,12 +39,14 @@ import { toast } from "sonner";
 import {
   useGetAdminAcceptanceQueueQuery,
   useReviewAdminAcceptanceMutation,
+  useSendAdminAcceptanceReminderMutation,
   useGetAdminAcceptanceSettingsQuery,
   useSetAdminAcceptanceSettingsMutation,
   type AcceptanceQueueRow,
 } from "@/features/adminOrderApi";
 import { formatDateTime, formatMoney } from "@/lib/orders/order-review";
 import { Btn, Input, Modal, Select, Skeleton } from "./ui";
+import { AcceptanceTimeline } from "./AcceptanceTimeline";
 
 type QueueTab = "review" | "pending" | "expired-window";
 const PAGE_SIZE = 20;
@@ -61,9 +72,23 @@ function AcceptanceBadge({ row }: { row: AcceptanceQueueRow }) {
   return <span className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${b.cls}`}>{b.label}</span>;
 }
 
-function QueueCard({ row, onReview }: { row: AcceptanceQueueRow; onReview: (action: "REINSTATE" | "CANCEL") => void }) {
+function reminderLabel(row: AcceptanceQueueRow): { text: string; failed: boolean } | null {
+  const latest = row.reminderEvents?.[0];
+  if (!latest) return null;
+  const failed = latest.reason?.startsWith("failed:") ?? false;
+  const label = latest.event === "REMINDER_MANUAL" ? "manual" : latest.event === "REMINDER_60M" ? "auto (1h)" : latest.event === "REMINDER_15M" ? "auto (15m)" : "auto";
+  return { text: `Last reminder: ${label} · ${formatDateTime(latest.createdAt)}${failed ? " · delivery failed" : ""}`, failed };
+}
+
+function QueueCard({ row, onReview, onViewOrder, onRemind }: { row: AcceptanceQueueRow; onReview: (action: "REINSTATE" | "CANCEL") => void; onViewOrder: (orderId: string) => void; onRemind: (row: AcceptanceQueueRow) => void }) {
   const dl = deadlineLabel(row.acceptanceDeadlineAt);
   const flagged = row.acceptanceStatus === "REJECTED" || row.acceptanceStatus === "EXPIRED";
+  // Send-reminder is only meaningful while the leg is still awaiting a
+  // decision and the deadline hasn't passed.
+  const canRemind = row.acceptanceStatus === "PENDING" && !!row.acceptanceDeadlineAt && !dl.overdue;
+  // Latest recorded attempt (newest first) — explains EXPIRED legs and shows
+  // the most recent rejection/system note without opening the order.
+  const latestEvent = row.acceptanceEvents?.[0];
   return (
     <li className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
       <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
@@ -95,19 +120,51 @@ function QueueCard({ row, onReview }: { row: AcceptanceQueueRow; onReview: (acti
               Vendor reason: {row.rejectionReason}
             </p>
           )}
+          {row.acceptanceStatus === "EXPIRED" && !row.rejectionReason && latestEvent?.reason && (
+            <p className="rounded-md bg-slate-100 px-2.5 py-1.5 text-xs text-slate-600">
+              {latestEvent.event === "EXPIRED" ? "Expired: " : ""}{latestEvent.reason}
+            </p>
+          )}
+          {(row.acceptanceEvents?.length ?? 0) > 1 && (
+            <details className="text-xs text-slate-500">
+              <summary className="cursor-pointer font-medium text-slate-500 hover:text-slate-700">
+                Acceptance history ({row.acceptanceEvents!.length})
+              </summary>
+              <div className="mt-2">
+                <AcceptanceTimeline events={[...row.acceptanceEvents!].reverse()} />
+              </div>
+            </details>
+          )}
+          {reminderLabel(row) && (
+            <p className={`text-xs ${reminderLabel(row)!.failed ? "font-medium text-red-600" : "text-slate-500"}`}>
+              <BellRing className="mr-1 inline size-3.5 align-[-2px]" aria-hidden />
+              {reminderLabel(row)!.text}
+            </p>
+          )}
         </div>
-        {flagged && (
-          <div className="flex shrink-0 gap-2">
-            <Btn type="button" size="auto" onClick={() => onReview("REINSTATE")} className="h-9">
-              <CheckCircle2 className="size-4" aria-hidden />
-              Reinstate
+        <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
+          <Btn type="button" variant="outline" size="auto" onClick={() => onViewOrder(row.orderId)} className="h-9">
+            View order
+          </Btn>
+          {canRemind && (
+            <Btn type="button" variant="outline" size="auto" onClick={() => onRemind(row)} className="h-9">
+              <BellRing className="size-4" aria-hidden />
+              Send reminder
             </Btn>
-            <Btn type="button" variant="outline" size="auto" onClick={() => onReview("CANCEL")} className="h-9 text-red-600">
-              <XCircle className="size-4" aria-hidden />
-              Cancel order
-            </Btn>
-          </div>
-        )}
+          )}
+          {flagged && (
+            <>
+              <Btn type="button" size="auto" onClick={() => onReview("REINSTATE")} className="h-9">
+                <CheckCircle2 className="size-4" aria-hidden />
+                Reinstate
+              </Btn>
+              <Btn type="button" variant="outline" size="auto" onClick={() => onReview("CANCEL")} className="h-9 text-red-600">
+                <XCircle className="size-4" aria-hidden />
+                Cancel order
+              </Btn>
+            </>
+          )}
+        </div>
       </div>
     </li>
   );
@@ -233,11 +290,66 @@ function ReviewDialog({
   );
 }
 
-export function VendorAcceptanceQueue() {
+function ReminderDialog({ row, onClose }: { row: AcceptanceQueueRow | null; onClose: () => void }) {
+  const [sendReminder, { isLoading }] = useSendAdminAcceptanceReminderMutation();
+  const [sent, setSent] = useState(false);
+
+  const submit = async () => {
+    if (!row) return;
+    try {
+      await sendReminder({ orderId: row.orderId, vendorOrderId: row.id }).unwrap();
+      setSent(true);
+      toast.success("Reminder sent to the vendor");
+    } catch (e: any) {
+      toast.error(e?.data?.message || "Couldn't send the reminder");
+    }
+  };
+
+  return (
+    <Modal
+      open={!!row}
+      onClose={onClose}
+      title="Send acceptance reminder?"
+      description={
+        sent
+          ? "The vendor has been notified."
+          : `Notify ${row?.vendor?.storeName ?? "the vendor"} that order ${row?.order?.orderNumber ?? ""} still needs an accept/reject decision before the deadline.`
+      }
+    >
+      <div className="space-y-3 p-4">
+        {!sent && (
+          <p className="rounded-md bg-amber-50 px-2.5 py-1.5 text-xs text-amber-800">
+            Reminders are rate-limited — a manual reminder can be sent once per cooldown window (default 60 minutes). Automatic 1-hour and 15-minute reminders may also fire.
+          </p>
+        )}
+        <p className="text-xs text-slate-500">
+          Deadline: {deadlineLabel(row?.acceptanceDeadlineAt ?? null).text}
+        </p>
+      </div>
+      <div className="flex justify-end gap-2 border-t border-slate-100 p-4">
+        <Btn type="button" variant="outline" size="auto" onClick={onClose}>{sent ? "Close" : "Back"}</Btn>
+        {!sent && (
+          <Btn type="button" size="auto" onClick={submit} disabled={isLoading}>
+            {isLoading ? <Loader2 className="size-4 animate-spin" /> : <BellRing className="size-4" aria-hidden />}
+            Send reminder
+          </Btn>
+        )}
+      </div>
+    </Modal>
+  );
+}
+
+/**
+ * Embeddable acceptance queue — tabs, cards, dialogs. "View order" delegates
+ * to the host page via onViewOrder so the unified page keeps a single
+ * OrderDetailDrawer.
+ */
+export function AcceptanceQueuePanel({ onViewOrder }: { onViewOrder: (orderId: string) => void }) {
   const [tab, setTab] = useState<QueueTab>("review");
   const [page, setPage] = useState(1);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [reviewTarget, setReviewTarget] = useState<{ row: AcceptanceQueueRow; action: "REINSTATE" | "CANCEL" } | null>(null);
+  const [remindTarget, setRemindTarget] = useState<AcceptanceQueueRow | null>(null);
 
   const params = useMemo(() => {
     if (tab === "review") return { status: undefined as string | undefined, page, limit: PAGE_SIZE };
@@ -260,33 +372,9 @@ export function VendorAcceptanceQueue() {
   const submitTab = (t: QueueTab) => { setTab(t); setPage(1); };
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <div className="mx-auto w-full max-w-[1200px] space-y-5 px-4 py-6 sm:px-6 sm:py-8">
-        <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="flex items-start gap-3">
-            <div className="rounded-2xl bg-slate-900 p-2.5 text-white shadow-lg shadow-slate-900/20">
-              <Clock className="size-5" aria-hidden />
-            </div>
-            <div>
-              <h1 className="text-2xl font-black tracking-tight text-slate-900">Order acceptance</h1>
-              <p className="mt-0.5 max-w-xl text-sm text-slate-500">
-                Vendor legs awaiting acceptance, plus rejected or expired ones needing a decision. Rejection and expiry never cancel anything by themselves.
-              </p>
-            </div>
-          </div>
-          <div className="flex gap-2 self-start sm:self-auto">
-            <Btn type="button" variant="outline" size="auto" onClick={() => setSettingsOpen(true)} className="h-9">
-              <Settings2 className="size-4" aria-hidden />
-              Window
-            </Btn>
-            <Btn type="button" variant="outline" size="auto" onClick={() => refetch()} disabled={isFetching} className="h-9">
-              <RefreshCw className={isFetching ? "animate-spin" : undefined} aria-hidden />
-              Refresh
-            </Btn>
-          </div>
-        </header>
-
-        <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-3">
+      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-2">
           <div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1" role="group" aria-label="Queue">
             {tabs.map((t) => (
               <button
@@ -299,10 +387,18 @@ export function VendorAcceptanceQueue() {
               </button>
             ))}
           </div>
-          <p className="text-xs text-slate-500">{total} leg{total === 1 ? "" : "s"}</p>
+          <Btn type="button" variant="outline" size="auto" onClick={() => setSettingsOpen(true)} className="h-8">
+            <Settings2 className="size-3.5" aria-hidden />
+            Window
+          </Btn>
+          <Btn type="button" variant="outline" size="auto" onClick={() => refetch()} disabled={isFetching} className="h-8">
+            <RefreshCw className={isFetching ? "animate-spin" : undefined} aria-hidden />
+          </Btn>
         </div>
+        <p className="text-xs text-slate-500">{total} leg{total === 1 ? "" : "s"}</p>
+      </div>
 
-        {isLoading ? (
+      {isLoading ? (
           <div className="space-y-3">
             {[0, 1, 2].map((i) => <Skeleton key={i} className="h-24 w-full rounded-2xl" />)}
           </div>
@@ -321,7 +417,13 @@ export function VendorAcceptanceQueue() {
         ) : (
           <ul className="space-y-3">
             {rows.map((row) => (
-              <QueueCard key={row.id} row={row} onReview={(action) => setReviewTarget({ row, action })} />
+              <QueueCard
+                key={row.id}
+                row={row}
+                onReview={(action) => setReviewTarget({ row, action })}
+                onViewOrder={onViewOrder}
+                onRemind={setRemindTarget}
+              />
             ))}
           </ul>
         )}
@@ -337,7 +439,6 @@ export function VendorAcceptanceQueue() {
             </Btn>
           </div>
         )}
-      </div>
 
       <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <ReviewDialog
@@ -345,6 +446,11 @@ export function VendorAcceptanceQueue() {
         row={reviewTarget?.row ?? null}
         action={reviewTarget?.action ?? null}
         onClose={() => setReviewTarget(null)}
+      />
+      <ReminderDialog
+        key={remindTarget ? remindTarget.id : "reminder-closed"}
+        row={remindTarget}
+        onClose={() => setRemindTarget(null)}
       />
     </div>
   );

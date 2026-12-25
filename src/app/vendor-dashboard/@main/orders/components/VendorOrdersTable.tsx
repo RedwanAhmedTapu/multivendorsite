@@ -42,6 +42,9 @@ import {
   vendorActionError,
 } from "@/lib/orders/vendor-order-actions";
 import { CourierProviderBrand } from "@/components/courier/CourierProviderLogo";
+import { useNow } from "@/lib/orders/use-now";
+import { SortableTh, useColumnVisibility, ColumnChooser } from "@/components/orders/table-kit";
+import { Select } from "@/components/orders/ui";
 import type { VendorOrderUiFilters } from "./useVendorOrderFilters";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -60,8 +63,8 @@ function fmtDate(iso: string) {
 const orderRef = (o: VendorOrder) => `#${o.order.orderNumber || o.orderId.slice(-8).toUpperCase()}`;
 
 /** Compact remaining-time label for the acceptance deadline (P1-1). */
-function acceptanceRemaining(iso: string): string {
-  const ms = new Date(iso).getTime() - Date.now();
+function acceptanceRemaining(iso: string, now: number): string {
+  const ms = new Date(iso).getTime() - now;
   if (Number.isNaN(ms)) return "";
   if (ms <= 0) return "expired";
   const h = Math.floor(ms / 3600_000);
@@ -70,6 +73,10 @@ function acceptanceRemaining(iso: string): string {
 }
 const customerName = (o: VendorOrder) => o.order.user?.name || o.order.address?.receiverFullName || "Guest";
 const latestCourier = (o: VendorOrder) => o.courierOrders?.[0] ?? o.courierOrder;
+
+/** Subtle zebra striping for desktop rows (expanded rows keep their tint). */
+const altRowBg = (i: number) =>
+  i % 2 === 1 ? "bg-slate-50/60 hover:bg-slate-100/70" : "bg-white hover:bg-slate-50/80";
 
 /** "Color: Red · Size: M" from the variant's attribute tree (already in payload). */
 function variantLabel(item: OrderItem): string {
@@ -350,10 +357,37 @@ interface Props {
   onClearFilters?: () => void;
 }
 
-const COLUMN_COUNT = 9;
+// Column visibility — chooser covers data columns only; the expand chevron
+// and Next-action column are always rendered.
+const TABLE_COLUMNS = [
+  { id: "order", label: "Order", sortField: "createdAt" as const, headClass: "w-[10%]" },
+  { id: "customer", label: "Customer", headClass: "w-[12%]" },
+  { id: "items", label: "Items", headClass: "w-[8%] lg:w-[12%]" },
+  { id: "amount", label: "Order value", sortField: "subtotal" as const, headClass: "w-[10%] lg:w-[11%]" },
+  { id: "payment", label: "Payment", headClass: "hidden w-[11%] xl:table-cell" },
+  { id: "status", label: "Status", headClass: "w-[22%] xl:w-[10%]" },
+  { id: "fulfillment", label: "Fulfillment", headClass: "hidden w-[9%] xl:table-cell" },
+];
+const COLUMN_PREFS = TABLE_COLUMNS.map(({ id, label }) => ({ id, label }));
 
 export function VendorOrdersTable({ orders, pagination, isLoading, isError, filters, setFilter, onViewOrder, onRetry, hasActiveFilters, onClearFilters }: Props) {
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
+  const colvis = useColumnVisibility("vendor-orders", COLUMN_PREFS);
+  // Re-render countdown chips on a 30s tick (cleaned up on unmount).
+  const now = useNow(30_000);
+
+  const handleSort = (field: string) => {
+    if (filters.sortBy === field) {
+      setFilter("sortOrder", filters.sortOrder === "asc" ? "desc" : "asc");
+    } else {
+      setFilter("sortBy", field as VendorOrderUiFilters["sortBy"]);
+      setFilter("sortOrder", "desc");
+    }
+  };
+
+  const visibleColumns = TABLE_COLUMNS.filter((c) => colvis.isVisible(c.id));
+  // expand chevron + visible data columns + next action
+  const colSpan = visibleColumns.length + 2;
   const toggleExpanded = (id: string) =>
     setExpandedIds((prev) => {
       const next = new Set(prev);
@@ -405,7 +439,11 @@ export function VendorOrdersTable({ orders, pagination, isLoading, isError, filt
             {hasActiveFilters ? "No orders match your filters" : "No orders yet"}
           </p>
           <p className="text-xs">
-            {hasActiveFilters ? "Try a different search or clear the filters." : "Orders from customers will appear here."}
+            {hasActiveFilters
+              ? filters.acceptanceStatus && !filters.search && !filters.status && !filters.fulfillmentStatus && !filters.dateFrom && !filters.dateTo
+                ? `No orders with acceptance status “${filters.acceptanceStatus.toLowerCase()}”.`
+                : "Try a different search or clear the filters."
+              : "Orders from customers will appear here."}
           </p>
           {hasActiveFilters && onClearFilters ? (
             <button type="button" onClick={onClearFilters} className={`${btnOutline} mt-2 h-9 gap-2`}>
@@ -424,7 +462,22 @@ export function VendorOrdersTable({ orders, pagination, isLoading, isError, filt
   }
 
   return (
-    <div className="relative overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+    <div className="relative overflow-hidden rounded-lg border border-slate-200 bg-white">
+      {/* Table toolbar — column visibility (desktop table; mobile cards unaffected) */}
+      <div className="hidden items-center justify-between gap-2 border-b border-slate-100 px-3 py-1.5 md:flex">
+        <p className="text-[11px] text-slate-500">
+          {colvis.visibleCount} of {TABLE_COLUMNS.length} columns
+        </p>
+        <ColumnChooser
+          columns={COLUMN_PREFS}
+          isVisible={colvis.isVisible}
+          onToggle={colvis.toggle}
+          onShowAll={colvis.showAll}
+          onReset={colvis.reset}
+          visibleCount={colvis.visibleCount}
+        />
+      </div>
+
       {/* Phones / small tablets: cards */}
       <ul className="divide-y divide-slate-100 md:hidden">
         {orders.map((order) => {
@@ -460,7 +513,7 @@ export function VendorOrdersTable({ orders, pagination, isLoading, isError, filt
                     {courier ? <CourierStatusBadge status={courier.status} /> : null}
                     {order.acceptanceStatus === "PENDING" && order.status === "CONFIRMED" && (
                       <span className="rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700">
-                        Awaiting response{order.acceptanceDeadlineAt ? ` · ${acceptanceRemaining(order.acceptanceDeadlineAt)}` : ""}
+                        Awaiting response{order.acceptanceDeadlineAt ? ` · ${acceptanceRemaining(order.acceptanceDeadlineAt, now)}` : ""}
                       </span>
                     )}
                     {order.acceptanceStatus === "REJECTED" && (
@@ -494,29 +547,45 @@ export function VendorOrdersTable({ orders, pagination, isLoading, isError, filt
           <thead>
             <tr className="border-b border-slate-100 bg-slate-50/80">
               <th className="h-10 w-11 pl-4" aria-label="Expand" />
-              <th className="h-10 w-[10%] px-3 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500">Order</th>
-              <th className="h-10 w-[12%] px-3 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500">Customer</th>
-              <th className="h-10 w-[8%] px-3 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500 lg:w-[12%]">Items</th>
-              <th className="h-10 w-[10%] px-3 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500 lg:w-[11%]">Order value</th>
-              <th className="h-10 hidden w-[11%] px-3 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500 xl:table-cell">Payment</th>
-              <th className="h-10 w-[22%] px-3 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500 xl:w-[10%]">Status</th>
-              <th className="h-10 hidden w-[9%] px-3 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500 xl:table-cell">Fulfillment</th>
+              {visibleColumns.map((c) => (
+                <SortableTh
+                  key={c.id}
+                  label={c.label}
+                  field={c.sortField ?? c.id}
+                  sortBy={filters.sortBy}
+                  sortOrder={filters.sortOrder}
+                  onSort={c.sortField ? handleSort : undefined}
+                  className={`${c.headClass} px-3`}
+                />
+              ))}
               <th className="h-10 px-3 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500">Next action</th>
             </tr>
           </thead>
           <tbody>
-            {orders.map((order) => {
+            {orders.map((order, rowIdx) => {
               const expanded = expandedIds.has(order.id);
+              const rowBg = expanded
+                ? "bg-primary-tint/40 hover:bg-primary-tint/50"
+                : altRowBg(rowIdx);
               return (
                 <Fragment key={order.id}>
                   <tr
-                    className={`cursor-pointer border-b border-slate-100 transition-colors ${expanded ? "bg-primary-tint/40 hover:bg-primary-tint/50" : "hover:bg-slate-50/80"}`}
-                    onClick={() => toggleExpanded(order.id)}
-                    aria-expanded={expanded}
+                    className={`cursor-pointer border-b border-slate-100 transition-colors ${rowBg}`}
+                    onClick={() => onViewOrder(order)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        onViewOrder(order);
+                      }
+                    }}
+                    tabIndex={0}
+                    role="button"
+                    aria-label={`Open order ${orderRef(order)}`}
                   >
                     <td className="w-11 pl-4" onClick={(e) => e.stopPropagation()}>
                       <ExpandButton expanded={expanded} onToggle={() => toggleExpanded(order.id)} label={orderRef(order)} />
                     </td>
+                    {colvis.isVisible("order") && (
                     <td className="px-3 py-2">
                       <button
                         type="button"
@@ -530,17 +599,25 @@ export function VendorOrdersTable({ orders, pagination, isLoading, isError, filt
                       </button>
                       <p className="truncate text-[11px] text-slate-400">{fmtDate(order.createdAt)}</p>
                     </td>
+                    )}
+                    {colvis.isVisible("customer") && (
                     <td className="overflow-hidden px-3 py-2">
                       <p className="truncate text-sm font-medium text-slate-700">{customerName(order)}</p>
                       <p className="truncate text-[11px] text-slate-400">{order.order.address?.phone || order.order.user?.phone || "—"}</p>
                     </td>
+                    )}
+                    {colvis.isVisible("items") && (
                     <td className="px-3 py-2">
                       <ItemThumbs order={order} hideThumbsBelowLg />
                     </td>
+                    )}
+                    {colvis.isVisible("amount") && (
                     <td className="overflow-hidden px-3 py-2">
                       <p className="font-mono text-sm font-bold tabular-nums text-slate-900">{formatTaka(order.subtotal)}</p>
                       {Number(order.shippingCost) > 0 ? <p className="hidden truncate text-[11px] text-slate-400 lg:block">+{formatTaka(order.shippingCost)} shipping</p> : null}
                     </td>
+                    )}
+                    {colvis.isVisible("payment") && (
                     <td className="hidden px-3 py-2 xl:table-cell">
                       <div className="space-y-1">
                         <PaymentStatusBadge status={order.order.paymentStatus} />
@@ -549,11 +626,13 @@ export function VendorOrdersTable({ orders, pagination, isLoading, isError, filt
                         )}
                       </div>
                     </td>
+                    )}
+                    {colvis.isVisible("status") && (
                     <td className="overflow-hidden px-3 py-2">
                       <OrderStatusBadge status={order.status} />
                       {order.acceptanceStatus === "PENDING" && order.status === "CONFIRMED" && (
                         <p className="mt-0.5 text-[10px] font-semibold text-amber-600">
-                          Awaiting response{order.acceptanceDeadlineAt ? ` · ${acceptanceRemaining(order.acceptanceDeadlineAt)}` : ""}
+                          Awaiting response{order.acceptanceDeadlineAt ? ` · ${acceptanceRemaining(order.acceptanceDeadlineAt, now)}` : ""}
                         </p>
                       )}
                       {order.acceptanceStatus === "REJECTED" && (
@@ -569,16 +648,19 @@ export function VendorOrdersTable({ orders, pagination, isLoading, isError, filt
                         )}
                       </div>
                     </td>
+                    )}
+                    {colvis.isVisible("fulfillment") && (
                     <td className="hidden px-3 py-2 xl:table-cell">
                       <FulfillmentStatusBadge status={order.fulfillmentStatus} />
                     </td>
+                    )}
                     <td className="px-3 py-2" onClick={(e) => e.stopPropagation()}>
                       <NextAction order={order} onOpen={() => onViewOrder(order)} />
                     </td>
                   </tr>
                   {expanded && (
                     <tr className="border-b border-slate-100">
-                      <td colSpan={COLUMN_COUNT} className="whitespace-normal bg-slate-50/60 p-0">
+                      <td colSpan={colSpan} className="whitespace-normal bg-slate-50/60 p-0">
                         <OrderItemsDetail order={order} />
                       </td>
                     </tr>
@@ -592,13 +674,28 @@ export function VendorOrdersTable({ orders, pagination, isLoading, isError, filt
 
       {pagination && pagination.total > 0 ? (
         <nav aria-label="Pagination" className="flex flex-col gap-3 border-t border-slate-100 bg-slate-50/50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-          <p className="text-xs text-slate-500">
-            Showing{" "}
-            <span className="font-semibold text-slate-700">
-              {(currentPage - 1) * filters.limit + 1}–{Math.min(currentPage * filters.limit, pagination.total)}
-            </span>{" "}
-            of <span className="font-semibold text-slate-700">{pagination.total.toLocaleString()}</span> orders
-          </p>
+          <div className="flex items-center gap-3">
+            <p className="text-xs text-slate-500">
+              Showing{" "}
+              <span className="font-semibold text-slate-700">
+                {(currentPage - 1) * filters.limit + 1}–{Math.min(currentPage * filters.limit, pagination.total)}
+              </span>{" "}
+              of <span className="font-semibold text-slate-700">{pagination.total.toLocaleString()}</span> orders
+            </p>
+            <label className="flex items-center gap-1 text-[11px] text-slate-500">
+              Rows
+              <Select
+                value={filters.limit}
+                onChange={(e) => setFilter("limit", Number(e.target.value))}
+                className="!h-7 !w-auto !py-0 !pl-2 !pr-6 text-[11px]"
+                aria-label="Rows per page"
+              >
+                {[10, 20, 50].map((n) => (
+                  <option key={n} value={n}>{n}</option>
+                ))}
+              </Select>
+            </label>
+          </div>
           <div className="flex items-center justify-between gap-1 sm:justify-end">
             <PgBtn label="First page" disabled={currentPage <= 1} onClick={() => setFilter("page", 1)}>
               <ChevronsLeft className="h-3.5 w-3.5" aria-hidden />

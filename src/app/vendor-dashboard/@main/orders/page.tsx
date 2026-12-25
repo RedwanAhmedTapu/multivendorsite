@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { ClipboardList, AlertCircle, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 
@@ -25,6 +25,13 @@ export default function VendorOrdersPage() {
   } = useVendorOrderFilters();
 
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+
+  // Deep link from notifications: /vendor-dashboard/orders?vendorOrder=<legId>
+  // opens the detail drawer for that exact leg on first mount.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("vendorOrder");
+    if (id) setSelectedOrderId(id);
+  }, []);
 
   const {
     data,
@@ -52,6 +59,10 @@ export default function VendorOrdersPage() {
   const handleRefresh = () => {
     refetch();
     toast.success("Orders refreshed");
+  };
+
+  const handleExport = () => {
+    toast.info("Export feature coming soon");
   };
 
   return (
@@ -120,6 +131,9 @@ export default function VendorOrdersPage() {
           setFilter={setFilter}
           resetFilters={resetFilters}
           activeFilterCount={activeFilterCount}
+          isLoading={isFetching}
+          onRefresh={handleRefresh}
+          onExport={handleExport}
         />
 
         {isFetching && !isLoading && (

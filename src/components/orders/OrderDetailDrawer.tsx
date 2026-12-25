@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   MapPin,
   Store,
@@ -24,6 +24,8 @@ import {
   Percent,
   Info,
   RefreshCw,
+  Clock,
+  BellRing,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -37,6 +39,7 @@ import {
   useDecideVendorCancelRequestMutation,
   useGetAdminOrderCommissionSummaryQuery,
   useGetAdminOrderVouchersQuery,
+  useSendAdminAcceptanceReminderMutation,
   type AdminOrder,
   type AdminOrderDetail,
   type AdminVendorOrderDetail,
@@ -54,6 +57,7 @@ import {
   ORDER_STATUS_CONFIG,
 } from "./OrderStatusBadge";
 import { CourierProviderBrand } from "@/components/courier/CourierProviderLogo";
+import { AcceptanceTimeline } from "./AcceptanceTimeline";
 import { Drawer, Btn, Select, Textarea, Modal, Skeleton, Separator } from "./ui";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -225,6 +229,7 @@ function VendorOrderCard({
   decidingCancel,
   onVendorStatus,
   onDecideCancel,
+  highlighted,
 }: {
   vo: AdminVendorOrderDetail;
   orderId: string;
@@ -232,8 +237,25 @@ function VendorOrderCard({
   decidingCancel: boolean;
   onVendorStatus: (vendorOrderId: string, status: OrderStatus) => void;
   onDecideCancel: (vendorOrderId: string, approve: boolean) => void;
+  highlighted?: boolean;
 }) {
   const [open, setOpen] = useState(true);
+  const [confirmRemind, setConfirmRemind] = useState(false);
+  const [sendReminder, { isLoading: reminding }] = useSendAdminAcceptanceReminderMutation();
+  const doRemind = async () => {
+    try {
+      await sendReminder({ orderId, vendorOrderId: vo.id }).unwrap();
+      toast.success("Reminder sent to the vendor");
+      setConfirmRemind(false);
+    } catch (e: any) {
+      toast.error(e?.data?.message || "Couldn't send the reminder");
+    }
+  };
+  // P1-1: mirror the backend guard — CONFIRMED→PROCESSING is only allowed
+  // while acceptanceStatus='PENDING' (it records the acceptance decision).
+  const acceptancePending = vo.status === "CONFIRMED" && vo.acceptanceStatus === "PENDING";
+  const acceptanceBlocked =
+    vo.status === "CONFIRMED" && (vo.acceptanceStatus === "REJECTED" || vo.acceptanceStatus === "EXPIRED");
   const nextOptions = (
     [
       vo.status,
@@ -242,7 +264,7 @@ function VendorOrderCard({
   );
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+    <div className={`overflow-hidden rounded-xl border bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] ${highlighted ? "border-primary/50 ring-2 ring-primary/20" : "border-slate-200/90"}`}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -300,21 +322,76 @@ function VendorOrderCard({
             })}
           </div>
 
+          {/* Acceptance state (P1-1) */}
+          {vo.status === "CONFIRMED" && vo.acceptanceStatus === "PENDING" && (
+            <div className="flex items-center justify-between gap-2 border-t border-amber-100 bg-amber-50/60 px-3.5 py-2">
+              <p className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-800">
+                <Clock className="h-3 w-3" />
+                Awaiting vendor acceptance{vo.acceptanceDeadlineAt ? ` · due ${formatDate(vo.acceptanceDeadlineAt)}` : ""}
+              </p>
+              <button
+                type="button"
+                onClick={() => setConfirmRemind(true)}
+                className="inline-flex shrink-0 items-center gap-1 rounded-md border border-amber-300 bg-white px-2 py-1 text-[10px] font-semibold text-amber-800 transition-colors hover:bg-amber-100"
+              >
+                <BellRing className="h-3 w-3" />
+                Remind vendor
+              </button>
+            </div>
+          )}
+          {vo.status === "CONFIRMED" && vo.acceptanceStatus === "REJECTED" && (
+            <div className="border-t border-red-100 bg-red-50/60 px-3.5 py-2">
+              <p className="text-[11px] font-semibold text-red-800">
+                Vendor rejected{vo.rejectedAt ? ` · ${formatDate(vo.rejectedAt)}` : ""} — under review
+              </p>
+              {vo.rejectionReason && <p className="mt-0.5 text-[11px] text-red-700">“{vo.rejectionReason}”</p>}
+            </div>
+          )}
+          {vo.status === "CONFIRMED" && vo.acceptanceStatus === "EXPIRED" && (
+            <div className="border-t border-slate-200 bg-slate-50 px-3.5 py-2">
+              <p className="text-[11px] font-semibold text-slate-600">
+                Acceptance window expired{vo.expiredAt ? ` · ${formatDate(vo.expiredAt)}` : ""} — under review
+              </p>
+            </div>
+          )}
+
+          {/* Cancellation record — who cancelled this leg and why */}
+          {vo.status === "CANCELLED" && (vo.cancelReason || vo.cancelledByType) && (
+            <div className="border-t border-rose-100 bg-rose-50/60 px-3.5 py-2">
+              <p className="text-[11px] font-semibold text-rose-800">
+                Cancelled{vo.cancelledByType ? ` by ${vo.cancelledByType.toLowerCase()}` : ""}
+                {vo.cancelledAt ? ` · ${formatDate(vo.cancelledAt)}` : ""}
+              </p>
+              {vo.cancelReason && <p className="mt-0.5 text-[11px] leading-relaxed text-rose-700">{vo.cancelReason}</p>}
+            </div>
+          )}
+
           {/* Vendor status control */}
           <div className="flex items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/50 px-3.5 py-2">
             <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Vendor status</span>
-            <Select
-              className="h-7 w-36 text-[11px]"
-              value={vo.status}
-              disabled={updatingVendor}
-              onChange={(e) => onVendorStatus(vo.id, e.target.value as OrderStatus)}
-              aria-label={`Status for ${vo.vendor.storeName}`}
-            >
-              {nextOptions.map((s) => (
-                <option key={s} value={s}>{ORDER_STATUS_CONFIG[s]?.label || s}</option>
-              ))}
-            </Select>
+            {acceptanceBlocked ? (
+              <span className="text-[10px] font-medium text-slate-400">
+                Reinstate from Order acceptance first
+              </span>
+            ) : (
+              <Select
+                className="h-7 w-36 text-[11px]"
+                value={vo.status}
+                disabled={updatingVendor}
+                onChange={(e) => onVendorStatus(vo.id, e.target.value as OrderStatus)}
+                aria-label={`Status for ${vo.vendor.storeName}`}
+              >
+                {nextOptions.map((s) => (
+                  <option key={s} value={s}>{ORDER_STATUS_CONFIG[s]?.label || s}</option>
+                ))}
+              </Select>
+            )}
           </div>
+          {acceptancePending && (
+            <p className="border-t border-slate-100 bg-slate-50/40 px-3.5 py-1.5 text-[10px] text-slate-400">
+              PROCESSING records the acceptance decision on the vendor's behalf.
+            </p>
+          )}
 
           {/* Cancel request */}
           {vo.cancelRequestStatus === "PENDING" && (
@@ -373,8 +450,37 @@ function VendorOrderCard({
               )}
             </div>
           )}
+
+          {/* Acceptance audit trail (P1-1) */}
+          {(vo.acceptanceEvents?.length ?? 0) > 0 && (
+            <div className="border-t border-slate-100 px-3.5 py-2.5">
+              <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400">Acceptance history</p>
+              <AcceptanceTimeline events={vo.acceptanceEvents!} showActorId />
+            </div>
+          )}
         </div>
       )}
+
+      {/* Manual pre-expiry reminder confirmation */}
+      <Modal
+        open={confirmRemind}
+        onClose={() => setConfirmRemind(false)}
+        title="Send acceptance reminder?"
+        description={`Notify ${vo.vendor.storeName} that this order still needs an accept/reject decision${vo.acceptanceDeadlineAt ? ` before ${formatDate(vo.acceptanceDeadlineAt)}` : ""}.`}
+      >
+        <div className="space-y-3 p-4">
+          <p className="rounded-md bg-amber-50 px-2.5 py-1.5 text-xs text-amber-800">
+            Rate-limited — one manual reminder per cooldown window (default 60 minutes). Automatic 1-hour and 15-minute reminders may also fire.
+          </p>
+        </div>
+        <div className="flex justify-end gap-2 border-t border-slate-100 p-4">
+          <Btn type="button" variant="outline" size="auto" onClick={() => setConfirmRemind(false)}>Back</Btn>
+          <Btn type="button" size="auto" onClick={doRemind} disabled={reminding}>
+            {reminding ? <Loader2 className="size-4 animate-spin" /> : <BellRing className="size-4" aria-hidden />}
+            Send reminder
+          </Btn>
+        </div>
+      </Modal>
     </div>
   );
 }
@@ -386,13 +492,22 @@ interface Props {
   orders: AdminOrder[];
   onNavigate: (id: string) => void;
   onClose: () => void;
+  /** Deep-link target: highlight + reveal this vendor leg (Items & Vendors tab). */
+  focusVendorOrderId?: string | null;
 }
 
-export function OrderDetailDrawer({ orderId, orders, onNavigate, onClose }: Props) {
+export function OrderDetailDrawer({ orderId, orders, onNavigate, onClose, focusVendorOrderId }: Props) {
   const { data, isLoading } = useGetAdminOrderByIdQuery(orderId!, { skip: !orderId });
   const order = data?.data;
 
   const [tab, setTab] = useState<TabKey>("overview");
+
+  // Deep link (?vendorOrder=<legId>): jump to the leg's tab so the highlighted
+  // VendorOrderCard is visible without manual tab hunting.
+  useEffect(() => {
+    if (focusVendorOrderId) setTab("items");
+  }, [orderId, focusVendorOrderId]);
+
   const [noteBody, setNoteBody] = useState("");
   const [cancelDialog, setCancelDialog] = useState<null | "order" | "reject" | "vendorCancelApprove" | "vendorCancelDeny" | { vendorOrderId: string; approve: boolean }>(null);
   const [actionReason, setActionReason] = useState("");
@@ -630,6 +745,7 @@ export function OrderDetailDrawer({ orderId, orders, onNavigate, onClose }: Prop
                     decidingCancel={decidingCancel}
                     onVendorStatus={handleVendorStatus}
                     onDecideCancel={handleDecideCancel}
+                    highlighted={vo.id === focusVendorOrderId}
                   />
                 ))}
               </div>

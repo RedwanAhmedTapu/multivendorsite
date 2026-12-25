@@ -18,6 +18,8 @@ export interface VendorOrderUiFilters {
   acceptanceStatus: string;
   dateFrom: string;
   dateTo: string;
+  sortBy: "createdAt" | "subtotal";
+  sortOrder: "asc" | "desc";
 }
 
 const DEFAULT_FILTERS: VendorOrderUiFilters = {
@@ -29,6 +31,8 @@ const DEFAULT_FILTERS: VendorOrderUiFilters = {
   acceptanceStatus: "",
   dateFrom: "",
   dateTo: "",
+  sortBy: "createdAt",
+  sortOrder: "desc",
 };
 
 export function useVendorOrderFilters() {
@@ -77,6 +81,8 @@ export function useVendorOrderFilters() {
     if (filters.acceptanceStatus) f.acceptanceStatus = filters.acceptanceStatus;
     if (filters.dateFrom) f.fromDate = filters.dateFrom;
     if (filters.dateTo) f.toDate = filters.dateTo;
+    f.sortBy = filters.sortBy;
+    f.sortOrder = filters.sortOrder;
     return f;
   }, [filters, debouncedSearch]);
 

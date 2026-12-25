@@ -59,6 +59,9 @@ export interface VendorOrderFilters {
   search?: string;
   fromDate?: string;
   toDate?: string;
+  /** Server-side sort — whitelisted columns (createdAt | subtotal). */
+  sortBy?: "createdAt" | "subtotal";
+  sortOrder?: "asc" | "desc";
   page?: number;
   limit?: number;
 }
@@ -319,6 +322,32 @@ export interface VendorOrder {
   courierOrder?: CourierOrderSummary;
   /** Newest first — one per warehouse shipment. */
   courierOrders?: CourierOrderSummary[];
+  /** Per-leg status history (Activity tab). Vendor-safe: no actor ids. */
+  statusEvents?: VendorOrderStatusEventEntry[];
+  /** P1-1 acceptance audit trail, oldest first. Vendor-safe: no actor ids. */
+  acceptanceEvents?: VendorOrderAcceptanceEventEntry[];
+}
+
+/** Vendor-safe status event — actorId intentionally absent. */
+export interface VendorOrderStatusEventEntry {
+  id: string;
+  fromStatus?: string | null;
+  toStatus: string;
+  /** VENDOR | ADMIN | SYSTEM | CUSTOMER | COURIER */
+  actorType: string;
+  createdAt: string;
+}
+
+/** Vendor-safe acceptance event — actorId intentionally absent. */
+export interface VendorOrderAcceptanceEventEntry {
+  id: string;
+  /** PENDING | ACCEPTED | REJECTED | EXPIRED | REINSTATED | CANCELLED */
+  event: string;
+  /** VENDOR | ADMIN | SYSTEM | CUSTOMER */
+  actorType: string;
+  reason?: string | null;
+  deadlineAt?: string | null;
+  createdAt: string;
 }
 
 // ── 1C-7B G2 contract: physical returns on the vendor order detail ─────────

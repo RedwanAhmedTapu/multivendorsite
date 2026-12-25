@@ -20,6 +20,11 @@ export function rowNextAction(row: Pick<VendorOrder, "status" | "acceptanceStatu
       if (row.acceptanceStatus === "REJECTED" || row.acceptanceStatus === "EXPIRED") {
         return { kind: "info", text: row.acceptanceStatus === "REJECTED" ? "Rejected · under review" : "Expired · under review" };
       }
+      // P1-1: a leg still awaiting the vendor's accept/reject decision opens
+      // the drawer — Accept and Reject both live there.
+      if (row.acceptanceStatus === "PENDING") {
+        return { kind: "open", label: "Review & accept" };
+      }
       return { kind: "advance", to: "PROCESSING", label: "Start processing" };
     case "PROCESSING":
       return { kind: "advance", to: "PACKAGING", label: "Mark packed" };

@@ -49,6 +49,8 @@ import {
 } from "@/features/vendorOrderApi";
 import { VENDOR_NOTE_COPY, formatPaymentMethod, vendorActionError } from "@/lib/orders/vendor-order-actions";
 import { CourierProviderBrand } from "@/components/courier/CourierProviderLogo";
+import { AcceptanceTimeline } from "@/components/orders/AcceptanceTimeline";
+import { useNow } from "@/lib/orders/use-now";
 
 // ── Design-system primitives ─────────────────────────────────────────────────
 
@@ -405,9 +407,9 @@ function ShippingLabelDialog({ vendorOrderId, orderNumber, open, onOpenChange }:
 
 // ── Acceptance countdown helper (P1-1) ────────────────────────────────────────
 
-function acceptanceCountdown(deadlineIso?: string | null): string | null {
+function acceptanceCountdown(deadlineIso: string | null | undefined, now: number): string | null {
   if (!deadlineIso) return null;
-  const ms = new Date(deadlineIso).getTime() - Date.now();
+  const ms = new Date(deadlineIso).getTime() - now;
   if (Number.isNaN(ms)) return null;
   if (ms <= 0) return "Deadline passed";
   const h = Math.floor(ms / 3600_000);
@@ -416,10 +418,10 @@ function acceptanceCountdown(deadlineIso?: string | null): string | null {
 }
 
 const ACCEPTANCE_LABEL: Record<string, { text: string; cls: string }> = {
-  PENDING: { text: "Awaiting your response", cls: "border-amber-400/40 bg-amber-400/10 text-amber-200" },
-  ACCEPTED: { text: "Accepted", cls: "border-emerald-400/30 bg-emerald-400/10 text-emerald-200" },
-  REJECTED: { text: "Rejected — under admin review", cls: "border-red-400/40 bg-red-400/10 text-red-200" },
-  EXPIRED: { text: "Acceptance window expired — under admin review", cls: "border-slate-400/30 bg-white/5 text-slate-300" },
+  PENDING: { text: "Awaiting your response", cls: "border-amber-200 bg-amber-50 text-amber-700" },
+  ACCEPTED: { text: "Accepted", cls: "border-emerald-200 bg-emerald-50 text-emerald-700" },
+  REJECTED: { text: "Rejected — under admin review", cls: "border-red-200 bg-red-50 text-red-700" },
+  EXPIRED: { text: "Acceptance window expired — under admin review", cls: "border-slate-200 bg-slate-50 text-slate-600" },
   NOT_APPLICABLE: { text: "", cls: "" },
 };
 
@@ -590,6 +592,8 @@ export function VendorOrderDetailDrawer({ vendorOrderId, onClose }: Props) {
   const order = data?.data;
 
   const [activeTab, setActiveTab] = useState<Tab>("Overview");
+  // Re-render the acceptance countdown on a 30s tick (cleaned up on unmount).
+  const now = useNow(30_000);
 
   const [updateStatus, { isLoading: updating }] = useUpdateVendorOrderStatusMutation();
   const [shipDialogOpen, setShipDialogOpen] = useState(false);
@@ -620,7 +624,7 @@ export function VendorOrderDetailDrawer({ vendorOrderId, onClose }: Props) {
   const acceptanceBanner = order && acceptanceStatus && acceptanceStatus !== "ACCEPTED" && acceptanceStatus !== "NOT_APPLICABLE"
     ? ACCEPTANCE_LABEL[acceptanceStatus]
     : undefined;
-  const countdown = acceptancePending ? acceptanceCountdown(order?.acceptanceDeadlineAt) : null;
+  const countdown = acceptancePending ? acceptanceCountdown(order?.acceptanceDeadlineAt, now) : null;
 
   // Reset tab when a new order is opened
   useEffect(() => { setActiveTab("Overview"); }, [vendorOrderId]);
@@ -675,14 +679,14 @@ export function VendorOrderDetailDrawer({ vendorOrderId, onClose }: Props) {
 
       {/* Drawer */}
       <div className="fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-white shadow-xl sm:w-[480px] lg:w-[560px]" role="dialog" aria-modal="true">
-        {/* Header */}
-        <div className="flex-shrink-0 bg-gradient-to-br from-primary-hover to-primary pl-6 pr-4 py-4">
+        {/* Header — neutral surface, same language as the admin drawer */}
+        <div className="flex-shrink-0 border-b border-slate-200 bg-white px-4 py-3">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="font-mono text-lg font-bold text-white">
+              <p className="font-mono text-lg font-bold text-slate-900">
                 #{order?.order.orderNumber || (vendorOrderId.slice(-8).toUpperCase())}
               </p>
-              <p className="mt-0.5 text-xs text-[#C9DEF2]">{order ? fmtDate(order.createdAt) : "Loading…"}</p>
+              <p className="mt-0.5 text-xs text-slate-400">{order ? fmtDate(order.createdAt) : "Loading…"}</p>
             </div>
             <div className="flex items-center gap-2">
               {order && (
@@ -694,7 +698,7 @@ export function VendorOrderDetailDrawer({ vendorOrderId, onClose }: Props) {
                   </div>
                 </div>
               )}
-              <button onClick={onClose} className="grid h-9 w-9 place-items-center rounded-lg text-white/80 hover:bg-white/10" aria-label="Close">
+              <button onClick={onClose} className="grid h-9 w-9 place-items-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700" aria-label="Close">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -702,7 +706,7 @@ export function VendorOrderDetailDrawer({ vendorOrderId, onClose }: Props) {
 
           {/* Action zone */}
           {order && (
-            <div className="mt-3 space-y-2 border-t border-white/20 pt-3">
+            <div className="mt-3 space-y-2 border-t border-slate-100 pt-3">
               {acceptanceBanner && (
                 <div role="note" className={`rounded-lg border px-3 py-2 ${acceptanceBanner.cls}`}>
                   <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide">
@@ -711,14 +715,24 @@ export function VendorOrderDetailDrawer({ vendorOrderId, onClose }: Props) {
                     {acceptancePending && countdown && <span className="normal-case font-medium">· {countdown}</span>}
                   </p>
                   {order.rejectionReason && acceptanceStatus === "REJECTED" && (
-                    <p className="mt-0.5 text-xs leading-relaxed text-red-100/90">Reason: {order.rejectionReason}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-red-600/90">Reason: {order.rejectionReason}</p>
+                  )}
+                </div>
+              )}
+              {order.cancelledAt && (
+                <div role="note" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-rose-700">
+                    Cancelled{order.cancelledByType ? ` by ${order.cancelledByType.toLowerCase()}` : ""} · {fmtDate(order.cancelledAt)}
+                  </p>
+                  {order.cancelReason && (
+                    <p className="mt-0.5 text-xs leading-relaxed text-rose-600/90">Reason: {order.cancelReason}</p>
                   )}
                 </div>
               )}
               {notes.map((n) => (
-                <div key={n} role="note" className="rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-300">{VENDOR_NOTE_COPY[n].title}</p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-amber-100/90">{VENDOR_NOTE_COPY[n].body}</p>
+                <div key={n} role="note" className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-700">{VENDOR_NOTE_COPY[n].title}</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-amber-700/90">{VENDOR_NOTE_COPY[n].body}</p>
                 </div>
               ))}
 
@@ -734,7 +748,7 @@ export function VendorOrderDetailDrawer({ vendorOrderId, onClose }: Props) {
                     {accepting ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
                     Accept Order{countdown ? ` — ${countdown}` : ""}
                   </button>
-                  <button disabled={accepting || rejecting} className={`${btnBase} w-full h-9 border border-red-300/40 text-red-200 hover:bg-red-500/10`} onClick={() => setRejectDialogOpen(true)}>
+                  <button disabled={accepting || rejecting} className={`${btnBase} w-full h-9 border border-red-200 text-red-600 hover:bg-red-50`} onClick={() => setRejectDialogOpen(true)}>
                     <XCircle className="h-4 w-4" />Reject Order
                   </button>
                 </>
@@ -760,27 +774,27 @@ export function VendorOrderDetailDrawer({ vendorOrderId, onClose }: Props) {
               )}
 
               {cancelRequestStatus === "PENDING" && (
-                <div role="note" className="rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-300">Cancellation requested</p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-amber-100/90">Awaiting FinixMart review{order.cancelRequestReason ? ` — "${order.cancelRequestReason}"` : ""}.</p>
+                <div role="note" className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-700">Cancellation requested</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-amber-700/90">Awaiting FinixMart review{order.cancelRequestReason ? ` — "${order.cancelRequestReason}"` : ""}.</p>
                 </div>
               )}
               {cancelRequestStatus === "REJECTED" && (
-                <div role="note" className="rounded-lg border border-slate-400/30 bg-white/5 px-3 py-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-[#4FA9EC]">Cancel request denied</p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-white/70">{order.cancelRequestReason ?? "FinixMart declined the cancellation request."}</p>
+                <div role="note" className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-primary">Cancel request denied</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-slate-600">{order.cancelRequestReason ?? "FinixMart declined the cancellation request."}</p>
                 </div>
               )}
 
               {canViewLabel && (
-                <button className={`${btnBase} w-full h-9 border border-white/20 bg-white/10 text-white hover:bg-white/20`} onClick={() => setLabelDialogOpen(true)}>
+                <button className={`${btnBase} w-full h-9 border border-slate-300 bg-white text-slate-600 hover:bg-slate-50`} onClick={() => setLabelDialogOpen(true)}>
                   <Printer className="h-4 w-4" />View / Print Shipping Label{courierOrders.length > 1 ? "s" : ""}
                 </button>
               )}
 
               {order.items.length > 0 && (
                 <button
-                  className={`${btnBase} w-full h-9 border border-white/20 bg-white/10 text-white hover:bg-white/20`}
+                  className={`${btnBase} w-full h-9 border border-slate-300 bg-white text-slate-600 hover:bg-slate-50`}
                   onClick={() => printPackingSlip({
                     orderNumber: order.order.orderNumber,
                     vendorStoreName: order.vendor?.storeName ?? "Vendor",
@@ -795,7 +809,7 @@ export function VendorOrderDetailDrawer({ vendorOrderId, onClose }: Props) {
               )}
 
               {canRequestCancel && (
-                <button className={`${btnBase} w-full h-9 border border-red-300/40 text-red-200 hover:bg-red-500/10`} onClick={() => setCancelDialogOpen(true)}>
+                <button className={`${btnBase} w-full h-9 border border-red-200 text-red-600 hover:bg-red-50`} onClick={() => setCancelDialogOpen(true)}>
                   <Ban className="h-4 w-4" />Request Cancellation
                 </button>
               )}
@@ -849,7 +863,7 @@ export function VendorOrderDetailDrawer({ vendorOrderId, onClose }: Props) {
                     <div className="mt-3 space-y-2">
                       {order.order.user && (
                         <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary-hover text-sm font-bold text-white">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-tint text-sm font-bold text-primary">
                             {order.order.user.name?.[0]?.toUpperCase() || "G"}
                           </div>
                           <div className="min-w-0 flex-1">
@@ -1061,26 +1075,33 @@ export function VendorOrderDetailDrawer({ vendorOrderId, onClose }: Props) {
 
               {/* ── ACTIVITY TAB ── */}
               {activeTab === "Activity" && (
-                <div className="px-6 py-5">
-                  {(order as any).statusEvents && (order as any).statusEvents.length > 0 ? (
-                    <div className="space-y-2">
-                      {(order as any).statusEvents.map((ev: any) => (
-                        <div key={ev.id} className="flex items-start gap-3 rounded-xl bg-slate-50 p-3 text-xs">
-                          <div className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-primary" />
-                          <div className="flex-1">
-                            <p className="font-medium text-slate-700">
-                              {ev.fromStatus ? `${ev.fromStatus} → ` : ""}{ev.toStatus}
-                            </p>
-                            <p className="mt-0.5 text-[11px] text-slate-400">
-                              {ev.actorType}{ev.actorId ? ` · ${ev.actorId.slice(-8)}` : ""} · {fmtDate(ev.createdAt)}
-                            </p>
+                <div className="space-y-5 px-6 py-5">
+                  <div>
+                    <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">Order status history</p>
+                    {(order.statusEvents?.length ?? 0) > 0 ? (
+                      <div className="space-y-2">
+                        {order.statusEvents!.map((ev) => (
+                          <div key={ev.id} className="flex items-start gap-3 rounded-xl bg-slate-50 p-3 text-xs">
+                            <div className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-primary" />
+                            <div className="flex-1">
+                              <p className="font-medium text-slate-700">
+                                {ev.fromStatus ? `${ev.fromStatus} → ` : ""}{ev.toStatus}
+                              </p>
+                              <p className="mt-0.5 text-[11px] text-slate-400">
+                                {ev.actorType} · {fmtDate(ev.createdAt)}
+                              </p>
+                            </div>
                           </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="py-6 text-center text-sm text-slate-400">Status history not available.</p>
-                  )}
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="py-4 text-center text-[11px] text-slate-400">Status history not available.</p>
+                    )}
+                  </div>
+                  <div>
+                    <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">Acceptance history</p>
+                    <AcceptanceTimeline events={order.acceptanceEvents ?? []} />
+                  </div>
                 </div>
               )}
 
